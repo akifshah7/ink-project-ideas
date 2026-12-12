@@ -1,15 +1,6 @@
 {
-  "idea_count": 200,
+  "idea_count": 186,
   "ideas": [
-    {
-      "rank": 1,
-      "title": "Cross-dock transfer rehearsal",
-      "platform": "Web",
-      "area": "Operations and records",
-      "id": "ranked-cross-dock-transfer-rehearsal",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
     {
       "rank": 2,
       "title": "Linkage design simulator",
@@ -461,24 +452,6 @@
       "source": "Long-horizon plan"
     },
     {
-      "rank": 52,
-      "title": "Repair parts donor matching",
-      "platform": "Web",
-      "area": "Operations and records",
-      "id": "ranked-repair-parts-donor-matching",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
-      "rank": 53,
-      "title": "Reverse logistics condition router",
-      "platform": "Web",
-      "area": "Operations and records",
-      "id": "ranked-reverse-logistics-condition-router",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
       "rank": 54,
       "title": "School timetable planner",
       "platform": "Web",
@@ -560,15 +533,6 @@
       "source": "Long-horizon plan"
     },
     {
-      "rank": 63,
-      "title": "Accessible room orientation guide",
-      "platform": "Web",
-      "area": "Education, access, and civic work",
-      "id": "ranked-accessible-room-orientation-guide",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
       "rank": 64,
       "title": "ADC code histogram lab",
       "platform": "Desktop",
@@ -641,15 +605,6 @@
       "source": "One-line catalog"
     },
     {
-      "rank": 72,
-      "title": "Batch-test sharding planner",
-      "platform": "Web",
-      "area": "Developer systems",
-      "id": "ranked-batch-test-sharding-planner",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
       "rank": 73,
       "title": "Benchfold",
       "platform": "Desktop",
@@ -657,15 +612,6 @@
       "id": "benchfold",
       "marker": "pyproject.toml",
       "source": "Short plan"
-    },
-    {
-      "rank": 74,
-      "title": "Bin count discrepancy walk",
-      "platform": "Mobile",
-      "area": "Operations and records",
-      "id": "ranked-bin-count-discrepancy-walk",
-      "marker": "package.json",
-      "source": "One-line catalog"
     },
     {
       "rank": 75,
@@ -749,15 +695,6 @@
       "source": "One-line catalog"
     },
     {
-      "rank": 84,
-      "title": "Home item fit capture",
-      "platform": "Mobile",
-      "area": "Operations and records",
-      "id": "ranked-home-item-fit-capture",
-      "marker": "package.json",
-      "source": "One-line catalog"
-    },
-    {
       "rank": 85,
       "title": "Hospitality service queue twin",
       "platform": "Desktop",
@@ -785,15 +722,6 @@
       "source": "One-line catalog"
     },
     {
-      "rank": 88,
-      "title": "Misconception example chooser",
-      "platform": "Web",
-      "area": "Education, access, and civic work",
-      "id": "ranked-misconception-example-chooser",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
       "rank": 89,
       "title": "Missingness mechanism sandbox",
       "platform": "Desktop",
@@ -812,24 +740,6 @@
       "source": "One-line catalog"
     },
     {
-      "rank": 91,
-      "title": "Offline co-edit merge preview",
-      "platform": "Mobile",
-      "area": "Interactive products and field workflows",
-      "id": "ranked-offline-co-edit-merge-preview",
-      "marker": "package.json",
-      "source": "One-line catalog"
-    },
-    {
-      "rank": 92,
-      "title": "One-way van availability exchange",
-      "platform": "Web",
-      "area": "Operations and records",
-      "id": "ranked-one-way-van-availability-exchange",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
       "rank": 93,
       "title": "Pad Scope",
       "platform": "Desktop",
@@ -837,15 +747,6 @@
       "id": "pad-scope",
       "marker": "Cargo.toml",
       "source": "Short plan"
-    },
-    {
-      "rank": 94,
-      "title": "Participatory budget scenario viewer",
-      "platform": "Web",
-      "area": "Education, access, and civic work",
-      "id": "ranked-participatory-budget-scenario-viewer",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
     },
     {
       "rank": 95,
@@ -857,38 +758,11 @@
       "source": "One-line catalog"
     },
     {
-      "rank": 96,
-      "title": "Pilot stopping-rule simulator",
-      "platform": "Web",
-      "area": "Data, science, and maps",
-      "id": "ranked-pilot-stopping-rule-simulator",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
-      "rank": 97,
-      "title": "Public consultation claim tracker",
-      "platform": "Web",
-      "area": "Education, access, and civic work",
-      "id": "ranked-public-consultation-claim-tracker",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
       "rank": 98,
       "title": "Puzzle answer ambiguity detector",
       "platform": "Desktop",
       "area": "Interactive products and field workflows",
       "id": "ranked-puzzle-answer-ambiguity-detector",
-      "marker": "pyproject.toml",
-      "source": "One-line catalog"
-    },
-    {
-      "rank": 99,
-      "title": "Record correction arbitration board",
-      "platform": "Web",
-      "area": "Operations and records",
-      "id": "ranked-record-correction-arbitration-board",
       "marker": "pyproject.toml",
       "source": "One-line catalog"
     },
