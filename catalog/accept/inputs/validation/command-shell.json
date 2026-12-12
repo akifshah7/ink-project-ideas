@@ -1,0 +1,62 @@
+{
+  "idea": "command-shell",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Three generated script files of 40 command lines each that run small generated helper programs (one prints its arguments one per line, one exits with a chosen status), with a file of expected output and statuses.",
+      "expected": "Feeding each script to the shell gives output equal to the expected file, and the status reported after each line equals the helper's chosen exit status."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated 2,000-line text file of numbered words and a script of 25 lines using pipes, read-from, write-to, append and separate error redirection.",
+      "expected": "Every output file made by the script equals its expected file, the appended file has both parts in order, and the error file holds only the text a helper wrote to its error stream."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated table of 80 command lines mixing variables, single quotes, double quotes and backslashes, each paired with the exact list of words it must produce.",
+      "expected": "A test runs every line through the argument-printing helper and all 80 produce the expected word list, including quoted values with spaces staying one word."
+    },
+    {
+      "n": 4,
+      "fixtures": "Six generated multi-line scripts, one each for if/else, while, until, for-over-words, case with patterns, and all of them nested, each with an expected output file.",
+      "expected": "All six scripts print exactly their expected output, including a while loop that counts to 50 and a case statement that sorts 20 words into four groups."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated script file with 12 functions that take arguments, use local variables and return statuses, run with three arguments, plus an expected output file.",
+      "expected": "The script's output equals the expected file, a global variable printed after a function call still has its old value where the function used a local of the same name, and each return status is as expected."
+    },
+    {
+      "n": 6,
+      "fixtures": "A scripted terminal session, driven by a test program through a pretend terminal, that starts three background sleeper helpers of 1, 2 and 30 seconds and issues list, foreground, background and wait commands.",
+      "expected": "The captured session text shows three job numbers with process numbers, the list command shows all three as running, and wait returns the helper's exit status once the 1-second job ends."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated folder of 200 files whose names mix letters, digits and three extensions, plus a table of 40 wildcard patterns with the sorted list of names each must give.",
+      "expected": "For all 40 patterns the argument-printing helper receives exactly the expected names in sorted order, covering any-run, single-character and character-set forms."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated set of 50 key-sequence scripts (typed letters, cursor moves, word deletes, history recall and search, completion keys) each paired with the final line the editor must hold, run in a folder of 30 known file names.",
+      "expected": "A test feeds each sequence through a pretend terminal, and all 50 end with the expected line text and cursor position, with the captured control codes matching the stored expected codes for five chosen cases."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated script of 60 lines that uses each built-in at least three times (export, unset, aliases, echo, identify-a-command, folder stack, option setting, resource limits, timing) with an expected output file.",
+      "expected": "The script's output equals the expected file apart from the timing figures, which are checked only for being non-negative numbers in the stated layout."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated set of 120 test scripts, each with an expected output file, expected error text and expected status, ten of them built to fail on purpose.",
+      "expected": "The harness prints 110 passed and 10 failed with the ten failing names listed, and exits non-zero because of the failures."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "particle-fluid-sandbox",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated box of 20,000 particles at seeded random positions with velocity and mass, plus a clumped layout with 80 percent of the particles in one corner.",
+      "expected": "The run prints the total number of neighbour pairs found within the radius and the search time, and the search is faster than testing every pair on the same data."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated block of 4,000 liquid particles, 0.4 m wide and 0.8 m tall, dropped into a 1 m wide tank with simple walls.",
+      "expected": "The printed settled depth is within 5 percent of 0.32 m, the depth that the block's volume gives in the tank, and the time at which motion energy fell below the stated limit is printed."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated tank with one sloped wall, one circle and one five-sided obstacle, and a dam-break column of 6,000 particles released against the obstacle.",
+      "expected": "After 5 simulated seconds the printed count of particles outside the tank or inside an obstacle is zero."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated dam-break scene of 5,000 particles with a fast tap added to force high speeds, and a sloshing tank scene of 4,000 particles.",
+      "expected": "The run finishes with no not-a-number values, and prints the smallest, largest and average step size used together with the count of steps."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated tank with 3,000 light particles and 3,000 heavy particles at a density ratio of 0.8 to 1, placed at seeded random positions mixed together.",
+      "expected": "The printed average height of the light liquid starts about equal to the heavy one and ends above it, with the two averages separated by about half the total depth."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated square blob of 2,500 particles with no gravity, plus round drops of three radii and a thin liquid thread of 3,000 particles.",
+      "expected": "The printed roundness measure, the smallest over the largest distance from the centre to the edge, rises from about 0.7 towards 1, and the time it first passes 0.95 is printed."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated empty tank 1 m wide with a tap set to pour 2 litres per second for 10 seconds, plus a full tank with a bottom hole and an open channel 4 m long.",
+      "expected": "The table of volume in the tank each second against rate times time shows the measured volume within the stated percentage at every row."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated still tank of 5,000 particles 0.5 m deep with three point probes at set depths, plus a wave scene with a paddle and four surface stations.",
+      "expected": "The table file has one row per recorded time and a pressure, speed and depth column for each probe, and in the still tank each pressure is within the stated percentage of density times gravity times probe depth."
+    },
+    {
+      "n": 9,
+      "fixtures": "Five written lesson scenario files (dam break, still tank, draining tank, floating block, oil over water) of 2,000 to 6,000 particles each, and a faulty copy with 3 planted mistakes.",
+      "expected": "Each of the five scenarios loads and runs to its end time and writes a results folder holding its probe tables and a summary file."
+    },
+    {
+      "n": 10,
+      "fixtures": "Three generated dam-break scenes of 10,000, 50,000 and 200,000 particles each run for 500 steps, plus a sloshing scene for a 100,000-step run.",
+      "expected": "The table has one row per size with time per step, memory used, and the change in total mass, momentum and energy over the run."
+    }
+  ]
+}

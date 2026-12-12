@@ -1,0 +1,62 @@
+{
+  "idea": "tracker-music-sequencer",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated sample song text file with four channels and two 64-row patterns holding about 120 notes, 3 instruments, volumes and a few effects.",
+      "expected": "The printed table has 64 rows and four channel columns per pattern, and every cell matches the source file in a test."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of five one-second WAV files at 440 Hz, one each for sine, square, sawtooth, triangle and noise, at half of full level.",
+      "expected": "Reading each file back prints a measured pitch within 1 Hz of 440 for the four pitched waves and a peak level within 1 percent of half scale."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated one-pattern song of 64 rows on four channels at 125 beats per minute with a note every 4 rows.",
+      "expected": "The output prints a sample length equal to 64 rows times the samples per row, and each printed row start time equals the row number times the row length."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated test song with four short patterns, one each for pitch slide, glide, vibrato and volume slide, each on a single held note.",
+      "expected": "Measured pitch over time rises or falls for the slide, reaches the target note for the glide and swings at the set rate for vibrato, and measured level drops steadily for the volume slide."
+    },
+    {
+      "n": 5,
+      "fixtures": "Three generated sample WAV files: a 0.2 second drum hit, a 0.5 second plucked note at 220 Hz and a one-second steady tone.",
+      "expected": "The plucked sample played one octave up measures 440 Hz within 1 Hz and lasts half as long, and the drum hit's length and peak read back as generated."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated four-channel song with one steady tone per channel at levels 1.0, 0.7, 0.5 and 0.3 and positions hard left, half left, centre and hard right.",
+      "expected": "The output file has two channels, and the printed peak and average for each side match the values worked out from the levels and positions within 2 percent."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated five-second white-noise WAV file to run through each filter, with cutoff settings of 500, 2000 and 8000 Hz.",
+      "expected": "The measured level of filtered noise is 3 decibels down within 10 percent of each asked cutoff frequency, below it for high-pass and above it for low-pass."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated song with 8 patterns and an order list of 5 named sections, intro, verse, chorus, verse and outro, with two repeats.",
+      "expected": "The printed plan lists every section with its patterns, repeat count and start time, and the last end time equals the rendered file length."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated song with 6 patterns, 4 instruments and 2 embedded samples, saved in both the text form and the new binary form.",
+      "expected": "The song read back from the binary file renders to a WAV file identical byte for byte to the render from the text song."
+    },
+    {
+      "n": 10,
+      "fixtures": "Three generated sample songs rendered to WAV: a quiet one, a normal one, and one with 0.5 seconds of silence at each end and 20 clipped samples.",
+      "expected": "The text report for the third song shows the right length, 0.5 seconds of silence at start and end, and a clipping count of 20, with a loudness figure per second."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "software-3d-rasteriser",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated test pattern of 12 lines and 8 filled triangles with known corner positions on an 800 by 600 picture.",
+      "expected": "The saved image file is 800 by 600, and the printed pixel count for each triangle is within 1 percent of its worked-out area and for each line equals its longer axis length plus one."
+    },
+    {
+      "n": 2,
+      "fixtures": "Two generated crossing triangles of different colours that pass through each other along a known line, at 800 by 600.",
+      "expected": "The pictures from both drawing orders are byte-identical, and each colour's pixel count matches the worked-out split along the crossing line."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated unit cube at the origin and a camera at a known position looking at it with a 60 degree field of view.",
+      "expected": "The printed screen positions of the eight corners match hand-worked values within half a pixel."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated floor plane of two large triangles that extends from behind the camera to the far distance.",
+      "expected": "The floor's filled pixel count matches the count worked out from the horizon row within 1 percent, and no pixel above the horizon is touched."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated ball of 2,000 triangles with one white light above and to the right of the camera.",
+      "expected": "The report prints the brightest and darkest pixel on the ball, with the brightest on the side facing the light and the darkest equal to the ambient level."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated 64 by 64 checked texture with 8 pixel squares and a tilted wall with ten probe points at known texture positions.",
+      "expected": "For all ten probe points the printed texture pixel that was read equals the expected one."
+    },
+    {
+      "n": 7,
+      "fixtures": "The lit textured ball scene from earlier sessions, drawn once by the built-in path and once through user-supplied per-corner and per-pixel steps.",
+      "expected": "The two image files are byte-identical, and a test confirms the carried values reach the per-pixel step."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated ball floating over a large floor with one sun light at a 45 degree angle and a 1024 by 1024 shadow map.",
+      "expected": "The report prints the shadowed floor pixel count, within 5 percent of the ellipse area the ball's size and light angle predict, and the shadowed pixels are darker than lit floor."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated set of five plain-text mesh files and one scene file placing 20 objects with four materials, two lights and a camera.",
+      "expected": "The scene renders with no built-in scene code, the loader reports 20 objects and their triangle totals, and the picture matches the same scene built in code byte for byte."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 20-object generated scene from the previous session, rendered at 800 by 600 with statistics on.",
+      "expected": "A statistics file is written with triangles in, cut, skipped and drawn, pixels shaded and rejected, and time per stage, and triangles in equals cut plus skipped plus drawn whole."
+    }
+  ]
+}

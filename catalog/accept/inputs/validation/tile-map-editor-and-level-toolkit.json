@@ -1,0 +1,62 @@
+{
+  "idea": "tile-map-editor-and-level-toolkit",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated tileset of 24 tiles with names and solid or water properties, and three sample maps of 20 by 15, 64 by 64 and 200 by 120 cells.",
+      "expected": "Each map and the tileset load without errors, print their size and tile count, and saving then reloading gives files identical to the first save."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated 100 by 80 map with ground, decoration and overhead layers, and a script file of 60 edit commands.",
+      "expected": "After the script runs, the tile counts per layer equal the expected counts worked out from the commands, and a pasted region equals its source cell for cell."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated 120 by 90 three-layer map and a script of 50 mixed edits (set, rectangle fill, flood fill, paste).",
+      "expected": "After 50 undos the map checksum equals the starting checksum, after 50 redos it equals the edited checksum, and the history list prints 50 entries."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 60 by 60 terrain map of grass and water blobs, and a tileset with a full set of edge and corner tiles for the grass and water pair.",
+      "expected": "After painting, every cell on a grass and water border holds the tile whose edge pattern matches its neighbours, checked by a test over all cells with no mismatches."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated 80 by 60 level with 120 objects (spawn points, doors, switches, enemies, trigger rectangles and polygons), each with a type and 2 to 5 properties.",
+      "expected": "The object list prints 120 objects with shape, type and properties, and it is unchanged after save and reload."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated 50 by 40 level with solid walls and water, built with a known open path between two marked cells and one sealed room.",
+      "expected": "The walkability grid prints as text with solid and water cells blocked, a route is found between the two marked cells, and no route is reported into the sealed room."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated 8,192 by 8,192 world with terrain in scattered areas, and a script that edits 2,000 cells spread across it.",
+      "expected": "The script runs with only the touched chunks loaded, as shown by a printed count, and the edited cells read back correctly after save and reopen."
+    },
+    {
+      "n": 8,
+      "fixtures": "Ten seeds and three target sizes (60 by 40, 120 by 80, 200 by 200) for cave, room and decoration generators.",
+      "expected": "Each generator writes a map for every seed and size, the same seed gives an identical checksum on a second run, and different seeds give different checksums."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated 128 by 96 map with 4 layers, 80 objects, edit history and editor notes, using 60 of 200 tiles in its tileset.",
+      "expected": "The export writes a level file, and reading it back gives layer cells and objects equal to the map's."
+    },
+    {
+      "n": 10,
+      "fixtures": "Twelve generated levels of about 80 by 60 cells, four clean and eight each planted with 3 to 6 known faults (unknown tile id, missing spawn point, dangling reference, unreachable exit).",
+      "expected": "The report for each faulty level lists exactly its planted faults with positions, the clean levels report none, and the folder run prints one line per level."
+    }
+  ]
+}

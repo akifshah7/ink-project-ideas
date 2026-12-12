@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "molecular-dynamics-simulator",
+  "title": "Molecular dynamics simulator",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I am a chemistry teacher and I need a simulator on my own machine that moves atoms under simple force laws so my students can measure energies and structure. The difficulties are real: forces grow enormous when atoms get close, energy drifts unless the stepping is done carefully, the work grows with the square of the atom count unless neighbours are tracked, and results only mean something if they match known values. The product needs a repeating box, pair and bonded forces, careful stepping, temperature control, neighbour lists, pressure and structure measures, trajectory files with restart, use of several processor cores, and validation.",
+  "persona": "Chemistry teacher who tests each feature on realistic invented samples and reports the energies and measurements that came out.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Particles and periodic box",
+      "kind": "add",
+      "intent": "Set up a box of atoms that repeats in every direction, so an atom leaving one side comes back in the other. Fill it and print positions and speeds.",
+      "fixtures": "A generated cubic box of side 10 units holding 500 atoms at seeded random positions with seeded random speeds.",
+      "check": "A table of 500 rows prints positions and speeds, every position lies inside the box, and an atom moved past one face is printed back inside at the opposite face.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Place 4,000 atoms on a regular lattice at a chosen density and also at random with no two closer than a set distance.",
+          "check": "The lattice fill prints 4,000 atoms at the asked density, and the random fill prints a smallest pair distance no less than the set distance."
+        },
+        {
+          "when": "If both fillings work",
+          "intent": "Give atoms starting speeds drawn for a chosen temperature from a seed, with no overall drift of the box.",
+          "check": "The measured temperature equals the chosen one, the summed momentum prints as zero within rounding, and the same seed gives the same speeds."
+        },
+        {
+          "when": "Once starting speeds are set",
+          "intent": "Always measure distance to the nearest copy of an atom across the box edges, and test it on pairs that straddle a corner.",
+          "check": "A test on 20 hand-placed pairs across faces, edges and a corner prints nearest-copy distances equal to the hand-worked ones."
+        },
+        {
+          "when": "If corner pairs are right",
+          "intent": "Support boxes with different side lengths, and reject a box too small for the chosen interaction range.",
+          "check": "A box of 8 by 10 by 14 units passes the corner-pair test, and a box narrower than twice the interaction range is rejected with both numbers in the message."
+        },
+        {
+          "when": "Once odd boxes work",
+          "intent": "Read a starting arrangement from a plain text file with several atom kinds, and report bad lines with the reason.",
+          "check": "A generated file of 1,000 atoms of three kinds loads with per-kind counts printed, and 5 planted bad lines are reported with line number and reason."
+        },
+        {
+          "when": "If files load",
+          "intent": "Write the arrangement back out and confirm it reopens to the same numbers.",
+          "check": "The arrangement written out and reopened gives a second file byte-identical to the first."
+        }
+      ]
+    },
+    {
+      "theme": "Pair forces",
+      "kind": "add",
+      "intent": "Add the force between pairs of atoms: strong push when close, weak pull at a distance, nothing beyond a cut-off. Print the total potential energy and the force on each atom.",
+      "fixtures": "A generated box of 864 atoms on a regular lattice, nudged by small seeded random shifts, with a cut-off of 2.5 atom sizes.",
+      "check": "The total potential energy and a force table of 864 rows print, the forces sum to zero within rounding, and two atoms set at the energy minimum distance show zero force.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Check forces against the slope of the energy by nudging atoms, for 200 random atoms, and report the worst mismatch.",
+          "check": "For 200 random atoms the force is compared with the energy change from a tiny nudge, and the worst mismatch printed is below one part in a hundred thousand."
+        },
+        {
+          "when": "If forces match the energy slope",
+          "intent": "Remove the jump in energy at the cut-off in two different ways and show the effect on energy conservation.",
+          "check": "Energy drift over 5,000 steps prints for the plain cut-off and the two smoothed forms, and both smoothed forms drift less."
+        },
+        {
+          "when": "Once the cut-off is smooth",
+          "intent": "Add the estimated contribution from beyond the cut-off to energy and pressure.",
+          "check": "The beyond-cut-off additions to energy and pressure print as separate lines and match the hand-worked values for the density."
+        },
+        {
+          "when": "If the long-range estimate prints",
+          "intent": "Support several atom kinds with a table of pair strengths and sizes, and a mixing rule for unlisted pairs.",
+          "check": "A two-kind mixture prints energy using the pair table, and an unlisted pair gets the strength and size the mixing rule gives."
+        },
+        {
+          "when": "Once mixtures work",
+          "intent": "Let me supply any pair force as a table of distance against energy and interpolate it smoothly.",
+          "check": "A 2,000-row table built from the built-in force reproduces the built-in energy and forces within a small printed tolerance."
+        },
+        {
+          "when": "If tables work",
+          "intent": "Refuse a start where two atoms overlap so badly the force overflows, and offer a gentle relaxation that pushes them apart first.",
+          "check": "A start with two atoms 0.01 sizes apart is refused with the pair named, and after relaxation the smallest distance printed is above the safe value."
+        }
+      ]
+    },
+    {
+      "theme": "Integration and energy checks",
+      "kind": "add",
+      "intent": "Move the atoms forward in time and prove total energy stays constant when nothing is added or removed.",
+      "fixtures": "A generated lattice of 500 atoms at a density of 0.8 and a starting temperature of 1.0 in reduced units, with a time step of 0.005.",
+      "check": "Over 2,000 steps the printed total energy stays within one part in ten thousand of its start value while kinetic and potential energy each vary.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Run 4,000 atoms for 20,000 steps and report energy drift and wobble as a fraction of the total.",
+          "check": "The 4,000-atom, 20,000-step run prints energy drift and wobble as fractions of the total."
+        },
+        {
+          "when": "If drift is reported",
+          "intent": "Repeat at five step sizes and show the wobble shrinks with the square of the step, and name the largest safe step.",
+          "check": "A five-row table of step size against wobble shows the wobble falling about fourfold when the step halves, and the largest safe step is named."
+        },
+        {
+          "when": "Once the safe step is named",
+          "intent": "Check total momentum stays at zero and that running forward then backward returns to the start.",
+          "check": "Total momentum prints as zero throughout, and 1,000 steps forward then 1,000 back prints a largest position gap from the start near rounding level."
+        },
+        {
+          "when": "If the backward run returns",
+          "intent": "Use reduced units throughout and add a conversion to real units for a chosen element, printing both.",
+          "check": "Temperature, energy, time step and box size print in both reduced and real units, and the real values match hand conversion for the chosen element."
+        },
+        {
+          "when": "Once units convert",
+          "intent": "Add an energy-lowering mode that settles a random start into a relaxed arrangement before the run.",
+          "check": "From a random start the settling mode prints a falling energy each round and ends with the largest force below the set limit."
+        },
+        {
+          "when": "If settling works",
+          "intent": "Report steps per second, and write energies every so many steps to a log file in columns.",
+          "check": "Steps per second prints at the end, and the log file has columns for step, kinetic, potential and total energy with one row per logging interval."
+        }
+      ]
+    },
+    {
+      "theme": "Temperature control",
+      "kind": "add",
+      "intent": "Let me hold the sample at a chosen temperature rather than fixed energy, so I can heat, cool and melt it.",
+      "fixtures": "A generated solid lattice of 864 atoms at density 0.85 starting at temperature 0.3, with target temperatures 0.5, 1.0 and 1.5.",
+      "check": "For each target the printed average temperature over the last half of the run is within 2 percent of the target.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Add simple speed rescaling and a gentler method that nudges toward the target, and compare how the temperature settles.",
+          "check": "A table of temperature every 100 steps for both methods shows rescaling reaching the target at once and the gentler method approaching over the set time."
+        },
+        {
+          "when": "If temperature settles",
+          "intent": "Add a proper method that gives the right spread of energies, and test the spread against theory.",
+          "check": "The measured spread of kinetic energy prints beside the theory value for the atom count and agrees within 5 percent."
+        },
+        {
+          "when": "Once the energy spread is right",
+          "intent": "Add a random-kicks-and-friction method with a seed and confirm the same average results.",
+          "check": "The seeded random-kick method prints average energy and pressure within error bars of the previous method, and the same seed repeats the digits."
+        },
+        {
+          "when": "If the methods agree",
+          "intent": "Heat a solid in steps and find the melting point from the jump in energy and the loss of order.",
+          "check": "The stepwise heating table shows energy and an order measure per temperature, and the melting point is printed at the step where energy jumps and order drops."
+        },
+        {
+          "when": "Once melting is found",
+          "intent": "Cool a liquid quickly and slowly and report whether it orders or stays disordered.",
+          "check": "Fast and slow cooling each print a final order measure and energy, with the slow run ending more ordered and lower in energy."
+        },
+        {
+          "when": "If cooling runs finish",
+          "intent": "Measure heat capacity two ways, from the energy slope and from energy wobble, and compare.",
+          "check": "Heat capacity from the energy slope and from energy wobble print side by side with the percent gap between them."
+        }
+      ]
+    },
+    {
+      "theme": "Neighbour lists",
+      "kind": "add",
+      "intent": "The force loop is too slow for big samples. Only look at nearby atoms, and keep the answers exactly the same.",
+      "fixtures": "A generated liquid-like sample of 4,000 atoms at density 0.8 after a short mixing run, with the all-pairs energy and forces saved as the reference.",
+      "check": "The nearby-atoms method prints the same total energy as the reference to the last stored digit and a largest force difference of zero or rounding level, with a lower time per step.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Sort atoms into cells and compare energies and forces with the all-pairs method on 4,000 atoms.",
+          "check": "The cell-sorted method prints energy and worst force gap against all-pairs on 4,000 atoms, both at rounding level."
+        },
+        {
+          "when": "If the answers match",
+          "intent": "Keep a list of near neighbours with a safety margin and rebuild it only when atoms have moved far enough.",
+          "check": "The run prints the number of list rebuilds, which is far fewer than the number of steps, and the energies still match the cell method."
+        },
+        {
+          "when": "Once the list rebuilds on need",
+          "intent": "Prove no interaction is ever missed between rebuilds by checking against all-pairs through a long hot run.",
+          "check": "A 20,000-step hot run with an all-pairs check every 100 steps prints zero missed pairs."
+        },
+        {
+          "when": "If nothing is missed",
+          "intent": "Report time per step for 1,000 to 500,000 atoms and show it grows in step with atom count.",
+          "check": "A table of time per step for six sizes from 1,000 to 500,000 atoms shows time per atom staying roughly level."
+        },
+        {
+          "when": "Once the growth is in step",
+          "intent": "Tune the margin automatically for the fastest run and report the chosen value.",
+          "check": "The tuner prints time per step for each margin tried and the chosen value, which has the lowest time."
+        },
+        {
+          "when": "If tuning works",
+          "intent": "Reorder atoms in memory by cell from time to time and report the speed gain.",
+          "check": "Steps per second prints with and without reordering, and the energies of both runs agree."
+        }
+      ]
+    },
+    {
+      "theme": "Bonded molecules",
+      "kind": "add",
+      "intent": "Join atoms into molecules with springs for bonds, preferred angles and preferred twists, so I can simulate small chains.",
+      "fixtures": "A generated molecule file describing a four-atom chain with three bonds, two angles and one twist, and a box holding 50 copies.",
+      "check": "The run prints bond, angle and twist energy as separate lines, and a lone chain set at its preferred lengths and angles prints zero for all three.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Read molecule shapes from a file and fill a box with 500 copies of a short chain without overlaps.",
+          "check": "The fill prints 2,000 atoms in 500 chains, a smallest distance between atoms of different chains above the set value, and every bond at its preferred length."
+        },
+        {
+          "when": "If the box fills",
+          "intent": "Leave out the pair force between atoms that are bonded or one atom apart, and scale it for those two apart.",
+          "check": "The pair energy of one lone chain prints zero for the bonded and one-apart pairs, and the two-apart pair equals the scaled hand value."
+        },
+        {
+          "when": "Once exclusions are right",
+          "intent": "Check bonded forces against the energy slope for bonds, angles and twists separately.",
+          "check": "Three nudge tests print the worst mismatch for bonds, angles and twists separately, each below the tolerance."
+        },
+        {
+          "when": "If bonded forces match",
+          "intent": "Hold bond lengths rigid so a larger time step is safe, and report how well the lengths are kept.",
+          "check": "With rigid bonds and a doubled time step the largest bond-length error printed stays below one part in a million and energy drift stays within the earlier bound."
+        },
+        {
+          "when": "Once rigid bonds hold",
+          "intent": "Add electric charges on atoms with a method that handles the repeating box properly, and test on a small salt crystal against its known lattice energy.",
+          "check": "The lattice energy of a 64-ion salt crystal prints beside the known constant for that structure and agrees to four digits."
+        },
+        {
+          "when": "If the crystal energy matches",
+          "intent": "Simulate a box of small three-atom bent molecules and report the average energy for each one.",
+          "check": "The three-atom-molecule run prints average energy per molecule with an error bar, and every printed bond angle average is near the preferred angle."
+        }
+      ]
+    },
+    {
+      "theme": "Pressure and structure measures",
+      "kind": "add",
+      "intent": "I want to measure things: pressure, how atoms arrange around each other, and how fast they wander.",
+      "fixtures": "A generated liquid sample of 2,048 atoms at density 0.8 and temperature 1.0, already settled by a 5,000-step run.",
+      "check": "The run prints average pressure, a neighbour-distance table and mean wander distance against time, with wander distance rising steadily.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Compute pressure from the forces and check it against the change in energy with box size.",
+          "check": "Pressure from the forces prints beside pressure from the energy change under a small box-size change and agrees within 1 percent."
+        },
+        {
+          "when": "If pressure matches",
+          "intent": "Build the curve of how many neighbours sit at each distance, and report the position and height of its first peak.",
+          "check": "The neighbour curve file has one row per distance bin, tends to one at long range, and the first peak's position and height are printed."
+        },
+        {
+          "when": "Once the neighbour curve prints",
+          "intent": "Measure how far atoms wander over time and get the diffusion rate, handling atoms that cross the box edge.",
+          "check": "The diffusion rate prints from the slope of wander distance, and the unwrapped positions give a curve with no jumps when atoms cross the edge."
+        },
+        {
+          "when": "If diffusion is measured",
+          "intent": "Add the speed-memory curve and get the diffusion rate from it too, and compare.",
+          "check": "The rate from the speed-memory curve prints beside the wander-distance rate with the percent gap."
+        },
+        {
+          "when": "Once the two rates agree",
+          "intent": "Hold pressure constant by letting the box breathe, and report the average density.",
+          "check": "At constant pressure the printed average pressure matches the target within error and the average density is reported with the box-size range seen."
+        },
+        {
+          "when": "If constant pressure works",
+          "intent": "Give every average an honest error bar by grouping the run into blocks.",
+          "check": "Every average prints with an error bar, and a table of error against block length shows it levelling off."
+        }
+      ]
+    },
+    {
+      "theme": "Trajectory files and restart",
+      "kind": "add",
+      "intent": "Save the run as it goes so I can analyse it later, and restart a stopped run exactly where it left off.",
+      "fixtures": "A generated run of 1,000 atoms over 2,000 steps with positions to be saved every 20 steps, giving 100 frames.",
+      "check": "The saved file holds 100 frames, and a run stopped at step 1,000 and restarted ends at step 2,000 with the same final energy as the unbroken run.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Write positions every so many steps to a compact file and to a plain text one, and reopen both.",
+          "check": "The compact and the text file each reopen to 100 frames of 1,000 atoms, and the positions from the two agree to the text file's printed digits."
+        },
+        {
+          "when": "If both files reopen",
+          "intent": "Save a full restart point and show a run of 10,000 steps equals two runs of 5,000 to the last digit.",
+          "check": "The final state files from one 10,000-step run and from two chained 5,000-step runs are byte-identical."
+        },
+        {
+          "when": "Once restart is exact",
+          "intent": "Detect a cut-short or damaged file and recover everything up to the last good frame.",
+          "check": "A file cut in the middle of frame 61 and one with flipped bytes in frame 40 are reported, and 60 and 39 good frames are recovered."
+        },
+        {
+          "when": "If damaged files are handled",
+          "intent": "Run every measurement from the earlier session on a saved trajectory instead of a live run.",
+          "check": "Pressure, neighbour curve and diffusion rate computed from the saved file match the live-run values to the stored precision."
+        },
+        {
+          "when": "Once offline analysis works",
+          "intent": "Store positions at lower precision to save space and report file size and the error introduced.",
+          "check": "The lower-precision file's size prints beside the full one with the largest position error, which is below the stated bound."
+        },
+        {
+          "when": "If compression is reported",
+          "intent": "Drive a whole run from one input file: sample, forces, temperature plan, outputs, and reject unknown or conflicting settings.",
+          "check": "One input file runs the whole job and writes every named output, and files with an unknown key or with both fixed energy and a temperature plan are rejected with the line."
+        }
+      ]
+    },
+    {
+      "theme": "Parallel force loop",
+      "kind": "add",
+      "intent": "Use all the processor cores in my machine for the force work, using only what the standard C library offers for threads.",
+      "fixtures": "A generated liquid sample of 100,000 atoms at density 0.8 with seeded speeds, plus a small 4,000-atom copy for quick checks.",
+      "check": "A run with four threads prints the same potential energy as one thread to at least ten digits and a shorter time per step.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Split the force loop across threads and show energies match the one-thread run within rounding.",
+          "check": "Energies and the worst force gap between the threaded and one-thread runs print at rounding level for 1, 2, 4 and 8 threads."
+        },
+        {
+          "when": "If results match",
+          "intent": "Report speed for 1, 2, 4 and 8 threads on 100,000 atoms and how close to ideal it gets.",
+          "check": "A table of time per step and speed-up for 1, 2, 4 and 8 threads prints with the percent of ideal reached."
+        },
+        {
+          "when": "Once speed is reported",
+          "intent": "Find what is holding back the speed-up and remove it, reporting before and after.",
+          "check": "The output names the measured bottleneck with its share of step time, and the speed-up table before and after shows the gain."
+        },
+        {
+          "when": "If speed-up improves",
+          "intent": "Make the threaded run give the same digits every time for the same seed and thread count.",
+          "check": "Three runs with the same seed and thread count give byte-identical energy logs."
+        },
+        {
+          "when": "Once runs are repeatable",
+          "intent": "Spread the neighbour-list build and the measurements across threads too.",
+          "check": "A timing breakdown shows the list build and the measurements also speeding up with threads, with results unchanged."
+        },
+        {
+          "when": "If everything is threaded",
+          "intent": "Fall back cleanly to one thread where threads are not available, and say so in the output.",
+          "check": "Built with threads switched off, the program runs, prints a line saying it is using one thread, and gives the one-thread energies."
+        }
+      ]
+    },
+    {
+      "theme": "Validation against known results",
+      "kind": "add",
+      "intent": "Prove it is right. Reproduce textbook values for the simple liquid: energy, pressure and structure at several standard conditions.",
+      "fixtures": "A generated table of six state points for the simple liquid, each with density, temperature and the expected energy and pressure taken from the program's own long reference runs.",
+      "check": "At one state point a run of 864 atoms prints energy and pressure within two error bars of the expected values.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Run six standard state points and print a table of measured against expected values with error bars.",
+          "check": "The table has six rows of measured value, expected value, error bar and a pass or fail mark for both energy and pressure."
+        },
+        {
+          "when": "If a state point disagrees",
+          "intent": "Find the cause and fix it, or explain which setting accounts for the gap.",
+          "check": "For a state point made to fail by a short cut-off, the output names the setting and shows the gap closing when the long-range estimate is switched on."
+        },
+        {
+          "when": "Once the table agrees",
+          "intent": "Check a thin gas against the first correction to the ideal gas law.",
+          "check": "At three low densities the measured pressure correction per density matches the first correction worked out by numeric integration of the pair energy within 3 percent."
+        },
+        {
+          "when": "If the gas check passes",
+          "intent": "Check a cold solid against its known lattice energy and vibration behaviour.",
+          "check": "The cold lattice energy per atom matches the summed lattice value to five digits, and the mean wobble of atoms about their sites grows in step with temperature."
+        },
+        {
+          "when": "Once the solid check passes",
+          "intent": "Find the liquid and vapour densities that exist together at one temperature from a slab run.",
+          "check": "The slab run prints two plateau densities from the density profile file, with the liquid value several times the vapour value and both steady over the last half of the run."
+        },
+        {
+          "when": "If coexistence is found",
+          "intent": "Bundle all of this into one self-test command with a short and a long mode and a pass or fail line for each check.",
+          "check": "The self-test prints one pass or fail line per check in short and long mode, and the exit code is zero only when all pass."
+        }
+      ]
+    }
+  ]
+}

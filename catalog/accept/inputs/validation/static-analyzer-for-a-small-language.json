@@ -1,0 +1,62 @@
+{
+  "idea": "static-analyzer-for-a-small-language",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Five generated sample scripts of 200 to 400 lines each that together use variables, numbers, text, lists, if, while and functions, plus a 20-line script whose expected tree is written out by hand.",
+      "expected": "The tree-print command exits 0 on all five scripts and prints one node per statement, and the printed tree for the 20-line script matches the hand-written expected tree file exactly."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated 300-line script with 12 planted used-but-never-defined names and 15 planted defined-but-never-used names, with an answer file listing each name and its line.",
+      "expected": "The name check reports exactly the 12 undefined and 15 unused names with line numbers equal to the answer file, and reports nothing on a clean 200-line script."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated 250-line script with 60 variables of known kinds and 10 planted mismatches such as adding text to a number, plus an answer file of mismatch lines.",
+      "expected": "The kind check reports exactly the 10 planted mismatches at the listed lines, each naming the two kinds involved, and reports none on a script with no mismatches."
+    },
+    {
+      "n": 4,
+      "fixtures": "Eight generated functions with hand-counted flow maps: two straight-line, three with if/else and three with nested if, plus an expected block and jump list for each.",
+      "expected": "The printed map for each of the eight functions has the same number of blocks and the same list of jumps between block numbers as the expected file."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated 400-line script with nine planted never-run statements (after return or break) and seven planted reads of a variable with no value on some path, with an answer file.",
+      "expected": "The run lists exactly the nine unreachable lines and the seven possible-unset reads at the answer-file lines, and a clean script gives no findings of either kind."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated 350-line script with eight planted places where a 'nothing' value reaches arithmetic or a call, six list positions past the end and five divisions by zero, with an answer file.",
+      "expected": "The run reports the 8 nothing-value, 6 out-of-range and 5 division findings at the answer-file lines, each naming the variable involved."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated folder of 25 script files with 120 functions and 60 imports between them, plus an answer file of every caller-callee pair and four planted cross-file mistakes.",
+      "expected": "The printed who-calls-whom list equals the answer file's pairs, every import resolves to a file in the folder, and the four planted cross-file findings are reported with the right file and line."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated project of 12 scripts that trigger 40 findings across eight rules, a settings file that turns two rules off and changes the seriousness of two more, and five in-script silencing comments.",
+      "expected": "With the settings file the run prints no findings from the two rules turned off, shows the changed seriousness on the other two, and the total is lower by exactly the off-rule findings plus the five silenced ones."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated folder of ten scripts with 30 planted findings that have an obvious repair, and a second copy of the folder kept untouched for comparison.",
+      "expected": "The propose command prints 30 before/after differences and leaves every file's checksum unchanged, and after the apply command the files change and a new run reports none of those 30 findings."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated project of 40 scripts with 1,500 old findings, and a second version of it with 12 added findings and none removed.",
+      "expected": "After the baseline is recorded, the check on the first version exits 0 with zero new findings, and on the second version it exits non-zero and lists exactly the 12 added findings."
+    }
+  ]
+}

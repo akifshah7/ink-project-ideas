@@ -1,0 +1,62 @@
+{
+  "idea": "toy-cpu-toolchain",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated set of 8 programs written as lists of 16-bit numbers, each 10 to 40 words long, with the expected final value of all eight registers.",
+      "expected": "The reference table lists every instruction with its encoding, and running each of the 8 programs prints final registers equal to the expected values."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 10 assembly source files of 15 to 60 lines with labels, plus the expected program image for each as a list of words.",
+      "expected": "Assembling each of the 10 files gives an image equal word-for-word to the expected one, and running the images gives the expected final registers."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated assembly file with a code section, an initialised data section of 40 words, 20 bytes and three text strings, a zeroed section of 100 words and four macros each used five times.",
+      "expected": "The image's data bytes equal the expected values at the expected addresses, alignment gaps fall where expected, the zeroed section reads as zeros, and each macro use expands to the expected instructions in the listing."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated program split over 4 assembly files of about 50 lines each, where each file calls routines and reads data defined in another.",
+      "expected": "Each file assembles to its own object file, the linker combines the 4 into one image, and running it gives the same final registers and memory as a single-file version of the same program."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated program of 3 object files plus an archive of 12 small routine object files, of which the program uses 4.",
+      "expected": "The program built for load address 0 and rebuilt for another address gives identical final registers and output, and the linked image holds only the 4 archive members it uses."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated assembly program with a main loop that counts and a timer handler that adds one to a memory word, with the timer set to fire every 500 cycles.",
+      "expected": "After 50,000 cycles the handler's memory word holds 100, the main loop's registers equal those of a run with interrupts off at the same instruction count, and with the enable flag clear the word stays 0."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated input file of 200 characters, a block storage file of 64 blocks filled with known values, and an assembly program that copies input to output and reads block 5.",
+      "expected": "The captured output text equals the 200 input characters, the memory area the program read block 5 into equals that block's known values, and a block written by the program appears in the storage file."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated set of 6 short assembly programs with hand-counted load waits and taken branches, plus the sorting program on a 64-entry array.",
+      "expected": "The end-of-run report prints instructions, total cycles, load-wait cycles and branch-penalty cycles, and for the 6 short programs these equal the hand counts."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated assembly program of about 120 lines with four labelled routines and a call chain three deep, plus a list of debugger commands to pipe in.",
+      "expected": "With the commands piped in, the output shows stops at an address breakpoint and a label breakpoint, one instruction per single step, step-over landing after the call, run-to-return landing in the caller, and correct registers, memory and disassembly."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated exercise pack with a task description, a starter file and 8 hidden test cases, plus three submissions: one correct, one failing two cases and one failing all.",
+      "expected": "The grade command prints 8 of 8, 6 of 8 and 0 of 8 for the three submissions, naming the failed case numbers."
+    }
+  ]
+}

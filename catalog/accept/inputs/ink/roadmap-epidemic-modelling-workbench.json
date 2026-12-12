@@ -1,0 +1,65 @@
+{
+  "project": "epidemic-modelling-workbench",
+  "about": "I am a public-health analyst and I need a workbench on my own machine for studying outbreaks in invented populations. Outbreaks are hard to model because spread depends on who meets whom, chance matters enormously when numbers are small, reported cases arrive late and incomplete, and many different settings can fit the same curve. The product needs compartment and person-by-person models, repeated random runs with ranges, interventions with timing, fitting to case counts, reporting delays, travel between places, scenario comparison and study files that re-run to the same answer.",
+  "persona": "Public-health analyst who tests each model on realistic invented outbreaks and reports the numbers that came out.",
+  "empty": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library.",
+  "marker": "pyproject.toml",
+  "total": 10,
+  "min_turns": 4,
+  "max_turns": 10,
+  "default_wrap": "run the offline checks, fix any failures, and summarize the result",
+  "upload": false,
+  "push": false,
+  "trajectories": [
+    {
+      "theme": "Compartment model",
+      "goals": "Build the basic outbreak model where people move from susceptible to infected to recovered, and print the daily numbers for a town of 100,000.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Report peak day, peak size and final share infected, and check the final share against the known equation for several spread rates.\n- If the final size matches — Add an exposed-but-not-yet-infectious stage, a share who never show signs, and waning protection, chosen from a model description file.\n- Once the description file drives the model — Let me define any set of stages and flows in that file and reject one where people leak out or a rate is negative.\n- If bad descriptions are rejected — Compare a simple fixed-step method with a careful one over 365 days and report the step size needed for agreement.\n- Once the methods agree — Add births, deaths and a seasonal swing in spread, and show repeating yearly waves over 20 years.\n- If long runs work — Work out the reproduction number from the model description itself, for any set of stages, and check it against early growth.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Age groups and contact matrices",
+      "goals": "Split the population into age bands with a table of who meets whom, since children and the elderly behave very differently.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Make up a believable 16-band population and contact table, check the table is consistent in both directions, and fix it if not.\n- If the table is balanced — Give each band its own chance of infection, hospital stay and death, and report outcomes by band.\n- Once outcomes by band print — Split contacts into home, school, work and other, so each can be scaled separately.\n- If settings scale separately — Work out the reproduction number for the banded model and which bands drive spread most.\n- Once the driving bands are named — Merge or split bands when a population file uses different age cut-offs, keeping totals right.\n- If re-banding keeps totals — Reject a contact table with the wrong shape, negative entries or missing bands with a clear message.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Individual-based model",
+      "goals": "Now model every person separately: households, schools and workplaces, with infection passing along actual contacts. Build a made-up town of 50,000 people.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Report the make-up of the town: household sizes, school and workplace sizes, and compare with the targets it was built from.\n- If the town matches its targets — Run an outbreak and record who infected whom, then report the spread in how many others each person infects.\n- Once the infection tree is recorded — Give each person their own infectious period and strength so a few cause most cases, and show the effect on die-out chance.\n- If die-out is measured — Make a town of 1,000,000 run a 200-day outbreak in reasonable time and report speed and memory.\n- Once the large town runs — Show that the person-by-person model averaged over many runs agrees with the compartment model when mixing is made uniform.\n- If the two models agree — Save the built town to a file and reopen it so the same town can be reused across studies.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Random runs and ranges",
+      "goals": "One run tells me little. Run the same outbreak many times with different seeds and give me ranges, not single numbers.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Add an exact chance-based version of the compartment model and report the middle and the 5 to 95 percent range of daily cases over 1,000 runs.\n- If 1,000 runs are slow — Add a faster approximate stepping method and show its ranges match the exact one.\n- Once the fast method matches — Report the chance an outbreak dies out early from 1, 5 and 20 starting cases and compare with theory.\n- If die-out chance matches — Make any run exactly repeatable from its seed, including when runs are spread across processor cores.\n- Once runs are repeatable — Report ranges for peak day, peak size and total, and say how many runs are needed before the ranges stop moving.\n- If the run-count advice prints — Save the per-run summaries to a file so ranges can be recomputed later without re-running.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Interventions and timing",
+      "goals": "Let me try measures: closing schools, cutting contacts, isolating cases, vaccinating, each starting and stopping on chosen days.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Read a schedule of measures from a file and reject overlaps that make no sense or dates outside the run.\n- If bad schedules are rejected — Add vaccination with limited daily doses, a chosen age order and imperfect protection that builds up over weeks.\n- Once vaccination runs — Add testing and tracing in the person-by-person model: find contacts of known cases, with delay and limited staff.\n- If tracing runs — Add measures that switch on and off by themselves when cases cross a threshold, and report days spent under each.\n- Once triggered measures work — Show how moving a measure one or two weeks earlier or later changes the total, with ranges.\n- If timing effects are shown — Search for the cheapest mix of measures that keeps hospital beds in use under a limit.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Fitting to case counts",
+      "goals": "Given a series of daily case counts, find the model settings that explain them. Make up test data from known settings so we can check the answer is recovered.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Fit spread rate and starting cases to 120 days of noisy counts and report how close they are to the truth.\n- If the fit recovers the truth — Give an honest range around each fitted value rather than one number.\n- Once ranges are given — Tell me when two settings cannot be told apart from the data, and which extra data would separate them.\n- If that warning works — Fit a spread rate that changes over time in steps, and find the change days.\n- Once change days are found — Compare two rival model shapes on the same data and say which is better supported.\n- If the fit is slow — Speed up fitting and report time before and after, and cope with missing days and zero counts.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Reporting delays",
+      "goals": "Reported cases are late and incomplete. Model the delay from infection to report, weekend dips and under-counting.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Turn true infections into reported cases through a delay spread and a weekday pattern, and show the lag in the peak.\n- If the lag appears — Go backwards: from reported cases, estimate the true infection curve, with a range.\n- Once the backward estimate works — Estimate the current reproduction number day by day from reports and flag how unsure the last week is.\n- If the last week is flagged — Correct the most recent days for reports still to arrive, using the pattern of past revisions.\n- Once recent days are corrected — Link hospital admissions and deaths with their own delays and fit all three series together.\n- If the joint fit runs — Handle data dumps and corrections: a day with a huge backlog or a negative count, without wrecking the estimate.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Spatial patches and travel",
+      "goals": "Split the country into places with travel between them, so I can see an outbreak spread from town to town.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Make up 200 towns with populations and a travel table based on size and distance, and report arrival day of the outbreak in each.\n- If arrival days print — Separate daily commuting, where people return home, from one-way trips, and show the difference.\n- Once commuting is modelled — Add travel limits between chosen places from a given day and report the delay bought.\n- If the delay is measured — Use chance-based spread so small towns can escape entirely, and report the share of runs each town is hit.\n- Once hit chances print — Combine age bands and places in one model and keep it fast for 200 places by 16 bands.\n- If the combined model is fast — Reject a travel table that sends more people out than live there, or names a place that is not listed.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Scenario comparison",
+      "goals": "Compare what-if cases side by side: no action, early action, late action, different vaccine orders.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Keep each scenario as a small file of changes on a base study and run them all with matched seeds.\n- If matched runs finish — Report cases, hospital days and deaths averted against the baseline, with ranges.\n- Once averted figures print — Add costs per measure-day and per dose and rank scenarios by cost for each death averted.\n- If the ranking prints — Run a grid of 400 scenarios over two settings and print a text table of outcomes with the best region marked.\n- Once the grid runs — Show which uncertain inputs change the ranking and which do not.\n- If the sensitivity is reported — Store all results so any table can be reprinted later without re-running.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Study files and reports",
+      "goals": "Keep a whole study in one folder: population, model, data, fits, scenarios and results, so I can reopen it months later and get the same answers.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Check a study folder on open and list everything missing, out of date or inconsistent.\n- If problems are listed — Re-run only the parts whose inputs changed and say what was skipped.\n- Once partial re-runs work — Write a plain-text report with the main tables, the settings used and the seeds.\n- If the report is written — Export every table as comma-separated files with a note describing each column.\n- Once tables export — Open a study saved in the earliest layout and bring it forward without loss.\n- If old studies open — Add a one-command self-test that builds a small study from nothing, runs every stage and compares with stored expected figures.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    }
+  ]
+}

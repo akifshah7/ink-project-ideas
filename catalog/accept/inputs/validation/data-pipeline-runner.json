@@ -1,0 +1,62 @@
+{
+  "idea": "data-pipeline-runner",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated pipeline file of 5 named steps and three made-up sales files of 1,000 rows each for three regions, with one step set up to fail on request.",
+      "expected": "Running the pipeline prints the 5 step names in the order written, each with a success mark, and every output file named in the pipeline exists with the expected row count."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated orders table of 10,000 rows with whole number, decimal, date and text columns, a customers table of 500 rows, 8 planted wrong-type values, and a generated 1,000,000-row table for timing.",
+      "expected": "A pipeline that picks 4 columns, keeps rows above an amount, adds a computed total and sorts by date writes a file whose row count and first and last rows match the expected values in a test."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated pipeline of 12 steps written in a shuffled order where each step reads files that others write, plus a generated pipeline of 2,000 steps for timing.",
+      "expected": "The printed run order places every step after all steps that write its inputs, and the text graph lists each step with the steps it depends on."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 8-step pipeline over five input tables of 2,000 rows each, plus a folder of 10,000 small generated input files for timing.",
+      "expected": "The first run reports all 8 steps as ran, and a second run with nothing changed reports all 8 as skipped with the reason unchanged and leaves every output file's content the same."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated customers table of 5,000 rows with 40 planted bad rows (empty keys, repeated keys and out-of-range ages), one table missing a required column, and a 1,000,000-row table for timing.",
+      "expected": "The output holds 4,960 rows, the quarantine file holds the 40 planted rows each with a reason, and the step ends with a success exit code."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated 6-step pipeline over three input tables of 3,000 rows each with a join and a grouping, plus 500 generated past run records for timing.",
+      "expected": "The lineage command for the final output prints the steps that built it, each input file with its fingerprint, the settings used and the run time, and the same record exists in the lineage file after every run."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated 7-step pipeline with one step that fails its first two attempts, one step that always fails, and a helper script that kills the runner at a chosen step.",
+      "expected": "The log shows the flaky step tried three times with a longer wait each time before succeeding, and after the run fails on the always-failing step a resume skips the finished steps and starts at that step."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated pipeline of 24 steps in 6 independent chains of 4, each step taking a set short time, over generated tables of 2,000 rows, plus one 1,000,000-row table.",
+      "expected": "With a limit of 4 the log never shows more than 4 steps running at once, the run is faster than the one-at-a-time run, and every output file has the same fingerprint as in the one-at-a-time run."
+    },
+    {
+      "n": 9,
+      "fixtures": "Generated daily sales files for 365 dates of 500 rows each, with 3 dates given a planted broken file and 10 dates already processed.",
+      "expected": "Running the pipeline for a 14-day range writes one dated output per date, each built only from that date's input, and prints one outcome line per date."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated 6-step pipeline run 100 times by script with varied inputs, including 8 failed runs and one step made slower over time, plus 5,000 generated run records for timing.",
+      "expected": "The list command prints 100 runs with start time, duration and end state, and the detail of one run shows each step as ran or skipped with its duration and rows in and out."
+    }
+  ]
+}

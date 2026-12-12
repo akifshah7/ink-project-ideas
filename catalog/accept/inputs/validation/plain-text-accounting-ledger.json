@@ -1,0 +1,62 @@
+{
+  "idea": "plain-text-accounting-ledger",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated journal of 800 dated entries over one year for a freelancer, across 30 accounts, each entry with two to four lines that sum to zero.",
+      "expected": "The read command reports 800 entries and the total of all amounts is exactly zero, with first and last dates inside the sample year."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated journal of 400 entries across 35 accounts in three levels under five top-level names.",
+      "expected": "The tree printout shows each parent's subtotal equal to the sum of its children and a grand total of zero, and the register for one account ends at the same balance the tree shows for it."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated journal of 300 entries in three currencies, with 40 conversion entries each stating a rate.",
+      "expected": "The balance report shows a separate figure per currency for each account, every conversion entry balances at its stated rate, and each currency's totals match a test's own sums."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated budget file with monthly amounts for 15 expense accounts over 12 months, and a matching journal of 500 entries with three accounts overspent.",
+      "expected": "The comparison lists budget and actual for each account and month, and the three overspent accounts show actual above budget."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated rules file with 6 recurring rules (rent, three subscriptions, a retainer invoice, a quarterly payment) and a one-year date range.",
+      "expected": "The tool creates the expected number of entries for the year (for example 12 for the monthly rent), each balanced and dated to its schedule."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated bank statement table of 120 rows (date, description, amount) and a journal that already holds entries for 70 of those rows.",
+      "expected": "The import reports 70 rows as already recorded and 50 as new, adds 50 balanced entries, and the bank account's balance then equals the statement total."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated journal of 300 entries with 12 month-end balance assertions on the bank account, one of them deliberately wrong by 45.00.",
+      "expected": "The tool exits with a failure code and names the wrong assertion by file and line, while the other 11 pass."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated journal of 600 entries covering January to June, all balanced, with income and expense activity in every month.",
+      "expected": "Closing January succeeds and moves that month's income and expense totals into equity, and a later attempt to add or change a January entry through the tool is refused."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated two-year journal of 1,500 entries with income, expenses, assets and liabilities, three currencies and a price file.",
+      "expected": "For a chosen quarter the income statement's net figure equals the change in equity on the balance sheet, the balance sheet balances, and the cash flow total equals the change in bank balances."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated closed year of 900 entries in two currencies with a price file, ready for archiving at year end.",
+      "expected": "The archive folder holds the year's journal and one file per report, a new-year journal starts with an opening balances entry, and the trail file lists the archive step."
+    }
+  ]
+}

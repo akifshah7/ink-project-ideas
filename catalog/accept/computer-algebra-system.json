@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "computer-algebra-system",
+  "title": "Computer algebra system",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I am a mathematics teacher and I want a tool that does algebra and calculus exactly, the way I would on the board, and shows its working so I can set and mark exercises. The hard parts are that 'simplify' has no single right answer, that two expressions which look different can be the same, that answers must stay exact with fractions and roots rather than decimals, and that the shown steps must be ones a pupil would recognise. The product needs a parser and printer for expressions, simplification, polynomial arithmetic, differentiation, rule-based integration, equation solving, exact numbers, matrices, step-by-step explanations and worksheet files that check pupils' answers.",
+  "persona": "Mathematics teacher who tries each feature on the kind of exercises set in class and reports the answers that were printed.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Expression parser and printer",
+      "kind": "add",
+      "intent": "I want to type expressions the way I write them, such as 3x^2 - 2x(x+1) + sin(2x)/4, and have them read correctly and printed back neatly. Give me a prompt and a one-shot command mode, and try it on a few dozen sample expressions.",
+      "fixtures": "A generated file of 40 sample expressions using powers, brackets, fractions and function calls, each paired with its expected printed form.",
+      "check": "The one-shot command prints the expected form for all 40, and piping the same lines into the prompt gives the same 40 outputs.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Get the order of operations right for powers of powers, a minus sign before a power, and implied multiplication such as 2x and 3(x+1), and list the rule for each.",
+          "check": "A table of 15 awkward inputs, such as 2^3^2, -x^2 and 3(x+1), prints the expected value or form for each, and the rules listing has one line per case."
+        },
+        {
+          "when": "If the awkward cases read correctly",
+          "intent": "Report typing mistakes with a pointer to the position: unbalanced brackets, two operators in a row, an unknown function name, a stray symbol.",
+          "check": "Four kinds of typing mistake each print an error with a pointer under the right character position."
+        },
+        {
+          "when": "If mistakes are pointed out",
+          "intent": "Print with only the brackets that are needed, and prove on 500 generated expressions that reading the printout gives back the same expression.",
+          "check": "For 500 generated expressions, reading the printed form gives a tree equal to the original, and no printed form has a bracket pair that can be removed without changing the tree."
+        },
+        {
+          "when": "Once the printout round-trips",
+          "intent": "Add a second printing style that lays fractions and powers out over several lines of plain text.",
+          "check": "The multi-line output for 10 sample fractions and powers matches stored expected text line for line, with the fraction bar as wide as the longer part."
+        },
+        {
+          "when": "If the multi-line layout is right",
+          "intent": "Let me give values to letters and get a number out, with clear messages for division by zero or the root of a negative.",
+          "check": "Putting in values gives numbers equal to hand-computed ones to 10 digits, and division by zero and a root of a negative each print a named message."
+        },
+        {
+          "when": "Once values can be put in",
+          "intent": "Let me name expressions and functions of my own, such as f(x) = x^2 + 1, and use them in later lines.",
+          "check": "After defining f(x) = x^2 + 1 and a named expression, later lines using f(3) and the name print 10 and the stored expression."
+        }
+      ]
+    },
+    {
+      "theme": "Simplification rules",
+      "kind": "add",
+      "intent": "Now tidy expressions: collect like terms, cancel, combine powers, and put things in a standard order so that equal expressions print the same.",
+      "fixtures": "A generated list of 60 untidy expressions with repeated terms, cancellable factors and stacked powers, each with its expected tidy form.",
+      "check": "Simplify prints the expected form for all 60, such as 2x + 3x giving 5x and x^2 * x^3 giving x^5.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Sort terms and factors into one fixed order so that a+b and b+a, or x*y*2 and 2*y*x, come out identical.",
+          "check": "For 200 generated pairs that differ only in the order of terms and factors, both members print identical text."
+        },
+        {
+          "when": "If equal expressions print the same",
+          "intent": "Apply power and root rules only where they are valid, for example not turning the square root of x squared into x without saying x is not negative.",
+          "check": "The square root of x squared prints as the absolute value of x, or stays as it is, and 20 other unsafe rewrites in a test list are left unapplied."
+        },
+        {
+          "when": "If unsafe rewrites are avoided",
+          "intent": "Let me state facts about letters (positive, whole number, non-zero) and use them to allow more simplification.",
+          "check": "After stating that x is positive the square root of x squared prints x, and without the statement it does not."
+        },
+        {
+          "when": "Once stated facts are used",
+          "intent": "Add expand and factor-out-common-terms as separate commands, since they pull in opposite directions.",
+          "check": "Expand turns (x+1)^3 into four terms, factor-out pulls 3x from 3x^2 + 6x, and neither command undoes the other's result unasked."
+        },
+        {
+          "when": "If expand and collect work",
+          "intent": "Add identities for sine, cosine, exponentials and logarithms, such as sin squared plus cos squared, applied on request.",
+          "check": "On request sin(x)^2 + cos(x)^2 prints 1 and exp(a)*exp(b) prints exp(a+b), and without the request they are left as written."
+        },
+        {
+          "when": "Once the identities work",
+          "intent": "Test that simplifying never changes the value, by putting random numbers into 1,000 generated expressions before and after.",
+          "check": "A test puts 5 random values into each of 1,000 generated expressions before and after simplifying and prints zero mismatches beyond a small tolerance."
+        }
+      ]
+    },
+    {
+      "theme": "Polynomial arithmetic",
+      "kind": "add",
+      "intent": "Polynomials deserve proper treatment. Add, multiply and divide them with remainder, find the highest common factor of two, and factor them where possible.",
+      "fixtures": "A generated set of 50 polynomial pairs with whole-number coefficients and degrees up to 8, built from known factors.",
+      "check": "Sums, products and highest common factors match those built from the known factors for all 50 pairs.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Do long division with quotient and remainder, in one letter with fraction coefficients, and check by multiplying back.",
+          "check": "For 100 division cases with fraction coefficients, quotient times divisor plus remainder expands back to the dividend exactly."
+        },
+        {
+          "when": "If division checks out",
+          "intent": "Find the highest common factor of two polynomials and use it to cancel fractions of polynomials to lowest terms.",
+          "check": "Fractions of polynomials built with a known shared factor print in lowest terms with that factor gone from top and bottom."
+        },
+        {
+          "when": "If fractions cancel fully",
+          "intent": "Factor polynomials with whole-number coefficients into pieces that cannot be split further, including repeated factors, and check by multiplying out.",
+          "check": "For 100 polynomials built from known pieces, the printed factors multiply back to the input and include repeated factors with the right powers."
+        },
+        {
+          "when": "Once factoring works",
+          "intent": "Handle polynomials in several letters for add, multiply, expand and common factor.",
+          "check": "Add, multiply, expand and common factor on 50 cases in x, y and z match values checked by putting in random whole numbers."
+        },
+        {
+          "when": "If several letters work",
+          "intent": "Split a fraction of polynomials into partial fractions, ready for integration later.",
+          "check": "The partial fractions printed for 30 cases add back up to the original fraction when recombined."
+        },
+        {
+          "when": "Once partial fractions work",
+          "intent": "Multiply two degree-500 polynomials and factor a degree-40 one, reporting the time and speeding up the slower.",
+          "check": "The run prints times for the degree-500 product and the degree-40 factoring, before and after speeding up the slower, with results that pass multiply-back checks."
+        }
+      ]
+    },
+    {
+      "theme": "Differentiation",
+      "kind": "add",
+      "intent": "Differentiate any expression with respect to a chosen letter, using the product, quotient and chain rules, and simplify the result to what a textbook would print.",
+      "fixtures": "A generated list of 50 expressions built from products, quotients and nested functions, with textbook derivatives stored beside them.",
+      "check": "The printed derivative equals the stored one for all 50 after both are put in standard form.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Cover powers with letters in the exponent, logarithms, exponentials, all trigonometric functions and their inverses, and roots.",
+          "check": "A table of 40 function kinds, among them x^x, logarithms, inverse trigonometric functions and roots, prints the expected derivative for each."
+        },
+        {
+          "when": "If all function kinds work",
+          "intent": "Check derivatives numerically against small differences on 500 generated expressions and report any mismatch.",
+          "check": "The numeric check on 500 generated expressions prints zero mismatches between the symbolic derivative and a small-difference estimate."
+        },
+        {
+          "when": "If the numeric check agrees",
+          "intent": "Add second and higher derivatives and derivatives with respect to several letters in turn.",
+          "check": "The third derivative of x^5 prints 60x^2, and mixed derivatives with respect to x then y equal those with respect to y then x on 20 cases."
+        },
+        {
+          "when": "Once higher derivatives work",
+          "intent": "Differentiate an equation that ties x and y together without solving for y first.",
+          "check": "For x^2 + y^2 = 25 the printed slope is -x/y, and 10 other tied equations match stored answers."
+        },
+        {
+          "when": "If that works",
+          "intent": "Use derivatives to build the series of a function around a point up to a chosen number of terms.",
+          "check": "The series of sin(x) around 0 to 4 terms prints x - x^3/6 + x^5/120 - x^7/5040, and 10 other series match stored ones."
+        },
+        {
+          "when": "Once series work",
+          "intent": "Find turning points of a function, classify each as peak, dip or neither, and give the tangent line at a chosen point.",
+          "check": "For x^3 - 3x the tool lists a peak at x = -1 and a dip at x = 1, and the tangent at x = 2 prints as y = 9x - 16."
+        }
+      ]
+    },
+    {
+      "theme": "Integration by rules",
+      "kind": "add",
+      "intent": "Integrate the kinds of expression met in a school course: powers, simple trigonometric and exponential forms, substitutions, by parts and fractions of polynomials. Say plainly when it cannot find an answer.",
+      "fixtures": "A generated list of 80 integrands across six school-course kinds, plus 5 with no elementary answer.",
+      "check": "Each of the 80 prints an answer whose derivative equals the integrand, and the 5 others print a plain \"no answer found\" line.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Check every answer by differentiating it and comparing with the original; never print an answer that fails.",
+          "check": "With a test switch that forces a wrong rule, the answer is withheld and \"no answer found\" is printed instead."
+        },
+        {
+          "when": "If answers are checked",
+          "intent": "Spot substitutions where the inside function's derivative is present up to a constant, such as x times the cosine of x squared.",
+          "check": "The integral of x*cos(x^2) prints sin(x^2)/2 plus a constant, and 20 similar substitution cases pass the derivative check."
+        },
+        {
+          "when": "If substitution works",
+          "intent": "Do integration by parts, including the cases that need it twice and the ones that come back round to the start.",
+          "check": "The integrals of x^2*e^x and e^x*sin(x) print answers that pass the derivative check, with the steps log showing parts used twice."
+        },
+        {
+          "when": "Once by-parts works",
+          "intent": "Integrate any fraction of polynomials through partial fractions, giving logarithms and inverse tangents.",
+          "check": "Thirty generated fractions of polynomials integrate to answers with logarithms and inverse tangents that pass the derivative check."
+        },
+        {
+          "when": "If fractions of polynomials integrate",
+          "intent": "Do definite integrals with exact answers, and warn when the function blows up inside the range.",
+          "check": "The integral of x^2 from 0 to 3 prints exactly 9, and 1/x from -1 to 1 prints a warning that the function blows up inside the range."
+        },
+        {
+          "when": "Once definite integrals work",
+          "intent": "Fall back to a numeric estimate with an error figure for definite integrals with no closed form found.",
+          "check": "The integral of e^(-x^2) from 0 to 1 prints 0.7468 to four places with an error figure smaller than the true error allowed."
+        }
+      ]
+    },
+    {
+      "theme": "Equation solving",
+      "kind": "add",
+      "intent": "Solve equations for a chosen letter: linear, quadratic, those that factor, and simple ones with roots, exponentials or trigonometric functions. Give exact answers and all of them.",
+      "fixtures": "A generated list of 60 equations of five kinds, each with its full set of exact answers stored.",
+      "check": "The printed answer set equals the stored set for all 60, including both roots of each quadratic.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Check every answer by putting it back in, and discard false answers created by squaring both sides, saying which were discarded.",
+          "check": "For sqrt(x+3) = x - 3 the tool prints x = 6 and reports x = 1 as discarded, and every kept answer in the test list passes put-back."
+        },
+        {
+          "when": "If false answers are discarded",
+          "intent": "Give the general answer for periodic equations, such as sin(x) = 1/2, with a whole-number parameter, and list those in a range I give.",
+          "check": "The general answer to sin(x) = 1/2 prints two families with a whole-number parameter, and the list in the range 0 to 4 pi has 4 values."
+        },
+        {
+          "when": "If periodic answers are right",
+          "intent": "Solve inequalities and print the answer as ranges, including ones with fractions where the sign flips.",
+          "check": "Twenty inequalities print ranges that agree with a numeric sign test at 100 sample points each, including ones with the unknown in the bottom of a fraction."
+        },
+        {
+          "when": "Once inequalities work",
+          "intent": "Solve two or three equations together where one is not linear, by substitution.",
+          "check": "The pair x + y = 5 and x*y = 6 prints the two answer pairs (2, 3) and (3, 2), and 10 other sets pass put-back."
+        },
+        {
+          "when": "If that works",
+          "intent": "Rearrange a formula to make another letter the subject, stating any conditions needed.",
+          "check": "Rearranging v = u + a*t for t prints t = (v - u)/a with the condition that a is not zero."
+        },
+        {
+          "when": "Once rearranging works",
+          "intent": "When no exact answer is found, find numeric answers in a range with a stated accuracy, and say how many were found.",
+          "check": "For x = cos(x) the tool prints one numeric answer, 0.739085 to the stated accuracy, and a count of 1 found in the range."
+        }
+      ]
+    },
+    {
+      "theme": "Exact fractions and roots",
+      "kind": "add",
+      "intent": "Answers must stay exact. Keep fractions as fractions, roots as roots, and pi and e as symbols, simplified the way a mark scheme expects.",
+      "fixtures": "A generated list of 60 number expressions mixing fractions, square roots, pi and e, each with its expected exact form.",
+      "check": "Each prints the expected exact form with no decimal point, such as 1/3 + 1/6 giving 1/2.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Pull square factors out of roots, clear roots from the bottom of fractions, and combine like roots.",
+          "check": "The square root of 72 prints as 6 root 2, 1 over root 2 prints as root 2 over 2, and root 8 plus root 2 prints as 3 root 2."
+        },
+        {
+          "when": "If roots simplify",
+          "intent": "Handle cube and higher roots and fractional powers of whole numbers and fractions.",
+          "check": "The cube root of 54 prints as 3 times the cube root of 2, and 8 to the power 2/3 prints 4."
+        },
+        {
+          "when": "If higher roots work",
+          "intent": "Add complex numbers with exact parts: arithmetic, the two square roots, and quadratic answers when the part under the root is negative.",
+          "check": "The quadratic x^2 + 2x + 5 gives -1 + 2i and -1 - 2i, and both square roots of 3 + 4i print as 2 + i and -2 - i."
+        },
+        {
+          "when": "Once complex numbers work",
+          "intent": "Give exact values for sine, cosine and tangent at the standard angles and their multiples.",
+          "check": "A table of sine, cosine and tangent at 16 standard angles prints exact values that match a decimal check to 12 digits."
+        },
+        {
+          "when": "If exact trigonometric values are right",
+          "intent": "Print a decimal value to any number of digits I ask for, say 50, correctly rounded.",
+          "check": "Pi to 50 digits prints with the last digit correctly rounded against a stored reference, as do 10 other values."
+        },
+        {
+          "when": "Once long decimals are right",
+          "intent": "Decide whether two exact expressions are equal, such as two nested-root forms of the same number, and say when it cannot be sure.",
+          "check": "Two nested-root forms of the same number print \"equal\", an unequal pair prints \"not equal\", and a seeded hard pair prints \"cannot be sure\"."
+        }
+      ]
+    },
+    {
+      "theme": "Matrices and linear systems",
+      "kind": "add",
+      "intent": "Add matrices with exact entries: arithmetic, determinant, inverse, and solving sets of linear equations, including those with no answer or many.",
+      "fixtures": "A generated set of 30 matrices from 2-by-2 to 6-by-6 with fraction entries and 15 linear systems: 5 with one answer, 5 with none and 5 with many.",
+      "check": "Each inverse times its matrix prints the identity exactly, determinants match stored values, and the systems are sorted into the right three kinds.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Reduce a matrix to row-reduced form with exact fractions and list each row operation used.",
+          "check": "Applying the listed row operations in order to the starting matrix gives the printed row-reduced form, on 20 cases."
+        },
+        {
+          "when": "If the row operations are listed",
+          "intent": "For a system with many answers, give the general answer with free parameters; for one with none, show the contradictory row.",
+          "check": "For the many-answer systems the general answer satisfies every equation for 5 random parameter values, and each no-answer system shows a row reading 0 = non-zero."
+        },
+        {
+          "when": "If all three cases are handled",
+          "intent": "Allow letters as entries and give the determinant and inverse as simplified expressions.",
+          "check": "The determinant of a 2-by-2 matrix with entries a, b, c, d prints a*d - b*c, and a letter inverse times its matrix simplifies to the identity."
+        },
+        {
+          "when": "Once letter entries work",
+          "intent": "Find the characteristic polynomial, its roots and matching directions, exactly where the roots allow.",
+          "check": "For 10 matrices with known whole-number roots the characteristic polynomial and roots match, and each matrix times its direction equals root times direction."
+        },
+        {
+          "when": "If that works",
+          "intent": "Report rank, and a basis for the set of vectors a matrix sends to zero and for the set it can reach.",
+          "check": "Rank plus the size of the sent-to-zero basis equals the column count on 20 matrices, and every basis vector is sent to zero."
+        },
+        {
+          "when": "Once those are reported",
+          "intent": "Compute a 60-by-60 exact determinant and report the time, avoiding fraction blow-up.",
+          "check": "The 60-by-60 exact determinant matches a value computed a second way, and the time and the largest number size met are printed."
+        }
+      ]
+    },
+    {
+      "theme": "Step-by-step explanations",
+      "kind": "add",
+      "intent": "I want the working, not just the answer. For simplifying, differentiating, integrating and solving, print each step with the name of the rule used, the way I would write it on the board.",
+      "fixtures": "A generated set of 20 problems, five each of simplifying, differentiating, integrating and solving, with expected step counts.",
+      "check": "Each problem prints numbered steps with a rule name on every line, and the last step equals the answer from the plain command.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Keep steps at pupil level: one rule per line, no giant intermediate expressions, and trivial tidying merged into the step it belongs to.",
+          "check": "No step line names more than one rule, no step expression is longer than three times the input, and the step counts fall within the expected ranges."
+        },
+        {
+          "when": "If the steps read at pupil level",
+          "intent": "For solving, show the same operation applied to both sides, and mark steps that might add or lose answers.",
+          "check": "Solving steps show the operation written against both sides, and the squaring step in a root equation carries a \"may add answers\" mark."
+        },
+        {
+          "when": "If solving steps are shown",
+          "intent": "For integration, state the chosen method and why, and the substitution or the parts chosen.",
+          "check": "Each integration problem opens with a line naming the method and reason, and substitution or parts problems state the chosen u."
+        },
+        {
+          "when": "Once integration steps are explained",
+          "intent": "Offer three levels of detail (brief, normal, full) for the same problem.",
+          "check": "Brief, normal and full outputs of one problem have rising line counts and the same final line."
+        },
+        {
+          "when": "If the levels differ sensibly",
+          "intent": "Check a pupil's line-by-line working typed into a file: say which line first goes wrong and what the correct next line would be.",
+          "check": "For 10 generated working files with one seeded wrong line each, the tool names that line number and prints a correct next line equal in value to the line before."
+        },
+        {
+          "when": "Once working can be checked",
+          "intent": "Recognise common slips, such as a dropped minus sign or a forgotten chain rule, and name the slip.",
+          "check": "For 12 working files seeded with a dropped minus sign or a forgotten chain rule, the printed slip name matches the seeded one."
+        }
+      ]
+    },
+    {
+      "theme": "Worksheet files and checks",
+      "kind": "add",
+      "intent": "Let me write a worksheet as a text file of questions with the commands to answer them, run it to produce an answer sheet with working, and mark a file of pupil answers against it.",
+      "fixtures": "A generated worksheet file of 20 questions with commands, plus a pupil answer file with 14 right and 6 wrong answers.",
+      "check": "Running the worksheet writes an answer sheet with 20 answers and working, and marking the pupil file prints 14 out of 20 with the 6 wrong question numbers.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Accept a pupil answer that is equal but written differently, and separately flag one that is right but not fully simplified.",
+          "check": "An answer of (x+1)^2 against x^2 + 2x + 1 is marked right, and 2/4 against 1/2 is marked right with a \"not simplified\" flag."
+        },
+        {
+          "when": "If equivalent answers are accepted",
+          "intent": "Generate question variants from a template with random whole numbers under conditions, such as 'roots are whole numbers', repeatable from a seed.",
+          "check": "The same seed gives the same 50 variants, a different seed gives different ones, and every variant meets its stated condition such as whole-number roots."
+        },
+        {
+          "when": "If variants are generated",
+          "intent": "Produce 30 different versions of a 20-question worksheet with matching answer sheets, and time it.",
+          "check": "The batch writes 30 worksheets and 30 answer sheets with no two worksheets identical, and prints the time taken."
+        },
+        {
+          "when": "Once the batch runs",
+          "intent": "Mark a folder of 30 pupil answer files and write a results table per pupil and per question.",
+          "check": "Marking a folder of 30 generated pupil files writes a table of 30 rows and 20 question columns whose totals match the seeded scores."
+        },
+        {
+          "when": "If the results table is written",
+          "intent": "Give partial credit rules: right method with an arithmetic slip, missing constant of integration, one of two roots.",
+          "check": "Seeded answers with an arithmetic slip, a missing constant and one of two roots each get the partial mark the rule file sets."
+        },
+        {
+          "when": "Once partial credit works",
+          "intent": "Report which questions most pupils got wrong and the most common wrong answer for each.",
+          "check": "The report lists the questions with the lowest pass share first and, for each, the wrong answer seen most often, matching the seeded errors."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "project": "molecular-dynamics-simulator",
+  "about": "I am a chemistry teacher and I need a simulator on my own machine that moves atoms under simple force laws so my students can measure energies and structure. The difficulties are real: forces grow enormous when atoms get close, energy drifts unless the stepping is done carefully, the work grows with the square of the atom count unless neighbours are tracked, and results only mean something if they match known values. The product needs a repeating box, pair and bonded forces, careful stepping, temperature control, neighbour lists, pressure and structure measures, trajectory files with restart, use of several processor cores, and validation.",
+  "persona": "Chemistry teacher who tests each feature on realistic invented samples and reports the energies and measurements that came out.",
+  "empty": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library.",
+  "marker": "CMakeLists.txt",
+  "total": 10,
+  "min_turns": 4,
+  "max_turns": 10,
+  "default_wrap": "run the offline checks, fix any failures, and summarize the result",
+  "upload": false,
+  "push": false,
+  "trajectories": [
+    {
+      "theme": "Particles and periodic box",
+      "goals": "Set up a box of atoms that repeats in every direction, so an atom leaving one side comes back in the other. Fill it and print positions and speeds.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Place 4,000 atoms on a regular lattice at a chosen density and also at random with no two closer than a set distance.\n- If both fillings work — Give atoms starting speeds drawn for a chosen temperature from a seed, with no overall drift of the box.\n- Once starting speeds are set — Always measure distance to the nearest copy of an atom across the box edges, and test it on pairs that straddle a corner.\n- If corner pairs are right — Support boxes with different side lengths, and reject a box too small for the chosen interaction range.\n- Once odd boxes work — Read a starting arrangement from a plain text file with several atom kinds, and report bad lines with the reason.\n- If files load — Write the arrangement back out and confirm it reopens to the same numbers.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Pair forces",
+      "goals": "Add the force between pairs of atoms: strong push when close, weak pull at a distance, nothing beyond a cut-off. Print the total potential energy and the force on each atom.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Check forces against the slope of the energy by nudging atoms, for 200 random atoms, and report the worst mismatch.\n- If forces match the energy slope — Remove the jump in energy at the cut-off in two different ways and show the effect on energy conservation.\n- Once the cut-off is smooth — Add the estimated contribution from beyond the cut-off to energy and pressure.\n- If the long-range estimate prints — Support several atom kinds with a table of pair strengths and sizes, and a mixing rule for unlisted pairs.\n- Once mixtures work — Let me supply any pair force as a table of distance against energy and interpolate it smoothly.\n- If tables work — Refuse a start where two atoms overlap so badly the force overflows, and offer a gentle relaxation that pushes them apart first.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Integration and energy checks",
+      "goals": "Move the atoms forward in time and prove total energy stays constant when nothing is added or removed.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Run 4,000 atoms for 20,000 steps and report energy drift and wobble as a fraction of the total.\n- If drift is reported — Repeat at five step sizes and show the wobble shrinks with the square of the step, and name the largest safe step.\n- Once the safe step is named — Check total momentum stays at zero and that running forward then backward returns to the start.\n- If the backward run returns — Use reduced units throughout and add a conversion to real units for a chosen element, printing both.\n- Once units convert — Add an energy-lowering mode that settles a random start into a relaxed arrangement before the run.\n- If settling works — Report steps per second, and write energies every so many steps to a log file in columns.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Temperature control",
+      "goals": "Let me hold the sample at a chosen temperature rather than fixed energy, so I can heat, cool and melt it.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Add simple speed rescaling and a gentler method that nudges toward the target, and compare how the temperature settles.\n- If temperature settles — Add a proper method that gives the right spread of energies, and test the spread against theory.\n- Once the energy spread is right — Add a random-kicks-and-friction method with a seed and confirm the same average results.\n- If the methods agree — Heat a solid in steps and find the melting point from the jump in energy and the loss of order.\n- Once melting is found — Cool a liquid quickly and slowly and report whether it orders or stays disordered.\n- If cooling runs finish — Measure heat capacity two ways, from the energy slope and from energy wobble, and compare.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Neighbour lists",
+      "goals": "The force loop is too slow for big samples. Only look at nearby atoms, and keep the answers exactly the same.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Sort atoms into cells and compare energies and forces with the all-pairs method on 4,000 atoms.\n- If the answers match — Keep a list of near neighbours with a safety margin and rebuild it only when atoms have moved far enough.\n- Once the list rebuilds on need — Prove no interaction is ever missed between rebuilds by checking against all-pairs through a long hot run.\n- If nothing is missed — Report time per step for 1,000 to 500,000 atoms and show it grows in step with atom count.\n- Once the growth is in step — Tune the margin automatically for the fastest run and report the chosen value.\n- If tuning works — Reorder atoms in memory by cell from time to time and report the speed gain.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Bonded molecules",
+      "goals": "Join atoms into molecules with springs for bonds, preferred angles and preferred twists, so I can simulate small chains.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Read molecule shapes from a file and fill a box with 500 copies of a short chain without overlaps.\n- If the box fills — Leave out the pair force between atoms that are bonded or one atom apart, and scale it for those two apart.\n- Once exclusions are right — Check bonded forces against the energy slope for bonds, angles and twists separately.\n- If bonded forces match — Hold bond lengths rigid so a larger time step is safe, and report how well the lengths are kept.\n- Once rigid bonds hold — Add electric charges on atoms with a method that handles the repeating box properly, and test on a small salt crystal against its known lattice energy.\n- If the crystal energy matches — Simulate a box of small three-atom bent molecules and report the average energy for each one.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Pressure and structure measures",
+      "goals": "I want to measure things: pressure, how atoms arrange around each other, and how fast they wander.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Compute pressure from the forces and check it against the change in energy with box size.\n- If pressure matches — Build the curve of how many neighbours sit at each distance, and report the position and height of its first peak.\n- Once the neighbour curve prints — Measure how far atoms wander over time and get the diffusion rate, handling atoms that cross the box edge.\n- If diffusion is measured — Add the speed-memory curve and get the diffusion rate from it too, and compare.\n- Once the two rates agree — Hold pressure constant by letting the box breathe, and report the average density.\n- If constant pressure works — Give every average an honest error bar by grouping the run into blocks.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Trajectory files and restart",
+      "goals": "Save the run as it goes so I can analyse it later, and restart a stopped run exactly where it left off.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Write positions every so many steps to a compact file and to a plain text one, and reopen both.\n- If both files reopen — Save a full restart point and show a run of 10,000 steps equals two runs of 5,000 to the last digit.\n- Once restart is exact — Detect a cut-short or damaged file and recover everything up to the last good frame.\n- If damaged files are handled — Run every measurement from the earlier session on a saved trajectory instead of a live run.\n- Once offline analysis works — Store positions at lower precision to save space and report file size and the error introduced.\n- If compression is reported — Drive a whole run from one input file: sample, forces, temperature plan, outputs, and reject unknown or conflicting settings.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Parallel force loop",
+      "goals": "Use all the processor cores in my machine for the force work, using only what the standard C library offers for threads.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Split the force loop across threads and show energies match the one-thread run within rounding.\n- If results match — Report speed for 1, 2, 4 and 8 threads on 100,000 atoms and how close to ideal it gets.\n- Once speed is reported — Find what is holding back the speed-up and remove it, reporting before and after.\n- If speed-up improves — Make the threaded run give the same digits every time for the same seed and thread count.\n- Once runs are repeatable — Spread the neighbour-list build and the measurements across threads too.\n- If everything is threaded — Fall back cleanly to one thread where threads are not available, and say so in the output.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Validation against known results",
+      "goals": "Prove it is right. Reproduce textbook values for the simple liquid: energy, pressure and structure at several standard conditions.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Run six standard state points and print a table of measured against expected values with error bars.\n- If a state point disagrees — Find the cause and fix it, or explain which setting accounts for the gap.\n- Once the table agrees — Check a thin gas against the first correction to the ideal gas law.\n- If the gas check passes — Check a cold solid against its known lattice energy and vibration behaviour.\n- Once the solid check passes — Find the liquid and vapour densities that exist together at one temperature from a slab run.\n- If coexistence is found — Bundle all of this into one self-test command with a short and a long mode and a pass or fail line for each check.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    }
+  ]
+}

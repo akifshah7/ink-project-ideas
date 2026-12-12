@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "epidemic-modelling-workbench",
+  "title": "Epidemic modelling workbench",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I am a public-health analyst and I need a workbench on my own machine for studying outbreaks in invented populations. Outbreaks are hard to model because spread depends on who meets whom, chance matters enormously when numbers are small, reported cases arrive late and incomplete, and many different settings can fit the same curve. The product needs compartment and person-by-person models, repeated random runs with ranges, interventions with timing, fitting to case counts, reporting delays, travel between places, scenario comparison and study files that re-run to the same answer.",
+  "persona": "Public-health analyst who tests each model on realistic invented outbreaks and reports the numbers that came out.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Compartment model",
+      "kind": "add",
+      "intent": "Build the basic outbreak model where people move from susceptible to infected to recovered, and print the daily numbers for a town of 100,000.",
+      "fixtures": "A generated town of 100,000 people with 10 infected at day zero, a spread rate of 0.3 per day and a recovery time of 7 days.",
+      "check": "A table of 200 daily rows prints susceptible, infected and recovered, the three sum to 100,000 on every row, and infected rises to one peak then falls.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Report peak day, peak size and final share infected, and check the final share against the known equation for several spread rates.",
+          "check": "Peak day, peak size and final share print for five spread rates, and each final share matches the final-size equation solved numerically to three digits."
+        },
+        {
+          "when": "If the final size matches",
+          "intent": "Add an exposed-but-not-yet-infectious stage, a share who never show signs, and waning protection, chosen from a model description file.",
+          "check": "A description file selecting the exposed stage, a 30 percent no-signs share and waning protection runs, and the daily table gains those columns while totals still sum to 100,000."
+        },
+        {
+          "when": "Once the description file drives the model",
+          "intent": "Let me define any set of stages and flows in that file and reject one where people leak out or a rate is negative.",
+          "check": "A custom five-stage file runs, while a file where a flow has no destination and one with a negative rate are each rejected with the line and reason."
+        },
+        {
+          "when": "If bad descriptions are rejected",
+          "intent": "Compare a simple fixed-step method with a careful one over 365 days and report the step size needed for agreement.",
+          "check": "The output prints the largest gap between the two methods over 365 days for six step sizes and names the largest step that keeps the gap under the stated tolerance."
+        },
+        {
+          "when": "Once the methods agree",
+          "intent": "Add births, deaths and a seasonal swing in spread, and show repeating yearly waves over 20 years.",
+          "check": "A 20-year run prints the peak day of each year, and after the early years the peaks fall on the same day of year within a few days."
+        },
+        {
+          "when": "If long runs work",
+          "intent": "Work out the reproduction number from the model description itself, for any set of stages, and check it against early growth.",
+          "check": "The reproduction number worked out from the file prints beside one estimated from the early growth of the run, for three different stage sets, agreeing within 2 percent."
+        }
+      ]
+    },
+    {
+      "theme": "Age groups and contact matrices",
+      "kind": "add",
+      "intent": "Split the population into age bands with a table of who meets whom, since children and the elderly behave very differently.",
+      "fixtures": "A generated population of 100,000 split into five age bands with a 5 by 5 table of daily contacts between bands.",
+      "check": "Daily numbers print for each band, band totals stay constant, and the band with the most contacts peaks first and highest.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Make up a believable 16-band population and contact table, check the table is consistent in both directions, and fix it if not.",
+          "check": "A generated 16-band table is tested for total contacts from band A to B equalling B to A, the worst mismatch is printed before and after the fix, and the after figure is near zero."
+        },
+        {
+          "when": "If the table is balanced",
+          "intent": "Give each band its own chance of infection, hospital stay and death, and report outcomes by band.",
+          "check": "A table by band prints infections, hospital stays and deaths, and the band totals add up to the whole-town totals."
+        },
+        {
+          "when": "Once outcomes by band print",
+          "intent": "Split contacts into home, school, work and other, so each can be scaled separately.",
+          "check": "Four setting tables sum to the original table, and scaling the school table to zero lowers infections most in the school-age bands."
+        },
+        {
+          "when": "If settings scale separately",
+          "intent": "Work out the reproduction number for the banded model and which bands drive spread most.",
+          "check": "The banded reproduction number prints with each band's share of spread, and it matches the early growth rate of a run within a few percent."
+        },
+        {
+          "when": "Once the driving bands are named",
+          "intent": "Merge or split bands when a population file uses different age cut-offs, keeping totals right.",
+          "check": "A population file with 10-year cut-offs is re-banded to the 16-band layout and back, and the printed totals match to the person."
+        },
+        {
+          "when": "If re-banding keeps totals",
+          "intent": "Reject a contact table with the wrong shape, negative entries or missing bands with a clear message.",
+          "check": "A 15 by 16 table, one with a negative entry and one missing a band each fail with a message naming the problem."
+        }
+      ]
+    },
+    {
+      "theme": "Individual-based model",
+      "kind": "add",
+      "intent": "Now model every person separately: households, schools and workplaces, with infection passing along actual contacts. Build a made-up town of 50,000 people.",
+      "fixtures": "A generated town of 50,000 people placed into about 20,000 households, 25 schools and 1,500 workplaces from target size tables and a seed.",
+      "check": "A seeded 150-day outbreak prints daily new cases, every case after the first ten has a recorded infector who was infectious at the time, and the same seed gives the same table.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Report the make-up of the town: household sizes, school and workplace sizes, and compare with the targets it was built from.",
+          "check": "The make-up report prints the built and target shares for household, school and workplace sizes side by side, with the largest gap under 2 percentage points."
+        },
+        {
+          "when": "If the town matches its targets",
+          "intent": "Run an outbreak and record who infected whom, then report the spread in how many others each person infects.",
+          "check": "A who-infected-whom file is written with one row per case, and the report prints the mean and spread of the number of people each case infects."
+        },
+        {
+          "when": "Once the infection tree is recorded",
+          "intent": "Give each person their own infectious period and strength so a few cause most cases, and show the effect on die-out chance.",
+          "check": "With personal variation on, the share of cases causing 80 percent of infections falls, and over 500 single-seed starts the printed die-out share rises."
+        },
+        {
+          "when": "If die-out is measured",
+          "intent": "Make a town of 1,000,000 run a 200-day outbreak in reasonable time and report speed and memory.",
+          "check": "The million-person 200-day run prints its run time, people-days per second and peak memory."
+        },
+        {
+          "when": "Once the large town runs",
+          "intent": "Show that the person-by-person model averaged over many runs agrees with the compartment model when mixing is made uniform.",
+          "check": "With uniform mixing, the mean daily curve over 200 runs prints beside the compartment model curve, and the peak size and day agree within the stated tolerance."
+        },
+        {
+          "when": "If the two models agree",
+          "intent": "Save the built town to a file and reopen it so the same town can be reused across studies.",
+          "check": "The saved town reopens with the same counts and a checksum of the contact lists that matches, and an outbreak on the reopened town repeats the original digits."
+        }
+      ]
+    },
+    {
+      "theme": "Random runs and ranges",
+      "kind": "add",
+      "intent": "One run tells me little. Run the same outbreak many times with different seeds and give me ranges, not single numbers.",
+      "fixtures": "A generated outbreak set-up of 10,000 people, 5 starting cases and a reproduction number of 1.8, to be run under 200 different seeds.",
+      "check": "The output prints the middle value and the low and high ends of total infected across the 200 runs, and running two seeds prints two different totals.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Add an exact chance-based version of the compartment model and report the middle and the 5 to 95 percent range of daily cases over 1,000 runs.",
+          "check": "A file of daily rows gives the middle and the 5 and 95 percent values of cases over 1,000 exact runs, and in every run the people count stays whole and constant."
+        },
+        {
+          "when": "If 1,000 runs are slow",
+          "intent": "Add a faster approximate stepping method and show its ranges match the exact one.",
+          "check": "The fast method's daily middle and range print beside the exact ones with the largest gap, and both run times are shown."
+        },
+        {
+          "when": "Once the fast method matches",
+          "intent": "Report the chance an outbreak dies out early from 1, 5 and 20 starting cases and compare with theory.",
+          "check": "Die-out shares from 1, 5 and 20 starting cases over 2,000 runs print beside the theory values and agree within sampling error."
+        },
+        {
+          "when": "If die-out chance matches",
+          "intent": "Make any run exactly repeatable from its seed, including when runs are spread across processor cores.",
+          "check": "Run number 137 produced alone, in a one-core batch and in a four-core batch gives byte-identical output."
+        },
+        {
+          "when": "Once runs are repeatable",
+          "intent": "Report ranges for peak day, peak size and total, and say how many runs are needed before the ranges stop moving.",
+          "check": "Ranges for peak day, peak size and total print at 50, 100, 200, 500 and 1,000 runs, with a line naming the count after which they move by less than the stated share."
+        },
+        {
+          "when": "If the run-count advice prints",
+          "intent": "Save the per-run summaries to a file so ranges can be recomputed later without re-running.",
+          "check": "A summary file with one row per run is saved, and recomputing the ranges from it prints the same numbers with no model run logged."
+        }
+      ]
+    },
+    {
+      "theme": "Interventions and timing",
+      "kind": "add",
+      "intent": "Let me try measures: closing schools, cutting contacts, isolating cases, vaccinating, each starting and stopping on chosen days.",
+      "fixtures": "A generated measure schedule for the five-band town: schools closed from day 30 to day 60 and contacts cut by 40 percent from day 45 to day 90.",
+      "check": "The run with the schedule prints a lower peak and a lower total than the run without, and the daily table changes only from day 30 on.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Read a schedule of measures from a file and reject overlaps that make no sense or dates outside the run.",
+          "check": "A valid schedule file loads, and files with the same measure overlapping itself and with a start day after the run ends are rejected with the line."
+        },
+        {
+          "when": "If bad schedules are rejected",
+          "intent": "Add vaccination with limited daily doses, a chosen age order and imperfect protection that builds up over weeks.",
+          "check": "The daily dose count never exceeds the limit, doses go to bands in the chosen order, and the protected count for each dose builds over the stated weeks rather than at once."
+        },
+        {
+          "when": "Once vaccination runs",
+          "intent": "Add testing and tracing in the person-by-person model: find contacts of known cases, with delay and limited staff.",
+          "check": "The tracing log prints contacts found per day, never more than the staff limit allows, and the mean delay from case to contact isolation."
+        },
+        {
+          "when": "If tracing runs",
+          "intent": "Add measures that switch on and off by themselves when cases cross a threshold, and report days spent under each.",
+          "check": "The report prints the days spent under each triggered measure and every switch day, each matching a threshold crossing in the daily case table."
+        },
+        {
+          "when": "Once triggered measures work",
+          "intent": "Show how moving a measure one or two weeks earlier or later changes the total, with ranges.",
+          "check": "A five-row table shows the total with its range for a start two weeks early, one week early, on time, one week late and two weeks late, rising with later starts."
+        },
+        {
+          "when": "If timing effects are shown",
+          "intent": "Search for the cheapest mix of measures that keeps hospital beds in use under a limit.",
+          "check": "The search prints the chosen mix with its cost and peak bed use under the limit, and a list of cheaper mixes it tried that all break the limit."
+        }
+      ]
+    },
+    {
+      "theme": "Fitting to case counts",
+      "kind": "add",
+      "intent": "Given a series of daily case counts, find the model settings that explain them. Make up test data from known settings so we can check the answer is recovered.",
+      "fixtures": "A generated series of 120 daily case counts produced from a known spread rate of 0.25 and 8 starting cases, with seeded counting noise.",
+      "check": "The fit prints its estimated settings and the curve it implies, and the fitted curve stays within the noise band of the generated counts.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Fit spread rate and starting cases to 120 days of noisy counts and report how close they are to the truth.",
+          "check": "The fitted spread rate and starting cases print beside the true values with the percent error, both within 10 percent."
+        },
+        {
+          "when": "If the fit recovers the truth",
+          "intent": "Give an honest range around each fitted value rather than one number.",
+          "check": "Each fitted value prints with a low and high bound, and over 100 freshly generated series the true value lies inside the bounds about as often as the stated level."
+        },
+        {
+          "when": "Once ranges are given",
+          "intent": "Tell me when two settings cannot be told apart from the data, and which extra data would separate them.",
+          "check": "On data covering only the first 20 days of growth, the output warns that spread rate and recovery time cannot be separated and names recovery data as the extra data needed."
+        },
+        {
+          "when": "If that warning works",
+          "intent": "Fit a spread rate that changes over time in steps, and find the change days.",
+          "check": "On data generated with the rate changing on days 40 and 75, the fit prints change days within three days of each."
+        },
+        {
+          "when": "Once change days are found",
+          "intent": "Compare two rival model shapes on the same data and say which is better supported.",
+          "check": "Two model shapes fitted to data generated from the second one print a score each, and the second is named as better supported."
+        },
+        {
+          "when": "If the fit is slow",
+          "intent": "Speed up fitting and report time before and after, and cope with missing days and zero counts.",
+          "check": "Fit time prints before and after the speed-up, and a series with 10 missing days and 15 zero counts still fits within the earlier error bound."
+        }
+      ]
+    },
+    {
+      "theme": "Reporting delays",
+      "kind": "add",
+      "intent": "Reported cases are late and incomplete. Model the delay from infection to report, weekend dips and under-counting.",
+      "fixtures": "A generated true infection curve of 150 days peaking on day 60, with a mean report delay of 6 days, a 30 percent weekend dip and 40 percent of infections reported.",
+      "check": "The reported series totals about 40 percent of the true infections and shows lower values on every sixth and seventh day.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Turn true infections into reported cases through a delay spread and a weekday pattern, and show the lag in the peak.",
+          "check": "The reported peak prints several days after the true peak, close to the mean delay, and the weekday shares match the pattern given."
+        },
+        {
+          "when": "If the lag appears",
+          "intent": "Go backwards: from reported cases, estimate the true infection curve, with a range.",
+          "check": "The backward estimate prints a daily curve with a range, and the true curve lies inside the range on at least 90 percent of days."
+        },
+        {
+          "when": "Once the backward estimate works",
+          "intent": "Estimate the current reproduction number day by day from reports and flag how unsure the last week is.",
+          "check": "A daily reproduction number prints with a range that widens over the last seven days, and those days carry an unsure flag."
+        },
+        {
+          "when": "If the last week is flagged",
+          "intent": "Correct the most recent days for reports still to arrive, using the pattern of past revisions.",
+          "check": "With the last ten days of reports held back as they would be in real time, the corrected counts are closer to the final counts than the raw ones, with both errors printed."
+        },
+        {
+          "when": "Once recent days are corrected",
+          "intent": "Link hospital admissions and deaths with their own delays and fit all three series together.",
+          "check": "The joint fit prints one delay per series, and the fitted admission and death delays match the generated ones within two days."
+        },
+        {
+          "when": "If the joint fit runs",
+          "intent": "Handle data dumps and corrections: a day with a huge backlog or a negative count, without wrecking the estimate.",
+          "check": "A series with one planted day of 5,000 backlog cases and one day of minus 300 gives an estimate within the stated tolerance of the clean-data estimate, and both days are named in a warning."
+        }
+      ]
+    },
+    {
+      "theme": "Spatial patches and travel",
+      "kind": "add",
+      "intent": "Split the country into places with travel between them, so I can see an outbreak spread from town to town.",
+      "fixtures": "A generated country of 12 towns with populations from 2,000 to 300,000, a 12 by 12 daily travel table and 5 starting cases in the largest town.",
+      "check": "A table prints daily infected per town, the outbreak starts in the largest town and each other town's first case comes later, with total population unchanged.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Make up 200 towns with populations and a travel table based on size and distance, and report arrival day of the outbreak in each.",
+          "check": "The 200-town run prints an arrival day per town, and towns with more travel from the seed town arrive earlier on average."
+        },
+        {
+          "when": "If arrival days print",
+          "intent": "Separate daily commuting, where people return home, from one-way trips, and show the difference.",
+          "check": "Arrival days under commuting and under one-way trips print side by side, and town populations stay fixed with commuting but shift with one-way trips."
+        },
+        {
+          "when": "Once commuting is modelled",
+          "intent": "Add travel limits between chosen places from a given day and report the delay bought.",
+          "check": "With travel to ten chosen towns cut by 90 percent from day 20, the arrival day in each prints later than before with the days of delay."
+        },
+        {
+          "when": "If the delay is measured",
+          "intent": "Use chance-based spread so small towns can escape entirely, and report the share of runs each town is hit.",
+          "check": "Over 500 chance-based runs the share of runs in which each town is hit prints, and small weakly linked towns show a share below one."
+        },
+        {
+          "when": "Once hit chances print",
+          "intent": "Combine age bands and places in one model and keep it fast for 200 places by 16 bands.",
+          "check": "The 200 by 16 model prints its run time, and summing over bands reproduces the place-only totals when all bands are given the same rates."
+        },
+        {
+          "when": "If the combined model is fast",
+          "intent": "Reject a travel table that sends more people out than live there, or names a place that is not listed.",
+          "check": "A table with a row sending out more people than the town holds, and one naming an unlisted town, are each refused with the town named."
+        }
+      ]
+    },
+    {
+      "theme": "Scenario comparison",
+      "kind": "add",
+      "intent": "Compare what-if cases side by side: no action, early action, late action, different vaccine orders.",
+      "fixtures": "A generated base study on the five-band town with four scenario files: no action, action on day 20, action on day 50 and a vaccine order starting with the oldest.",
+      "check": "One table prints total cases, peak and deaths for the four scenarios, and early action shows fewer cases than late action.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Keep each scenario as a small file of changes on a base study and run them all with matched seeds.",
+          "check": "Each scenario is a change file of a few lines, all four run with the same seed list, and the seed list is printed in the output."
+        },
+        {
+          "when": "If matched runs finish",
+          "intent": "Report cases, hospital days and deaths averted against the baseline, with ranges.",
+          "check": "For each scenario the cases, hospital days and deaths averted against the baseline print with a 5 to 95 percent range, and the baseline row is all zeros."
+        },
+        {
+          "when": "Once averted figures print",
+          "intent": "Add costs per measure-day and per dose and rank scenarios by cost for each death averted.",
+          "check": "A ranking prints cost and cost for each death averted per scenario, sorted from cheapest, and each cost equals measure-days and doses times their unit prices."
+        },
+        {
+          "when": "If the ranking prints",
+          "intent": "Run a grid of 400 scenarios over two settings and print a text table of outcomes with the best region marked.",
+          "check": "A 20 by 20 text table of outcomes prints with a mark on the best cells, and the marked cells hold the lowest values in the saved grid file."
+        },
+        {
+          "when": "Once the grid runs",
+          "intent": "Show which uncertain inputs change the ranking and which do not.",
+          "check": "A sensitivity table lists each uncertain input with whether the top-ranked scenario changes across its range."
+        },
+        {
+          "when": "If the sensitivity is reported",
+          "intent": "Store all results so any table can be reprinted later without re-running.",
+          "check": "Any table reprinted from stored results is byte-identical to the first print, with no model run logged."
+        }
+      ]
+    },
+    {
+      "theme": "Study files and reports",
+      "kind": "add",
+      "intent": "Keep a whole study in one folder: population, model, data, fits, scenarios and results, so I can reopen it months later and get the same answers.",
+      "fixtures": "A generated study folder holding a population file, a model description, 120 days of case data, one fit and three scenarios with their results.",
+      "check": "Reopening the folder and re-running everything gives result files byte-identical to the stored ones.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Check a study folder on open and list everything missing, out of date or inconsistent.",
+          "check": "On a copy with one file deleted, one input edited after its result and one band count mismatch, the check lists exactly those three problems."
+        },
+        {
+          "when": "If problems are listed",
+          "intent": "Re-run only the parts whose inputs changed and say what was skipped.",
+          "check": "After changing one scenario file, the re-run log shows only that scenario run again and names everything else as skipped."
+        },
+        {
+          "when": "Once partial re-runs work",
+          "intent": "Write a plain-text report with the main tables, the settings used and the seeds.",
+          "check": "The report file holds the main tables, every setting and every seed, and the numbers in it match the result files."
+        },
+        {
+          "when": "If the report is written",
+          "intent": "Export every table as comma-separated files with a note describing each column.",
+          "check": "One comma-separated file per table is written with a notes file describing every column, and the row counts match the tables."
+        },
+        {
+          "when": "Once tables export",
+          "intent": "Open a study saved in the earliest layout and bring it forward without loss.",
+          "check": "A generated folder in the first layout opens, is saved in the current layout and gives the same result tables."
+        },
+        {
+          "when": "If old studies open",
+          "intent": "Add a one-command self-test that builds a small study from nothing, runs every stage and compares with stored expected figures.",
+          "check": "The self-test command builds a small study, runs each stage and prints a pass or fail line per stage and an exit code of zero when all pass."
+        }
+      ]
+    }
+  ]
+}

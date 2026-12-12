@@ -1,0 +1,62 @@
+{
+  "idea": "road-routing-engine",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated invented city of 4,000 junctions and about 10,000 road pieces in 4 road classes, with 300 one-way pieces.",
+      "expected": "Loading the file prints junction, road piece, one-way and per-class counts equal to the counts the generator printed."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated small map of 200 junctions for cross-checking, plus the 4,000-junction city with 100 seeded start and end pairs.",
+      "expected": "For each pair the printed total length or time equals the slow method's answer on the small map, and the listed roads connect end to end from start to target."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 4,000-junction city with 2,000 seeded random pairs of junctions.",
+      "expected": "Every guided answer has the same total length as the plain search, and the printed average junctions visited is lower for the guided search."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 400-junction map with 30 turn rules: 15 no-left-turn, 10 no-U-turn and 5 must-go-straight.",
+      "expected": "A check over 500 seeded routes finds no banned turn in any printed route, and at least 20 routes differ from the rule-free route."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 4,000-junction city with a generated speed table of 24 hourly values for weekdays and weekends on every road, slower at 8 and 17 on main roads.",
+      "expected": "The same pair routed for 03:00 and 08:00 departures prints a longer travel time at 08:00, and each total equals the sum of per-road times at the hour entered."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 4,000-junction city with 10,000 seeded random queries.",
+      "expected": "All 10,000 preprocessed answers equal the plain search totals, and the printed average query time is under one thousandth of a second."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 4,000-junction city with 50 seeded pairs at least 3 kilometres apart.",
+      "expected": "For each pair the output lists up to three routes, none longer than the stated limit over the best, with the share of length each has in common with the best."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 4,000-junction city with seeded lists of 200 source places and 200 target places.",
+      "expected": "The table has 200 rows and 200 columns, 100 spot-checked entries equal single-route answers, and the printed build time is far below 40,000 times one route."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated depot and 60 delivery stops scattered over the 4,000-junction city, with a 61 by 61 travel-time table.",
+      "expected": "The printed order visits all 60 stops once and returns to the depot, the total time equals the sum of table entries along it, and it is no worse than the nearest-next tour."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated region of about 1,000,000 junctions with 5,000 seeded random queries.",
+      "expected": "The report file lists each search method with average query time, memory, and a count of answers that differ from the plain search, which is zero."
+    }
+  ]
+}

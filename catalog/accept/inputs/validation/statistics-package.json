@@ -1,0 +1,62 @@
+{
+  "idea": "statistics-package",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated comma-separated file of 5,000 rows and 12 columns covering whole numbers, decimals, text, categories, dates and true/false values.",
+      "expected": "The column summary lists 12 columns with the type the generator intended for each and a row count of 5,000."
+    },
+    {
+      "n": 2,
+      "fixtures": "A hand-worked table of 12 rows with two number columns and one category column, plus the 5,000-row sample.",
+      "expected": "The printed count, mean, spread, minimum, quartiles and maximum and the category frequencies match the hand-worked values to six digits."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated table of 40 known answers for the four distributions at set points and settings, worked out by exact or high-precision sums.",
+      "expected": "Density, cumulative probability and inverse for all 40 cases match the table to at least eight digits, and the inverse of the cumulative returns the starting point."
+    },
+    {
+      "n": 4,
+      "fixtures": "A hand-worked example of two groups of 8 values each, also used as paired data and against a fixed value.",
+      "expected": "Test value, degrees of freedom, p-value and confidence interval for the three t-tests match the hand-worked figures to four decimal places."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated table of 2,000 rows with four predictors and an outcome built from coefficients 2, -1, 0.5 and 0 plus noise of spread 1.",
+      "expected": "Fitted coefficients are within two standard errors of the known ones, the residual spread reads 1 within 5 percent, and the useless predictor's p-value is large."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated table of 5,000 rows with three predictors and a yes/no outcome drawn from known coefficients 0.5, 1.0, -2.0 and 0.",
+      "expected": "Fitted coefficients are within two standard errors of the known ones, odds ratios equal the exponential of the coefficients, and the log-likelihood matches a direct sum over rows."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated column of 200 values drawn from a bell-shaped distribution with mean 50 and spread 10, and seed 11.",
+      "expected": "The bootstrap interval for the mean from 5,000 resamples is within 10 percent in width of the formula interval, and the same seed gives the same endpoints."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated table of 2,000 rows and 8 columns with 15 percent of values removed, two columns set to go missing together.",
+      "expected": "The pattern report prints missing counts per column near 15 percent, lists the planted pair as most often missing together, and the complete-row count equals a direct count."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated 15-line script that loads the sample table, filters it, summarises, runs a t-test and fits a regression.",
+      "expected": "One command runs the script from start to finish, and the log has one entry per command with its result and no errors."
+    },
+    {
+      "n": 10,
+      "fixtures": "A finished run of a script producing two summaries, a t-test and a regression on the sample table.",
+      "expected": "The report file has tables whose columns line up at the same character positions on every row, with numbers rounded to a set number of digits and matching the unrounded results."
+    }
+  ]
+}

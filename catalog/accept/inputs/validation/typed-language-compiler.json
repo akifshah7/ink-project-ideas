@@ -1,0 +1,62 @@
+{
+  "idea": "typed-language-compiler",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Four generated sample programs of 200 to 400 lines using named values, whole numbers, true/false, text, arithmetic, if, blocks and type annotations, plus a 15-line program with its expected tree written by hand.",
+      "expected": "The parse command exits 0 on all four programs and prints a tree for each, and the tree printed for the 15-line program equals the hand-written expected file."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated 300-line program with 80 named values, half annotated and half not, plus 15 planted type errors listed in an answer file with line and column.",
+      "expected": "The checker reports the 15 planted errors at the listed positions and no others, a dump shows the worked-out type of each unannotated value matching the answer file, and a correct program exits 0."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated program of 30 functions including five recursive ones (factorial, power, greatest common divisor and two more) and six that take or return functions.",
+      "expected": "The checker accepts the program and a dump lists each function's input and result types matching the expected file, including the function-typed inputs."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated program defining eight record types with two to six named fields and five variant types with two to four cases, building and reading 50 values of them.",
+      "expected": "The program checks cleanly and, run with the tree-walking runner, prints the 50 expected field and case values."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated program with 25 match expressions over the variant and record types, 18 of them covering every case and 7 planted with a missing case.",
+      "expected": "The checker accepts the 18 complete matches and rejects exactly the 7 incomplete ones at their lines, and the complete ones run and print the expected values."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated program defining a generic list, a generic pair and map and filter functions, used at 40 call sites with whole numbers, text, true/false and records.",
+      "expected": "The checker accepts the program, a dump shows the actual type worked out at each of the 40 call sites matching the expected file, and running it prints the expected mapped and filtered lists."
+    },
+    {
+      "n": 7,
+      "fixtures": "Twenty generated sample programs from the earlier sessions' features, each with the output file the tree-walking runner produced.",
+      "expected": "Each program compiled to stack-machine instructions and run on the machine prints output byte-equal to the tree-walking runner's file."
+    },
+    {
+      "n": 8,
+      "fixtures": "Thirty generated benchmark programs with constant arithmetic, branches that can never run, small helper functions and repeated calculations, each with its unoptimised output saved.",
+      "expected": "Each pass can be switched on and off by name, and with all passes on every one of the 30 programs prints output identical to its saved unoptimised output."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated project of 12 module files with 90 functions, of which 30 are private, and 25 imports between the modules.",
+      "expected": "Each file compiles on its own to a separate compiled file, and the built program prints the same output as an equivalent single-file version of the project."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated set of 40 small test programs written in the language that call each standard library area (lists, text, maps, maybe and result helpers, maths, printing) and state expected values.",
+      "expected": "The test runner compiles and runs the 40 tests, prints 40 passed, and a test changed to expect a wrong value is reported as failed with expected and actual shown."
+    }
+  ]
+}

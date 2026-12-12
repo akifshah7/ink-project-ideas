@@ -1,0 +1,62 @@
+{
+  "idea": "offline-issue-tracker",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated backlog of 300 issues spread over 8 made-up assignees and 4 priorities, with 900 comments, plus a second generated backlog of 5,000 issues for timing.",
+      "expected": "The list command prints 300 rows, and showing one issue prints its title, description, assignee, priority and its comments in the order they were added."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated workflow settings file with 4 states and 6 allowed moves, and the 300-issue backlog with every issue starting in the open state.",
+      "expected": "Moving an issue along an allowed path changes the state shown by the show command, and a move that the settings file does not list is refused with a failure exit code and the state left as it was."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 300-issue backlog given 12 generated labels with one to three labels per issue, creation dates spread over 180 days, and 20 issues containing a planted phrase.",
+      "expected": "Filtering by a label, a state and an assignee together returns exactly the issues a plain count over the data gives, and a filter saved under a name returns the same ids when run by name."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 300-issue backlog spread over 4 states, plus 3 generated two-week sprints with start and end dates and 20 issues placed in each.",
+      "expected": "The printed board has one column heading per state and every issue id appears exactly once under its own state, and the sprint listing shows each sprint's dates and its 20 issues."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 300-issue backlog with 400 generated links of five kinds, including 15 parent issues with two levels of children, plus a 5,000-issue backlog with 10,000 links for timing.",
+      "expected": "Showing an issue prints each of its links with kind and the other issue's id, and a blocks link on one issue appears as is blocked by on the other."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 300-issue backlog with a generated script of 2,000 changes by 8 people over 90 days, and a larger generated script of 100,000 changes for timing.",
+      "expected": "The history of one issue lists each of its changes with who, when, old value and new value in time order, and after undo the changed field shows its earlier value."
+    },
+    {
+      "n": 7,
+      "fixtures": "Two generated copies of a 300-issue tracker that split from one base, each then given 40 new issues, 60 new comments and 80 field changes, with 10 planted same-field clashes.",
+      "expected": "After the merge my copy holds 380 issues and all comments from both sides, and the command prints counts of issues, comments and changes brought in."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 300-issue backlog with estimates on 200 issues and 1,500 generated time logs by 8 people over 6 weeks, each with a date and a note.",
+      "expected": "For an issue with an 8-hour estimate and logs of 3 and 2 hours, show prints 3 hours remaining and lists both logs with their dates and notes."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated two-week sprint of 40 issues with estimates and a scripted history of daily completions, plus 6 earlier generated sprints and a scripted history of 100,000 changes for timing.",
+      "expected": "The burndown table has one row per sprint day with remaining work matching the scripted completions and an ideal line falling evenly to zero, and the text chart has one mark per day in the matching rows."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 300-issue tracker with comments, links and history, a generated comma-separated file of 500 issues including 30 descriptions with quoted commas and line breaks and 12 bad rows, and a 5,000-issue tracker for timing.",
+      "expected": "After export and import into an empty folder, an export of the new folder is byte for byte the same as the first export file, and the counts of issues, comments, links and history entries match."
+    }
+  ]
+}

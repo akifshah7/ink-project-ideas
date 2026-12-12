@@ -1,0 +1,62 @@
+{
+  "idea": "spaced-repetition-study-system",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated collection of 3,000 notes with word, meaning and example fields built from made-up words, spread over 12 decks nested up to three deep.",
+      "expected": "The list command reports 3,000 notes, a find on a planted word returns its note, and after saving and reopening the collection file the listing is identical."
+    },
+    {
+      "n": 2,
+      "fixtures": "Two hundred generated cards and a scripted run of 2,000 graded reviews over 120 simulated days using all four grades.",
+      "expected": "For a card graded good each time the printed intervals grow at every step, a grade of again shortens the next interval, and easy gives a longer interval than good from the same state."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated deck with 30 cards due today and 10 new cards, and an answer script file holding 40 grades.",
+      "expected": "Running the session with keystrokes piped in shows each front before its back, ends with a line saying no cards are left today, and the due count afterwards is zero."
+    },
+    {
+      "n": 4,
+      "fixtures": "One generated note type with four fields and two templates, and 500 notes of that type.",
+      "expected": "The collection holds 1,000 cards, two per note, and printing a card shows the template's front and back with the note's field values filled in."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated tab-separated word list of 2,000 rows with three columns, with made-up words and meanings.",
+      "expected": "Import adds 2,000 notes, and exporting them writes a file whose rows equal the original when the two are sorted and compared."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated review history of 20,000 reviews over 180 days on 3,000 cards, with time taken and grade for each.",
+      "expected": "The statistics command prints review counts, recall share and upcoming due counts, and the total reviews shown equals 20,000."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated history of 50,000 reviews on 4,000 cards made by a simulated learner whose memory numbers differ from the scheduler defaults.",
+      "expected": "The fit command prints new scheduler numbers and an error figure for them that is lower than the error for the defaults on the same history."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated collection of 5,000 notes with 40 cards planted with 8 or more lapses and 60 exact duplicate note pairs.",
+      "expected": "The leech list holds exactly the 40 planted cards and the duplicate list holds exactly the 60 planted pairs."
+    },
+    {
+      "n": 9,
+      "fixtures": "Two generated copies of a 2,000-note collection that share 10,000 review log entries, with 600 further reviews and 50 note edits on one side and 500 reviews and 40 edits on the other.",
+      "expected": "The merged collection holds 11,100 review entries and all 90 edits, and nothing from either side is missing from a comparison against both inputs."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated collection of 3,000 cards with their schedules, a set of fitted memory numbers, and a study plan of 20 new cards a day.",
+      "expected": "The simulation prints a figure for each month of reviews per day and cards known, and the same seed gives the same output twice."
+    }
+  ]
+}

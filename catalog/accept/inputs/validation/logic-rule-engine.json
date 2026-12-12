@@ -1,0 +1,62 @@
+{
+  "idea": "logic-rule-engine",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated rule file with 120 facts about 15 companies, 25 owners and 40 accounts, plus 6 rules including the \"controls\" rule.",
+      "expected": "The tool prints a summary of 120 facts and 6 rules read, listing each fact name with its count and each rule in readable form."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 300 ownership facts with shares for 40 companies and 60 owners, built so exactly 18 owner and company pairs exceed half.",
+      "expected": "Asking who controls which company prints exactly the 18 seeded pairs, and a second run prints the same result."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated ownership graph of 200 companies with chains up to 12 links long and no loops.",
+      "expected": "The indirect-owns question for the head of the 12-link chain lists all 12 companies below it, and the total conclusion count equals the count from a plain graph walk."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 500 accounts and 3,000 transfers, 80 of them large, with 30 of the accounts on an approved list.",
+      "expected": "The flagged list holds exactly the accounts that have a large transfer and are not approved, matching the count from a plain script."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated month of 20,000 transfers over 300 accounts, with 12 seeded account-days having more than 10 transfers totalling over 50,000.",
+      "expected": "The rule flags exactly the 12 seeded account-days, and the per-day counts and sums for five sampled accounts match a plain script."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated case of 50 accounts, 600 transfers and 8 rules in which 9 accounts end up flagged through two or three rule steps.",
+      "expected": "Asking why one flagged account was flagged prints the rule chain down to the original transfer and approved-list records, and each record shown exists in the fact file."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated base of 50,000 facts with full conclusions worked out, plus a change file adding 20 transfers and removing 5.",
+      "expected": "After applying the change file the conclusions equal those of a full rework on the changed facts, and the log shows only a small share of rules re-run."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated rule set of 40 rules split over 5 named files that use one another, with 12 test cases written beside the rules.",
+      "expected": "Running from the top file loads all 5 files, gives the same conclusions as the single-file version, and all 12 tests pass."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated set of two million facts (200,000 accounts, 1.5 million transfers, 300,000 ownership links) with 10 rules.",
+      "expected": "The run finishes and prints load time, evaluation time, peak memory and conclusion count, with a before and after figure for the fixed slow part."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated fact set of 30,000 records and two versions of a 25-rule policy that differ by 3 edits.",
+      "expected": "The comparison prints gained and lost conclusions whose counts equal the differences between the two full conclusion dumps."
+    }
+  ]
+}

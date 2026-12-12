@@ -1,0 +1,62 @@
+{
+  "idea": "access-policy-engine",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated policy file of 60 rules for a made-up company covering documents, projects and payroll records, plus a generated 20,000-rule file for timing.",
+      "expected": "The file is read without errors, the count of rules printed is 60, and printing it tidily and reading the result again gives the identical tidy text."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 60-rule sample policy set, 30 made-up people, and a generated file of 500 questions with the expected answer for each.",
+      "expected": "All 500 answers match the expected file, a question covered by both an allow and a deny rule is denied, and a question no rule covers is denied."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated directory of 2,000 made-up people, 80 groups and 25 roles with 3,500 role grants, plus 6 planted people who have left.",
+      "expected": "The directory loads and prints counts of 2,000 people, 80 groups and 25 roles, and a rule naming a group allows a member of it and denies a non-member."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated attribute file giving 200 people a department and clearance and 300 resources an owner and classification, a calendar file with 8 holidays, and 400 questions with times, location labels and expected answers.",
+      "expected": "A rule with a when clause requiring clearance at or above the resource's classification allows the people who meet it and denies the others, and all 400 expected answers match."
+    },
+    {
+      "n": 5,
+      "fixtures": "The sample policy set with the 2,000-person directory and attributes, 50 generated questions chosen to hit allow, deny and no-rule cases, and a 20,000-question file for timing.",
+      "expected": "For each of the 50 questions the explanation lists the rules that matched, the rules that did not with a reason for each, and names one deciding rule that agrees with the answer."
+    },
+    {
+      "n": 6,
+      "fixtures": "The sample policy set and a generated test file of 120 tests beside it, 6 of them written to fail, plus a small test-only directory of 8 people.",
+      "expected": "Running the tests prints 114 passes and 6 failures, each line naming its test."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated policy set of 200 rules with 12 planted rules that can never have effect and 15 planted overlapping allow and deny pairs, plus a 5,000-rule set for timing.",
+      "expected": "The analysis lists the 12 rules that never have effect, each with the rule that always decides first, and the 15 overlapping pairs."
+    },
+    {
+      "n": 8,
+      "fixtures": "The current 200-rule policy set, a proposed set with 9 edited rules, the 2,000-person directory, and a generated file of 100,000 past requests.",
+      "expected": "The comparison prints who gains and who loses which access, and each printed line is confirmed by asking that question against both sets."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated directory of 50,000 people and 3,000 nested groups, a policy set of 5,000 rules, and a file of 100,000 random questions.",
+      "expected": "The run prints the load time and the number of questions answered per second over the 100,000-question file."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated decision log of 200,000 lines over 120 days from 2,000 people, with 30 planted never-used rules, 5 planted denial bursts and a generated 2,000,000-line log for timing.",
+      "expected": "Each logged line holds who, what, the answer and the deciding rule, and the reports' denials per person and uses per rule match counts taken with a plain line count, with the 30 planted rules listed as never used."
+    }
+  ]
+}

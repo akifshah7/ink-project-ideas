@@ -1,0 +1,62 @@
+{
+  "idea": "scripting-language-and-bytecode-machine",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated set of 12 script files of about 20 lines each using numbers, text, true and false, arithmetic, comparisons and variables, each with a file of the expected printed lines.",
+      "expected": "Running each of the 12 script files prints exactly its expected lines, and feeding the same lines to the prompt through standard input gives the same output."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 15 scripts using if and else, while loops, counting loops and the and/or operators, each with expected output, including five where the right-hand side of and/or would print if it ran.",
+      "expected": "All 15 scripts print their expected output, and in the five stop-early scripts the right-hand side's print line is absent."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated set of 20 scripts with functions, including recursive factorial and sequence functions and functions passed as arguments, with expected output files.",
+      "expected": "All 20 scripts print their expected output, including the right values from recursion to depth 20 and from a function stored in a variable and called later."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 10 short scripts of 5 to 30 lines with hand-written expected instruction listings.",
+      "expected": "The listing command prints, for each script, instructions with offsets, source line numbers and constant values equal to the expected listings, and running the scripts still gives the same output."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated script that builds and throws away a list of 1,000 text values in a loop of 100,000 turns, keeping only a running total.",
+      "expected": "The script finishes with the expected total, and reported peak memory stays under a fixed limit that the same script passes many times over with clean-up switched off."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated script that builds a list of 500 numbers and a table of 200 word-to-count pairs from literals, plus an expected output file.",
+      "expected": "The script prints the right lengths, values at chosen indexes and keys, loop totals over the list and table, and results of the basic text functions, all equal to the expected file."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated script defining three classes, such as a point, an account and a queue, creating 50 objects and calling their methods, with an expected output file.",
+      "expected": "The script's output equals the expected file, showing constructors set fields, methods read and change their own object's fields, and two objects of one class keep separate values."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated pair of script files where a function four calls deep divides by zero, plus the expected trace text.",
+      "expected": "The failing run prints the message and then four call lines with function name, file and line equal to the expected trace, and a second script catches the same error and prints a line afterwards."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated folder of 6 script files where a main script imports three others and each module has two shared and two private names.",
+      "expected": "The main script prints values from the shared names of each module, and a use of a private name from outside fails with an error naming the module and the name."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated two-file script of about 80 lines with three nested function calls, plus a list of debugger commands to feed through standard input.",
+      "expected": "With the commands piped in, the output shows a stop at the breakpoint's file and line, the expected next line after each step, entry and exit of the called function, and the right variable values and call stack."
+    }
+  ]
+}

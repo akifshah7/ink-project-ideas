@@ -1,0 +1,62 @@
+{
+  "idea": "durable-message-queue",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated topic of 5,000 text messages of 20 to 400 bytes each, built from a fixed seed so every body can be recomputed from its number.",
+      "expected": "Reading messages 0, 2,499 and 4,999 by number prints bodies equal to the recomputed ones, and the topic's message count prints as 5,000."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated text file of 3,000 numbered lines to produce from, plus a second file of 50 lines to pipe in as typed input.",
+      "expected": "After producing the file, consuming from number 0 prints all 3,000 lines in file order and consuming from 2,900 prints exactly the last 100."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated topic of 2,000 numbered messages and two group names, \"billing\" and \"audit\", with nothing read yet.",
+      "expected": "Group \"billing\" reads 700 messages, stops, and on restart its first message is number 700, while group \"audit\" still starts at 0."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated topic of 1,000 job messages and a consumer script that confirms only the even-numbered ones, with a 2-second confirm limit.",
+      "expected": "After the limit passes, a second read hands out exactly the 500 odd-numbered messages again and none of the confirmed even ones."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated topic of 50,000 messages spread over 20 files, with stored times covering ten days and a total size of about 40 MB.",
+      "expected": "With keep-for set to three days and a 10 MB size limit, the clean-up deletes whole old files, the first number left is printed, and no remaining message is older than three days or beyond the size limit by more than one file."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated topic of 500 messages in which 12 marked ones always fail in the test consumer, with the retry limit set to 3.",
+      "expected": "After the run the dead-letter topic holds exactly those 12 messages, each with a stored reason, and the other 488 are confirmed."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated data folder of 3 topics with 4,000 messages each and two groups, plus a script that kills the queue at 20 fixed points during writes.",
+      "expected": "After each kill the start-up check prints a clean state for every topic and every message that was answered as stored before the kill reads back correctly."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated set of 20,000 messages over 300 keys, each body holding its key and a per-key counter, sent to a topic with 4 partitions.",
+      "expected": "Every key appears in exactly one partition, and within each partition every key's counters come out in rising order."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated topic of 100,000 messages with stored times spread evenly over 48 hours, one every 1.728 seconds.",
+      "expected": "Replaying from 15:00 on the first day prints a first message whose time is the earliest one at or after that moment, and the count equals the number computed from the spacing."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated load of 200,000 messages of 100 to 1,000 bytes, each carrying a producer id and counter, sent by 4 producers to 4 consumers.",
+      "expected": "The report prints messages per second, send-to-delivery delays, and lost and repeated counts that are both zero when every counter is checked."
+    }
+  ]
+}

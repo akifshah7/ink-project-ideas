@@ -1,0 +1,62 @@
+{
+  "idea": "version-control-system",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated folder of 300 small text files in 12 subfolders, with 40 of them exact copies of other files.",
+      "expected": "The setup command creates the hidden store, and the snapshot command reports 300 files saved as 260 distinct stored contents; a second snapshot with nothing changed adds no new content."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated folder of 50 text files with a script of edits that changes 10, adds 5 and leaves the rest alone.",
+      "expected": "After adding 8 of the 15 changed files, status lists those 8 as staged, and commit records a commit holding exactly them with the given message, author and time shown when the commit is printed."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated history of 30 commits over 20 text files, built by a script that records which lines each commit changed.",
+      "expected": "The log prints 30 commits newest first with message, author and time, and the difference between any two chosen commits lists added and removed lines equal to the script's record; a difference against the working folder shows an uncommitted edit."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated store with 12 commits on a main line and a working folder of 80 files.",
+      "expected": "Create, list, rename and delete each change the printed branch list as expected, and switching to another branch or an older commit leaves the working folder identical to that commit's snapshot."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated store with two branches from a common commit: 15 files changed on one side, 15 on the other, 5 changed on both in different lines and 3 changed on both in the same lines.",
+      "expected": "The merge prints the common starting commit, the result holds both sides' changes in the 32 cleanly merged files, and the 3 clashing files hold conflict marks around both versions with the files named in the output."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated folder of 200 source files plus 60 build output and temporary files, an ignore file with five wildcard rules, and a script that renames 10 files without editing them.",
+      "expected": "Status and add leave out all 60 ignored files, and after the rename script the status and difference output show 10 renames with old and new names, not 10 removals and 10 additions."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated store with 5 commits and a working folder holding 6 uncommitted edits, 2 of them staged.",
+      "expected": "The shelve command leaves status clean and the folder equal to the last commit, and the bring-back command restores all 6 edits so the folder equals a copy taken before shelving."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated store of 300 commits over 100 files, each commit editing a few lines in a few files, kept as loose items.",
+      "expected": "The pack command writes a pack file and an index, every item reads back with the same fingerprint as before, and a printed line shows how many items are stored as differences from another item."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated store with 40 commits on 3 branches and 2 tags, and an empty second folder with a fresh store.",
+      "expected": "Export writes one bundle file, and after import the second store lists the same 3 branches and 2 tags with the same commit fingerprints, and a checkout there equals the first folder."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated store of 100 commits over 60 files, part packed and part loose, with 2 branches and a tag.",
+      "expected": "The check command prints the number of items read, reports zero fingerprint mismatches and zero missing commits, folders or files, and exits with status zero."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "spelling-and-grammar-checker",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A self-written word list of about 4,000 common English words, a sample chapter of 2,000 words with 25 planted misspellings listed in an answer file, and a generated 300,000-entry dictionary for timing.",
+      "expected": "The command lists the 25 planted words, each with the line and column given in the answer file, and reports no word that is in the dictionary."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 4,000-word list with a frequency number on each entry, a list of 60 unknown words with their intended words, and the 300,000-entry dictionary for timing.",
+      "expected": "For each of the 60 unknown words the suggestions are printed in order of fewest changes, the intended word is among them, and a word with two neighbouring letters swapped lists its correction at one change."
+    },
+    {
+      "n": 3,
+      "fixtures": "A dictionary of 1,500 base words with flags, a rules file of 30 ending and prefix rules, and a test list of 600 forms marked right or wrong.",
+      "expected": "Walks, walked and walking are accepted from the single entry walk, and the 600-form test list gives accept or reject as marked."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated manuscript chapter of 3,000 words with a known count of 180 sentences, an abbreviation list of 50 entries, 300 hand-tagged sentences written for the test, and a generated 200,000-word manuscript.",
+      "expected": "The output lists 180 sentences and every word with its line and column, and cutting the text at each printed position gives back the printed word."
+    },
+    {
+      "n": 5,
+      "fixtures": "A rule file with 3 starter rules, a test text of 200 sentences holding 15 doubled words, 12 wrong uses of a or an and 10 agreement mistakes, and a generated set of 500 rules for timing.",
+      "expected": "The checker reports the 37 planted mistakes, each with position, the rule's message and a suggested replacement, and reports nothing in the correct sentences."
+    },
+    {
+      "n": 6,
+      "fixtures": "A written set of 400 sentences using the five confusion sets, half right and half wrong with an answer file, and a folder of generated plain text of about 300,000 words for learning counts.",
+      "expected": "On 50 clear sentences per confusion set the wrong uses are flagged with the right word suggested and the right uses are left alone, as scored against the answer file."
+    },
+    {
+      "n": 7,
+      "fixtures": "A style file with 40 preferred spellings, 25 banned words and phrases and 15 fixed terms, and a generated chapter of 4,000 words holding 60 planted breaches.",
+      "expected": "The 60 planted breaches are reported with position, the style entry that was broken and the preferred form."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated novel chapter of 5,000 words with 30 invented names and places used 400 times in all and 12 planted near-variants of those names, plus two editors' personal dictionaries of 50 words that differ on 8.",
+      "expected": "After a name is added to the personal dictionary it is no longer reported, a finding ignored once stays hidden only at that place, and one ignored everywhere disappears from the whole report."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated manuscript folder of 40 chapter files totalling about 200,000 words with 800 planted errors of 6 kinds recorded in an answer file.",
+      "expected": "One run over the folder prints a combined result with a table of counts by kind and by chapter, where the row totals and column totals both equal the overall total."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated folder of 5 chapter files of 3,000 words each with 150 findings, 20 of them on shared lines, and fingerprints of the original files.",
+      "expected": "The report file lists all 150 findings with ids, after applying 40 chosen corrections the files hold the corrected words at those places, and after undo every file's fingerprint equals the original."
+    }
+  ]
+}

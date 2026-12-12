@@ -1,0 +1,62 @@
+{
+  "idea": "election-tally-and-audit-system",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated election of 3 contests with 4 to 6 made-up candidates each and 20,000 ballots, written by a seeded generator with the true vote totals saved alongside.",
+      "expected": "The reader loads the contest, candidate and ballot files with no errors, prints 20,000 ballots read, and the per-candidate counts equal the generator's saved totals."
+    },
+    {
+      "n": 2,
+      "fixtures": "Two generated choose-one contests of 30,000 ballots each: one with a clear majority winner and one where the leader has 46 percent and a majority is required.",
+      "expected": "The first contest prints its winner with vote counts that sum to the valid ballots, and the second names the top two candidates for a second round."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated ranked contest of 6 candidates and 10,000 ballots, with a slow reference count written by the generator to give the expected round totals.",
+      "expected": "The count prints each round, the eliminated candidate and the final winner, all matching the reference count."
+    },
+    {
+      "n": 4,
+      "fixtures": "Generated list-vote totals for 8 made-up parties in a 25-seat council with 120,000 valid votes, plus three small hand-worked cases with known seat results.",
+      "expected": "The seats printed sum to 25, and the three hand-worked cases give their known seat counts."
+    },
+    {
+      "n": 5,
+      "fixtures": "Twelve small generated contests of 200 to 500 ballots, each built to hold an exact tie at a point that decides the outcome.",
+      "expected": "All 12 ties are reported with the contest, the tied candidates and their equal totals, and each is settled by the stated rule with the rule named in the output."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated election of 4 contests and 15,000 ballots with 900 planted flawed ballots of known kinds.",
+      "expected": "For each contest the counts of valid, partly valid and rejected ballots sum to 15,000, and every ballot that is not fully valid carries a reason."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated election of 60 precincts grouped into 12 wards and 3 districts, with 40,000 ballots over 3 contests.",
+      "expected": "Results print for each precinct, ward and district and for the whole area, and at each level the totals equal the sum of the level below."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated contest of 50,000 ballots in 100 batches with a 6-point margin, and an auditor-readings file for the sampled ballots holding 5 planted differences.",
+      "expected": "The sample is drawn and printed, the 5 differences are found and listed, and the audit prints whether the outcome is confirmed."
+    },
+    {
+      "n": 9,
+      "fixtures": "Two generated counts of the same 30,000-ballot election, where the second has 120 ballots read differently, 15 missing and 10 added.",
+      "expected": "The comparison prints both sets of totals and the change per candidate, and the changes equal the net effect of the planted differences."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated, fully counted election of 5 contests and 40,000 ballots over 30 precincts, including one ranked and one list contest.",
+      "expected": "A result report is written as a text file naming the winner of every contest, and its totals match a fresh count of the ballot file."
+    }
+  ]
+}

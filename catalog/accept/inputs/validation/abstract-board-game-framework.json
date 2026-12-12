@@ -1,0 +1,62 @@
+{
+  "idea": "abstract-board-game-framework",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Three generated game description files on square boards of 5 by 5, 6 by 6 and 8 by 8, each with 2 to 4 piece kinds that step, slide or jump.",
+      "expected": "Each file loads and prints its board size, piece kinds with move rules and the starting setup, and the piece counts on the board match the file."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 30 test positions, 10 for each sample game, each with a hand-written list of expected legal moves.",
+      "expected": "The move list for all 30 positions equals the expected list, applying a listed move gives the expected next position, and a move not on the list is refused with a reason."
+    },
+    {
+      "n": 3,
+      "fixtures": "Three generated move files of 20 to 40 moves, one complete game for each sample game, in each game's own square names.",
+      "expected": "Feeding each move file prints one text board per move and ends at the expected final board and result; the same moves piped in as typed input give identical output."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 12 test positions, 4 for each sample game, each with a known best move findable within 3 moves ahead.",
+      "expected": "The opponent finds the known best move in all 12 positions, prints the line of play it expects, and reports a greater depth with a 2-second limit than with 0.2 seconds."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated game file naming 5 features with weights, and 20 test positions with hand-worked feature values.",
+      "expected": "The judge command prints each feature's value and weighted total for all 20 positions, matching the hand-worked values, and changing one weight changes the opponent's move in a chosen position."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated batch of 200 self-play games of the smallest sample game from seed 9, and all its positions with 3 or fewer pieces.",
+      "expected": "An opening table file and an endgame table file are written, the opening table's move counts for the start position sum to 200, and a known won 3-piece position is reported as a win with its move count."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated set of 10 finished games, written as record files with game name, player labels, date, result, moves and two comments each.",
+      "expected": "Reading each record back and replaying it reaches the same final position and result as the original game, and writing it out again gives an identical file."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated base game file and three variant files of 3 to 6 lines each (larger board, changed piece move, capture not compulsory), with 100 self-play games per variant.",
+      "expected": "Each variant loads as base plus changes, a printout shows exactly the changed rules, and the comparison lists a result count per variant that sums to 100."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated entrant list of 4 settings (two search kinds, two time limits, two weight files) playing 10 games per pairing with both colours.",
+      "expected": "The table has a row per entrant, 60 games in total, and each entrant's wins, draws and losses sum to 30 with equal games as each colour."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated batch of 300 self-play games of one sample game from seed 13, used as the base for the report.",
+      "expected": "A text report file is written with the six named sections, each non-empty, and its first-player win rate and average length equal the figures worked from the 300 games."
+    }
+  ]
+}

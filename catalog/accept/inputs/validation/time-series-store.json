@@ -1,0 +1,62 @@
+{
+  "idea": "time-series-store",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated text file of 60,000 measurement lines covering 300 series (6 metrics, 10 hosts, 5 regions), 200 points each at 10-second spacing.",
+      "expected": "After loading, the list command prints 300 series and a total of 60,000 points, with 200 points for each series."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 100 series of 10,000 points each, with near-regular 10-second timestamps and slowly drifting decimal values.",
+      "expected": "The printed bytes per point after packing is well below the 16 bytes of raw storage, and unpacking returns the same 1,000,000 points."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated series of 100,000 points at 10-second spacing, of which the first 95,000 sit in closed blocks and the last 5,000 are still in memory.",
+      "expected": "A query over a range crossing the block and memory boundary returns points with strictly rising times and a count equal to the range length divided by the spacing."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated year of 10-second data for 5 series, about 3.15 million points each, with values from a seeded daily wave.",
+      "expected": "Hourly buckets over one day return 24 rows, and each of the seven roll-up kinds equals the value computed by a plain loop over the raw points."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 20 counter series and 20 gauge series with 5,000 points each, plus a file of 30 sample queries with expected first results.",
+      "expected": "Each of the 30 queries parses and runs, and the rate of a counter rising by 5 per 10 seconds prints 0.5 per second."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated set of 2,000 series for metrics \"requests\" and \"errors\" with labels host (200 values), region (5 values) and env (2 values).",
+      "expected": "Summing requests by region prints 5 rows, and their total equals the sum over all request series for the same range."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated store with 120 days of data for 50 series: raw 10-second points plus 1-minute and 1-hour roll-ups, with a fixed \"now\" at the end of the data.",
+      "expected": "After applying raw 7 days, 1-minute 90 days and 1-hour 2 years, the oldest raw point is 7 days before now, the oldest 1-minute point is 90 days before now, and all 1-hour data remains."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated stream of 100,000 points for 20 series in which 10% arrive up to 5 minutes late and 2,000 are exact repeats.",
+      "expected": "Querying each series after the load returns points in rising time order with each timestamp once, equal to the sorted source data without repeats."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated day of processor-use data for 30 hosts at 10-second spacing, in which 3 hosts have a seeded stretch above 90% lasting 25 minutes.",
+      "expected": "The alert log lists exactly those 3 hosts, each with a start and stop time that match the seeded stretch to within one check round."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated store of 500 series with 20,000 points each, plus a file of 10 standard queries whose answers are saved as text.",
+      "expected": "After backup, deleting the data folder and restoring, the store prints the same series and point counts and the 10 query outputs are identical to the saved ones."
+    }
+  ]
+}

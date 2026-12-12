@@ -1,0 +1,62 @@
+{
+  "idea": "control-systems-designer",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated second-order transfer function with known poles and a fifth-order one built by multiplying five known factors.",
+      "expected": "Printed poles, zeros and steady gain for both examples match the known values to six decimal places."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated second-order system with natural frequency 2 and damping 0.5, whose step measures are known in closed form.",
+      "expected": "Printed rise time, settling time, overshoot and final value match the closed-form answers, with overshoot within 0.1 points of 16.3 percent and final value 1."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated simple lag with time constant 1 and gain 1, over the range 0.01 to 100 on a log scale with 200 points.",
+      "expected": "The table file has 200 rows, and gain and phase at 0.1, 1 and 10 match the hand-worked values, 0.7071 and -45 degrees at 1."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated third-order open loop with gain 2 whose gain margin, phase margin and crossover frequencies are known by hand.",
+      "expected": "Printed gain margin, phase margin and both crossover frequencies match the known values within 0.1 dB, 0.1 degree and 0.1 percent."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated plant made of a lag with time constant 10, gain 2 and a 1 second delay, with its step response table.",
+      "expected": "The three controller settings from the rule are printed and match a hand-worked application to the measured delay and time constant, and the closed-loop step measures show a stable loop with zero final error."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated fourth-order model with two inputs and two outputs, given as matrices built from known poles.",
+      "expected": "Poles from the state form and from the converted transfer functions are printed side by side and agree to eight decimal places, and converting back gives the same poles."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated second-order continuous plant with a sample time of 0.1 seconds.",
+      "expected": "Both sampled models are printed, the hold-equivalent step response matches the continuous one at every sample instant to 1e-9, and the trapezoid one differs by a small printed amount."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated loop with a three-term controller, a lag plant, output limits of plus and minus 1, a rate limit of 2 per second and a setpoint step of 10.",
+      "expected": "Two response tables are written, the limited controller output never leaves the range or exceeds the rate, and rise time is printed as longer with the limits."
+    },
+    {
+      "n": 9,
+      "fixtures": "The tuned loop from session five with a step disturbance of size 1 at the plant input at 5 seconds and measurement noise of spread 0.01 from seed 3.",
+      "expected": "The report prints peak and spread of output deviation and of control effort, the output returns to the setpoint after the disturbance, and the same seed gives identical numbers."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated design holding a third-order plant, a three-term controller, a sample time of 0.05, output limits and a battery of five tests.",
+      "expected": "The saved file reopens and the recomputed poles, margins, step measures and battery results equal the originals to the last printed digit."
+    }
+  ]
+}

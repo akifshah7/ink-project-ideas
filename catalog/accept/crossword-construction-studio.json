@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "crossword-construction-studio",
+  "title": "Crossword construction studio",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I set crosswords for a small magazine and need a terminal studio to build them from start to finish. Filling a grid is a hard search problem, since every letter sits in two words at once and one poor choice in a corner can make the rest impossible, and a fill that is technically complete but full of obscure words is worthless to me. I need a grid model with symmetry rules, scored word lists, an automatic filler, fill quality scoring, theme entry placement, a clue database, numbering and text layout, checks that the puzzle is fairly solvable, file formats for saving and exchange, and reports across a collection.",
+  "persona": "Puzzle setter who tries each feature on generated grids and word lists and reports what the command printed.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Grid model and symmetry",
+      "kind": "add",
+      "intent": "Start with the grid. I want to create a grid of a given size, set black squares, and see it printed as text, with the usual rule that the pattern looks the same when turned upside down.",
+      "fixtures": "Five generated grids of size 5, 9, 13, 15 and 21 squares a side, each with a list of 4 to 40 black square positions to set.",
+      "check": "Each printed grid has the right number of rows and columns, and for every black square the square at the half-turn position is black too.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Offer the symmetry kinds: half-turn, quarter-turn, mirror left-right, mirror up-down and none, and place the matching squares automatically when I set one.",
+          "check": "Under each of the five symmetry kinds, setting one square produces the expected set of matching squares, checked by comparing coordinates in tests."
+        },
+        {
+          "when": "If a grid with a cut-off region is accepted",
+          "intent": "Check that all white squares connect, and report the regions when they do not.",
+          "check": "A grid planted with a walled-off corner is refused and the output lists two regions with their sizes."
+        },
+        {
+          "when": "Once connection is checked",
+          "intent": "Find all the word slots across and down, enforce a minimum word length, and flag squares that sit in only one word.",
+          "check": "The slot list for a hand-worked 9 by 9 grid matches the expected across and down slots, a planted two-letter slot is flagged, and squares in only one word are listed."
+        },
+        {
+          "when": "Once slots are found",
+          "intent": "Report grid figures: word count, black square count and share, average word length, and the number of each word length.",
+          "check": "The figures for word count, black count and share, average length and the per-length tally match hand-worked values for the same grid."
+        },
+        {
+          "when": "If I have no pattern in mind",
+          "intent": "Generate valid black-square patterns for a size and symmetry within limits on word count and longest word, repeatable from a seed.",
+          "check": "Twenty patterns generated from seeds each pass the symmetry, connection and minimum-length checks within the set limits, and the same seed gives the same pattern."
+        },
+        {
+          "when": "Once patterns are generated",
+          "intent": "Support barred grids, where thick bars between squares end words instead of black squares, and save and reopen both kinds of grid.",
+          "check": "A barred grid and a blocked grid each save and reopen to identical printed output, and the barred grid's slots end at the bars."
+        }
+      ]
+    },
+    {
+      "theme": "Word list management",
+      "kind": "add",
+      "intent": "I need word lists with a quality score for each word. Load lists from text files, look words up by pattern with unknown letters, and make a generated sample list large enough to fill grids.",
+      "fixtures": "A generated word list of 60,000 made-up words of 3 to 15 letters, each with a score from 1 to 100, in a plain text file.",
+      "check": "The list loads with 60,000 entries reported, and 20 pattern lookups with unknown letters return exactly the words found by a plain scan of the file.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Normalise entries by stripping spaces, hyphens and accents for the grid form while keeping the original spelling for display.",
+          "check": "Entries holding spaces, hyphens and accents are stored in grid form as plain letters, and lookups print the original spelling."
+        },
+        {
+          "when": "If pattern lookup scans the whole list every time",
+          "intent": "Build an index by length and by letter at position so pattern lookups on a 200,000-word list are near instant, with timings.",
+          "check": "On a 200,000-word list the output prints lookup time before and after indexing, with the indexed figure far lower and the results identical."
+        },
+        {
+          "when": "Once lookups are fast",
+          "intent": "Combine several lists with a priority order, a personal list of additions, and a block list of words I never want.",
+          "check": "With three lists, a personal list and a block list, a word in the block list is never returned and a personal word always is."
+        },
+        {
+          "when": "Once lists combine",
+          "intent": "Save the index to a file that reopens quickly and rebuilds itself when a source list has changed.",
+          "check": "The saved index reopens faster than a rebuild with times printed, and after a source list is edited the next load reports a rebuild."
+        },
+        {
+          "when": "If the same word appears with different scores",
+          "intent": "Resolve by the priority order and report the conflicts.",
+          "check": "For 300 planted words with differing scores, the score kept is the one from the higher-priority list and the conflict report has 300 rows."
+        },
+        {
+          "when": "Once conflicts resolve",
+          "intent": "Add word tools: anagrams, words hidden inside a phrase, words that contain a given set of letters, and words that stay words with one letter changed.",
+          "check": "Each word tool returns results that match a brute-force search in the tests for anagrams, hidden words, contained letters and one-letter changes."
+        }
+      ]
+    },
+    {
+      "theme": "Automatic filling",
+      "kind": "add",
+      "intent": "Now fill a grid for me. Given a grid and a word list, find words for every slot so that all the crossings agree.",
+      "fixtures": "Three generated open grids of 5 by 5, 9 by 9 and 13 by 13 and the 60,000-word generated list.",
+      "check": "Each grid is printed fully filled, every slot holds a word from the list, and every crossing square has one letter that agrees in both directions.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Report time taken and steps tried, make the result repeatable from a seed, and never use the same word twice in a grid.",
+          "check": "The output prints time and steps tried, two runs with one seed give the same fill, and no word occurs twice in a grid."
+        },
+        {
+          "when": "If a 15 by 15 grid does not finish",
+          "intent": "Choose the most constrained slot first and, after each placement, cut down the candidate lists of crossing slots, backing up as soon as any slot has none left.",
+          "check": "A generated 15 by 15 grid finishes within the time limit, and the step log shows the slot with the fewest candidates was chosen at each step."
+        },
+        {
+          "when": "Once the 15 by 15 fills",
+          "intent": "When stuck, jump back to the choice that actually caused the dead end rather than the most recent one, and show the saving in steps.",
+          "check": "The step count with back-jumping is printed beside the count without it on the same grid and seed, and is lower."
+        },
+        {
+          "when": "Once back-jumping works",
+          "intent": "Keep letters I have already entered and fill around them, and fill only a selected region of the grid on request.",
+          "check": "Ten letters entered beforehand are unchanged in the result, and a region-only fill leaves all squares outside the region as they were."
+        },
+        {
+          "when": "If the fill cannot be completed",
+          "intent": "Say which region is impossible and which letters or black squares cause it, rather than just failing.",
+          "check": "On a grid planted with an impossible corner the output names the region and the letters or black squares that cause it."
+        },
+        {
+          "when": "Once failures are explained",
+          "intent": "Give me several different fills of the same grid to choose from, and time a 21 by 21 grid with a time limit that returns the best partial fill.",
+          "check": "Five fills of one grid are printed and no two are the same, and a 21 by 21 run stops at the time limit and reports the number of slots filled."
+        }
+      ]
+    },
+    {
+      "theme": "Fill quality scoring",
+      "kind": "add",
+      "intent": "A fill is only as good as its worst words. Score a finished fill and make the filler prefer good words.",
+      "fixtures": "Three finished generated 15 by 15 fills of differing quality, and the scored word list with tags for plurals and abbreviations.",
+      "check": "Each fill gets a printed score, the fill planted with many low-score words scores lowest, and a new fill made by the filler scores higher than one made with scoring off.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Score by word scores with extra weight on the weakest entries, and list the ten worst words with their positions.",
+          "check": "The ten worst words are listed with slot positions in order of score, and lowering one weak word's score lowers the total by more than lowering a strong word's by the same amount."
+        },
+        {
+          "when": "If the filler just takes the first fill it finds",
+          "intent": "Try higher-scoring words first and keep searching within a time limit for a better overall fill, printing each improvement.",
+          "check": "The improvement log prints a rising sequence of scores and stops at the time limit."
+        },
+        {
+          "when": "Once better fills are found",
+          "intent": "Add penalties for partial repeats such as the same root twice, too many plurals, too many abbreviations, and many short words, with the tag for each kept in the word list.",
+          "check": "Fills planted with a repeated root, many plurals, many abbreviations and many short words each show the matching penalty line with a count."
+        },
+        {
+          "when": "Once penalties work",
+          "intent": "Check letter balance across the grid against normal letter frequency, and offer a mode that tries to use every letter of the alphabet.",
+          "check": "The letter balance table sums to the number of white squares, and the all-letters mode yields a fill using all 26 letters."
+        },
+        {
+          "when": "If one bad corner drags down a good grid",
+          "intent": "Refill only the weakest region while holding the rest, repeated until the score stops improving.",
+          "check": "After regional refill the squares outside the weak region are unchanged and the score is no lower than before, with each pass printed."
+        },
+        {
+          "when": "Once regional refill works",
+          "intent": "Compare three fills side by side on every measure in a table and save the scoring settings in a file I can tune.",
+          "check": "The comparison table has one column per fill and one row per measure, and changing a weight in the settings file changes the printed scores."
+        }
+      ]
+    },
+    {
+      "theme": "Theme entries",
+      "kind": "add",
+      "intent": "My puzzles have a theme: a few long answers I choose first. Place my theme entries in a grid and build the pattern around them.",
+      "fixtures": "Six generated sets of 3 to 5 theme answers of 9 to 15 letters, four sets that pair up by length and two that do not.",
+      "check": "For a set that pairs up, the printed grid shows each theme answer in place with every answer mirrored by one of equal length across the centre.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Place a set of theme answers in symmetric slots, pairing answers of equal length, and tell me when the set cannot be placed symmetrically.",
+          "check": "The four pairable sets are placed in symmetric slots, and the two others are refused with the unpaired lengths named."
+        },
+        {
+          "when": "If the theme answers are placed but the grid cannot be filled",
+          "intent": "Test each candidate layout with a quick fill of the crossing areas and rank layouts by how fillable they are.",
+          "check": "Layouts are printed in rank order with a fillability figure, and the top one completes a full fill where the bottom one does not."
+        },
+        {
+          "when": "Once layouts are ranked",
+          "intent": "Design black squares around fixed theme entries automatically, within my limits on word count and black squares.",
+          "check": "The designed pattern keeps every theme letter, passes the symmetry and connection checks, and stays within the word and black square limits."
+        },
+        {
+          "when": "Once the pattern is designed",
+          "intent": "Support a revealer entry and themes where marked squares spell a hidden word across several answers, checking the marked squares.",
+          "check": "The revealer sits in its slot, and the marked squares read in order spell the planted hidden word, with a wrong marking reported."
+        },
+        {
+          "when": "If a theme answer has an awkward length",
+          "intent": "Suggest alternative grid sizes or a centre placement, and find from the word list other phrases of the needed length that match a pattern I give.",
+          "check": "For a 14-letter answer the output suggests a wider grid or centre placement, and the pattern search returns only phrases of the asked length that match."
+        },
+        {
+          "when": "Once alternatives are suggested",
+          "intent": "Add squares that hold more than one letter, with the filler, numbering and scoring all coping with them.",
+          "check": "A grid with three multi-letter squares fills, numbers and scores without error, and each such square holds the same letters in both crossing words."
+        }
+      ]
+    },
+    {
+      "theme": "Clue database",
+      "kind": "add",
+      "intent": "Every answer needs a clue. Keep a database of clues I have written, with the answer, date, difficulty and where it was used, and attach clues to the entries in a puzzle.",
+      "fixtures": "A generated clue database of 5,000 clues for 2,000 answers with dates over three years, difficulty 1 to 5 and puzzle ids, plus one filled 15 by 15 puzzle.",
+      "check": "A clue added to the database is found again by its answer, and attaching clues to the puzzle leaves each chosen entry printing its clue.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Search clues by answer, by words in the clue, by difficulty and by date, and show past clues for each answer in the current puzzle.",
+          "check": "Searches by answer, clue word, difficulty and date range return the same ids as a plain scan, and each puzzle answer lists its past clues."
+        },
+        {
+          "when": "If I can reuse a clue from last month without noticing",
+          "intent": "Warn when a clue or answer was used within a set number of recent puzzles.",
+          "check": "A clue used two puzzles ago triggers a warning with the puzzle and date, and one used beyond the set window does not."
+        },
+        {
+          "when": "Once reuse warnings work",
+          "intent": "Check clue style: the answer or part of it must not appear in the clue, plural and tense markers should agree, and an abbreviation answer needs a signal in the clue.",
+          "check": "Planted clues that contain their answer, mismatch plural or tense, or lack an abbreviation signal are each flagged with the rule name."
+        },
+        {
+          "when": "Once style checks work",
+          "intent": "List the answers in the puzzle that still have no clue, hardest to clue first by how few past clues exist.",
+          "check": "The unclued list holds exactly the entries with no clue attached, ordered with the fewest past clues first."
+        },
+        {
+          "when": "If two clues in one puzzle share a key word",
+          "intent": "Flag repeated words across the clues and the answers of the same puzzle.",
+          "check": "Two clues planted with the same key word and a clue word that is also an answer in the puzzle are both flagged."
+        },
+        {
+          "when": "Once repeats are flagged",
+          "intent": "Import and export the database as delimited text, merge two databases without duplicating clues, and test search on 300,000 generated clues for speed.",
+          "check": "Export then import gives the same clue count, merging two overlapping databases creates no duplicate, and search times on 300,000 generated clues are printed."
+        }
+      ]
+    },
+    {
+      "theme": "Numbering and layout to text",
+      "kind": "add",
+      "intent": "Number the grid in the standard way and lay the whole puzzle out as text: the grid, then the across and down clues with their numbers and answer lengths.",
+      "fixtures": "Two generated filled puzzles, 13 by 13 and 15 by 15, with a clue for every entry and several multi-word answers.",
+      "check": "Numbers run in reading order starting at 1, every across and down slot has a clue line with its number and answer length, and the count of clue lines equals the slot count.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Print the empty numbered grid and the filled solution grid with box-drawing lines at a fixed width, plus a plain version using only basic characters.",
+          "check": "Every line of the box-drawn grids has the same character width, the plain version uses only basic characters, and the solution grid letters match the fill."
+        },
+        {
+          "when": "If multi-word answers show only a total length",
+          "intent": "Show word lengths and hyphens in the enumeration after each clue, taken from the original spelling of the entry.",
+          "check": "A two-word answer of 3 and 5 letters prints as 3,5 and a hyphenated one as 4-4, matching the original spelling."
+        },
+        {
+          "when": "Once enumerations are right",
+          "intent": "Lay the clues out in balanced columns for a set page width, wrapping long clues with a hanging indent.",
+          "check": "No output line goes over the set page width, column heights differ by at most one line, and wrapped clue lines start at the hanging indent."
+        },
+        {
+          "when": "Once columns balance",
+          "intent": "Renumber automatically after any grid change and keep clues attached to their answers, reporting clues orphaned by the change.",
+          "check": "After a black square is added the numbers are reassigned, unchanged answers keep their clues, and the clues of removed slots are listed as orphaned."
+        },
+        {
+          "when": "If a barred grid or a multi-letter square prints wrongly",
+          "intent": "Draw bars and wide squares correctly in both grid versions.",
+          "check": "The barred grid's printed lines show a bar at each planted bar position, and a multi-letter square is wider with all its letters shown."
+        },
+        {
+          "when": "Once all grid kinds print",
+          "intent": "Support linked clues that refer to another entry by number, and keep those references correct after renumbering.",
+          "check": "A clue that refers to another entry shows the new number after renumbering, and a reference to a removed entry is reported."
+        }
+      ]
+    },
+    {
+      "theme": "Solvability and uniqueness checks",
+      "kind": "add",
+      "intent": "A fair puzzle has exactly one solution and no square that depends on a single obscure word. Check my finished puzzle for both.",
+      "fixtures": "Three generated finished puzzles with the word list: one sound, one with a planted second solution, and one with a square where two low-score words cross.",
+      "check": "The check passes the sound puzzle and reports the second solution and the weak square in the other two with their positions.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Search for any other complete fill that fits the same grid using the word list, and show the differing squares when one exists.",
+          "check": "For the second puzzle the other complete fill is printed and the differing squares are listed by row and column."
+        },
+        {
+          "when": "If the uniqueness check only looks at whole-grid refills",
+          "intent": "Find small local alternatives: one or two squares where another letter makes valid words both ways.",
+          "check": "A planted square where a different letter makes list words both ways is reported with both pairs of words."
+        },
+        {
+          "when": "Once local alternatives are found",
+          "intent": "Flag hard crossings, where two low-score or little-known entries meet at a square, and list them worst first.",
+          "check": "The hard-crossing list is ordered worst first by the combined scores of the two entries, with the planted square at the top."
+        },
+        {
+          "when": "Once hard crossings are flagged",
+          "intent": "Simulate a solver: given a set of answers assumed known from their clue difficulty, fill in what follows from crossings and report which squares are never reached.",
+          "check": "With a given set of known answers the simulation prints the squares filled in each pass and the squares never reached, matching a hand-worked small case."
+        },
+        {
+          "when": "If the simulation gives one fixed answer",
+          "intent": "Run it many times with random sets of known answers weighted by difficulty and report the share of runs that finish and the squares that most often block.",
+          "check": "Over 500 seeded runs the output gives the share that finish and a table of the squares that block most often, identical for the same seed."
+        },
+        {
+          "when": "Once the blocking squares are reported",
+          "intent": "Suggest the smallest change to fix each problem, such as an easier clue, a changed entry or a regional refill, and apply one on request.",
+          "check": "Each reported problem has a suggested change, and applying one makes that problem disappear from the next check."
+        }
+      ]
+    },
+    {
+      "theme": "Puzzle file formats",
+      "kind": "add",
+      "intent": "I need to save a whole puzzle with its grid, fill, clues, theme marks and notes in one file, and exchange puzzles with my editor as plain text.",
+      "fixtures": "A generated complete puzzle of 15 by 15 with fill, 76 clues, 4 theme marks and a notes block.",
+      "check": "The puzzle saves to one file and reopens with grid, fill, clues, theme marks and notes all equal to the original, and the plain text export holds all of them.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Define a project file that holds everything, with a version number, and prove that saving and reopening gives back exactly the same puzzle.",
+          "check": "The project file carries a version number, and save, reopen and save again produces byte-identical files."
+        },
+        {
+          "when": "If a damaged or hand-edited file crashes on open",
+          "intent": "Check the file fully and report the first problem with its line, including clues without entries and letters that disagree at crossings.",
+          "check": "Files planted with a clue without an entry, a crossing disagreement and a cut-off line are each refused with the line number of the first problem."
+        },
+        {
+          "when": "Once checking works",
+          "intent": "Add a compact one-file text exchange format with a documented layout, and convert both ways without loss.",
+          "check": "Converting to the exchange text format and back gives a puzzle equal to the original, and the layout document's field order matches the file."
+        },
+        {
+          "when": "Once the text format works",
+          "intent": "Add a compact binary format with a checksum, and detect a file that has been cut short or altered.",
+          "check": "The binary file is smaller than the text one, reads back equal, and a copy cut short or with one byte flipped is rejected by the checksum."
+        },
+        {
+          "when": "If a file from an older version is opened",
+          "intent": "Upgrade it step by step and keep the original untouched.",
+          "check": "A version 1 file opens after stepwise upgrade with the steps printed, and the original file's checksum is unchanged."
+        },
+        {
+          "when": "Once upgrades work",
+          "intent": "Add a solver's copy that leaves out the solution, with the solution scrambled under a key in a separate section, and a diff command that lists the differences between two versions of a puzzle.",
+          "check": "The solver's copy has no solution letters in plain form, unscrambling with the key gives the solution, and diff lists the three planted changes between two versions."
+        }
+      ]
+    },
+    {
+      "theme": "Collection and difficulty reports",
+      "kind": "add",
+      "intent": "I have a year's worth of puzzles to manage. Give me reports across the whole collection, and a difficulty rating for each puzzle.",
+      "fixtures": "A generated collection of 60 puzzles dated across one year, each with fill, clues and clue difficulty figures.",
+      "check": "The collection report lists 60 puzzles with date and size, and each has a difficulty rating printed.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Generate a collection of 200 puzzles with the earlier tools and index them by date, size, theme and status.",
+          "check": "The 200 generated puzzles are indexed, and filtering by date, size, theme and status gives counts that match the generator's record."
+        },
+        {
+          "when": "If difficulty is just the average clue difficulty",
+          "intent": "Rate difficulty from clue ratings, word familiarity, hard crossings and the solver simulation together, and show the parts behind each rating.",
+          "check": "Each rating is printed with its four parts, and the parts combine to the rating by the stated weights."
+        },
+        {
+          "when": "Once ratings are explained",
+          "intent": "Report answers and clues repeated across the collection, the most overused short words, and how fill quality has moved over time.",
+          "check": "The repeat report counts match planted repeats, the overused short word list is ordered by count, and fill quality is printed by month."
+        },
+        {
+          "when": "Once repeats are reported",
+          "intent": "Plan a publication schedule that rises in difficulty through the week and keeps repeated answers a set number of days apart, explaining any puzzle it cannot place.",
+          "check": "The schedule's difficulty rises through each week, repeated answers are at least the set number of days apart, and unplaced puzzles are listed with a reason."
+        },
+        {
+          "when": "If collection reports are slow",
+          "intent": "Keep a summary record per puzzle that updates when the puzzle changes, and prove it matches a full recalculation.",
+          "check": "After one puzzle is edited only its summary record changes, and all report figures from summaries equal a full recalculation."
+        },
+        {
+          "when": "Once summaries are fast",
+          "intent": "Write an editor's pack for a chosen month: each puzzle and solution as text, a contents list, the difficulty table and every open warning, in a dated folder.",
+          "check": "The dated folder for a month holds a puzzle and solution text file for each puzzle, a contents list, the difficulty table and the open warnings."
+        }
+      ]
+    }
+  ]
+}

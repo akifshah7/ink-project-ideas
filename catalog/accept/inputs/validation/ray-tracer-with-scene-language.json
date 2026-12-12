@@ -1,0 +1,62 @@
+{
+  "idea": "ray-tracer-with-scene-language",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated scene of five spheres of different radii and flat colours in front of a fixed camera, rendered at 640 by 480.",
+      "expected": "The image file has 640 by 480 pixels, the printed average brightness matches a value recomputed from the saved file, and the five per-sphere pixel counts plus background add up to 307,200."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated scene file describing the same five spheres, camera and 640 by 480 image size as the first session.",
+      "expected": "Rendering from the scene file gives the same average brightness and the same five per-sphere pixel counts as the built-in scene, and the two image files are byte-identical."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated scene of four spheres, two matte and two shiny, lit by two point lights at known positions.",
+      "expected": "The report lists a brightest and darkest pixel value per sphere, the shiny spheres peak higher than the matte ones, and each sphere's darkest pixel is on the side away from the lights."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated scene of a floor, three spheres, one mirror sphere and one point light placed so each sphere casts a shadow on the floor.",
+      "expected": "The report gives a non-zero count of shadowed pixels and of reflection pixels, and the shadowed floor pixels equal the ambient-only brightness."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated plain-text mesh file of a bumpy ball with about 5,000 triangles, plus a scene placing it in front of the camera.",
+      "expected": "The loader reports the triangle and corner counts in the file, and the render reports a mesh pixel coverage within 2 percent of a sphere of the same radius."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 5,000-triangle generated mesh scene from the previous session, rendered once by brute force and once with the box tree.",
+      "expected": "The two image files are byte-identical, and the printed triangle tests per ray drop from about 5,000 to under 100."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated 64 by 64 image texture of numbered colour blocks and a scene with a two-colour checked ground plane under a fixed camera.",
+      "expected": "The report counts ground pixels of each check colour, the two counts sum to the total ground pixels, and no other colour appears on the plane."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated scene with a square area light above a floor and a block that casts a shadow, rendered with 64 samples per pixel and a fixed seed.",
+      "expected": "The report prints the soft edge width in pixels measured along one row from full shadow to full light, it is more than 5 pixels, and the same seed gives a byte-identical file."
+    },
+    {
+      "n": 9,
+      "fixtures": "The soft-lighting test scene at 640 by 480, set up with 32 by 32 pixel tiles and a fixed seed.",
+      "expected": "The single-core and all-core image files are byte-identical and both times are printed, with the all-core time shorter on a machine with more than one core."
+    },
+    {
+      "n": 10,
+      "fixtures": "Two generated 320 by 240 image files that are identical except for a 10 by 10 block changed by a known amount.",
+      "expected": "The compare command reports the known largest difference, the matching average difference and exactly 100 pixels beyond the tolerance."
+    }
+  ]
+}

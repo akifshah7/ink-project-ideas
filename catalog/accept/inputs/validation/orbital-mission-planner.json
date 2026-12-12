@@ -1,0 +1,62 @@
+{
+  "idea": "orbital-mission-planner",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated system file with one star, four planets and two moons (masses, radii, starting positions and speeds) plus one craft in a 7,000 km circular orbit around the second planet.",
+      "expected": "Printed rows at ten chosen times show position, speed and total energy, with energy the same to at least six digits and the craft back at its start point after one period."
+    },
+    {
+      "n": 2,
+      "fixtures": "A seeded set of 2,000 random orbits around one generated planet, each given as position and speed, covering stretch from 0 to 0.95 and tilt from 0 to 180 degrees.",
+      "expected": "Converting a sample state to the six shape values and back prints the original position and speed to within one part in a billion."
+    },
+    {
+      "n": 3,
+      "fixtures": "The generated seven-body system from session one plus a craft on a slow path that passes within 50,000 km of the third planet.",
+      "expected": "A one-year run prints the state of every body and the craft at monthly marks, and total energy and total spin of the system stay constant to the printed tolerance."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated planet with a craft in a 7,000 km circular orbit and a target circular orbit at 42,000 km, plus a table of 200 orbit-size ratios from 1.5 to 60.",
+      "expected": "The plan prints two burns with their speed changes and the travel time, and the numbers match the hand-worked values for those two radii to four digits."
+    },
+    {
+      "n": 5,
+      "fixtures": "Two generated planets on circular orbits at 1.0 and 1.6 distance units and a search range of 800 leaving days by 800 arrival days.",
+      "expected": "A coarse 20 by 20 search prints the five cheapest date pairs with their costs, and the cheapest lies near the half-ellipse transfer time between the two orbits."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated planet of known mass and radius with a set of 20 incoming paths at different arrival speeds and pass heights from 500 km to 100,000 km.",
+      "expected": "For each pass the output prints turn angle and speed gained in the star's frame, speed relative to the planet is equal coming in and going out, and turn falls as pass height rises."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated burn list of six burns totalling 4.2 km/s for a craft with 1,200 kg dry mass and an engine of stated exhaust speed.",
+      "expected": "A table prints propellant used and mass left after each burn, and the starting mass over final mass equals the value from the rocket equation to five digits."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated flattened planet with a thin-air table of density at 20 heights and a craft of 500 kg and 4 square metres in a 400 km orbit tilted 51 degrees.",
+      "expected": "A 30-day run with each effect on by itself prints a non-zero position shift for each, and with all three off the path matches the clean two-body result."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated mission file holding the seven-body system, one craft, four dated burns and a launch date, about 80 lines long.",
+      "expected": "Saving, reopening and re-running the mission prints the same arrival state digit for digit, and the saved-again file is byte-identical to the first."
+    },
+    {
+      "n": 10,
+      "fixtures": "The saved four-burn mission from session nine with a stated error of 0.5 percent in size and 0.2 degrees in direction on every burn.",
+      "expected": "For each burn the output prints the final miss caused by a small size error and by a small direction error, and with zero error the miss is zero."
+    }
+  ]
+}

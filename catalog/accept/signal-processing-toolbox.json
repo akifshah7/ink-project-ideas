@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "signal-processing-toolbox",
+  "title": "Signal processing toolbox",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I am an audio measurement engineer and I need a command-line toolbox that works on sound files I generate, with every result given as numbers I can check. The hard parts are the subtle ones: sample formats and clipping, energy leaking between frequency bins, filters that are unstable or ring, resampling that folds high tones back into the audible range, and measuring distortion 100 decibels below the signal without the tool's own errors showing up. The product needs sound file reading and writing, generators and mixing, spectra, window functions, filter design, resampling, spectrogram data export, distortion and noise measures, batch scripts and measurement reports.",
+  "persona": "Audio measurement engineer who tests each change on realistic generated signals and reports what happened.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Sound file read and write",
+      "kind": "add",
+      "intent": "I want to read and write the common uncompressed sound file format. Write a one-second 1 kilohertz tone at 48,000 samples per second, 16 bits, read it back, and report the header details and that every sample matches.",
+      "fixtures": "A generated one-second 1 kilohertz sine tone at 48,000 samples per second, 16 bits, one channel, 48,000 samples in all.",
+      "check": "The printed header shows 48,000 samples per second, 16 bits, one channel and 48,000 samples, and the read-back comparison reports zero mismatching samples.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Support 8, 16, 24 and 32-bit whole-number samples and 32-bit fractional samples, one to eight channels, with a round trip check for each.",
+          "check": "A round-trip test over all five sample formats and one to eight channels reports zero mismatches for each of the 40 combinations."
+        },
+        {
+          "when": "If a file has extra sections in its header or an odd-length section",
+          "intent": "Skip sections the tool does not need, keep going, and list what was skipped.",
+          "check": "A generated file with two extra header sections, one of odd length, reads with the correct sample count and prints the names and sizes of the skipped sections."
+        },
+        {
+          "when": "Once all formats round-trip",
+          "intent": "Explain damaged files: a cut-off file, a data length that disagrees with the file size, a zero sample rate, each with a clear message and as much recovered as is safe.",
+          "check": "Three generated damaged files each give a message naming the fault, and the cut-off file still returns the count of whole samples recovered."
+        },
+        {
+          "when": "Once bad files are explained",
+          "intent": "Add an info command printing length, peak level, average level, steady offset and clipped sample count per channel.",
+          "check": "The info command on a generated two-channel file with a planted offset and 12 clipped samples prints length, peak, average level, that offset and a clipped count of 12 per channel."
+        },
+        {
+          "when": "If a ten-minute multi-channel file uses too much memory",
+          "intent": "Process files in blocks rather than loading them whole, and report time and peak memory for a 600-second eight-channel file.",
+          "check": "Processing a generated 600-second eight-channel file prints its time and a peak memory figure that stays under a fixed block budget rather than growing with file length."
+        },
+        {
+          "when": "If converting to fewer bits",
+          "intent": "Add proper rounding with optional small random noise before rounding, and report the error level with and without it.",
+          "check": "Converting a quiet 24-bit tone to 16 bits prints the error level with and without added noise, and without it the error shows tones at multiples of the signal frequency that vanish with it."
+        }
+      ]
+    },
+    {
+      "theme": "Generators and mixing",
+      "kind": "add",
+      "intent": "I need test signals. Generate sine tones, sweeps from one frequency to another, white noise from a seed, impulses and square waves at a given level in decibels, and report the measured level and frequency of each.",
+      "fixtures": "A generated set of five one-second files at 48,000 samples per second: a 1 kilohertz sine, a 100 to 10,000 hertz sweep, seeded white noise, a single impulse and a 500 hertz square wave, each at -12 decibels.",
+      "check": "The measured level of each file is within 0.1 decibel of -12 and the measured frequency of the sine and square is within 0.1 hertz of the request, and the same seed gives a byte-identical noise file.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Add pink noise, multi-tone signals with many tones at once, and tone bursts with shaped starts and ends, each with measured properties.",
+          "check": "Pink noise shows a measured fall of 3 decibels per octave within 0.5, a 20-tone signal shows all 20 peaks at the asked frequencies, and a burst file's measured start and end ramps match the set lengths."
+        },
+        {
+          "when": "If square waves or fast sweeps show false tones",
+          "intent": "Build them so nothing above half the sample rate folds back, and report the level of the strongest false tone before and after.",
+          "check": "The level of the strongest false tone in a 5 kilohertz square wave and a fast sweep is printed before and after, and is below -90 decibels after."
+        },
+        {
+          "when": "Once generators are clean",
+          "intent": "Mix several files with gains, delays and channel routing, and warn with a count when the sum clips.",
+          "check": "Mixing three generated files with set gains, delays and routing gives samples equal to a hand-worked sum at ten probe positions, and an over-loud mix prints a warning with the clipped sample count."
+        },
+        {
+          "when": "Once mixing works",
+          "intent": "Add cut, join, fade, gain change, reverse and channel split and merge, with sample-exact lengths reported.",
+          "check": "Each edit command prints its output length in samples, matching the worked length exactly, and reversing twice or splitting then merging returns the original bytes."
+        },
+        {
+          "when": "If files with different sample rates or lengths are mixed",
+          "intent": "Refuse a rate mismatch with a clear message for now, and pad or trim lengths by a rule I choose.",
+          "check": "Mixing a 44,100 with a 48,000 file exits non-zero with a message naming both rates, and the pad and trim rules give output lengths equal to the longest and shortest input."
+        },
+        {
+          "when": "If I need a known level",
+          "intent": "Normalise a file to a target peak or a target average level and report the gain applied and the result.",
+          "check": "Normalising to a -3 decibel peak and to a -20 decibel average level prints the gain applied, and the info command on the result reads the target within 0.01 decibel."
+        }
+      ]
+    },
+    {
+      "theme": "Spectrum by transform",
+      "kind": "add",
+      "intent": "I want to see what frequencies are in a file. Compute the spectrum of a block of samples with a fast transform and report the frequency and level of the strongest peaks for a two-tone test file.",
+      "fixtures": "A generated one-second file with two tones, 1,000 hertz at -6 decibels and 3,300 hertz at -26 decibels, and a 4,096-sample block.",
+      "check": "The peak list reports two peaks within one bin spacing of 1,000 and 3,300 hertz with levels 20 decibels apart within 0.5.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Check the fast transform against a slow direct sum for sizes 8 to 4,096, and show transforming there and back returns the input within a tiny error.",
+          "check": "For every power-of-two size from 8 to 4,096 the largest difference between the fast transform and the direct sum is printed under 1e-9, as is the there-and-back error."
+        },
+        {
+          "when": "If only power-of-two lengths work",
+          "intent": "Support any length, including large primes, at reasonable speed, and report times for a few awkward sizes.",
+          "check": "Transforms of lengths 1,000, 4,097 and the prime 10,007 match the direct sum within 1e-9, and their times are printed and are far below the direct-sum times."
+        },
+        {
+          "when": "Once any length works",
+          "intent": "Average the spectrum over many overlapping blocks of a long file and report how the noise floor's spread shrinks with the number of averages.",
+          "check": "For a 60-second white noise file the spread of the noise floor in decibels is printed for 1, 4, 16 and 64 averages and roughly halves with each fourfold rise."
+        },
+        {
+          "when": "If peak frequency is only as fine as the bin spacing",
+          "intent": "Estimate the true peak frequency and level between bins and report the error for tones placed at 50 off-bin frequencies.",
+          "check": "For tones at 50 off-bin frequencies the largest frequency error is printed under one hundredth of a bin and the largest level error under 0.1 decibel."
+        },
+        {
+          "when": "Once peaks are accurate",
+          "intent": "Write the spectrum as a table file in decibels with a choice of linear or log frequency spacing and per-fraction-of-octave bands.",
+          "check": "Table files are written for linear spacing, log spacing and third-octave bands, and the band levels of white noise rise by 1 decibel per band within 0.3."
+        },
+        {
+          "when": "If a one-million-point transform is slow",
+          "intent": "Report the time, speed it up, and keep the round-trip error unchanged.",
+          "check": "The time for a one-million-point transform is printed before and after the speed-up, and the round-trip error is the same figure both times."
+        }
+      ]
+    },
+    {
+      "theme": "Window functions",
+      "kind": "add",
+      "intent": "A tone that does not fit the block exactly smears across the spectrum. Add a set of window shapes applied before the transform, and report main-lobe width and highest side-lobe level for each.",
+      "fixtures": "A generated set of six window shapes at length 1,024, each analysed with a transform padded to 65,536 points.",
+      "check": "A table prints main-lobe width in bins and highest side-lobe level per window, with the plain rectangle at 2 bins and -13.3 decibels within 0.1.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Correct levels for the window so a tone reads the right amplitude and noise reads the right density, and show both on test signals.",
+          "check": "With corrections on, a -20 decibel on-bin tone reads -20 within 0.05 for every window, and white noise of known density reads that density within 0.3 decibel."
+        },
+        {
+          "when": "If a tone between bins reads low",
+          "intent": "Add a flat-top window for level accuracy and report the worst-case level error across bin offsets for every window.",
+          "check": "The worst-case level error over 20 bin offsets is printed for every window and is under 0.02 decibel for the flat-top one."
+        },
+        {
+          "when": "Once level corrections work",
+          "intent": "Add an adjustable window with a shape setting that trades main-lobe width for side-lobe level, and tabulate the trade at five settings.",
+          "check": "A table at five shape settings shows main-lobe width rising and side-lobe level falling from one setting to the next."
+        },
+        {
+          "when": "Once windows are tabulated",
+          "intent": "Show the practical effect: a weak tone 90 decibels below a strong one nearby, and report for each window whether it can be found and at what level.",
+          "check": "For a tone 90 decibels below a strong tone 20 bins away, the table says found or not found per window with the measured level, and at least one window finds it within 1 decibel."
+        },
+        {
+          "when": "If block averaging uses windows",
+          "intent": "Work out the right overlap for each window so all samples count evenly, and report the evenness.",
+          "check": "For each window the suggested overlap is printed with an evenness figure, the largest deviation of the summed windows from constant, under 0.1 percent."
+        },
+        {
+          "when": "If I ask for an unknown window or a silly length",
+          "intent": "Explain the mistake and list the available windows.",
+          "check": "An unknown window name and a length of zero each exit non-zero with a message that lists the available window names."
+        }
+      ]
+    },
+    {
+      "theme": "Filter design",
+      "kind": "add",
+      "intent": "I need filters. Design low-pass, high-pass, band-pass and band-stop filters of the finite-memory kind from cutoff frequencies and a number of taps, apply them to a file, and report measured passband ripple and stopband rejection.",
+      "fixtures": "A generated ten-second white noise file at 48,000 samples per second and four finite-memory filters of 201 taps with cutoffs at 2,000 and 6,000 hertz.",
+      "check": "For each of the four filters the measured passband ripple and stopband rejection are printed, with rejection above 40 decibels, and the filtered file's band levels show the stopband drop.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Work out the number of taps needed from a ripple and rejection target, and show the result meets the target.",
+          "check": "For a target of 0.1 decibel ripple and 80 decibels rejection the tap count is printed and the measured figures of the designed filter meet both targets."
+        },
+        {
+          "when": "Once tap count is automatic",
+          "intent": "Design feedback filters as chained second-order sections, with maximally flat and equal-ripple responses, from the same kinds of targets.",
+          "check": "Feedback filters of both response kinds are printed as second-order sections, and their measured response meets the ripple and rejection targets at the band edges."
+        },
+        {
+          "when": "If a high-order feedback filter is unstable or noisy",
+          "intent": "Order and scale the sections to keep it stable and quiet, check all poles are inside the limit, and report the noise floor with a 24-bit signal.",
+          "check": "For a twelfth-order filter every pole radius is printed below 1, and the noise floor with a 24-bit tone is printed and is lower after ordering and scaling."
+        },
+        {
+          "when": "Once feedback filters are stable",
+          "intent": "Add parametric equaliser sections, such as peak, shelf and notch, and a standard weighting curve for noise measurement, each verified at spot frequencies.",
+          "check": "Gain at spot frequencies is printed for peak, shelf and notch sections and the weighting curve, each within 0.1 decibel of the worked value."
+        },
+        {
+          "when": "If phase matters",
+          "intent": "Report delay against frequency for any filter, and offer forward-and-backward filtering for zero phase shift with the edge handling explained.",
+          "check": "A delay-against-frequency table is written, constant for the symmetric filters, and forward-and-backward filtering of a tone shows a phase shift under 0.01 degrees."
+        },
+        {
+          "when": "If the filter is long and the file is large",
+          "intent": "Apply long filters by block transforms, give identical results to the direct method within a tiny error, and report the speed gain on a 16,000-tap filter.",
+          "check": "Block-transform filtering with a 16,000-tap filter differs from the direct method by under 1e-9 at every sample, with both times and the speed gain printed."
+        }
+      ]
+    },
+    {
+      "theme": "Resampling",
+      "kind": "add",
+      "intent": "I need to change sample rates. Convert a file between 44,100 and 48,000 samples per second, and report the level of a test tone before and after and the strongest unwanted tone.",
+      "fixtures": "A generated five-second 1 kilohertz tone at -6 decibels and 44,100 samples per second.",
+      "check": "After conversion to 48,000 the tone reads -6 decibels within 0.01 at 1,000 hertz within 0.1, the strongest unwanted tone is printed below -100 decibels, and the output has exactly 240,000 samples.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Handle any ratio, including awkward ones like 48,000 to 11,025 and factors of two and four up and down, with the output length exactly as predicted.",
+          "check": "For each of six ratios the output sample count equals the predicted count exactly and the test tone's frequency is unchanged within 0.1 hertz."
+        },
+        {
+          "when": "If tones near half the new rate fold back",
+          "intent": "Measure the fold-back level with a sweep and improve the filter until it is below a target I set, with quality presets.",
+          "check": "A sweep through each quality preset prints the fold-back level, and the best preset is below the set target of -120 decibels."
+        },
+        {
+          "when": "Once quality is measurable",
+          "intent": "Report passband flatness, transition width and delay for each preset, and remove the delay so output lines up with input.",
+          "check": "A table prints passband flatness, transition width and delay per preset, and after delay removal an impulse at input sample 1,000 lands at the matching output time within half a sample."
+        },
+        {
+          "when": "Once presets are documented",
+          "intent": "Convert up, then back down, and report the difference from the original as a signal-to-error ratio in decibels.",
+          "check": "Converting up and back down prints a signal-to-error ratio against the original above 100 decibels for the best preset."
+        },
+        {
+          "when": "If a long file resamples slowly",
+          "intent": "Report samples per second, speed up the slow part, and process in blocks with no clicks at block joins, proven by comparing with a one-piece conversion.",
+          "check": "Samples per second is printed before and after the speed-up, and block-wise conversion of a 600-second file differs from the one-piece result by zero at every sample."
+        },
+        {
+          "when": "If I need a fine speed change",
+          "intent": "Add resampling by an arbitrary non-rational ratio and a slowly varying ratio, and report the measured pitch of a tone through it.",
+          "check": "A tone through a ratio of 1.0123 reads the predicted pitch within 0.01 percent, and through a slowly varying ratio the measured pitch track follows the set curve."
+        }
+      ]
+    },
+    {
+      "theme": "Spectrogram data export",
+      "kind": "add",
+      "intent": "I want to see how the spectrum changes over time, as data rather than a picture. Compute spectra over sliding blocks of a sweep file and write a table of time, frequency and level, then report the peak frequency track.",
+      "fixtures": "A generated ten-second sweep from 100 to 10,000 hertz at 48,000 samples per second.",
+      "check": "A table file of time, frequency and level is written, and the printed peak frequency track rises steadily and matches the sweep's known frequency at ten probe times within one bin.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Let me choose block size, overlap, window and frequency range, and report the time and frequency resolution that results.",
+          "check": "For three choices of block size, overlap and window the printed time and frequency resolution match sample-rate arithmetic, and the table's row counts change to match."
+        },
+        {
+          "when": "If the table file is huge",
+          "intent": "Add a compact saved form with a small header, a command to read back any time or frequency slice, and a reduced summary with log-spaced bands.",
+          "check": "The compact file is at least five times smaller than the text table, a slice read back equals the same rows of the full table, and the log-band summary has the stated band count."
+        },
+        {
+          "when": "Once the compact form reopens",
+          "intent": "Also write the spectrogram as a greyscale image file with a stated decibel range, and report its size and brightness statistics.",
+          "check": "A greyscale image file is written whose width and height equal the block and bin counts, with the printed lowest, average and highest brightness matching values recomputed from the file."
+        },
+        {
+          "when": "Once the image is written",
+          "intent": "Find events automatically: starts of tone bursts, clicks and dropouts, with their times, in a test file with 30 planted events.",
+          "check": "On a generated file with 30 planted bursts, clicks and dropouts the event list reports 30 events of the right kinds with each time within 10 milliseconds."
+        },
+        {
+          "when": "If short clicks are smeared in time",
+          "intent": "Add a second analysis with short blocks for timing and combine it with the long-block one, and report click timing error.",
+          "check": "Click timing error is printed for long blocks alone and for the combined analysis, and falls below 1 millisecond with the combined one."
+        },
+        {
+          "when": "If the sound file is an hour long",
+          "intent": "Process it in a stream with bounded memory and report time and peak memory.",
+          "check": "A generated hour-long file is processed with time and peak memory printed, and peak memory matches that of a one-minute file within 10 percent."
+        }
+      ]
+    },
+    {
+      "theme": "Distortion and noise measures",
+      "kind": "add",
+      "intent": "This is the core of my job. Measure harmonic distortion of a tone, both total and per harmonic, signal-to-noise ratio and the combined distortion-plus-noise figure, on a generated tone with known added harmonics.",
+      "fixtures": "A generated 1 kilohertz tone at 24 bits with planted second, third and fifth harmonics at -60, -70 and -80 decibels and noise at -90.",
+      "check": "Per-harmonic levels read within 0.2 decibel of the planted values, total harmonic distortion matches their combined level, and signal-to-noise reads 90 decibels within 0.5.",
+      "followups": [
+        {
+          "when": "If the readings match the planted values",
+          "intent": "Find the tool's own measurement floor on a pure generated tone at 16, 24 and 32-bit fractional formats, and report it.",
+          "check": "The measurement floor on a pure tone is printed for the three formats, about -98 decibels at 16 bits and lower for each wider format."
+        },
+        {
+          "when": "If the tone frequency is slightly off and readings suffer",
+          "intent": "Lock on to the actual tone frequency first and show accuracy holds for tones off by up to half a percent.",
+          "check": "For tones off by 0.1, 0.25 and 0.5 percent the harmonic readings stay within 0.2 decibel of the planted values, with the locked frequency printed."
+        },
+        {
+          "when": "Once the floor is known",
+          "intent": "Add two-tone intermodulation measurement with the standard tone pairs, and report each product's level against planted values.",
+          "check": "For two generated tone pairs with planted products, each product's measured level is within 0.3 decibel of the planted level."
+        },
+        {
+          "when": "Once intermodulation works",
+          "intent": "Measure frequency response and distortion against frequency from one sweep, separating the harmonics from the linear response.",
+          "check": "From one sweep through a generated system with a known filter and a planted 1 percent second harmonic, the response table matches the filter and the harmonic reads -40 decibels across the band."
+        },
+        {
+          "when": "If a channel pair is measured",
+          "intent": "Add crosstalk between channels, level and phase match between channels, and delay between channels to a fraction of a sample.",
+          "check": "On a generated two-channel file with planted leak of -70 decibels, 0.5 decibel level gap and 0.3 sample delay, each is reported within 0.5 decibel, 0.05 decibel and 0.02 sample."
+        },
+        {
+          "when": "If the file contains clipping or dropouts",
+          "intent": "Detect and report them, and refuse to give a distortion figure over a damaged stretch unless told to.",
+          "check": "A file with 20 clipped samples and a 5 millisecond dropout has both reported with positions, and the distortion command refuses with a message until the override option is given."
+        }
+      ]
+    },
+    {
+      "theme": "Batch processing scripts",
+      "kind": "add",
+      "intent": "I repeat the same chains of steps daily. Let me write a small script file of commands, such as generate, filter, resample, measure and save, and run it in one go with a log of every step.",
+      "fixtures": "A generated 12-line script that makes a tone, filters it, resamples it, measures distortion and saves the result.",
+      "check": "One command runs the script, the output files exist, and the log has one line per step with its settings, result and time.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Add named values, loops over lists of values, and running over every file in a folder, and run a script that makes and measures 200 files.",
+          "check": "A script with named values and a loop produces and measures 200 files, and the log and output folder each hold 200 entries with the looped values."
+        },
+        {
+          "when": "If a script has a mistake",
+          "intent": "Check the whole script before running anything, and report the line, the problem and a suggestion, for unknown commands, missing settings and wrong units.",
+          "check": "A script with six planted mistakes produces six messages with line, problem and suggestion, and no output file is created."
+        },
+        {
+          "when": "Once scripts loop over folders",
+          "intent": "Carry on after a failed file when I ask, and finish with a summary of what passed and failed and why.",
+          "check": "With the carry-on option a folder holding 3 damaged files among 50 finishes, and the summary lists 47 passed and 3 failed with a reason each."
+        },
+        {
+          "when": "If the 200-file run is slow",
+          "intent": "Run independent files on several processor cores with the same results and log order as the one-by-one run, and report both times.",
+          "check": "The parallel 200-file run gives output files and a log byte-identical to the one-by-one run apart from timings, and both times are printed."
+        },
+        {
+          "when": "Once runs are parallel",
+          "intent": "Skip steps whose inputs and settings have not changed since the last run, and show a second run doing almost nothing.",
+          "check": "A second run of the same script reports every step skipped, and changing one filter setting reruns only that step and the steps after it."
+        },
+        {
+          "when": "If I need pass or fail checks",
+          "intent": "Add limit checks in scripts, such as distortion below a figure or response within a band, with a non-zero exit when any fails.",
+          "check": "A script with a distortion limit passes on a clean file with exit code zero and exits non-zero naming the failed limit on a file with planted distortion."
+        }
+      ]
+    },
+    {
+      "theme": "Measurement reports",
+      "kind": "add",
+      "intent": "I need to file results. Produce a plain-text measurement report for a sound file with levels, spectrum peaks, distortion, noise and response figures, plus the settings used.",
+      "fixtures": "A generated ten-second two-tone file with known levels, planted harmonics and a known noise floor.",
+      "check": "The report file lists levels, the two spectrum peaks, distortion, noise and response figures matching the planted values, followed by every setting used.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Write the same results as table files and a structured data file that the tool can read back in.",
+          "check": "Table files and a structured data file are written, and reading the data file back and printing it reproduces the text report exactly."
+        },
+        {
+          "when": "Once results reopen",
+          "intent": "Compare a measurement against a stored reference measurement and report every figure that moved beyond a tolerance.",
+          "check": "Comparing against a stored reference with one harmonic raised by 3 decibels lists that figure and no others as moved beyond the tolerance."
+        },
+        {
+          "when": "If a response must stay inside limits",
+          "intent": "Read an upper and lower limit curve from a table file, check the measured response against it, and list the frequencies that fail and by how much.",
+          "check": "With generated upper and lower limit curves of 30 points each, a response with a planted 2 decibel bump lists the failing frequencies and the amount over."
+        },
+        {
+          "when": "Once limit curves work",
+          "intent": "Summarise a batch of 200 unit measurements: average, spread, worst unit and the count failing each limit.",
+          "check": "The batch summary of 200 generated unit measurements prints average, spread, the worst unit's name and the fail count per limit, with 7 planted failures counted."
+        },
+        {
+          "when": "If repeat runs of the same file give slightly different reports",
+          "intent": "Make reports identical for identical input and settings, and stamp each with a fingerprint of the file and settings.",
+          "check": "Two runs on the same file and settings give byte-identical reports with the same fingerprint, and changing one setting changes the fingerprint."
+        },
+        {
+          "when": "If a stored reference is from an older layout or is damaged",
+          "intent": "Explain what is wrong, upgrade older files where safe, and never compare against a half-read reference.",
+          "check": "A cut-short reference and an older-layout one each give a clear message, the older one is upgraded and compared, and the cut-short one is never compared."
+        }
+      ]
+    }
+  ]
+}

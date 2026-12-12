@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "parser-generator",
+  "title": "Parser generator",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I am a tools author and I need a parser generator: I write a grammar file, it builds parse tables and a working parser, and when the grammar is ambiguous it explains why in terms I can act on. The hard part is that table construction is subtle, conflicts are hard to explain without a concrete example input, and error recovery and tree building must work for any grammar, not just the easy ones. The product needs a grammar file format with its own checks, first and follow set calculation, table construction, a generated parser that runs without the generator, conflict reports with examples, precedence handling, error recovery, syntax tree building, grammar test corpora, and table size and speed tuning.",
+  "persona": "Tools author who tries each feature on realistic grammars for arithmetic, a data notation and a small programming language, and reports what the tool printed.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Grammar file format",
+      "kind": "add",
+      "intent": "Design a grammar file format (rules with alternatives, token definitions by pattern, a start rule, comments) and a reader that loads it and prints a tidy listing. Write sample grammars for arithmetic, a nested data notation and a small programming language.",
+      "fixtures": "Three generated grammar files, for arithmetic (about 10 rules), a nested data notation (about 15 rules) and a small programming language (about 60 rules), each with token definitions, a start rule and comments.",
+      "check": "The reader loads all three and prints a listing whose rule, alternative and token counts match hand counts, and reading the printed listing back in gives the same listing.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Report grammar mistakes with line numbers: undefined rule, duplicate rule, unused rule, a rule that can never finish, a rule unreachable from the start.",
+          "check": "A generated grammar with one each of an undefined rule, a duplicate rule, an unused rule, a rule that can never finish and a rule unreachable from the start gives five messages with the planted line numbers."
+        },
+        {
+          "when": "If mistakes are reported",
+          "intent": "Add shorthand for optional, repeated and grouped items, rewritten into plain rules, and print the rewritten form.",
+          "check": "A grammar using optional, repeated and grouped shorthand prints a rewritten form with only plain rules, and the rule count of that form equals a hand-worked figure."
+        },
+        {
+          "when": "Once shorthand expands",
+          "intent": "Build the tokenizer from the token patterns with our own pattern matcher: longest match wins, keywords beat names, and spaces and comments are skipped.",
+          "check": "Tokenizing a 200-line generated input gives a token list equal to the expected file, with a keyword winning over a name, 'ifx' read as one name, and no token for spaces or comments."
+        },
+        {
+          "when": "If tokenizing works",
+          "intent": "Report token-level problems: a pattern that can match nothing at all, and a token that can never win because an earlier one always does.",
+          "check": "A token pattern that can match nothing and a token listed after an identical earlier pattern are each reported with the token name and line."
+        },
+        {
+          "when": "Once token problems are reported",
+          "intent": "Let a grammar include another file, and detect includes that loop.",
+          "check": "A grammar split across three files through includes gives the same listing as the single-file version, and two files that include each other are rejected with both file names shown."
+        },
+        {
+          "when": "If includes work",
+          "intent": "Tokenize a 5 MB generated input and report the speed; merge the patterns into one combined state machine if it is slow.",
+          "check": "A 5 MB generated input is tokenized with megabytes per second printed, with before and after figures if the patterns were merged, and the token count is the same in both."
+        }
+      ]
+    },
+    {
+      "theme": "First and follow sets",
+      "kind": "add",
+      "intent": "Compute which rules can be empty, and for each rule the set of tokens that can begin it and the set that can come right after it. Print them as tables.",
+      "fixtures": "The arithmetic grammar plus a generated 12-rule teaching grammar with three rules that can be empty, and hand-worked tables of its can-be-empty, begin and come-after sets.",
+      "check": "The printed tables for the teaching grammar equal the hand-worked tables entry for entry, and the three can-be-empty rules are the ones marked.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "For any table entry, show why it is there: the chain of rules that puts that token in that set.",
+          "check": "For ten chosen table entries the 'why' command prints a chain of rules ending in the token, and a test confirms each step of the chain is a real alternative in the grammar."
+        },
+        {
+          "when": "If the chains print",
+          "intent": "Detect rules that refer to themselves at the left edge, directly or through other rules, and list each cycle.",
+          "check": "A grammar with one direct and two indirect left-edge self-references prints three cycles, each as an ordered list of rule names."
+        },
+        {
+          "when": "Once cycles are listed",
+          "intent": "Check whether the grammar suits simple top-down parsing with one token of lookahead, and list each clash with the two alternatives involved.",
+          "check": "The arithmetic grammar in its left-edge form is reported unsuitable with each clash naming the rule, the token and the two alternatives, and a rewritten form is reported suitable with zero clashes."
+        },
+        {
+          "when": "If clashes are listed",
+          "intent": "Offer automatic rewrites that remove left-edge self-reference and pull out common beginnings, and print the new grammar.",
+          "check": "The automatic rewrite prints a new grammar that passes the suitability check, and 500 generated sentences are accepted by both the old and the new grammar."
+        },
+        {
+          "when": "Once rewrites print",
+          "intent": "Build a top-down table parser from a suitable grammar and parse the sample inputs with it.",
+          "check": "The top-down table parser accepts 50 valid generated sample inputs and rejects 20 invalid ones at the expected token position."
+        },
+        {
+          "when": "If the top-down parser works",
+          "intent": "Run the set calculation on a generated grammar with 2,000 rules and report the time.",
+          "check": "The set calculation on a generated 2,000-rule grammar finishes with the time printed and under ten seconds."
+        }
+      ]
+    },
+    {
+      "theme": "Table construction",
+      "kind": "add",
+      "intent": "Build bottom-up parse tables: the sets of partly matched rules, the moves between them, and the table of shift, reduce and goto actions, in the simplest form first.",
+      "fixtures": "The arithmetic grammar and a generated 6-rule textbook-style grammar whose item sets, moves and action table have been worked out by hand.",
+      "check": "For the 6-rule grammar the tool reports the hand-worked number of states and its printed shift, reduce and goto table equals the expected table cell for cell.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Print the state machine readably: each state with its partly matched rules and its moves.",
+          "check": "The state listing prints each state number with its partly matched rules, dot position shown, and its outgoing moves, matching an expected text file for the 6-rule grammar."
+        },
+        {
+          "when": "If states print",
+          "intent": "Add the more precise construction with lookahead per item, and the merged compact form, and let me choose which to use.",
+          "check": "An option picks each of the three constructions by name, and for the arithmetic grammar the merged form has the same state count as the simplest form while the precise form has at least as many."
+        },
+        {
+          "when": "Once all three exist",
+          "intent": "Show one grammar that conflicts in the simplest form but not in the precise one, and one that conflicts only after merging.",
+          "check": "One generated grammar prints conflicts above zero in the simplest form and zero in the precise form, and a second prints zero in the precise form and above zero after merging."
+        },
+        {
+          "when": "If those examples behave",
+          "intent": "Run a table-driven parser straight from the tables on sample inputs, printing every step on request.",
+          "check": "The table-driven parser accepts 40 sample inputs, and with the trace option prints one line per step with the stack, next token and action, ending in 'accept'."
+        },
+        {
+          "when": "Once the step trace prints",
+          "intent": "Save tables to a file and reload them, refusing if the grammar has changed since.",
+          "check": "Tables saved and reloaded parse the samples the same way, and reloading after one rule in the grammar is edited is refused with a 'grammar changed' message."
+        },
+        {
+          "when": "If tables reload",
+          "intent": "Report state counts and build times for the three sample grammars in all three forms, and speed up the precise form if it takes more than a few seconds.",
+          "check": "A table of nine rows, three grammars by three forms, prints state counts and build times, with every build time under a few seconds."
+        }
+      ]
+    },
+    {
+      "theme": "Generated parser runtime",
+      "kind": "add",
+      "intent": "Generate a parser as a single source file that works alone, with no need for the generator to be present.",
+      "fixtures": "The nested data notation grammar and 30 generated inputs for it, 20 valid and 10 with one planted syntax mistake each.",
+      "check": "The generated parser is one source file that, copied alone into an empty folder, runs and accepts the 20 valid inputs and rejects the 10 bad ones.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Make the generated parser read from a file or from text and report the position of a syntax error with the tokens it expected.",
+          "check": "The parser gives the same result from a file path and from a text argument, and each of the 10 bad inputs reports the planted line and column with a list of expected tokens that holds the missing one."
+        },
+        {
+          "when": "If errors list expected tokens",
+          "intent": "Add rule actions: small code snippets in the grammar that run when a rule is recognised and compute a value, so the arithmetic grammar evaluates expressions.",
+          "check": "The arithmetic parser with actions prints the right value for 200 generated expressions, checked against values computed when the expressions were generated."
+        },
+        {
+          "when": "Once actions run",
+          "intent": "Check actions at generation time: a reference to an item position that does not exist is an error naming the grammar line.",
+          "check": "A grammar whose action on line 14 refers to item 5 of a three-item rule fails at generation time with a message naming line 14 and the bad position."
+        },
+        {
+          "when": "If bad actions are caught",
+          "intent": "Let input be fed in pieces, so partial input can be parsed as it arrives.",
+          "check": "Feeding a 1 MB input in pieces of 1, 7 and 4,096 bytes gives the same result as feeding it whole, and results for finished parts are available before the last piece arrives."
+        },
+        {
+          "when": "Once piecewise input works",
+          "intent": "Make the generated file identical across runs for the same grammar, with a header stating the grammar fingerprint and options.",
+          "check": "Generating twice from the same grammar gives byte-identical files, and the header's grammar fingerprint changes when one rule is edited and when an option is changed."
+        },
+        {
+          "when": "If output is stable",
+          "intent": "Parse a 10 MB generated input with the generated parser and report tokens per second.",
+          "check": "The generated parser reads a 10 MB generated input, accepts it, and prints a tokens-per-second figure."
+        }
+      ]
+    },
+    {
+      "theme": "Conflict reports with examples",
+      "kind": "add",
+      "intent": "When a grammar has conflicts, show me for each one a shortest example input that reaches it and the two ways it could be read.",
+      "fixtures": "Three generated conflicted grammars: if with optional else, arithmetic with no precedence, and one with two rules that can both be empty, having 1, 16 and 2 conflicts.",
+      "check": "For each conflict the report prints a state, a token, a short example input and two readings, and feeding each example to the step-trace parser reaches the reported state.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Print the two readings as indented trees side by side.",
+          "check": "Each conflict's two readings are printed as indented trees in two columns, and the trees differ in at least one line."
+        },
+        {
+          "when": "If the trees print",
+          "intent": "Tell true ambiguity (one input with two complete readings; show the whole sentence) apart from a conflict that only needs more lookahead.",
+          "check": "Conflicts in the else and arithmetic grammars are labelled true ambiguity with a whole sentence shown, and a generated grammar that only needs two tokens of lookahead is labelled as needing more lookahead."
+        },
+        {
+          "when": "Once those are told apart",
+          "intent": "Name the common patterns (the dangling \"else\", an operator with no precedence, an empty-rule clash) and suggest a fix for each.",
+          "check": "The three conflict patterns are each named in the report for the matching grammar, with a suggested fix line beside the name."
+        },
+        {
+          "when": "If suggestions appear",
+          "intent": "Group conflicts that share one cause, so forty conflicts from one missing precedence show as one item.",
+          "check": "The 16 conflicts of the no-precedence arithmetic grammar are shown as one group with a count of 16."
+        },
+        {
+          "when": "Once conflicts are grouped",
+          "intent": "Add an \"expect this many conflicts\" declaration that fails the build when the count changes.",
+          "check": "With 'expect 1' declared the else grammar builds with exit 0, and after a rule is added that makes a second conflict the build fails stating expected 1 and found 2."
+        },
+        {
+          "when": "If the declaration works",
+          "intent": "Put a time limit on the example search for a large conflicted grammar, and say when it gave up.",
+          "check": "On a generated grammar with 300 rules and many conflicts under a five-second search limit, the run ends within about that time and marks each conflict lacking an example as 'gave up'."
+        }
+      ]
+    },
+    {
+      "theme": "Precedence and associativity",
+      "kind": "add",
+      "intent": "Let me declare operator precedence and left, right or no associativity in the grammar, and use that to settle conflicts.",
+      "fixtures": "The no-precedence arithmetic grammar with added declarations for five operators on three levels (two left, two left, one right), plus 100 generated expressions with their expected trees.",
+      "check": "The build reports zero conflicts left, and the parsed tree of each of the 100 expressions equals the expected tree, with the times sign binding tighter than plus and the power sign grouping to the right.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Report which conflicts were settled by which declaration, and which remain.",
+          "check": "The report lists each settled conflict with the declaration line that settled it, and a grammar with one conflict unrelated to operators lists that one as remaining."
+        },
+        {
+          "when": "If settled conflicts are listed",
+          "intent": "Add a per-rule precedence override for cases like a leading minus sign.",
+          "check": "With a per-rule override on the leading minus rule, '-2 ^ 2' and '- a * b' parse to the expected trees given in a test."
+        },
+        {
+          "when": "Once overrides work",
+          "intent": "Make non-associative operators give a syntax error on chains such as a < b < c, and show it.",
+          "check": "With the comparison operator declared non-associative, 'a < b' is accepted and 'a < b < c' gives a syntax error at the second '<'."
+        },
+        {
+          "when": "If chains are rejected",
+          "intent": "Warn about precedence declarations that are never used, and about ones that hide a real ambiguity unrelated to operators.",
+          "check": "A declaration for an operator used in no rule gives an 'unused' warning with its line, and a grammar where a declaration silences a non-operator ambiguity gives a 'hides ambiguity' warning."
+        },
+        {
+          "when": "Once warnings exist",
+          "intent": "As an alternative, rewrite the grammar into layered rules automatically and show both approaches give the same trees on 1,000 random expressions.",
+          "check": "The automatically layered grammar builds with zero conflicts and no declarations, and 1,000 seeded random expressions give identical trees under both approaches."
+        },
+        {
+          "when": "If both agree",
+          "intent": "Generate random expressions over 12 precedence levels and check the parsed results against a simple independent evaluator.",
+          "check": "For 5,000 random expressions over 12 precedence levels, the value from the parsed tree equals the value from a simple separate evaluator in every case."
+        }
+      ]
+    },
+    {
+      "theme": "Error recovery",
+      "kind": "add",
+      "intent": "One syntax error should not stop the parse. Add recovery so the generated parser reports several errors in one pass.",
+      "fixtures": "Twenty generated programs in the small programming language, each of about 100 lines with three to five planted syntax mistakes on known lines.",
+      "check": "For each program the generated parser reports, in one pass, one error on every planted line and finishes without stopping at the first.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Add error rules in the grammar that mark places to resume, such as skipping to the end of a statement.",
+          "check": "With an error rule that skips to the end of a statement, a statement following each broken one is present in the parse result, shown by the count of statements recognised."
+        },
+        {
+          "when": "If resume points work",
+          "intent": "When no error rule applies, try inserting, deleting or replacing a nearby token, choose the cheapest repair, and report it as a hint.",
+          "check": "For 30 inputs with one missing, extra or wrong token, the hint names the repair (insert, delete or replace with which token) and matches the planted change in at least 25 of them."
+        },
+        {
+          "when": "Once repairs are suggested",
+          "intent": "Hold back follow-on errors for a few tokens after a recovery.",
+          "check": "An input where one mistake used to give four errors now gives one, and a second planted mistake ten tokens later is still reported."
+        },
+        {
+          "when": "If noise is held back",
+          "intent": "Let the grammar file attach custom messages to error situations by giving example bad inputs.",
+          "check": "A grammar that attaches the message 'missing closing bracket' to an example bad input prints that message for three other inputs that fail in the same state."
+        },
+        {
+          "when": "Once custom messages work",
+          "intent": "Measure recovery quality: break valid inputs in 1,000 random ways and report how often exactly one error is reported at the right spot.",
+          "check": "The quality run breaks valid inputs in 1,000 seeded ways and prints the share with exactly one error at the right spot, and the same seed gives the same figure twice."
+        },
+        {
+          "when": "If quality is measured",
+          "intent": "Guarantee recovery always finishes, including at end of input and on endless garbage.",
+          "check": "The parser returns within a time limit on input ending mid-statement, on an empty input and on 1 MB of random bytes, reporting a bounded number of errors each time."
+        }
+      ]
+    },
+    {
+      "theme": "Syntax tree building",
+      "kind": "add",
+      "intent": "Build syntax trees automatically without hand-written actions: a node per rule, with ways in the grammar to name fields, drop punctuation and flatten lists.",
+      "fixtures": "The nested data notation grammar marked up with field names, dropped punctuation and flattened lists, and 25 generated inputs with expected trees.",
+      "check": "The trees for the 25 inputs equal the expected trees: one node per rule, named fields present, no punctuation nodes, and each list as one flat node with its items as direct children.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Record the source range on every node, and print trees indented and as a data file.",
+          "check": "Every node in the indented print and in the data file carries a start and end position, and the source text cut at those positions re-parses to the same node kind in a test."
+        },
+        {
+          "when": "If ranges are right",
+          "intent": "Generate node type definitions and a tree-walker skeleton into the output file.",
+          "check": "The generated output file holds one node type definition per rule and a walker skeleton, and a test that walks a tree visits every node exactly once."
+        },
+        {
+          "when": "Once the walker exists",
+          "intent": "Add a lossless mode that keeps spaces and comments so the tree prints back to the exact original text.",
+          "check": "In lossless mode, printing the tree of each of 25 inputs with irregular spaces and comments gives text byte-identical to the input."
+        },
+        {
+          "when": "If the text round-trips",
+          "intent": "Produce partial trees with error nodes when the input has mistakes.",
+          "check": "An input with two mistakes yields a tree with two error nodes covering the bad ranges, while the nodes for the correct parts are the same as in the tree of the repaired input."
+        },
+        {
+          "when": "Once error nodes appear",
+          "intent": "Add a tree query from the command line: find nodes by rule name and field path.",
+          "check": "A command-line query by rule name returns the count of such nodes a test computes, and a query by field path prints the expected five values."
+        },
+        {
+          "when": "If queries work",
+          "intent": "After a small edit, parse again reusing unchanged subtrees, and report how much was reused on a 1 MB input.",
+          "check": "After a one-character edit in a 1 MB input, the second parse prints a reused share above 90 percent and gives a tree equal to a fresh full parse."
+        }
+      ]
+    },
+    {
+      "theme": "Grammar test corpora",
+      "kind": "add",
+      "intent": "Add test files that live next to a grammar: inputs with expected trees, and inputs that must fail at an expected position, with a command that runs them all.",
+      "fixtures": "A generated test folder beside the arithmetic grammar with 40 inputs paired with expected trees and 15 inputs that must fail at a stated line and column.",
+      "check": "The run-all command prints 55 passed and exits 0, and after one expected tree and one expected failure position are changed by hand it prints 2 failed and exits non-zero.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Show a tree difference on failure, and add an update mode that rewrites expectations after I review them.",
+          "check": "The failing tree test prints a difference marking the changed node on both sides, and update mode rewrites the expectation file so the next run passes."
+        },
+        {
+          "when": "If differences show",
+          "intent": "Generate random valid sentences from a grammar, with control over size, as extra test input.",
+          "check": "The generator writes 200 random sentences within the requested size limits from a seed, the same seed gives the same sentences, and the parser accepts all 200."
+        },
+        {
+          "when": "Once generation works",
+          "intent": "Report grammar coverage: which rules and alternatives the test inputs never exercise.",
+          "check": "The coverage report lists the planted three alternatives that no test input uses, and lists none after inputs for them are added."
+        },
+        {
+          "when": "If coverage reports",
+          "intent": "Generate a smallest set of sentences that covers every alternative.",
+          "check": "The smallest-set command prints a set of sentences whose coverage report shows every alternative used, with no more sentences than the number of alternatives."
+        },
+        {
+          "when": "Once the smallest set exists",
+          "intent": "Compare two versions of a grammar and find inputs accepted by one and not the other, within a search limit.",
+          "check": "Comparing the grammar against a copy with one alternative removed prints at least one input accepted by the first only, and comparing it with itself prints none within the limit."
+        },
+        {
+          "when": "If the comparison finds differences",
+          "intent": "Cross-check the three table forms and the top-down parser on 10,000 generated sentences; all must agree.",
+          "check": "The cross-check runs 10,000 generated sentences through the three table forms and the top-down parser and prints zero disagreements."
+        }
+      ]
+    },
+    {
+      "theme": "Table size and speed tuning",
+      "kind": "add",
+      "intent": "Tables for the programming-language grammar are large. Shrink them and speed up the generated parser, with measurements.",
+      "fixtures": "The small programming language grammar, grown to about 150 rules, and a generated set of 2,000 sentences of 50 to 500 tokens for timing.",
+      "check": "The tuned build's table is smaller than the starting one and its parse of the 2,000 sentences is faster, with both pairs of figures printed and every sentence still accepted.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Report table size in entries and bytes, and parse speed, and save that as a baseline file.",
+          "check": "The report prints table size in entries and bytes and parse speed in tokens per second, and a baseline file holding those same figures is written."
+        },
+        {
+          "when": "If the baseline is saved",
+          "intent": "Compress the tables with default actions, merged identical rows and a packed layout, and report the size after each step.",
+          "check": "A table prints the size after default actions, after merging identical rows and after packing, and each figure is no larger than the one before."
+        },
+        {
+          "when": "Once tables shrink",
+          "intent": "Prove compressed and uncompressed tables parse 10,000 generated sentences identically, including error positions.",
+          "check": "A test parses 10,000 generated sentences, 2,000 of them with a planted mistake, with compressed and uncompressed tables and prints zero differences in results and error positions."
+        },
+        {
+          "when": "If they agree",
+          "intent": "Speed up generation itself by reusing earlier work, and report build time on a grammar with 1,500 rules.",
+          "check": "On a generated 1,500-rule grammar the build time is printed for a first build and for a rebuild after a one-rule change, and the rebuild is faster."
+        },
+        {
+          "when": "Once generation is faster",
+          "intent": "Offer tables as a separate data file loaded at start, or built into the parser file, and compare start-up time.",
+          "check": "Both table forms parse the samples identically, the separate data file exists only in the first form, and start-up times for both are printed side by side."
+        },
+        {
+          "when": "If both forms work",
+          "intent": "Write a final report against the saved baseline and flag anything that is slower or larger than before.",
+          "check": "The final report lists each measure beside its baseline value with the percent change, and a run against a baseline edited by hand to look better flags the affected rows as worse."
+        }
+      ]
+    }
+  ]
+}

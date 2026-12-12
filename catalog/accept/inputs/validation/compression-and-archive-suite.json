@@ -1,0 +1,62 @@
+{
+  "idea": "compression-and-archive-suite",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Three generated test files of 1 MB each: text-like words drawn from a 2,000-word list, a repeated 64-byte pattern, and seeded random bytes.",
+      "expected": "For both methods each file decompresses to bytes with the same checksum and length as the original, and the repeated-pattern file comes out under 5 percent of its original size."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated 2 MB file whose byte values follow a steeply uneven frequency curve (a few values very common, most rare), plus its exact symbol counts.",
+      "expected": "The coded output is smaller than the input, decodes to identical bytes, and a printed code table shows the most common symbol with the shortest code and no code being the start of another."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated 8 MB file made of four 2 MB parts of different kinds (text-like, repetitive, random, zeros) so that it spans many blocks.",
+      "expected": "The output starts with the signature bytes and version, a block walk reads a method, two sizes and a checksum for each block to the exact end of file, and decompression gives the original checksum."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 5 GB stream produced on the fly from a seed (mixed text-like and random sections) and piped straight into the compressor, never stored whole.",
+      "expected": "Piping generator to compressor to decompressor to a checksum tool prints the same checksum as the generator alone, and peak memory of both tools stays under 64 MB."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated folder tree of 500 files in 40 folders with sizes from 0 bytes to 2 MB, assorted permission bits and modification times spread over two years.",
+      "expected": "After pack and unpack into a new folder, a compare script reports zero differences in names, sizes, checksums, times and permissions across all 500 files and 40 folders."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated archive of 3,000 files in 100 folders, with a separate list of each entry's path, size and checksum.",
+      "expected": "The list command prints 3,000 entries matching the separate list, and pulling out one named file writes only that file with the right checksum."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated tree of 4,000 small text-like files of 1 to 4 kB that share most of their wording, packed once in solid mode and once in per-file mode.",
+      "expected": "Both archives unpack to trees identical to the source, and the solid archive is less than half the size of the per-file archive."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated 20 MB archive of 300 files packed with recovery data, plus a damaged copy in which a 4 kB region is overwritten with zeros.",
+      "expected": "The repair command on the damaged copy prints the region it fixed, and the repaired archive has the same checksum as the undamaged one."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated 400 MB mixed file (text-like, repetitive and random sections) compressed once with one worker to give a reference output.",
+      "expected": "A run with four workers produces an output file with the same checksum as the one-worker reference, and it decompresses to the original."
+    },
+    {
+      "n": 10,
+      "fixtures": "A standard set of eight generated inputs of 10 MB each (text-like, source-code-like, table-like, repetitive, random, zeros, mixed, many small records), made from fixed seeds.",
+      "expected": "The benchmark command exits 0 and writes a report with one row for every combination of method, level and input, and every row is marked as a verified round trip."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "city-economy-simulation-game",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated 64 by 64 land map with a river 3 cells wide running top to bottom, and a script file of 25 commands that marks 3 zone patches, lays 2 roads and advances 6 months.",
+      "expected": "The map prints as 64 lines of 64 characters with a legend, the counts of each zone kind and of road cells match the script, the clock reads month 6, and running the script twice gives identical output."
+    },
+    {
+      "n": 2,
+      "fixtures": "A hand-built 32 by 32 city with a block of 60 residential cells along a road, 10 residential cells with no road access, and a script that advances 36 months.",
+      "expected": "The monthly population figures start at 0 and rise over the 36 months, the 60 served cells show housing by the end, and the 10 cells without road access stay empty."
+    },
+    {
+      "n": 3,
+      "fixtures": "A hand-built 32 by 32 city with 40 developed residential cells, 10 industrial cells and 10 commercial cells all on one road network, advanced 24 months.",
+      "expected": "The report prints workers, jobs offered, jobs filled, unfilled jobs and people without work, where filled plus unfilled equals offered and filled plus jobless equals the workforce."
+    },
+    {
+      "n": 4,
+      "fixtures": "A hand-built city of 2,000 residents and 40 business cells with 120 road cells, a starting balance of 20,000 and set tax rates, run for 3 years.",
+      "expected": "Three yearly budgets print income by source, spending by item and the balance, and each closing balance equals the opening balance plus income minus spending."
+    },
+    {
+      "n": 5,
+      "fixtures": "A hand-built 40 by 40 city of 80 buildings in two districts, with one power plant and one pump whose lines and pipes reach only the first district.",
+      "expected": "The supply report lists the 50 buildings of the first district as having power and water and the 30 of the second as unsupplied, and adding one line cell and one pipe cell to bridge the gap makes all 80 supplied."
+    },
+    {
+      "n": 6,
+      "fixtures": "A hand-built 40 by 40 city with housing for 5,000 residents on the west side, workplaces on the east side, and two roads across the middle, one short and one long.",
+      "expected": "The load table gives a count for every road cell, the top 10 busiest cells all lie on the short road, and the total number of trips equals the number of employed residents plus goods trips."
+    },
+    {
+      "n": 7,
+      "fixtures": "A hand-built 40 by 40 city with 6 neighbourhoods, one police station, one fire station, one clinic, one school and one park, each with a travel distance of 12 road cells.",
+      "expected": "The coverage report prints for each of the five services the count and share of buildings covered, and those counts equal a breadth-first count along roads from each service building."
+    },
+    {
+      "n": 8,
+      "fixtures": "A hand-built 40 by 40 city with a dense block of 60 buildings without fire cover and a sparse block of 60 with a fire station, and a test fire started at a set cell in each from seed 9.",
+      "expected": "The month-by-month log lists burning cells and every newly burning cell is a neighbour of one already burning; the dense uncovered block loses more buildings than the covered one, and both fires are out by the end."
+    },
+    {
+      "n": 9,
+      "fixtures": "Three generated scenario files, each with a starting 48 by 48 map and small city, a time limit of 10 years and two goals (such as population 5,000 and a budget surplus), plus one winning and one idle command script per scenario.",
+      "expected": "Each scenario loads and prints its goals and limit; the winning script ends with a scenario-won line listing each goal as met, and the idle script ends with a scenario-lost line at year 10."
+    },
+    {
+      "n": 10,
+      "fixtures": "A scripted city on a 64 by 64 map grown for 15 years from seed 21, with power and water networks, a loan and one active event, saved to a file.",
+      "expected": "The figures and map printed after loading equal those printed before saving line for line, including the balance, the population by age group and the random source's state value."
+    }
+  ]
+}

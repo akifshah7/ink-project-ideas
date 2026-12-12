@@ -1,0 +1,62 @@
+{
+  "idea": "computer-algebra-system",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated file of 40 sample expressions using powers, brackets, fractions and function calls, each paired with its expected printed form.",
+      "expected": "The one-shot command prints the expected form for all 40, and piping the same lines into the prompt gives the same 40 outputs."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated list of 60 untidy expressions with repeated terms, cancellable factors and stacked powers, each with its expected tidy form.",
+      "expected": "Simplify prints the expected form for all 60, such as 2x + 3x giving 5x and x^2 * x^3 giving x^5."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated set of 50 polynomial pairs with whole-number coefficients and degrees up to 8, built from known factors.",
+      "expected": "Sums, products and highest common factors match those built from the known factors for all 50 pairs."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated list of 50 expressions built from products, quotients and nested functions, with textbook derivatives stored beside them.",
+      "expected": "The printed derivative equals the stored one for all 50 after both are put in standard form."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated list of 80 integrands across six school-course kinds, plus 5 with no elementary answer.",
+      "expected": "Each of the 80 prints an answer whose derivative equals the integrand, and the 5 others print a plain \"no answer found\" line."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated list of 60 equations of five kinds, each with its full set of exact answers stored.",
+      "expected": "The printed answer set equals the stored set for all 60, including both roots of each quadratic."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated list of 60 number expressions mixing fractions, square roots, pi and e, each with its expected exact form.",
+      "expected": "Each prints the expected exact form with no decimal point, such as 1/3 + 1/6 giving 1/2."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated set of 30 matrices from 2-by-2 to 6-by-6 with fraction entries and 15 linear systems: 5 with one answer, 5 with none and 5 with many.",
+      "expected": "Each inverse times its matrix prints the identity exactly, determinants match stored values, and the systems are sorted into the right three kinds."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated set of 20 problems, five each of simplifying, differentiating, integrating and solving, with expected step counts.",
+      "expected": "Each problem prints numbered steps with a rule name on every line, and the last step equals the answer from the plain command."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated worksheet file of 20 questions with commands, plus a pupil answer file with 14 right and 6 wrong answers.",
+      "expected": "Running the worksheet writes an answer sheet with 20 answers and working, and marking the pupil file prints 14 out of 20 with the 6 wrong question numbers."
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "satisfiability-solver-and-puzzle-modeller",
+  "title": "Satisfiability solver and puzzle modeller",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I am an operations researcher and I need a logic solver of my own to answer yes-or-no planning questions: can these shifts be staffed, can this timetable work, does this grid puzzle have a solution. The hard parts are that plain trial and error collapses on anything beyond toy size, that a 'no solution' answer is worthless unless it can be proved and explained, and that nobody wants to write problems as thousands of raw true-or-false clauses. The product needs a fast search core that learns from dead ends, proof output with an independent checker, a readable modelling language for scheduling and puzzles, counting and arithmetic constraints, explanations of why a model cannot be satisfied, best-solution search, and a benchmark suite with reports.",
+  "persona": "Operations researcher who tries each change on generated scheduling and grid-puzzle problems and reports the answers and timings.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Formula input and basic search",
+      "kind": "add",
+      "intent": "Read a problem written as a list of clauses in a simple text format, numbers for variables and a minus sign for 'not', and tell me whether all clauses can be true at once, with a satisfying assignment when they can. Make some small sample problems, both solvable and not.",
+      "fixtures": "Twenty generated clause files of 10 to 50 variables, 12 built with a hidden solution and 8 built to have none.",
+      "check": "The solver prints \"satisfiable\" with an assignment for the 12 and \"unsatisfiable\" for the 8, and each printed assignment makes every clause true.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Report bad input with line numbers: a variable number above the declared count, a clause that never ends, a wrong clause count or stray text.",
+          "check": "Four bad files, one per mistake kind, each print an error with the right line number and no answer."
+        },
+        {
+          "when": "If bad input is reported",
+          "intent": "Check every 'satisfiable' answer by testing the assignment against all clauses before printing it.",
+          "check": "With a test switch that corrupts one assigned value, the built-in check catches it and the solver prints an internal error instead of \"satisfiable\"."
+        },
+        {
+          "when": "If answers are self-checked",
+          "intent": "Tidy the input first: drop clauses that contain a variable and its opposite, remove repeated entries, and treat an empty clause as an immediate 'no'.",
+          "check": "A file with tautology clauses and repeated entries prints the counts removed, and a file holding an empty clause answers \"unsatisfiable\" with zero decisions."
+        },
+        {
+          "when": "Once tidying works",
+          "intent": "Write a generator for random problems of a chosen size and clause-to-variable ratio with a fixed seed, and check the solver against exhaustive trial on 500 small ones.",
+          "check": "Generating twice with the same seed gives identical files, and the solver agrees with exhaustive trial on all 500 problems of up to 16 variables."
+        },
+        {
+          "when": "If the solver matches exhaustive trial",
+          "intent": "Add a time limit and a step limit that end with 'unknown' and a count of the work done.",
+          "check": "A hard generated problem run with a 1-second limit and with a 1,000-step limit ends each time with \"unknown\" and a count of work done."
+        },
+        {
+          "when": "Once limits work",
+          "intent": "Print run figures: decisions, dead ends, deepest level and time, in a fixed layout I can compare between runs.",
+          "check": "The run figures print in the same four-line layout every time, and two runs on the same file give the same decisions and dead-end counts."
+        }
+      ]
+    },
+    {
+      "theme": "Unit propagation",
+      "kind": "add",
+      "intent": "The search wastes time. When a clause has only one option left, that option is forced; follow all such forced choices straight away, and do it efficiently on big problems.",
+      "fixtures": "A generated problem of 2,000 variables and 8,000 clauses with a hidden solution and a long chain of forced values.",
+      "check": "The solver gives the same answer as before with far fewer decisions, and the printed forced-value count is above zero.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Use the trick of watching just two entries per clause so most clauses are not touched on each step, and show the speed-up on a 50,000-clause problem.",
+          "check": "On a generated 50,000-clause problem the printed time with two watched entries is lower than without, and the answer and assignment check are the same."
+        },
+        {
+          "when": "If the speed-up is shown",
+          "intent": "Record for every forced value which clause forced it, and print that chain for any variable on request.",
+          "check": "Asking for the reason chain of a forced variable prints clauses that each have all other entries false at that point, ending at a decision or an input single-entry clause."
+        },
+        {
+          "when": "If the reasons are recorded",
+          "intent": "Treat two-entry clauses in a faster special way and report the gain.",
+          "check": "The printed time on a problem with 60% two-entry clauses is lower with the special handling, with the same answer."
+        },
+        {
+          "when": "Once two-entry clauses are faster",
+          "intent": "Before search starts, fix variables that only ever appear one way round and follow up single-entry clauses, reporting how much the problem shrank.",
+          "check": "The shrink report prints variables fixed and clauses removed before search, and the answer on the shrunk problem matches the answer on the original."
+        },
+        {
+          "when": "If the problem shrinks",
+          "intent": "Add a self-check mode that confirms after every step that no forced value was missed and no watched entry is wrong.",
+          "check": "Self-check mode runs 200 generated problems with zero reported missed forced values or wrong watches."
+        },
+        {
+          "when": "Once the self-check is clean",
+          "intent": "Report forced values per second on a large generated problem and remove the worst slowdown.",
+          "check": "The run prints forced values per second before and after the fix on a 200,000-clause generated problem."
+        }
+      ]
+    },
+    {
+      "theme": "Conflict learning",
+      "kind": "add",
+      "intent": "When the search hits a dead end, work out the real cause, remember it as a new clause so the same mistake is never repeated, and jump back to the right point instead of just one step.",
+      "fixtures": "A generated set of 30 problems of 100 to 300 variables at the hard clause ratio, half with hidden solutions.",
+      "check": "All 30 answers match the earlier solver and the printed dead-end totals are lower with learning on.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Show on a structured problem, such as fitting 9 items in 8 slots, how many dead ends the old and new searches need.",
+          "check": "On the 9-items-in-8-slots problem both searches print \"unsatisfiable\", and the dead-end count with learning is a small fraction of the count without."
+        },
+        {
+          "when": "If learning cuts dead ends",
+          "intent": "Shorten each learned clause by removing entries that follow from the others, and report average length before and after.",
+          "check": "The printed average learned-clause length after shortening is lower than before on the 30 problems, with the same answers."
+        },
+        {
+          "when": "If learned clauses get shorter",
+          "intent": "Score learned clauses by how useful they look and throw away the weakest half from time to time, keeping memory in check.",
+          "check": "The learned-clause count printed over time drops by about half at each clean-out, and answers are unchanged."
+        },
+        {
+          "when": "Once clean-out works",
+          "intent": "Prove the solver still agrees with exhaustive trial on 2,000 small random problems with learning and clean-out on.",
+          "check": "A test of 2,000 small random problems with learning and clean-out on prints zero disagreements with exhaustive trial."
+        },
+        {
+          "when": "If the answers still agree",
+          "intent": "Print the learned clause and the jump-back level for each dead end in a trace mode, for a small example I can follow by hand.",
+          "check": "The trace for a 12-variable example prints, per dead end, a learned clause and a jump-back level that match a hand-worked sheet stored with the test."
+        },
+        {
+          "when": "Once the trace is readable",
+          "intent": "Solve a generated 5,000-variable scheduling-style problem and report time, dead ends and learned-clause counts.",
+          "check": "The 5,000-variable scheduling-style problem is solved, its assignment passes the clause check, and time, dead ends and learned-clause counts are printed."
+        }
+      ]
+    },
+    {
+      "theme": "Restarts and heuristics",
+      "kind": "add",
+      "intent": "The solver sometimes gets stuck in a bad corner. Choose the next variable by how often it was involved in recent dead ends, and restart the search from time to time while keeping what was learned.",
+      "fixtures": "A generated set of 10 medium problems of 500 to 2,000 variables, a mix of random and structured ones.",
+      "check": "The log shows restart counts above zero, all 10 answers are correct, and the learned-clause count never resets to zero at a restart.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Remember each variable's last value and try it first after a restart, and show the effect on ten sample problems.",
+          "check": "A table for the ten problems prints dead ends with and without remembered values, lower in total with them."
+        },
+        {
+          "when": "If remembered values help",
+          "intent": "Offer two restart schedules, one fixed pattern and one that reacts to how the search is going, and compare them.",
+          "check": "The two restart schedules print their restart points and a side-by-side table of time and dead ends for the ten problems."
+        },
+        {
+          "when": "If the schedules are compared",
+          "intent": "Make choosing the next variable fast with a priority structure, and report decisions per second before and after.",
+          "check": "Decisions per second printed after adding the priority structure is higher than before on a 20,000-variable problem."
+        },
+        {
+          "when": "Once choosing is fast",
+          "intent": "Add a seed for tie-breaking so runs can be repeated exactly, and show the spread of times across 20 seeds.",
+          "check": "Two runs with the same seed print identical run figures, and a table shows lowest, middle and highest time across 20 seeds."
+        },
+        {
+          "when": "If seeded runs repeat",
+          "intent": "Let me set the main knobs from the command line and a settings file, with a printout of the settings actually used.",
+          "check": "Settings given on the command line override the settings file, and the printed list of settings used shows the overriding values."
+        },
+        {
+          "when": "Once settings are printed",
+          "intent": "Run all settings combinations over a set of 50 generated problems and print a table of solved counts and total time.",
+          "check": "The table has one row per settings combination with solved count out of 50 and total time, and every reported answer is verified."
+        }
+      ]
+    },
+    {
+      "theme": "Proof output and checking",
+      "kind": "add",
+      "intent": "When the answer is 'no solution' I need proof. Write out every learned clause in order as a proof file, and build a separate checker that confirms each step follows from what came before.",
+      "fixtures": "Fifteen generated unsatisfiable problems of 50 to 400 variables, including slot-packing ones.",
+      "check": "For each problem the solver writes a proof file and the checker prints \"proof accepted\" after reading every step.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Keep the checker independent of the solver's search code, and show it rejecting a proof with one line altered.",
+          "check": "A proof with one entry changed in one line is rejected with the number of the failing step, and the checker's source imports none of the solver's search files."
+        },
+        {
+          "when": "If altered proofs are rejected",
+          "intent": "Record clause deletions in the proof so the checker does not carry clauses the solver has dropped, and report checker time with and without.",
+          "check": "With deletions recorded the checker accepts the same proofs, and its printed time and peak clause count are lower."
+        },
+        {
+          "when": "If deletions speed up checking",
+          "intent": "Have the checker work backwards from the final contradiction and skip steps that were never needed, printing how many it skipped.",
+          "check": "The backward checker accepts each proof and prints a skipped-step count above zero."
+        },
+        {
+          "when": "Once unneeded steps are skipped",
+          "intent": "Write a trimmed proof containing only the needed steps and show it still checks.",
+          "check": "The trimmed proof file has fewer lines than the full one and the checker accepts it."
+        },
+        {
+          "when": "If the trimmed proof checks",
+          "intent": "Offer a compact binary proof file besides the text one and check both give the same verdict.",
+          "check": "The binary proof file is smaller than the text one and both get the same verdict on all 15 problems."
+        },
+        {
+          "when": "Once both forms check",
+          "intent": "Run solve-then-check on 200 unsatisfiable generated problems and report any proof that fails, with timings.",
+          "check": "The batch run prints 200 problems solved, 200 proofs accepted, zero failures, and solve and check times."
+        }
+      ]
+    },
+    {
+      "theme": "Modelling language to formulas",
+      "kind": "add",
+      "intent": "I do not want to write raw clauses. Give me a small language with named yes-or-no variables, tables of them indexed by things like nurse and shift, and logical statements (and, or, not, implies, exactly-one), translated to clauses for the solver.",
+      "fixtures": "A generated model file for 4 nurses and 3 shifts using named variables, an indexed table and each of the five statement kinds.",
+      "check": "Translating it prints the variable and clause counts, and the solver's answer satisfies every statement when checked against the model.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Print the answer back in the model's own names, for example which nurse works which shift, rather than variable numbers.",
+          "check": "The answer prints lines such as \"nurse 2 works shift 1\" for each true table entry, and each shift has exactly one nurse as the model demands."
+        },
+        {
+          "when": "If answers use model names",
+          "intent": "Report model mistakes with line and column: unknown name, index out of range, wrong number of indexes, mismatched brackets.",
+          "check": "Four broken models each print an error with the right line and column for the unknown name, out-of-range index, wrong index count and bad bracket."
+        },
+        {
+          "when": "If model mistakes are pinpointed",
+          "intent": "Translate nested statements without the clause count exploding, by introducing helper variables, and show clause counts both ways.",
+          "check": "For a deeply nested statement the helper-variable translation prints a far lower clause count than the direct one, and both give the same answer."
+        },
+        {
+          "when": "Once the translation stays small",
+          "intent": "Add 'for every' and 'there is some' over index ranges with filters, such as every pair of different nurses.",
+          "check": "A \"for every pair of different nurses\" statement produces the number of pairs times the instances per pair, and the solution respects all of them."
+        },
+        {
+          "when": "If ranges with filters work",
+          "intent": "Model a number-placement grid puzzle of size 9 and a queens-on-a-board puzzle of size 20 in the language and solve both.",
+          "check": "The printed 9-by-9 grid has every row, column and box holding 1 to 9 once, and the 20 queens share no row, column or diagonal, both by a separate check script."
+        },
+        {
+          "when": "Once both puzzles solve",
+          "intent": "Let a model read its sizes and fixed data from a separate data file so one model serves many cases.",
+          "check": "One model run with three generated data files of different sizes prints three answers sized to match each file."
+        }
+      ]
+    },
+    {
+      "theme": "Cardinality and arithmetic constraints",
+      "kind": "add",
+      "intent": "Scheduling needs counting: at least 2 nurses per shift, at most 5 shifts per nurse per week, and small whole-number sums. Add these to the language with compact translations.",
+      "fixtures": "A generated staffing case of 8 nurses, 7 days and 3 shifts needing at least 2 nurses per shift and at most 5 shifts per nurse.",
+      "check": "The printed answer has 2 or more nurses on each of the 21 shifts and no nurse with more than 5, by a count script over the output.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Offer more than one translation for 'at most k of n' and pick by size, reporting clauses and helper variables for n=100, k=10.",
+          "check": "For n=100 and k=10 a table prints clauses and helper variables for each translation and marks the chosen one as the smallest."
+        },
+        {
+          "when": "If translations are compared",
+          "intent": "Add weighted sums, such as total cost of chosen items at most 500, and check them against exhaustive trial on small cases.",
+          "check": "Weighted-sum limits on 300 generated cases of up to 12 items agree with exhaustive trial in every case."
+        },
+        {
+          "when": "If weighted sums agree",
+          "intent": "Add whole-number variables with a small range, with equals, less-than, plus and 'all different' between them.",
+          "check": "Small models with whole-number variables give values that satisfy equals, less-than, plus and all-different when checked by a script."
+        },
+        {
+          "when": "Once whole numbers work",
+          "intent": "Add 'no more than 3 in a row' and 'at least 2 rest slots after a night' style sequence rules as ready-made statements.",
+          "check": "In the solved roster no person has more than 3 shifts in a row and every night is followed by at least 2 rest slots, by a scan of the output."
+        },
+        {
+          "when": "If sequence rules work",
+          "intent": "Build a full staffing model, 30 people, 28 days, 3 shifts with skills and requests, generate data for it and solve it.",
+          "check": "The generated 30-person, 28-day, 3-shift case is solved and the answer file holds one entry per person per day."
+        },
+        {
+          "when": "Once the staffing model solves",
+          "intent": "Print the roster as a text table and run an independent check of every rule against it.",
+          "check": "The roster prints as a 30-row by 28-column text table, and the independent checker prints zero rule breaks across all rules."
+        }
+      ]
+    },
+    {
+      "theme": "Unsatisfiable-core extraction",
+      "kind": "add",
+      "intent": "When a model has no solution, telling me 'no' is not enough. Tell me which of my named rules clash, as a small set I can read.",
+      "fixtures": "A generated model of 40 named rules for a small roster in which 4 rules were planted to clash.",
+      "check": "The tool prints \"no solution\" and a list of rule names that includes the planted clash and is far shorter than 40.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Shrink the clashing set until removing any one rule makes the rest satisfiable, and report the sizes before and after.",
+          "check": "The shrunken set is the 4 planted rules, its size before and after is printed, and removing any one of them makes the rest solvable in a test."
+        },
+        {
+          "when": "If the set is minimal",
+          "intent": "Report the clash in model terms, with rule names and line numbers, never clause numbers.",
+          "check": "The clash report shows rule names with model line numbers and contains no clause or variable numbers."
+        },
+        {
+          "when": "If the clash is readable",
+          "intent": "Solve under temporary assumptions, such as 'suppose nurse 7 is off on Monday', without rebuilding the problem, and report which assumptions caused a failure.",
+          "check": "Solving under 5 assumptions returns a failure naming the 2 seeded assumptions that conflict, with the printed clause count unchanged between calls."
+        },
+        {
+          "when": "Once assumptions work",
+          "intent": "Find several different clashing sets, not just one, up to a number I choose.",
+          "check": "With three planted clashes and a limit of 3, three different rule sets are printed, each unsolvable on its own."
+        },
+        {
+          "when": "If several sets are found",
+          "intent": "Suggest the smallest group of rules to relax so the model becomes solvable, treating some rules as must-keep.",
+          "check": "The suggested relax group, once removed, makes the model solvable, contains no must-keep rule, and no smaller group works in an exhaustive test on this model."
+        },
+        {
+          "when": "Once relaxations are suggested",
+          "intent": "Try it on the staffing model with three deliberately planted contradictions and show each is found.",
+          "check": "On the staffing model with three planted contradictions the report lists three clashes, each naming its planted rules."
+        }
+      ]
+    },
+    {
+      "theme": "Optimisation by repeated solving",
+      "kind": "add",
+      "intent": "Often I want the best answer, not any answer: fewest unfilled requests, lowest cost. Let a model state something to minimise and find the best by solving again and again with a tighter bound.",
+      "fixtures": "A generated assignment model of 12 tasks and 5 workers with costs, whose lowest total cost of 37 is known from exhaustive trial.",
+      "check": "The run prints the bound of each round going down, ends with a best cost of 37, and the final round below 37 is unsatisfiable.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Keep learned clauses between rounds instead of starting cold, and show the time saved.",
+          "check": "The printed total time with learned clauses kept is lower than with cold starts, and the best cost is the same."
+        },
+        {
+          "when": "If rounds reuse earlier work",
+          "intent": "Offer both stepping the bound down and halving the range, and compare them on three models.",
+          "check": "Step-down and halving print their round counts and times on three models and reach the same best values."
+        },
+        {
+          "when": "If the two strategies are compared",
+          "intent": "Support soft rules with weights, where breaking one costs its weight, and minimise the total.",
+          "check": "A model with 20 weighted soft rules reports a lowest broken-weight total equal to the exhaustive result."
+        },
+        {
+          "when": "Once soft rules work",
+          "intent": "Print the best answer found so far with its gap to the proven bound whenever a time limit stops the search.",
+          "check": "With a short time limit the output shows the best answer so far, the proven bound and the gap between them, with the best never below the bound."
+        },
+        {
+          "when": "If the gap is reported",
+          "intent": "Allow two goals in priority order, such as cover first and fairness second.",
+          "check": "With cover first and fairness second, the answer has the best cover value, and no other answer with that cover has better fairness in an exhaustive test."
+        },
+        {
+          "when": "Once priorities work",
+          "intent": "List all solutions, or count them, for small models, with a way to treat some variables as the only ones that matter.",
+          "check": "The count for a small model equals exhaustive trial, and limiting to chosen variables gives the count of distinct value sets on those variables."
+        }
+      ]
+    },
+    {
+      "theme": "Benchmark suite and reports",
+      "kind": "add",
+      "intent": "I want to know where the solver stands and catch slowdowns. Build a benchmark set of generated problems of several kinds and a runner that reports results in a table.",
+      "fixtures": "A generated benchmark set of 24 problems, random and slot-packing kinds, each with a known answer.",
+      "check": "The runner prints a table with one row per problem showing answer, time and dead ends, and all 24 answers match the known ones.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Include random, slot-packing, grid-puzzle, queens, graph-colouring and staffing families at three sizes each, all generated from fixed seeds.",
+          "check": "The set folder holds 18 groups (six families at three sizes), and generating it again from the same seeds gives byte-identical files."
+        },
+        {
+          "when": "If the families are generated",
+          "intent": "Verify every result in the run: assignments against clauses, 'no' answers through the proof checker.",
+          "check": "The run table gains a verified column that reads \"yes\" on every row, from the assignment check or the proof checker."
+        },
+        {
+          "when": "If every result is verified",
+          "intent": "Save results to a file and compare two saved runs, flagging problems that got slower by more than a set share or changed answer.",
+          "check": "Comparing two saved runs flags the one problem seeded to be 50% slower and the one whose answer was altered in the file."
+        },
+        {
+          "when": "Once runs can be compared",
+          "intent": "Profile the slowest family and speed up the worst part, showing the before and after table.",
+          "check": "A before and after table for the slowest family shows a lower total time with the same answers."
+        },
+        {
+          "when": "If the family got faster",
+          "intent": "Add a memory ceiling and report peak memory per problem.",
+          "check": "Each row shows peak memory, and a problem run under a low ceiling ends with a \"memory limit\" status instead of crashing."
+        },
+        {
+          "when": "Once memory is reported",
+          "intent": "Write a summary report to a text file: solved counts per family, time totals, the hardest problems and the settings used.",
+          "check": "The summary file lists solved counts per family, total times, the five hardest problems and the settings used, matching the run table."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "warehouse-inventory-system",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated starter warehouse of 50 items and 120 locations in 3 zones, with stock placed in 80 of the locations.",
+      "expected": "Stock by item and stock by location both total the same number of units, and after saving and reopening the file both listings print identical output."
+    },
+    {
+      "n": 2,
+      "fixtures": "Twenty generated expected deliveries from 6 made-up suppliers with 5 to 15 lines each, about 200 lines in all.",
+      "expected": "After receiving part of one delivery, the outstanding list shows each line's ordered, received and remaining quantities and they add up, and stock on hand rises by the received amounts."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated dock holding 40 pallets of 25 different items, and a warehouse of 600 locations of which 200 are already partly filled.",
+      "expected": "Every dock pallet gets a printed suggested location that exists, is not full, and follows the default rule, with the rule named beside it."
+    },
+    {
+      "n": 4,
+      "fixtures": "Sixty generated customer orders with 1 to 8 lines each over 150 stocked items, with stock set so that 10 orders cannot be fully met.",
+      "expected": "Each order shows promised quantities per line, and every pick list line names a location that holds at least the quantity to pick."
+    },
+    {
+      "n": 5,
+      "fixtures": "Generated stock of 80 lot-tracked items in 400 lots with expiry dates spread over the next 12 months, held across 300 locations.",
+      "expected": "Stock by lot sums to stock by item for every item, and a pick for an item held in three lots takes the lot with the earliest expiry date."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated warehouse of 500 stocked locations and a found-quantities file for 100 count tasks, of which 15 differ from the books.",
+      "expected": "After posting, the 15 planted locations show the found quantity, the other 85 are unchanged, and the differences list holds exactly those 15 with signed amounts."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated set of 200 pick locations with 40 below a sensible level, reserve stock for 150 of the items, and supplier details with lead time and pack size for each item.",
+      "expected": "A top-up task list is printed with one task for each of the low pick locations that has reserve stock, each naming a reserve location that holds the quantity, and a reorder list names the items with no reserve."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated history of 200 shipped orders and 40 returns against them, each return with 1 to 5 units and a reason.",
+      "expected": "Each return is linked to its order, every returned unit has a recorded decision, and stock in each location changes by the units sent there."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated log of 5,000 stock movements over 30 days by 8 users on 300 items, each with time, user, quantity, from, to and reason.",
+      "expected": "A history query by item, by user and by date range returns the planted number of entries with all fields filled, and stock rebuilt from the movements equals the books."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated 90 days of activity: 1,500 receipts, 8,000 pick lines, 2,000 shipments and 600 counts across 4 zones.",
+      "expected": "Reports for receiving, picking, shipping, stock accuracy and space each print with totals that match counts worked out separately from the generated activity."
+    }
+  ]
+}

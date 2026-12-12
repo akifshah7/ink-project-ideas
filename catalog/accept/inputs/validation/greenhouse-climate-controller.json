@@ -1,0 +1,62 @@
+{
+  "idea": "greenhouse-climate-controller",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A made-up weather table for one day at 15-minute steps (96 rows) with outside temperature swinging from 4 to 16 degrees and a midday sun peak of 700 W per square metre, plus a fixed heater and vent pattern.",
+      "expected": "The run prints 96 lines of time and inside temperature; the value rises while the sun is up, is higher with the heater on than off for the same weather, and the same input gives identical output twice."
+    },
+    {
+      "n": 2,
+      "fixtures": "A six-hour true-value trace for temperature, humidity, light and soil moisture at one-second steps (21,600 rows) with a step change at hour 3, read by four simulated sensors with set noise, lag, resolution and a 10-second sampling interval.",
+      "expected": "A table prints true and measured values every 10 seconds; the measured values are multiples of the sensor resolution, their scatter matches the set noise within 10 percent, and after the step the measured value reaches 63 percent of the change at the set lag time."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated spring day at one-minute steps (1,440 rows) with outside temperature from 3 to 22 degrees and strong midday sun, and a fixed setpoint of 20 degrees.",
+      "expected": "The table lists setpoint, temperature, heater output and vent opening each 15 minutes; the heater is on during the cold night hours, the vents are open during the sunny hours, and the temperature stays within 2 degrees of the setpoint for most of the day."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated humid day at one-minute steps with outside humidity of 85 to 95 percent, a humidity limit of 80 percent, and 4 beds starting at soil moisture of 20, 30, 40 and 50 percent with a dry threshold of 25.",
+      "expected": "Inside humidity stays under the limit for at least 95 percent of rows with the vents and then a small heater output shown as the means, and each bed is watered only after its moisture falls below 25."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated schedule file of four periods (night 16 degrees, morning warm-up 19, day 22, evening 18, each with a humidity target) and a generated mild day at one-minute steps.",
+      "expected": "The setpoint column in the output equals the schedule's value for the period at every row, and it changes at the four times written in the file."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated two-day run at one-minute steps with a fault file of 5 planted faults (stuck value at hour 6, drift from hour 12, dropout at hour 20, noise burst at hour 30, a jump at hour 40) spread over 3 temperature sensors and 1 humidity sensor.",
+      "expected": "The log reports a fault against the right sensor for each of the 5 planted faults, and the true inside temperature stays between 10 and 30 degrees for the whole run."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated seven-day winter run at one-minute steps with a 40 kW heater, two pumps, two fans and 4 watered beds.",
+      "expected": "A daily table of 7 rows prints heating energy, pump and fan electricity and water used, and each day's figures equal the sum of that day's 24 hourly rows."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated calm night with constant outside temperature of 5 degrees and no sun, on which the heater steps from 0 to 50 percent at hour 2 and the response is logged at 10-second steps for 6 hours.",
+      "expected": "The output prints the measured delay, time constant and gain, each within 10 percent of the values worked out from the house settings, followed by suggested controller settings."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated 180-day weather series from a seed, moving from late-winter days averaging 2 degrees to summer days averaging 24, at 5-minute steps (51,840 rows).",
+      "expected": "The summary prints 26 weekly rows with inside temperature low, average and high, humidity, energy, water and alarm count; weekly heating energy is higher in the first month than the last, and the same seed gives the same table."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated three-day run that produces an event log of about 2,000 entries: setpoint changes, actuator moves, 6 alarms, 2 overrides and 3 planted faults, each stamped with the simulated time.",
+      "expected": "Every log line has a time, kind and detail, the times never go backwards, and the counts of each kind printed by the question command equal counts made with a plain text search."
+    }
+  ]
+}

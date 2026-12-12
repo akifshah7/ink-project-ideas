@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "discrete-event-simulation-toolkit",
+  "title": "Discrete-event simulation toolkit",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
+  "about": "I am an operations analyst and I need a toolkit on my own machine for modelling queues, resources and processes such as clinics, warehouses and call centres. The hard parts are keeping simultaneous events in a fair and repeatable order, describing processes that wait, get interrupted and resume, and above all getting results that are statistically sound rather than one lucky run. The product needs an event calendar, resources and queues, a small modelling language, independent random streams, warm-up handling, replications with confidence ranges, priorities and interruption, breakdowns and shift schedules, experiment grids, a model library and reports.",
+  "persona": "Operations analyst who tests each feature on realistic invented models and reports the waiting times and counts that came out.",
+  "stack": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "milestones": [
+    {
+      "theme": "Event calendar and clock",
+      "kind": "add",
+      "intent": "Build the heart of it: a clock and a calendar of future events that fire in time order.",
+      "fixtures": "A generated list of 10,000 events with seeded random fire times between 0 and 1,000, each carrying an id.",
+      "check": "The fired-event log has 10,000 rows with non-decreasing times, and the clock at the end equals the latest event time.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Fire events scheduled for the same instant in a fixed, documented order, and prove it with a test of 1,000 ties.",
+          "check": "A test schedules 1,000 events at one instant, and the fired order matches the documented rule on every one of 20 repeats."
+        },
+        {
+          "when": "If ties are ordered",
+          "intent": "Let an event be cancelled or moved after it was scheduled, and show cancelled events never fire.",
+          "check": "Of 5,000 events with 1,200 cancelled and 800 moved, the log shows none of the cancelled ids and each moved id at its new time."
+        },
+        {
+          "when": "Once cancelling works",
+          "intent": "Schedule and fire 5,000,000 events and report events per second and memory.",
+          "check": "The run prints 5,000,000 events fired, events per second and peak memory."
+        },
+        {
+          "when": "If that is slow",
+          "intent": "Try a different calendar structure, compare the two, and keep the faster.",
+          "check": "A two-row table shows events per second for both calendar structures on the same workload, and the kept one is named and is the faster."
+        },
+        {
+          "when": "Once the calendar is fast",
+          "intent": "Stop a run at a time limit, an event count or a condition, and report why it stopped.",
+          "check": "Three runs stop for a time limit, an event count and a condition, and each prints the matching reason with the clock and count at the stop."
+        },
+        {
+          "when": "If stop rules work",
+          "intent": "Refuse an event scheduled in the past, and add a trace mode that writes every event to a file.",
+          "check": "Scheduling an event before the current time returns an error, and the trace file has one line per fired event matching the fired count."
+        }
+      ]
+    },
+    {
+      "theme": "Resources and queues",
+      "kind": "add",
+      "intent": "Add things that are in short supply, such as servers, beds and machines, and the queues that form for them.",
+      "fixtures": "A generated single-server set-up with seeded random arrivals averaging one every 10 minutes and service averaging 8 minutes, run for 100,000 customers.",
+      "check": "The log shows the server never serving two customers at once and customers served in arrival order, with a non-zero average wait printed.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Model a single desk with random arrivals and service and compare average wait and queue length with the textbook formula.",
+          "check": "Average wait and queue length print beside the single-desk formula values and agree within 3 percent."
+        },
+        {
+          "when": "If the formula matches",
+          "intent": "Add several servers, limited waiting room, and customers who leave if the wait is too long.",
+          "check": "With three servers, room for ten waiting and a 15-minute patience limit, the output prints counts of served, turned away and left, summing to arrivals."
+        },
+        {
+          "when": "Once leaving works",
+          "intent": "Offer queue orders: first come, last come, shortest job, and random, and show the effect on waits.",
+          "check": "A four-row table of average and longest wait per queue order shows shortest-job with the lowest average wait and equal work done in all four."
+        },
+        {
+          "when": "If orders differ as expected",
+          "intent": "Let a job need several resources at once without two jobs locking each other out, and detect a deadlock if one arises.",
+          "check": "A two-job, two-resource case that would lock up prints a deadlock report naming both jobs, and the same case with ordered claiming finishes."
+        },
+        {
+          "when": "Once deadlock is detected",
+          "intent": "Add stores of countable stock and tanks of continuous amounts, with waiting when empty or full.",
+          "check": "A store of 50 items and a tank of 1,000 litres never go below zero or above capacity in the log, and the time spent waiting on each prints."
+        },
+        {
+          "when": "If stores work",
+          "intent": "Report for every resource: busy share, average and longest queue, and average and longest wait.",
+          "check": "The report has one row per resource with busy share, average and longest queue, and average and longest wait."
+        }
+      ]
+    },
+    {
+      "theme": "Process language",
+      "kind": "add",
+      "intent": "I do not want to write programs for every model. Give me a small text language to describe arrivals, steps, waits, choices and routes.",
+      "fixtures": "A generated model text of about 15 lines describing arrivals every 5 minutes on average, one service step using a clerk, and an exit.",
+      "check": "The model text runs for an 8-hour day and prints jobs arrived, jobs finished and the average time in the system.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Describe a three-stage clinic in the language and run it, with error messages that give the line and what was expected.",
+          "check": "The three-stage clinic file runs and prints waits per stage, and three planted mistakes each give a message with the line number and the word expected."
+        },
+        {
+          "when": "If errors point to the line",
+          "intent": "Add choices by chance and by condition, loops, and named sub-processes that can be reused.",
+          "check": "A model with a 30 percent chance branch, a condition branch, a loop and a reused sub-process prints branch counts near the stated shares."
+        },
+        {
+          "when": "Once branching works",
+          "intent": "Add things happening side by side: split a job into parts, work on them separately, and rejoin.",
+          "check": "The split-and-rejoin model logs each job rejoining only after all its parts finish, and jobs out equals jobs in."
+        },
+        {
+          "when": "If split and rejoin work",
+          "intent": "Add attributes on each job, and expressions over them and over system state such as queue length.",
+          "check": "A routing rule using a job attribute and the queue length sends jobs as a hand trace of ten jobs predicts."
+        },
+        {
+          "when": "Once expressions work",
+          "intent": "Check a model before running: unknown names, unreachable steps, resources never released.",
+          "check": "The pre-run check on a faulty model lists an unknown name, an unreachable step and an unreleased resource, each with its line."
+        },
+        {
+          "when": "If checks catch faults",
+          "intent": "Describe a warehouse with 30 stations and 5,000 orders a day in the language and run it at good speed.",
+          "check": "The 30-station warehouse model handles 5,000 orders in a simulated day and prints its run time and events per second."
+        }
+      ]
+    },
+    {
+      "theme": "Random streams and seeds",
+      "kind": "add",
+      "intent": "Randomness has to be trustworthy and repeatable. Build the random number source and the usual distributions from scratch.",
+      "fixtures": "A generated seed value and a request for 1,000,000 uniform draws between zero and one from the new source.",
+      "check": "The same seed prints the same first ten draws on every run, a different seed prints different ones, and the mean of the million is 0.5 within 0.001.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Give every source of randomness in a model its own stream that does not overlap the others.",
+          "check": "Two named streams from one seed print different draws, and a test over a million draws from each finds no shared run of values."
+        },
+        {
+          "when": "If streams are separate",
+          "intent": "Add the common distributions: constant-rate arrivals, bell-shaped, skewed service times, triangular, and draws from a table of observed values.",
+          "check": "Each of the five distributions prints ten sample draws, and the table-based one returns only values from its generated table of 200 observations."
+        },
+        {
+          "when": "Once distributions exist",
+          "intent": "Test each against its expected average, spread and shape over a million draws and print pass or fail.",
+          "check": "A table prints measured and expected average and spread plus a shape-test result for each distribution over a million draws, with a pass or fail mark."
+        },
+        {
+          "when": "If the tests pass",
+          "intent": "Add arrivals whose rate changes through the day from a schedule.",
+          "check": "With a 24-row hourly rate schedule, the arrivals counted per hour over 1,000 simulated days match the schedule within 2 percent."
+        },
+        {
+          "when": "Once changing rates work",
+          "intent": "Add paired runs that use mirrored random numbers to cut noise, and report the gain.",
+          "check": "The spread of the average wait across 200 plain pairs and 200 mirrored pairs prints, with the mirrored spread smaller and the reduction as a percent."
+        },
+        {
+          "when": "If mirrored runs help",
+          "intent": "Show that adding a new random element to a model leaves every other stream's draws unchanged.",
+          "check": "The draw logs of the existing streams are byte-identical before and after adding a new random element to the model."
+        }
+      ]
+    },
+    {
+      "theme": "Statistics and warm-up",
+      "kind": "add",
+      "intent": "The first hours of a run are not typical. Collect statistics properly and throw away the warm-up.",
+      "fixtures": "A generated single-desk run of 50,000 jobs that starts empty and idle with the load at 90 percent of capacity.",
+      "check": "The average wait over all jobs prints lower than the average over the jobs after the warm-up cut, and the cut point is stated.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Collect per-job figures and time-weighted figures correctly, and show the difference on queue length.",
+          "check": "Queue length as seen by arriving jobs and as a time-weighted average print as two different numbers, and the time-weighted one matches a hand-worked ten-event case."
+        },
+        {
+          "when": "If both kinds are right",
+          "intent": "Suggest the warm-up length automatically from the data and compare it with a known case.",
+          "check": "The suggested warm-up length prints for a run that starts with a planted backlog of 200 jobs and lies near the time the backlog clears."
+        },
+        {
+          "when": "Once warm-up is suggested",
+          "intent": "Report percentiles, such as the wait 95 in 100 jobs stay under, without storing every value.",
+          "check": "The reported 95 percent wait is within 2 percent of the value from sorting all stored waits, while memory use stays flat as the run grows."
+        },
+        {
+          "when": "If percentiles are right",
+          "intent": "Give an honest range from one long run by grouping it into batches, checking the batches are independent enough.",
+          "check": "The batch report prints the batch count, the link between neighbouring batch means and a range, and warns when that link is above the stated limit."
+        },
+        {
+          "when": "Once batch ranges work",
+          "intent": "Record a time series of any measure at fixed intervals to a file.",
+          "check": "The series file has one row per interval with time and value, and the row count equals run length over interval."
+        },
+        {
+          "when": "If series are written",
+          "intent": "Print a text histogram of waits and flag when a system never settles because load exceeds capacity.",
+          "check": "A text histogram of waits prints with counts per bin summing to the job count, and a run at 110 percent load carries a never-settles flag."
+        }
+      ]
+    },
+    {
+      "theme": "Replications and confidence ranges",
+      "kind": "add",
+      "intent": "Run a model many times independently and give me averages with confidence ranges I can defend.",
+      "fixtures": "A generated two-server clinic model run for 30 simulated days, to be repeated under 20 different seeds.",
+      "check": "The output prints the mean wait across the 20 runs with a 95 percent range, and the per-run values differ from each other.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Run 100 replications across processor cores, with results identical to running them one after another.",
+          "check": "The results file from 100 replications on several cores is byte-identical to the one-after-another file."
+        },
+        {
+          "when": "If results are identical",
+          "intent": "Keep adding replications until the range on a chosen measure is narrower than a target, and report how many it took.",
+          "check": "The stopping rule prints the number of replications used and a final range half-width at or below the target."
+        },
+        {
+          "when": "Once the stopping rule works",
+          "intent": "Compare two designs with matched random numbers and say whether the difference is real.",
+          "check": "The paired comparison of two designs prints the mean difference, its range and a verdict, and the matched-seed range is narrower than the unmatched one."
+        },
+        {
+          "when": "If the comparison is sound",
+          "intent": "Compare ten designs at once and pick the best with a stated chance of being right.",
+          "check": "Ten designs with one planted best are compared, the best is named with the stated chance, and over 100 repeats the planted one is picked at least that often."
+        },
+        {
+          "when": "Once selection works",
+          "intent": "Check on a model with a known answer that the 95 percent ranges really cover the truth about 95 times in 100.",
+          "check": "On a single-desk model with a known wait, 1,000 separate ranges are built and the share containing the true value prints between 93 and 97 percent."
+        },
+        {
+          "when": "If coverage is right",
+          "intent": "Save every replication's results to a file so ranges can be recomputed later.",
+          "check": "A file with one row per replication is saved, and ranges recomputed from it equal the printed ones with no run logged."
+        }
+      ]
+    },
+    {
+      "theme": "Priorities and pre-emption",
+      "kind": "add",
+      "intent": "Some jobs matter more. Let urgent ones jump the queue or even interrupt work in progress.",
+      "fixtures": "A generated single-server set-up with two job classes, 20 percent urgent and 80 percent routine, at 85 percent load over 50,000 jobs.",
+      "check": "Urgent jobs print a shorter average wait than routine ones, and the log shows no routine job starting while an urgent one waits.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Add priority classes in queues and report waits by class.",
+          "check": "With four priority classes the waits by class print in rising order from the most to the least urgent."
+        },
+        {
+          "when": "If waits by class print",
+          "intent": "Let an urgent job interrupt a lower one, which later resumes where it stopped or starts again, by setting.",
+          "check": "The log shows interrupted jobs later finishing, with total service equal to the original time under resume and longer under restart."
+        },
+        {
+          "when": "Once interruption works",
+          "intent": "Prevent low-priority jobs waiting forever by raising priority with age, and show the effect.",
+          "check": "The longest wait of the lowest class prints with and without ageing and is shorter with it, at the cost of a small rise for the top class."
+        },
+        {
+          "when": "If ageing works",
+          "intent": "Let a waiting job give up, or be moved to another queue, when a deadline passes.",
+          "check": "Counts of jobs that gave up and jobs moved to the second queue print, and none of them waited longer than its deadline."
+        },
+        {
+          "when": "Once deadlines work",
+          "intent": "Expose all of this in the modelling language and check an emergency-room model against hand-worked cases.",
+          "check": "An emergency-room model in the language reproduces three hand-worked cases of five jobs each, event for event."
+        },
+        {
+          "when": "If the model matches",
+          "intent": "Handle an interrupt arriving at the same instant the job finishes, in a defined way, with a test.",
+          "check": "A test with an interrupt and a finish at the same instant gives the documented outcome on every one of 100 repeats."
+        }
+      ]
+    },
+    {
+      "theme": "Breakdowns and schedules",
+      "kind": "add",
+      "intent": "Real resources are not always there. Add failures, repairs, shift patterns and breaks.",
+      "fixtures": "A generated machine with a mean of 100 hours between failures and a mean repair of 10 hours, fed a steady stream of 30-minute jobs for 100,000 hours.",
+      "check": "The log shows no job being worked on during any repair period, and the count of failures is close to the run length over 110 hours.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Give a machine random time between failures and repair time, and report availability against the expected figure.",
+          "check": "The measured availability prints beside the expected 100 in 110 and agrees within 1 percent."
+        },
+        {
+          "when": "If availability matches",
+          "intent": "Choose what happens to the job in hand at failure: wait, restart or move elsewhere.",
+          "check": "Under the three settings the job in hand at a failure is seen to wait, to restart from zero or to finish on a second machine, with counts of each."
+        },
+        {
+          "when": "Once job handling works",
+          "intent": "Add shift calendars: capacity that changes by hour and weekday, read from a file, with a rule for work in hand at shift end.",
+          "check": "A generated calendar file of weekday shifts loads, capacity in the log follows it hour by hour, and work in hand at shift end follows the stated rule."
+        },
+        {
+          "when": "If shifts work",
+          "intent": "Make repairs need a repair crew that is itself a limited resource.",
+          "check": "With five machines and one crew, the log never shows two repairs at once, and the average wait for the crew prints."
+        },
+        {
+          "when": "Once repair crews queue",
+          "intent": "Add planned maintenance that waits for a quiet moment within a window.",
+          "check": "Every planned maintenance starts inside its window, and the report prints how many started at an idle moment and how many were forced at the window's end."
+        },
+        {
+          "when": "If maintenance fits its window",
+          "intent": "Reject a calendar with overlapping shifts or negative capacity with a clear message.",
+          "check": "A calendar with two overlapping shifts, and one with a capacity of minus one, are each rejected with the line and reason."
+        }
+      ]
+    },
+    {
+      "theme": "Experiment grids",
+      "kind": "add",
+      "intent": "Let me vary settings across a grid, such as staff numbers, arrival rates and rules, and run the lot.",
+      "fixtures": "A generated experiment file with three settings, staff from 2 to 5, arrival rate at three levels and two queue rules, giving 24 combinations with 10 replications each.",
+      "check": "The run writes 240 result rows covering every combination exactly ten times.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Define an experiment file naming the settings and their values, and run every combination with replications.",
+          "check": "The experiment file's listed values multiply to the number of cells run, and the results file has that many cells times the replication count."
+        },
+        {
+          "when": "If the grid runs",
+          "intent": "Print a table of results with ranges and mark the best cell under a chosen measure.",
+          "check": "A table prints mean and range per cell, with one mark on the cell with the best value of the chosen measure."
+        },
+        {
+          "when": "Once the best cell is marked",
+          "intent": "Resume a grid that was stopped halfway without redoing finished cells.",
+          "check": "A grid stopped after 9 cells resumes, the log shows only the other 15 run, and the final table equals that of an unbroken run."
+        },
+        {
+          "when": "If resume works",
+          "intent": "For a large grid, run a chosen fraction that still shows each setting's main effect, and report the effects.",
+          "check": "For a grid of 64 cells a chosen 16 are run, and each setting's printed main effect is close to the one from the full grid."
+        },
+        {
+          "when": "Once effects are reported",
+          "intent": "Search for the cheapest staffing that keeps the 95 percent wait under a target.",
+          "check": "The search prints the cheapest staffing whose 95 percent wait is under the target, and the next cheaper staffing is shown to miss it."
+        },
+        {
+          "when": "If the search finds an answer",
+          "intent": "Report how the answer changes if arrivals are 10 percent higher than assumed.",
+          "check": "The answer for arrivals 10 percent higher prints beside the original with the change in staff and cost."
+        }
+      ]
+    },
+    {
+      "theme": "Model library and reports",
+      "kind": "add",
+      "intent": "Ship ready-made models and good reports, so a new analyst can start from something that works.",
+      "fixtures": "A generated library folder with one working call-centre model, its settings file and stored expected results.",
+      "check": "Running the model from the library prints results within the stored ranges, and the run report names the model and its seed.",
+      "followups": [
+        {
+          "when": "If the opening check passes",
+          "intent": "Include library models written in the language: clinic, call centre, warehouse, repair shop, each with a test of expected results.",
+          "check": "Four library models each have a test that passes, and breaking one model's service time makes only that test fail."
+        },
+        {
+          "when": "If library models pass",
+          "intent": "Let a model include and adjust another model, and reject circular includes.",
+          "check": "A model that includes the clinic and changes its staff count runs with the changed value, and two models including each other are rejected with both names."
+        },
+        {
+          "when": "Once includes work",
+          "intent": "Write a plain-text report for a run: model summary, settings, seeds, results with ranges, and warnings.",
+          "check": "The report file has sections for summary, settings, seeds, results with ranges and warnings, and its numbers match the results file."
+        },
+        {
+          "when": "If the report is written",
+          "intent": "Export results as comma-separated files with a description of each column.",
+          "check": "Comma-separated files are written with a notes file describing every column, and the row counts match the results."
+        },
+        {
+          "when": "Once exports work",
+          "intent": "Add a check command that validates any model and experiment file without running them.",
+          "check": "The check command passes all library files with no simulation event logged, and reports a planted unknown resource name with its line."
+        },
+        {
+          "when": "If the check command works",
+          "intent": "Add a self-test that runs every library model briefly and compares with stored figures.",
+          "check": "The self-test prints one pass or fail line per library model against stored figures and exits zero when all pass."
+        }
+      ]
+    }
+  ]
+}

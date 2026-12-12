@@ -1,0 +1,62 @@
+{
+  "idea": "parser-generator",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Three generated grammar files, for arithmetic (about 10 rules), a nested data notation (about 15 rules) and a small programming language (about 60 rules), each with token definitions, a start rule and comments.",
+      "expected": "The reader loads all three and prints a listing whose rule, alternative and token counts match hand counts, and reading the printed listing back in gives the same listing."
+    },
+    {
+      "n": 2,
+      "fixtures": "The arithmetic grammar plus a generated 12-rule teaching grammar with three rules that can be empty, and hand-worked tables of its can-be-empty, begin and come-after sets.",
+      "expected": "The printed tables for the teaching grammar equal the hand-worked tables entry for entry, and the three can-be-empty rules are the ones marked."
+    },
+    {
+      "n": 3,
+      "fixtures": "The arithmetic grammar and a generated 6-rule textbook-style grammar whose item sets, moves and action table have been worked out by hand.",
+      "expected": "For the 6-rule grammar the tool reports the hand-worked number of states and its printed shift, reduce and goto table equals the expected table cell for cell."
+    },
+    {
+      "n": 4,
+      "fixtures": "The nested data notation grammar and 30 generated inputs for it, 20 valid and 10 with one planted syntax mistake each.",
+      "expected": "The generated parser is one source file that, copied alone into an empty folder, runs and accepts the 20 valid inputs and rejects the 10 bad ones."
+    },
+    {
+      "n": 5,
+      "fixtures": "Three generated conflicted grammars: if with optional else, arithmetic with no precedence, and one with two rules that can both be empty, having 1, 16 and 2 conflicts.",
+      "expected": "For each conflict the report prints a state, a token, a short example input and two readings, and feeding each example to the step-trace parser reaches the reported state."
+    },
+    {
+      "n": 6,
+      "fixtures": "The no-precedence arithmetic grammar with added declarations for five operators on three levels (two left, two left, one right), plus 100 generated expressions with their expected trees.",
+      "expected": "The build reports zero conflicts left, and the parsed tree of each of the 100 expressions equals the expected tree, with the times sign binding tighter than plus and the power sign grouping to the right."
+    },
+    {
+      "n": 7,
+      "fixtures": "Twenty generated programs in the small programming language, each of about 100 lines with three to five planted syntax mistakes on known lines.",
+      "expected": "For each program the generated parser reports, in one pass, one error on every planted line and finishes without stopping at the first."
+    },
+    {
+      "n": 8,
+      "fixtures": "The nested data notation grammar marked up with field names, dropped punctuation and flattened lists, and 25 generated inputs with expected trees.",
+      "expected": "The trees for the 25 inputs equal the expected trees: one node per rule, named fields present, no punctuation nodes, and each list as one flat node with its items as direct children."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated test folder beside the arithmetic grammar with 40 inputs paired with expected trees and 15 inputs that must fail at a stated line and column.",
+      "expected": "The run-all command prints 55 passed and exits 0, and after one expected tree and one expected failure position are changed by hand it prints 2 failed and exits non-zero."
+    },
+    {
+      "n": 10,
+      "fixtures": "The small programming language grammar, grown to about 150 rules, and a generated set of 2,000 sentences of 50 to 500 tokens for timing.",
+      "expected": "The tuned build's table is smaller than the starting one and its parse of the 2,000 sentences is faster, with both pairs of figures printed and every sentence still accepted."
+    }
+  ]
+}

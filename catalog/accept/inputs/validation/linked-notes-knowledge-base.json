@@ -1,0 +1,62 @@
+{
+  "idea": "linked-notes-knowledge-base",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated folder tree of 300 note files in 12 folders, each with a header block of title, created date, 1 to 4 tags and two free fields, plus a body of 5 to 40 lines.",
+      "expected": "The list command prints 300 notes with title, date and tags, and a note made with the create command, changed with edit and printed with show comes back with the same header and body that were entered."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated collection of 400 notes holding 1,500 double-bracket links, with a side file listing the expected source and target of every link.",
+      "expected": "For 20 chosen notes the printed outgoing links and backlinks match the side file exactly, in both count and titles."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated collection of 500 notes built from a 2,000-word made-up vocabulary, with 25 planted words and phrases whose host notes are recorded in an answer file.",
+      "expected": "Searching each planted word or phrase returns every host note from the answer file, each with one context line that contains the match, and a search for an unused word returns nothing."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated collection of 600 notes with 15 tags, a status field with three values, and created dates spread over two years, plus an answer file giving the expected note ids for 10 sample queries.",
+      "expected": "Each of the 10 sample queries returns exactly the ids in the answer file, in the sort order asked for."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated collection of 500 notes where one target note is linked from 35 other notes at recorded files and lines.",
+      "expected": "The preview lists 35 line changes across the recorded files, and after the rename a link scan finds 35 links to the new title, none to the old one and no broken links."
+    },
+    {
+      "n": 6,
+      "fixtures": "Five generated templates with 3 to 8 fill-in fields each and a collection with 60 existing daily notes spread over three months.",
+      "expected": "A note made from each template has every field replaced and no leftover field markers, and the daily command for a given date creates the file once and reports the existing path on a second run."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated collection of 1,000 notes with 4,000 links, built with 30 orphans, 5 hub notes of 80 or more incoming links each, and an answer file naming them.",
+      "expected": "The orphan list holds exactly the 30 planted notes, the top five hubs match the answer file, and the connection command prints a chain of links between two chosen notes."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated collection of 200 notes and 120 attachment files (small tables and raw byte files of 1 KB to 2 MB), with 15 files left unreferenced on purpose.",
+      "expected": "After attaching a file its name appears in that note's attachment list, and the unreferenced command lists exactly the 15 planted files."
+    },
+    {
+      "n": 9,
+      "fixtures": "Two generated collections of 500 notes each made from a common start, with 40 notes changed only on one side, 40 only on the other, 20 changed on both and 10 added on each side.",
+      "expected": "The merged collection holds 520 notes, the one-sided changes and additions are all present, and the report lists exactly the 20 notes changed on both sides as conflicts."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated collection of 800 notes with 60 attachments, three saved queries, and planted faults: 25 broken links, 12 orphans, 6 duplicate titles, 4 missing attachments and 9 empty notes.",
+      "expected": "Exporting by tag writes a folder holding exactly the matching notes, and the health command prints one report with a count line for each kind of problem."
+    }
+  ]
+}

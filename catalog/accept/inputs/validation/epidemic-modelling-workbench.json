@@ -1,0 +1,62 @@
+{
+  "idea": "epidemic-modelling-workbench",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated town of 100,000 people with 10 infected at day zero, a spread rate of 0.3 per day and a recovery time of 7 days.",
+      "expected": "A table of 200 daily rows prints susceptible, infected and recovered, the three sum to 100,000 on every row, and infected rises to one peak then falls."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated population of 100,000 split into five age bands with a 5 by 5 table of daily contacts between bands.",
+      "expected": "Daily numbers print for each band, band totals stay constant, and the band with the most contacts peaks first and highest."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated town of 50,000 people placed into about 20,000 households, 25 schools and 1,500 workplaces from target size tables and a seed.",
+      "expected": "A seeded 150-day outbreak prints daily new cases, every case after the first ten has a recorded infector who was infectious at the time, and the same seed gives the same table."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated outbreak set-up of 10,000 people, 5 starting cases and a reproduction number of 1.8, to be run under 200 different seeds.",
+      "expected": "The output prints the middle value and the low and high ends of total infected across the 200 runs, and running two seeds prints two different totals."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated measure schedule for the five-band town: schools closed from day 30 to day 60 and contacts cut by 40 percent from day 45 to day 90.",
+      "expected": "The run with the schedule prints a lower peak and a lower total than the run without, and the daily table changes only from day 30 on."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated series of 120 daily case counts produced from a known spread rate of 0.25 and 8 starting cases, with seeded counting noise.",
+      "expected": "The fit prints its estimated settings and the curve it implies, and the fitted curve stays within the noise band of the generated counts."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated true infection curve of 150 days peaking on day 60, with a mean report delay of 6 days, a 30 percent weekend dip and 40 percent of infections reported.",
+      "expected": "The reported series totals about 40 percent of the true infections and shows lower values on every sixth and seventh day."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated country of 12 towns with populations from 2,000 to 300,000, a 12 by 12 daily travel table and 5 starting cases in the largest town.",
+      "expected": "A table prints daily infected per town, the outbreak starts in the largest town and each other town's first case comes later, with total population unchanged."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated base study on the five-band town with four scenario files: no action, action on day 20, action on day 50 and a vaccine order starting with the oldest.",
+      "expected": "One table prints total cases, peak and deaths for the four scenarios, and early action shows fewer cases than late action."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated study folder holding a population file, a model description, 120 days of case data, one fit and three scenarios with their results.",
+      "expected": "Reopening the folder and re-running everything gives result files byte-identical to the stored ones."
+    }
+  ]
+}

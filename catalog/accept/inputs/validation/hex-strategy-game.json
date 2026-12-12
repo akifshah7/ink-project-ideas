@@ -1,0 +1,62 @@
+{
+  "idea": "hex-strategy-game",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Three generated maps of 40 by 25 hexes from seeds 1, 2 and 3, each with land, sea, hills, forest, desert and rivers.",
+      "expected": "Running seed 1 twice prints the same text map character for character, seeds 2 and 3 print different maps, and every terrain kind appears at least once."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated 30 by 20 map with 12 units (3 each of settlers, scouts, soldiers and boats) and a list of 20 move orders.",
+      "expected": "Each move order prints the path as a list of hexes, its total cost and the number of turns, and the unit's position afterwards is the path's last hex."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated 20 by 15 map with two settlers and a 40-turn script that founds two cities and queues a scout and a granary.",
+      "expected": "The per-turn printout shows each city's food, production and gold, population rising when stored food reaches the stated amount, and the queued items finished on the turn the production sums predict."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated technology file of 15 entries in 4 depth levels with costs from 20 to 200, and two cities producing 12 research points a turn.",
+      "expected": "The turn printout shows research points building up on one technology at a time, each completing on the turn the cost divided by points predicts, and a technology cannot be chosen before what it needs."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 12 fights between soldiers of strength 4 to 10 on plains, hills and forest, half with the defender fortified.",
+      "expected": "Each fight prints base strengths, the terrain and fortify bonuses, the damage on each side and health afterwards, and the numbers follow the stated formula in tests."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated game with 4 sides on a 40 by 25 map and a script of 15 diplomacy commands covering meetings, war, peace and trades.",
+      "expected": "The printout shows sides marked as met only after contact, war and peace states changing on the right turns, and an accepted deal moving gold, a resource and a technology between both sides."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated 50 by 30 map with 4 computer sides and no player, run for 60 turns from seed 5.",
+      "expected": "By turn 60 every side has founded at least two cities, researched technologies and built soldiers, and the per-side totals printed are the same on a second run with seed 5."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated 30 by 20 map with two sides, each with 3 units and one city placed far apart.",
+      "expected": "Each side's text map marks hexes as hidden, seen before or in view, and the counts of each change correctly after a scout moves three hexes."
+    },
+    {
+      "n": 9,
+      "fixtures": "Four generated scenario setups on a 30 by 20 map, each arranged so one victory rule (conquest, score at turn 50, science project, land share) is met within 50 turns.",
+      "expected": "Each of the four runs ends on the expected turn and prints the winning side and the rule that was met."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated 40-turn game with 3 sides on a 30 by 20 map, with its orders written to a replay file and a save made at turn 40.",
+      "expected": "The reopened save gives a state checksum equal to the live game's, and running the replay file from the seed gives the same checksum at every turn."
+    }
+  ]
+}

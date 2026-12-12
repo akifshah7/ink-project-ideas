@@ -1,0 +1,62 @@
+{
+  "idea": "lens-system-designer",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated two-element lens of 4 surfaces (radii, thicknesses, glass indexes 1.52 and 1.62, clear diameter 20 mm) plus two rays: one along the axis and one tilted by 5 degrees starting 3 mm off the axis.",
+      "expected": "The trace prints one line per surface for each ray with hit point and outgoing direction; the on-axis ray keeps height zero at all 4 surfaces and each direction vector has length 1 to six decimals."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated thin-lens case (two surfaces with radii +100 and -100 mm, index 1.5, thickness 0.001 mm) and a thick two-element sample of 4 surfaces, with object distances of 200 mm and 1,000 mm.",
+      "expected": "For the thin case the printed focal length is 100 mm within 0.01 mm and the image of an object 200 mm away falls 200 mm behind the lens; back focal distance and both principal plane positions are printed for both samples."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated single lens of focal length 100 mm at f/4 and one field point 5 degrees off the axis, traced with a bundle of 1,000 rays filling the aperture.",
+      "expected": "The output gives the spot centre, RMS radius and largest radius in mm, with RMS no larger than the largest radius; a perfect parabolic mirror test case gives an RMS radius below 1e-9 mm on the axis."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated three-element lens of 6 surfaces with a stop, a 20 degree half field and 10 mm aperture, plus a single plano-convex lens of focal length 100 mm as a simple case.",
+      "expected": "A table prints five coefficients for each of the 6 surfaces and a total row, and each total equals the sum of its column within rounding; reversing the plano-convex lens changes the spherical figure by the expected factor of roughly four."
+    },
+    {
+      "n": 5,
+      "fixtures": "An invented catalogue file of 40 glasses with made-up names, three dispersion coefficients each and a valid wavelength range, plus the two-element sample rewritten to refer to glasses by name.",
+      "expected": "The catalogue loads with a count of 40, and tracing the same ray at 656, 588 and 486 nm prints three different refracted directions, with blue bent more than red at every surface."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated three-element lens of 6 surfaces with surface 4 marked as the stop, clear diameters chosen so the corner field is clipped, and 5 field points from 0 to 25 degrees with 2,000 rays each.",
+      "expected": "For each field the output gives rays launched and rays passed; the on-axis field passes every ray inside the stop and the 25 degree field passes fewer, and no passed ray exceeds any clear radius in the per-surface height table."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated three-element starting design of 6 surfaces with 4 radii marked free, 3 fields, 3 wavelengths and a target focal length of 50 mm, deliberately started with poor curvatures.",
+      "expected": "The run prints the score before and after, the final score is lower, and the final focal length is 50 mm within 0.01 mm; only the 4 free radii differ from the starting file."
+    },
+    {
+      "n": 8,
+      "fixtures": "The three-element sample with a generated tolerance file of 30 entries (radius, thickness, index, tilt and sideways shift for each of the 3 elements and their gaps) and a nominal spot RMS for reference.",
+      "expected": "The output gives the nominal spot RMS and a worse-case figure with all errors applied, the second is larger, and setting every error to zero returns the nominal value exactly."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated full design of 8 surfaces using 3 named glasses, a stop, 3 fields, 3 wavelengths, 4 free values and 5 limits, to be saved as a text file.",
+      "expected": "Saving, reopening and saving again gives two byte-identical files, and the focal length and spot RMS computed after reopening equal the originals to the last printed digit."
+    },
+    {
+      "n": 10,
+      "fixtures": "The three-element sample design with its glass catalogue, 3 fields, 3 wavelengths and a 30-entry tolerance file, as input to the report command.",
+      "expected": "One command writes a text file that contains the five named sections in order, and the focal length and per-field spot RMS in the file match the values printed by the separate commands."
+    }
+  ]
+}

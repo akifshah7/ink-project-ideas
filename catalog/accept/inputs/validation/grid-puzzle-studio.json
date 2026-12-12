@@ -1,0 +1,62 @@
+{
+  "idea": "grid-puzzle-studio",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Five generated nine by nine puzzle files with 24 to 36 givens each, a title and an author field of invented names.",
+      "expected": "Each printed grid shows 9 rows and 9 columns with box dividers, and the givens and details match the file in a test."
+    },
+    {
+      "n": 2,
+      "fixtures": "Twenty generated valid classic puzzles with 22 to 30 givens.",
+      "expected": "Each finished grid has every row, column and box holding 1 to 9 once and keeps all givens, and the output prints a time and a guess count per puzzle."
+    },
+    {
+      "n": 3,
+      "fixtures": "Ten generated easy puzzles that can be finished by single-candidate and single-place steps alone.",
+      "expected": "Each puzzle prints a list of steps in plain words, every step places a digit that matches the fast solver's answer, and all ten end fully solved."
+    },
+    {
+      "n": 4,
+      "fixtures": "Twelve generated puzzles: 8 with one answer and 4 with a given removed so they have several.",
+      "expected": "The 8 are reported as having exactly one answer, and each of the 4 prints two full valid grids and the cells where they differ."
+    },
+    {
+      "n": 5,
+      "fixtures": "Fifty seed numbers, 1 to 50, as the only input.",
+      "expected": "The output holds 50 puzzles that each have exactly one answer, and running one seed again gives the same puzzle character for character."
+    },
+    {
+      "n": 6,
+      "fixtures": "Forty generated puzzles: 10 needing only single steps, 10 needing pairs, 10 needing line-and-box steps and 10 needing harder patterns.",
+      "expected": "Each puzzle prints a score, a band and the step counts behind it, and the average score rises across the four groups in order."
+    },
+    {
+      "n": 7,
+      "fixtures": "Six generated puzzles: three cage-sum grids of six by six with 14 to 18 cages, and three inequality grids of five by five with 12 to 20 signs.",
+      "expected": "Each puzzle reads from its file and solves to a grid the family's checker accepts, with every cage total and every sign satisfied."
+    },
+    {
+      "n": 8,
+      "fixtures": "Ten generated nine by nine puzzles: 5 with the diagonal rule and 5 with the knight's-move rule.",
+      "expected": "Every solved grid passes a checker for its extra rule, every generated puzzle is unique under it, and the grader prints a band for each."
+    },
+    {
+      "n": 9,
+      "fixtures": "A book plan of 20 easy, 20 medium, 15 hard and 5 fiendish puzzles across three families, with a seed number.",
+      "expected": "The text book has 60 numbered puzzles at the set number per page and 60 answers at the back, and each answer solves its puzzle."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated stock of 5,000 puzzles with 40 planted repeats made by turning, mirroring, swapping rows within bands or renaming digits.",
+      "expected": "The check reports exactly the 40 planted repeats, each paired with its original, and no other pairs."
+    }
+  ]
+}

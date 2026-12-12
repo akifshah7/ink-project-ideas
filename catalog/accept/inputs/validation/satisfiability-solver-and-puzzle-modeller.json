@@ -1,0 +1,62 @@
+{
+  "idea": "satisfiability-solver-and-puzzle-modeller",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Twenty generated clause files of 10 to 50 variables, 12 built with a hidden solution and 8 built to have none.",
+      "expected": "The solver prints \"satisfiable\" with an assignment for the 12 and \"unsatisfiable\" for the 8, and each printed assignment makes every clause true."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated problem of 2,000 variables and 8,000 clauses with a hidden solution and a long chain of forced values.",
+      "expected": "The solver gives the same answer as before with far fewer decisions, and the printed forced-value count is above zero."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated set of 30 problems of 100 to 300 variables at the hard clause ratio, half with hidden solutions.",
+      "expected": "All 30 answers match the earlier solver and the printed dead-end totals are lower with learning on."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 10 medium problems of 500 to 2,000 variables, a mix of random and structured ones.",
+      "expected": "The log shows restart counts above zero, all 10 answers are correct, and the learned-clause count never resets to zero at a restart."
+    },
+    {
+      "n": 5,
+      "fixtures": "Fifteen generated unsatisfiable problems of 50 to 400 variables, including slot-packing ones.",
+      "expected": "For each problem the solver writes a proof file and the checker prints \"proof accepted\" after reading every step."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated model file for 4 nurses and 3 shifts using named variables, an indexed table and each of the five statement kinds.",
+      "expected": "Translating it prints the variable and clause counts, and the solver's answer satisfies every statement when checked against the model."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated staffing case of 8 nurses, 7 days and 3 shifts needing at least 2 nurses per shift and at most 5 shifts per nurse.",
+      "expected": "The printed answer has 2 or more nurses on each of the 21 shifts and no nurse with more than 5, by a count script over the output."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated model of 40 named rules for a small roster in which 4 rules were planted to clash.",
+      "expected": "The tool prints \"no solution\" and a list of rule names that includes the planted clash and is far shorter than 40."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated assignment model of 12 tasks and 5 workers with costs, whose lowest total cost of 37 is known from exhaustive trial.",
+      "expected": "The run prints the bound of each round going down, ends with a best cost of 37, and the final round below 37 is unsatisfiable."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated benchmark set of 24 problems, random and slot-packing kinds, each with a known answer.",
+      "expected": "The runner prints a table with one row per problem showing answer, time and dead ends, and all 24 answers match the known ones."
+    }
+  ]
+}

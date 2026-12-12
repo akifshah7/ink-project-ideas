@@ -1,0 +1,62 @@
+{
+  "idea": "pattern-matching-engine-and-debugger",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated table of 60 pattern and text pairs using plain characters, dots and bracket sets, each with the expected start and end offset or a no-match mark.",
+      "expected": "Running the tool on each of the 60 pairs prints the expected start and end offsets, and the pairs marked no-match print a no-match line."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated list of 80 pattern and text pairs covering star, plus, question mark, brace counts and the bar, each with the expected match span.",
+      "expected": "The test run reports all 80 pairs matching their expected spans, including zero-length matches for star and question mark."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated file of 500 log lines, each with a date, a level word from a set of four and a message, plus a list of the expected date and level for each line.",
+      "expected": "Running a pattern with two groups over the 500 lines prints the date and the level for every line, and these equal the expected list."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 100 pattern and text pairs limited to features a state machine can handle, with the spans already known from the going-back matcher.",
+      "expected": "The state-machine mode returns the same span as the going-back matcher on all 100 pairs, and a step counter shows each text character was read once."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 200 pattern and text pairs, of which 30 use features only the going-back method supports.",
+      "expected": "A method option selects either matcher and prints which one ran, and the compare mode prints agree for the 170 shared pairs and skipped with a reason for the other 30."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated text file of 1,000 lines mixing four scripts and accented letters, with a side list of the expected character offsets of 150 planted words.",
+      "expected": "Matches on the 150 planted words are reported at the expected character offsets, multi-script letter and digit classes match non-English characters, and the case-insensitive option finds the words in upper, lower and mixed case."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated set of 25 pattern and text pairs, 15 that match and 10 that fail, each small enough that the full list of tried steps can be written out by hand.",
+      "expected": "The trace for each pair prints numbered steps naming the pattern piece and text position tried, marks each going-back point, and ends with a line stating success with the span or failure."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated list of 40 patterns, 20 built with known blow-up shapes and 20 built to be safe, each labelled.",
+      "expected": "The inspect command prints a warning for each of the 20 risky patterns and no warning for the 20 safe ones, without running any pattern on text."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated text file of 100,000 lines with 5,000 planted date strings in one layout, and a copy of the expected result with the dates rewritten to another layout.",
+      "expected": "The replace command with a replacement that reorders three captured groups writes a file that is byte-for-byte equal to the expected result and reports 5,000 replacements."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated suite file of 50 patterns, each with four texts that must match and four that must not, with five cases made wrong on purpose.",
+      "expected": "One command runs the suite and prints 395 passes and 5 failures naming the five wrong cases, with a non-zero exit status."
+    }
+  ]
+}

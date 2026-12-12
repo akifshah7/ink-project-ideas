@@ -1,0 +1,62 @@
+{
+  "idea": "signal-processing-toolbox",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated one-second 1 kilohertz sine tone at 48,000 samples per second, 16 bits, one channel, 48,000 samples in all.",
+      "expected": "The printed header shows 48,000 samples per second, 16 bits, one channel and 48,000 samples, and the read-back comparison reports zero mismatching samples."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of five one-second files at 48,000 samples per second: a 1 kilohertz sine, a 100 to 10,000 hertz sweep, seeded white noise, a single impulse and a 500 hertz square wave, each at -12 decibels.",
+      "expected": "The measured level of each file is within 0.1 decibel of -12 and the measured frequency of the sine and square is within 0.1 hertz of the request, and the same seed gives a byte-identical noise file."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated one-second file with two tones, 1,000 hertz at -6 decibels and 3,300 hertz at -26 decibels, and a 4,096-sample block.",
+      "expected": "The peak list reports two peaks within one bin spacing of 1,000 and 3,300 hertz with levels 20 decibels apart within 0.5."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of six window shapes at length 1,024, each analysed with a transform padded to 65,536 points.",
+      "expected": "A table prints main-lobe width in bins and highest side-lobe level per window, with the plain rectangle at 2 bins and -13.3 decibels within 0.1."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated ten-second white noise file at 48,000 samples per second and four finite-memory filters of 201 taps with cutoffs at 2,000 and 6,000 hertz.",
+      "expected": "For each of the four filters the measured passband ripple and stopband rejection are printed, with rejection above 40 decibels, and the filtered file's band levels show the stopband drop."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated five-second 1 kilohertz tone at -6 decibels and 44,100 samples per second.",
+      "expected": "After conversion to 48,000 the tone reads -6 decibels within 0.01 at 1,000 hertz within 0.1, the strongest unwanted tone is printed below -100 decibels, and the output has exactly 240,000 samples."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated ten-second sweep from 100 to 10,000 hertz at 48,000 samples per second.",
+      "expected": "A table file of time, frequency and level is written, and the printed peak frequency track rises steadily and matches the sweep's known frequency at ten probe times within one bin."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated 1 kilohertz tone at 24 bits with planted second, third and fifth harmonics at -60, -70 and -80 decibels and noise at -90.",
+      "expected": "Per-harmonic levels read within 0.2 decibel of the planted values, total harmonic distortion matches their combined level, and signal-to-noise reads 90 decibels within 0.5."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated 12-line script that makes a tone, filters it, resamples it, measures distortion and saves the result.",
+      "expected": "One command runs the script, the output files exist, and the log has one line per step with its settings, result and time."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated ten-second two-tone file with known levels, planted harmonics and a known noise floor.",
+      "expected": "The report file lists levels, the two spectrum peaks, distortion, noise and response figures matching the planted values, followed by every setting used."
+    }
+  ]
+}

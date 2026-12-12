@@ -1,0 +1,62 @@
+{
+  "idea": "file-system-in-a-file",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A freshly formatted 64 MB image file with 4 kB blocks and a generated list of 500 allocate and free commands.",
+      "expected": "The layout command prints the header fields, the free-map position and a free-block count; after the 500 commands the free count equals the starting count minus the blocks still held, and the image file size is exactly 64 MB."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated command script that makes 30 directories up to five levels deep, creates 200 empty files in them and removes 50 of those files.",
+      "expected": "Listing each directory prints exactly the names expected from the script, 150 files remain in total, and the removed names no longer appear anywhere."
+    },
+    {
+      "n": 3,
+      "fixtures": "Fifty generated files of seeded random bytes from 1 byte to 40 kB, plus a list of 300 writes at random positions inside them.",
+      "expected": "After all writes, reading each file back gives the same checksum as a plain in-memory copy that received the same writes, and truncating a file to 100 bytes makes its reported size 100."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated tree of 10 directories and 40 files with content, plus a script making 15 hard links, 10 symbolic links and 20 renames, five of them between directories.",
+      "expected": "Both names of each hard link show the same record number and the same content checksum, each symbolic link prints its target, and after the renames each old path is gone and each new path reads the same bytes."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated image with three users in two groups and 60 files and directories with assorted owners and permission bits, plus a script of 100 commands run as different users.",
+      "expected": "A long listing shows owner, group, permission bits and three times for every entry, and each of the 100 scripted commands succeeds or is denied exactly as an expected-results file says."
+    },
+    {
+      "n": 6,
+      "fixtures": "A formatted 32 MB image and a generated script of 200 create, write and rename operations, run with the plug-pull switch set to stop after 37 block writes.",
+      "expected": "The run stops after exactly 37 block writes with a 'power lost' message, and a dump of the journal area shows records written before the matching home blocks were changed."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated healthy image with 2,000 files, 150 directories, 80 hard links and 30 MB of data.",
+      "expected": "The checker prints the counts of files, directories and used blocks it walked, reports zero problems and exits 0, and its used-block count equals the figure in the free map."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated image put through 5,000 mixed creates, appends and deletes on 300 files so that file blocks are scattered.",
+      "expected": "The report prints the number of separate runs per file and a whole-image score, a file written in one go on a fresh image scores as one run, and after the defragmenter the image score is lower with all file checksums unchanged."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated image with 1,000 files totalling 100 MB, of which 200 files are changed or deleted after a snapshot is taken.",
+      "expected": "Reading all 1,000 files through the snapshot gives the checksums recorded before the changes, while the live system gives the new checksums and no longer lists the deleted files."
+    },
+    {
+      "n": 10,
+      "fixtures": "A seeded generated stream of 300,000 random operations (create, write, read, truncate, rename, link, remove) on a 256 MB image, run in step with a simple in-memory model.",
+      "expected": "The run prints 300,000 operations compared with zero disagreements, and with a planted bug switched on it stops at the first mismatch and prints the operation number and both answers."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "chart-rendering-library",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated 640 by 480 picture holding 5 filled rectangles, 8 straight lines and 4 circles at fixed positions in known colours.",
+      "expected": "The saved PNG reads back as 640 by 480 and the inspect command prints the expected colour at 12 named pixels, inside and outside each shape."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated list of 20 value ranges, such as 0 to 97, -3.2 to 14.8 and 0.001 to 0.009, each with a 600 by 400 drawing area.",
+      "expected": "For every range the printed ticks are round numbers that cover the data, and each printed pixel position matches the straight-line mapping in a unit test."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated table of 300 rows with an x column and three series: a rising trend, a wave and a noisy flat line.",
+      "expected": "The output prints 299 segments for each of the three series, and the saved picture contains pixels in each series colour."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated table of twelve month-named groups with one value each between 5 and 95.",
+      "expected": "The output lists twelve pixel rectangles whose heights are proportional to the values within 1 pixel and whose bottoms all sit on the zero line."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated list of 15 sample strings, such as tick numbers, two axis titles and a chart title, using letters, digits and signs.",
+      "expected": "The printed pixel width of each sample string equals the sum of its letter widths plus spacing, and the saved picture has text-colour pixels inside the expected title box."
+    },
+    {
+      "n": 6,
+      "fixtures": "Six generated small tables, one per panel, each 50 rows with different value ranges and label lengths.",
+      "expected": "The output prints six panel rectangles in a two by three grid that do not overlap and lie inside the picture, and an overlap check over all label rectangles reports zero."
+    },
+    {
+      "n": 7,
+      "fixtures": "Five generated time series with spans of 6 hours, 10 days, 8 months, 5 years and 40 years, each of 500 stamped rows.",
+      "expected": "For each span the printed ticks fall on whole hours, days, month starts or year starts as fits the span, with between 4 and 12 ticks each."
+    },
+    {
+      "n": 8,
+      "fixtures": "One generated 200-row, three-series table to render under each theme.",
+      "expected": "The output prints the full settings for the light and dark themes, and the background pixel read from each rendered picture equals that theme's printed background colour."
+    },
+    {
+      "n": 9,
+      "fixtures": "Six generated chart files, covering line, scatter, bar, stacked bar, histogram and box charts, each with its own data table of 100 to 500 rows.",
+      "expected": "One command writes six PNG files that each read back at the size named in their chart file, and the output lists six charts rendered with zero errors."
+    },
+    {
+      "n": 10,
+      "fixtures": "The six sample charts rendered once as approved images, plus three altered renders with a known number of changed pixels.",
+      "expected": "Comparing unchanged renders reports 0 differing pixels for all six, and each altered render reports its exact planted count and position."
+    }
+  ]
+}

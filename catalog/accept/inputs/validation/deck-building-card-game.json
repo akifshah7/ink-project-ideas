@@ -1,0 +1,62 @@
+{
+  "idea": "deck-building-card-game",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated card file of 40 original cards across 4 types with costs from 0 to 8, plus a starting-deck rule of 10 cards per player.",
+      "expected": "The load command prints 40 cards with name, cost, type and effect text, and each of two players gets a 10-card starting deck listed by name."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated move script of 12 turns for a two-player game with seed 11, using the 40-card sample set and 10-card starting decks.",
+      "expected": "The turn printout shows a five-card draw, coins and attack totals for each turn, and at least one reshuffle line when a deck runs out; card counts per player stay constant across hand, deck and discard pile."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated set of 18 test cards, three for each of the six effect kinds, plus a 6-turn move script that plays each one.",
+      "expected": "The turn printout lists each effect in written order and the hand size, coins, health, discard pile and removed-card count after each match the values in the tests."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated market deck of 60 cards with costs 1 to 8 and three always-available piles of 10 cards each, with a buy script of 15 purchases.",
+      "expected": "After each buy the printout shows the coins spent, the bought card on the buyer's discard pile and a row refilled to five cards; the total number of cards across market deck, row, piles and players never changes."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 12 trigger cards (four each for buy, damage and turn-start triggers) and 6 lasting cards that stay 2 to 4 turns, with a 10-turn move script.",
+      "expected": "The turn log shows each trigger firing once on its event and each lasting card still in play for its stated number of turns, then leaving play on the right turn."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated batch of 100 game seeds for games between the random player and the simple-sense player on the 40-card sample set.",
+      "expected": "All 100 games finish without an illegal move, the win counts printed add up to 100, and the simple-sense player wins more than half."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated run of 3,000 game seeds between the three profile players on the sample set, with two cards planted as too strong and too weak by changed costs.",
+      "expected": "The report lists cards under too strong, too weak and never bought, and the two planted cards appear under the right headings."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated expansion folder of 8 cards with one new card type and one new keyword, alongside the 40-card base set.",
+      "expected": "A game started with base only lists 40 cards, a game with base plus expansion lists 48 and includes the new type, and the base set files are unchanged."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated set of 20 complete games between computer players, each saved as a log file with sets, seed, moves and choices.",
+      "expected": "Replaying each of the 20 logs reaches a final position whose printed state matches the one stored at the end of the original game, value for value."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated entrant list of 6 profile and deck pairings playing every pairing 20 times, 300 games in all, from seed 21.",
+      "expected": "A standings text file is written with one row per entrant, wins and losses that sum to 300 games across the table, and rows in order of wins."
+    }
+  ]
+}

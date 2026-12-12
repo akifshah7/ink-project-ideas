@@ -1,0 +1,62 @@
+{
+  "idea": "crossword-construction-studio",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Five generated grids of size 5, 9, 13, 15 and 21 squares a side, each with a list of 4 to 40 black square positions to set.",
+      "expected": "Each printed grid has the right number of rows and columns, and for every black square the square at the half-turn position is black too."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated word list of 60,000 made-up words of 3 to 15 letters, each with a score from 1 to 100, in a plain text file.",
+      "expected": "The list loads with 60,000 entries reported, and 20 pattern lookups with unknown letters return exactly the words found by a plain scan of the file."
+    },
+    {
+      "n": 3,
+      "fixtures": "Three generated open grids of 5 by 5, 9 by 9 and 13 by 13 and the 60,000-word generated list.",
+      "expected": "Each grid is printed fully filled, every slot holds a word from the list, and every crossing square has one letter that agrees in both directions."
+    },
+    {
+      "n": 4,
+      "fixtures": "Three finished generated 15 by 15 fills of differing quality, and the scored word list with tags for plurals and abbreviations.",
+      "expected": "Each fill gets a printed score, the fill planted with many low-score words scores lowest, and a new fill made by the filler scores higher than one made with scoring off."
+    },
+    {
+      "n": 5,
+      "fixtures": "Six generated sets of 3 to 5 theme answers of 9 to 15 letters, four sets that pair up by length and two that do not.",
+      "expected": "For a set that pairs up, the printed grid shows each theme answer in place with every answer mirrored by one of equal length across the centre."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated clue database of 5,000 clues for 2,000 answers with dates over three years, difficulty 1 to 5 and puzzle ids, plus one filled 15 by 15 puzzle.",
+      "expected": "A clue added to the database is found again by its answer, and attaching clues to the puzzle leaves each chosen entry printing its clue."
+    },
+    {
+      "n": 7,
+      "fixtures": "Two generated filled puzzles, 13 by 13 and 15 by 15, with a clue for every entry and several multi-word answers.",
+      "expected": "Numbers run in reading order starting at 1, every across and down slot has a clue line with its number and answer length, and the count of clue lines equals the slot count."
+    },
+    {
+      "n": 8,
+      "fixtures": "Three generated finished puzzles with the word list: one sound, one with a planted second solution, and one with a square where two low-score words cross.",
+      "expected": "The check passes the sound puzzle and reports the second solution and the weak square in the other two with their positions."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated complete puzzle of 15 by 15 with fill, 76 clues, 4 theme marks and a notes block.",
+      "expected": "The puzzle saves to one file and reopens with grid, fill, clues, theme marks and notes all equal to the original, and the plain text export holds all of them."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated collection of 60 puzzles dated across one year, each with fill, clues and clue difficulty figures.",
+      "expected": "The collection report lists 60 puzzles with date and size, and each has a difficulty rating printed."
+    }
+  ]
+}

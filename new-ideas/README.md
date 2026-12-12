@@ -4,7 +4,7 @@ All are non-web, product-sized, and buildable with only the language's standard 
 
 Each idea lists: starter language, who it is for, what it is, and 10 milestones.
 
-Full Ink roadmaps for all 70 are in [roadmaps/](roadmaps/), one `roadmap-<id>.json` per idea, where the id is the title in lowercase with hyphens. They still need machine settings before a run.
+All 70 are now accepted catalog cards in [catalog/accept](../catalog/accept/), ranked 201 to 270 in the shortlist index, with Ink roadmaps, validation plans and Greenfield files generated from the cards like the other ideas.
 
 ## Systems and developer tools (26)
 

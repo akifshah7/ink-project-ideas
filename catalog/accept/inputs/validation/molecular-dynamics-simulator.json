@@ -1,0 +1,62 @@
+{
+  "idea": "molecular-dynamics-simulator",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated cubic box of side 10 units holding 500 atoms at seeded random positions with seeded random speeds.",
+      "expected": "A table of 500 rows prints positions and speeds, every position lies inside the box, and an atom moved past one face is printed back inside at the opposite face."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated box of 864 atoms on a regular lattice, nudged by small seeded random shifts, with a cut-off of 2.5 atom sizes.",
+      "expected": "The total potential energy and a force table of 864 rows print, the forces sum to zero within rounding, and two atoms set at the energy minimum distance show zero force."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated lattice of 500 atoms at a density of 0.8 and a starting temperature of 1.0 in reduced units, with a time step of 0.005.",
+      "expected": "Over 2,000 steps the printed total energy stays within one part in ten thousand of its start value while kinetic and potential energy each vary."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated solid lattice of 864 atoms at density 0.85 starting at temperature 0.3, with target temperatures 0.5, 1.0 and 1.5.",
+      "expected": "For each target the printed average temperature over the last half of the run is within 2 percent of the target."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated liquid-like sample of 4,000 atoms at density 0.8 after a short mixing run, with the all-pairs energy and forces saved as the reference.",
+      "expected": "The nearby-atoms method prints the same total energy as the reference to the last stored digit and a largest force difference of zero or rounding level, with a lower time per step."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated molecule file describing a four-atom chain with three bonds, two angles and one twist, and a box holding 50 copies.",
+      "expected": "The run prints bond, angle and twist energy as separate lines, and a lone chain set at its preferred lengths and angles prints zero for all three."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated liquid sample of 2,048 atoms at density 0.8 and temperature 1.0, already settled by a 5,000-step run.",
+      "expected": "The run prints average pressure, a neighbour-distance table and mean wander distance against time, with wander distance rising steadily."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated run of 1,000 atoms over 2,000 steps with positions to be saved every 20 steps, giving 100 frames.",
+      "expected": "The saved file holds 100 frames, and a run stopped at step 1,000 and restarted ends at step 2,000 with the same final energy as the unbroken run."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated liquid sample of 100,000 atoms at density 0.8 with seeded speeds, plus a small 4,000-atom copy for quick checks.",
+      "expected": "A run with four threads prints the same potential energy as one thread to at least ten digits and a shorter time per step."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated table of six state points for the simple liquid, each with density, temperature and the expected energy and pressure taken from the program's own long reference runs.",
+      "expected": "At one state point a run of 864 atoms prints energy and pressure within two error bars of the expected values."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "discrete-event-simulation-toolkit",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated list of 10,000 events with seeded random fire times between 0 and 1,000, each carrying an id.",
+      "expected": "The fired-event log has 10,000 rows with non-decreasing times, and the clock at the end equals the latest event time."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated single-server set-up with seeded random arrivals averaging one every 10 minutes and service averaging 8 minutes, run for 100,000 customers.",
+      "expected": "The log shows the server never serving two customers at once and customers served in arrival order, with a non-zero average wait printed."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated model text of about 15 lines describing arrivals every 5 minutes on average, one service step using a clerk, and an exit.",
+      "expected": "The model text runs for an 8-hour day and prints jobs arrived, jobs finished and the average time in the system."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated seed value and a request for 1,000,000 uniform draws between zero and one from the new source.",
+      "expected": "The same seed prints the same first ten draws on every run, a different seed prints different ones, and the mean of the million is 0.5 within 0.001."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated single-desk run of 50,000 jobs that starts empty and idle with the load at 90 percent of capacity.",
+      "expected": "The average wait over all jobs prints lower than the average over the jobs after the warm-up cut, and the cut point is stated."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated two-server clinic model run for 30 simulated days, to be repeated under 20 different seeds.",
+      "expected": "The output prints the mean wait across the 20 runs with a 95 percent range, and the per-run values differ from each other."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated single-server set-up with two job classes, 20 percent urgent and 80 percent routine, at 85 percent load over 50,000 jobs.",
+      "expected": "Urgent jobs print a shorter average wait than routine ones, and the log shows no routine job starting while an urgent one waits."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated machine with a mean of 100 hours between failures and a mean repair of 10 hours, fed a steady stream of 30-minute jobs for 100,000 hours.",
+      "expected": "The log shows no job being worked on during any repair period, and the count of failures is close to the run length over 110 hours."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated experiment file with three settings, staff from 2 to 5, arrival rate at three levels and two queue rules, giving 24 combinations with 10 replications each.",
+      "expected": "The run writes 240 result rows covering every combination exactly ten times."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated library folder with one working call-centre model, its settings file and stored expected results.",
+      "expected": "Running the model from the library prints results within the stored ranges, and the run report names the model and its seed."
+    }
+  ]
+}

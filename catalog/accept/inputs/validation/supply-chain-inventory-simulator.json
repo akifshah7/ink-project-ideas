@@ -1,0 +1,62 @@
+{
+  "idea": "supply-chain-inventory-simulator",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated network file with 3 suppliers, 4 warehouses, 40 shops, 500 items and one supply lane into every warehouse and shop.",
+      "expected": "The printed summary shows 3 suppliers, 4 warehouses, 40 shops, 500 items and the lane count, each matching the generator's totals."
+    },
+    {
+      "n": 2,
+      "fixtures": "The sample network of 40 shops and 500 items with a set average daily demand per item and seed 1.",
+      "expected": "Yearly totals for five items are printed and each is within 3 percent of 365 times its average across the 40 shops, and the same seed gives the same file twice."
+    },
+    {
+      "n": 3,
+      "fixtures": "The sample network with a policy of reorder point 20 and order quantity 50 on every shop item, a fixed 3-day lead time and one year of generated demand.",
+      "expected": "The run prints orders placed and stock-out days per shop, every order is for exactly 50 units, and no order is placed while stock plus on-order is above 20."
+    },
+    {
+      "n": 4,
+      "fixtures": "The sample network with lane lead times averaging 5 days with a spread of 2 days, seed 7, and the reorder policy from the previous session.",
+      "expected": "The report prints lowest, average and highest actual lead time per lane, with the average within 0.3 days of 5, and stock-out days are higher than in the fixed lead time run."
+    },
+    {
+      "n": 5,
+      "fixtures": "The sample network with opening stock at the 4 warehouses, a warehouse order-up-to policy and one year of seeded demand.",
+      "expected": "The report prints average stock at supplier, warehouse and shop level, warehouse stock is non-zero through the year, and no shop order ships more than the warehouse held."
+    },
+    {
+      "n": 6,
+      "fixtures": "The sample network with 100 items given low stock and a setting that 60 percent of unserved customers wait and 40 percent leave.",
+      "expected": "The report prints waiting orders, lost sales and fill rate per item, and for every item demand equals sales plus lost sales plus orders still waiting."
+    },
+    {
+      "n": 7,
+      "fixtures": "A finished one-year run of the sample network with set unit holding, ordering, transport and shortage cost rates.",
+      "expected": "The report prints the five cost lines, fill rate and in-stock share per place and item and in total, and the per-place figures sum to the totals."
+    },
+    {
+      "n": 8,
+      "fixtures": "One generated item at one shop with average daily demand of 12, a 5-day varying lead time and set cost rates, compared over 20 fixed seeds.",
+      "expected": "The search path prints each candidate reorder point and quantity with its cost and fill rate, and the final choice has the lowest cost among those at or above 97 percent."
+    },
+    {
+      "n": 9,
+      "fixtures": "The sample network plus a generated scenario file with a 21-day supplier shutdown, one closed lane and a 50 percent demand surge in one region.",
+      "expected": "The report prints fill rate, lost sales and cost for the disturbed and undisturbed runs on the same seed, and the two runs' ledgers are identical up to the first disruption day."
+    },
+    {
+      "n": 10,
+      "fixtures": "Four saved result sets from named runs of the sample network, each with 20 seeds.",
+      "expected": "The plain-text report has one column per run with cost, fill rate and average stock, the differences from the first run, and a mark showing whether each exceeds the seed-to-seed spread."
+    }
+  ]
+}

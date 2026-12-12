@@ -1,0 +1,62 @@
+{
+  "idea": "sequence-alignment-and-assembly-toolkit",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated random genome of 50,000 bases in 3 named sequences written in the plain format with 60-base lines, and a read file of 200 four-line records of 100 bases with random quality letters, both from seed 1.",
+      "expected": "Reading each file and writing it back gives byte-identical output, and the same seed produces the same genome file twice while a different seed does not."
+    },
+    {
+      "n": 2,
+      "fixtures": "Two generated sequences of 300 bases where the second is a copy of the first with 10 swaps, 3 inserted bases and 3 deleted bases at known places from a seed.",
+      "expected": "The output prints a score and three rows (sequence, match line, sequence) of equal length; stripping gaps from the two rows gives back the inputs and the score equals the sum recomputed from the rows."
+    },
+    {
+      "n": 3,
+      "fixtures": "Twenty generated pairs of 200-base sequences, including one pair where the second lacks a single block of 12 bases and one where it lacks 12 scattered single bases.",
+      "expected": "With match +2, mismatch -3, gap open -5 and extend -1, the block-deletion pair aligns with exactly one 12-column gap and its score equals the hand sum; changing the settings on the command line changes the printed score."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated genome of 200,000 bases with one 500-base stretch copied to three places, and a list of 1,000 query words of 12 bases, 900 drawn from the genome and 100 random.",
+      "expected": "Every query's list of positions equals the list from a plain left-to-right scan, the planted copies show at least three hits, and 1,000 lookups finish in well under a second with the time printed."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated genome of 500,000 bases and 20,000 simulated reads of 100 bases with a 1 percent error rate and a truth file of origins, all from a seed.",
+      "expected": "The output has exactly 20,000 lines, one per read in input order, each with a position and strand or an unmapped mark, and at least 95 percent of positions are within 5 bases of the truth."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated genome of 20,000 bases without repeats and 2,000 simulated reads of 200 bases with a 0.5 percent error rate and recorded origins.",
+      "expected": "With a minimum overlap of 40 the output lists read pairs with overlap length and error count, and at least 95 percent of the true overlaps worked out from the recorded origins appear with no pair between reads that are far apart."
+    },
+    {
+      "n": 7,
+      "fixtures": "The overlap graph from a generated repeat-free genome of 20,000 bases covered 20-fold by 200-base reads with a 0.5 percent error rate, with the true genome kept for comparison.",
+      "expected": "A sequence file is written whose pieces each match a stretch of the true genome at 99.5 percent identity or better, and no base of any piece falls outside what the reads cover."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated genome of 100,000 bases and 30,000 simulated reads of 100 bases at 30-fold coverage with a 1 percent swap error rate, plus the error-free version of each read from the truth file.",
+      "expected": "After correction the number of bases that differ from the error-free reads falls by at least 80 percent, and both counts are printed."
+    },
+    {
+      "n": 9,
+      "fixtures": "A first genome of 200,000 bases and a second made from it with 150 planted swaps, 25 insertions and 25 deletions of 1 to 5 bases listed in a truth file, with 60,000 reads of 100 bases simulated from the second.",
+      "expected": "The printed list of differences contains at least 90 percent of the 200 planted changes at the right position and with the right bases, with fewer than 10 entries that were not planted."
+    },
+    {
+      "n": 10,
+      "fixtures": "A truth file from the read simulator for 10,000 reads on a 100,000-base genome and two mapping results for those reads, one made with good settings and one deliberately made with a weak setting.",
+      "expected": "The scoring command prints a correct share for each result file, the good one scores higher, and scoring the truth against itself prints 100 percent."
+    }
+  ]
+}

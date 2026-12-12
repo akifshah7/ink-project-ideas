@@ -1,0 +1,62 @@
+{
+  "idea": "space-trading-game",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated star map of 300 systems from seed 17 with invented names, positions, five types and about 600 jump links, plus a script of 10 jumps.",
+      "expected": "The same seed prints the same 300 systems and links twice, and after the 10 scripted jumps the fuel used and time passed equal the sums of the link costs."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated goods file of 25 goods with base prices from 5 to 2,000, and a 300-system map where each system makes 4 goods and uses 4 others.",
+      "expected": "Local prices print for every good in every system, with a good cheaper than base where it is made and dearer where it is used."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated ship file of 4 classes with hull 50 to 300, tank 10 to 60, hold 20 to 400 units and price 5,000 to 120,000, and three shipyards.",
+      "expected": "The ship printout shows hull, fuel tank, hold, crew places and value for the starting ship, and buying another class at a shipyard changes money by price minus trade-in."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 20-system map with 10 goods, run for 60 days with a script of 6 large player trades in the first 10 days.",
+      "expected": "The daily printout shows stock rising for goods a system makes and falling for goods it uses, price moving opposite to stock, and the price change from each player trade shrinking over the following days."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated 300-system world at day 50 with 4 stations offering 5 missions each across the four mission kinds.",
+      "expected": "The mission board prints 20 offers, each with kind, target system, deadline and pay, and each refers to a real system, good or state in the world."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated route of 12 jumps through lawful, lawless and frontier systems, flown with seed 23 and a scripted choice for each encounter.",
+      "expected": "The jump log lists an encounter kind or 'none' for each of the 12 jumps, the scripted choices are applied, and the same seed gives the same log twice."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated 300-system map split among 5 invented factions with a laws file of banned goods per faction and a friend price discount.",
+      "expected": "Every system prints one owning faction, each faction's region is connected, a banned good cannot be sold legally in that faction's systems, and a friendly standing lowers the printed price."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated equipment file of 14 items across 7 kinds with slot, power, price and technology level, and a ship with 5 slots and 20 power.",
+      "expected": "The shipyard lists only items at or below the system's technology level, and fitting one changes money, free slots and free power by the item's figures."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated game played for 100 days from a command file of 60 commands, with trades, two missions and one fight, then saved.",
+      "expected": "The reopened save prints the same calendar date, money, ship, cargo, missions, reputations and news as the live game, and 20 more scripted days give the same results from both."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated 100-system map with 25 goods, 40 computer traders and seeded events, run forward 10 game years from seed 29.",
+      "expected": "A report file is written with sections on prices, wealth and trade flows, no price in it is negative or beyond the stated ceiling, and the same seed writes the same file twice."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "idea_count": 186,
+  "idea_count": 256,
   "ideas": [
     {
       "rank": 2,
@@ -1674,6 +1674,636 @@
       "id": "ranked-accessibility-reading-order-editor",
       "marker": "package.json",
       "source": "One-line catalog"
+    },
+    {
+      "rank": 201,
+      "title": "Pattern matching engine and debugger",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "pattern-matching-engine-and-debugger",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 202,
+      "title": "Version control system",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "version-control-system",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 203,
+      "title": "Scripting language and bytecode machine",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "scripting-language-and-bytecode-machine",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 204,
+      "title": "Toy CPU toolchain",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "toy-cpu-toolchain",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 205,
+      "title": "Log analysis workbench",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "log-analysis-workbench",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 206,
+      "title": "Log-structured key-value store",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "log-structured-key-value-store",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 207,
+      "title": "Binary file inspector with structure templates",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "binary-file-inspector-with-structure-templates",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 208,
+      "title": "Static analyzer for a small language",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "static-analyzer-for-a-small-language",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 209,
+      "title": "Network protocol simulator",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "network-protocol-simulator",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 210,
+      "title": "File system in a file",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "file-system-in-a-file",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 211,
+      "title": "Compression and archive suite",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "compression-and-archive-suite",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 212,
+      "title": "Command shell",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "command-shell",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 213,
+      "title": "Typed language compiler",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "typed-language-compiler",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 214,
+      "title": "Parser generator",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "parser-generator",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 215,
+      "title": "Durable message queue",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "durable-message-queue",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 216,
+      "title": "Time-series store",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "time-series-store",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 217,
+      "title": "Logic rule engine",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "logic-rule-engine",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 218,
+      "title": "Satisfiability solver and puzzle modeller",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "satisfiability-solver-and-puzzle-modeller",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 219,
+      "title": "Linear programming solver",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "linear-programming-solver",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 220,
+      "title": "Computer algebra system",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "computer-algebra-system",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 221,
+      "title": "Graph database",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "graph-database",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 222,
+      "title": "Offline issue tracker",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "offline-issue-tracker",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 223,
+      "title": "Data pipeline runner",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "data-pipeline-runner",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 224,
+      "title": "Workflow engine",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "workflow-engine",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 225,
+      "title": "Access policy engine",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "access-policy-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 226,
+      "title": "Spelling and grammar checker",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "spelling-and-grammar-checker",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 227,
+      "title": "Rigid-body physics engine",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "rigid-body-physics-engine",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 228,
+      "title": "Particle fluid sandbox",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "particle-fluid-sandbox",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 229,
+      "title": "Orbital mission planner",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "orbital-mission-planner",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 230,
+      "title": "Traffic microsimulation",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "traffic-microsimulation",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 231,
+      "title": "Epidemic modelling workbench",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "epidemic-modelling-workbench",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 232,
+      "title": "Molecular dynamics simulator",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "molecular-dynamics-simulator",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 233,
+      "title": "Power grid load-flow simulator",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "power-grid-load-flow-simulator",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 234,
+      "title": "Discrete-event simulation toolkit",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "discrete-event-simulation-toolkit",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 235,
+      "title": "Cellular automata laboratory",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "cellular-automata-laboratory",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 236,
+      "title": "Ray tracer with scene language",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "ray-tracer-with-scene-language",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 237,
+      "title": "Software 3D rasteriser",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "software-3d-rasteriser",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 238,
+      "title": "Supply chain inventory simulator",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "supply-chain-inventory-simulator",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 239,
+      "title": "Control systems designer",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "control-systems-designer",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 240,
+      "title": "Signal processing toolbox",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "signal-processing-toolbox",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 241,
+      "title": "Statistics package",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "statistics-package",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 242,
+      "title": "Machine learning toolkit",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "machine-learning-toolkit",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 243,
+      "title": "Lens system designer",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "lens-system-designer",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 244,
+      "title": "Sequence alignment and assembly toolkit",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "sequence-alignment-and-assembly-toolkit",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 245,
+      "title": "Warehouse robot fleet coordinator",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "warehouse-robot-fleet-coordinator",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 246,
+      "title": "Greenhouse climate controller",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "greenhouse-climate-controller",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 247,
+      "title": "Turn-based tactics game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "turn-based-tactics-game",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 248,
+      "title": "Dungeon exploration game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "dungeon-exploration-game",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 249,
+      "title": "City economy simulation game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "city-economy-simulation-game",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 250,
+      "title": "Deck-building card game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "deck-building-card-game",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 251,
+      "title": "Hex strategy game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "hex-strategy-game",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 252,
+      "title": "Tower defence simulator",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "tower-defence-simulator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 253,
+      "title": "Abstract board game framework",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "abstract-board-game-framework",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 254,
+      "title": "Space trading game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "space-trading-game",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 255,
+      "title": "Plain-text accounting ledger",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "plain-text-accounting-ledger",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 256,
+      "title": "Project scheduling engine",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "project-scheduling-engine",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 257,
+      "title": "Linked notes knowledge base",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "linked-notes-knowledge-base",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 258,
+      "title": "Warehouse inventory system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "warehouse-inventory-system",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 259,
+      "title": "Shift rostering planner",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "shift-rostering-planner",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 260,
+      "title": "Spaced repetition study system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "spaced-repetition-study-system",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 261,
+      "title": "Election tally and audit system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "election-tally-and-audit-system",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 262,
+      "title": "Crossword construction studio",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "crossword-construction-studio",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 263,
+      "title": "Tile map editor and level toolkit",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "tile-map-editor-and-level-toolkit",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 264,
+      "title": "Chart rendering library",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "chart-rendering-library",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 265,
+      "title": "Tracker music sequencer",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "tracker-music-sequencer",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 266,
+      "title": "Radio modem laboratory",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "radio-modem-laboratory",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 267,
+      "title": "Road routing engine",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "road-routing-engine",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 268,
+      "title": "2D geometry kernel",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "2d-geometry-kernel",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 269,
+      "title": "Mesh repair and analysis toolkit",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "mesh-repair-and-analysis-toolkit",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 270,
+      "title": "Grid puzzle studio",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "grid-puzzle-studio",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
     }
   ]
 }

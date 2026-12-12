@@ -1,0 +1,62 @@
+{
+  "idea": "dungeon-exploration-game",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A hand-built test level of 80 by 24 cells with 5 rooms joined by corridors and a hero start, plus a script file of 40 movement commands covering all eight directions and two bumps into walls.",
+      "expected": "Plain-text mode prints 24 lines of 80 characters with one hero mark at the cell worked out by hand from the script, a status line with turn count 38, and the two wall bumps use no turn."
+    },
+    {
+      "n": 2,
+      "fixtures": "Levels of 80 by 40 cells generated from seeds 1 to 20, each with 6 to 12 rooms, corridors and one pair of stairs.",
+      "expected": "Each seed prints a level and a summary of room count, corridor cells and stairs positions, the same seed gives the same level twice, and a flood fill from the up stairs reaches every room and the down stairs."
+    },
+    {
+      "n": 3,
+      "fixtures": "A hand-built 40 by 20 level with two rooms, a connecting corridor and a pillar in the first room, with the hero standing in the first room and a sight radius of 8.",
+      "expected": "The printed map shows the hero's room within radius 8 and leaves the second room blank, cells behind the pillar on a straight line from the hero are blank, and after walking to the second room the first room still shows as explored."
+    },
+    {
+      "n": 4,
+      "fixtures": "A hand-built 30 by 12 arena level with the hero and 3 monsters at set cells, fixed attack, defence and damage numbers for each, random seed 7 and a script of 25 commands.",
+      "expected": "The log shows each monster moving one step closer per turn once it has sight, attacking when adjacent, messages for each hit and miss with damage, and the same seed and script give a byte-identical log."
+    },
+    {
+      "n": 5,
+      "fixtures": "A hand-built level with 12 items placed at set cells (2 weapons, 2 armour pieces, 3 food, 3 potions, 2 scrolls), a carrying limit of 10 and a script of 30 commands.",
+      "expected": "The inventory list after the script matches a list written by hand, picked-up items are gone from the floor and dropped ones are back on it, the wielded weapon changes the attack figure, and the eleventh pick-up is refused with a message."
+    },
+    {
+      "n": 6,
+      "fixtures": "A hand-built 40 by 15 level with the hero at 20 mana, 4 monsters in a corridor and a room, and a data file defining 4 spells with cost, range and power.",
+      "expected": "A script casts all four: the bolt hits the first monster in its line, the blast hits exactly the monsters within its radius, the blink moves the hero to the chosen seen cell, the heal raises health, mana falls by each cost, and a cast without enough mana is refused."
+    },
+    {
+      "n": 7,
+      "fixtures": "A hand-built 50 by 20 level with one monster of each of five behaviours (hunter, archer, coward, sleeper, guard) at set cells and a 60-turn hero script.",
+      "expected": "The log shows the hunter closing in, the archer holding 3 to 5 cells away and shooting, the coward moving away once under a third of its health, the sleeper still until the hero comes within 2 cells, and the guard never more than 4 cells from its post."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated dungeon of 12 levels grouped into 4 themed zones of 3 levels each from seed 5, with a zone table setting generator numbers, monster list, hazards and item list per zone.",
+      "expected": "The dungeon summary prints each level with its zone name, and every monster and item on a level belongs to that zone's lists while the measured open share per zone matches its generator setting."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded scripted run of 300 turns that visits 3 levels, picks up 6 items, leaves 2 monsters wounded and has one active effect on the hero, saved on quitting.",
+      "expected": "The state dump printed after loading equals the dump printed before quitting line for line, covering all 3 levels, the inventory, monster health, effect counters and the random source's state value."
+    },
+    {
+      "n": 10,
+      "fixtures": "A recorded run from seed 11 with 500 commands, stored as a replay file together with the final state dump from the original play.",
+      "expected": "Replaying the file prints a final state dump byte-identical to the stored one, and three repeats give the same check value."
+    }
+  ]
+}

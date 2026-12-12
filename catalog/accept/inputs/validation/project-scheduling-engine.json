@@ -1,0 +1,62 @@
+{
+  "idea": "project-scheduling-engine",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated plan file of 200 tasks for an office move, under 12 summary tasks, with durations of 1 to 15 days and about 260 dependencies.",
+      "expected": "The read command reports 200 tasks, 12 summaries and the dependency count, and prints each summary with the number of tasks under it."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated plan of 60 tasks with a known longest chain of 9 tasks totalling 47 days and hand-worked slack values for 10 tasks.",
+      "expected": "The schedule prints earliest and latest start and finish and slack for all 60 tasks, the project length is 47 days, the 9 chain tasks have zero slack, and the 10 hand-worked values match."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated calendar with a Monday-to-Friday week, 8 working hours a day and a holidays file of 10 dates, applied to a 40-task plan starting on a Thursday.",
+      "expected": "A 3-day task starting Thursday finishes the next Monday, no task starts or finishes on a weekend or holiday, and the project end date matches a hand count of working days."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated resource file of 12 people and 3 pieces of equipment with calendars, availability and cost rates, assigned across an 80-task plan.",
+      "expected": "The assignment listing shows each resource's tasks with dates and units, every assigned task names a resource in the file, and total assigned hours equal the sum over tasks of duration times units."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated plan of 50 tasks and 6 people with 8 planted double-bookings in three different weeks.",
+      "expected": "After levelling the weekly load table shows no person over their available hours, every dependency still holds, and the output lists each moved task with its old and new dates."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated 60-task plan with a saved baseline and a progress file as of day 30 holding 20 finished, 8 part-done and 4 late-starting tasks.",
+      "expected": "The baseline file is written and unchanged by later steps, the 20 finished tasks show their actual dates, and all remaining work is scheduled on or after the status date."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated plan of 40 tasks each with best, likely and worst durations, a target date 10 days after the likely-case end, and seed 31 for 2,000 runs.",
+      "expected": "The output prints a chance of meeting the target between 0 and 100 percent that is the same on two runs with seed 31, and every run's end date lies between the all-best and all-worst end dates."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated base plan of 80 tasks and three scenario files of 2 to 5 changes each (add a person, drop a task, change a duration, move a date).",
+      "expected": "Each scenario prints its own end date and cost, the dropped task is absent and the changed duration present in its schedule, and the base plan file is byte-for-byte unchanged."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated portfolio of 4 plans of 50 tasks each with priorities 1 to 4, a shared pool of 15 people and 6 links between projects.",
+      "expected": "The load command reports 4 projects, 200 tasks, 15 shared people and 6 cross-project links, and each project prints its priority and end date."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated plan of 30 tasks over 8 weeks with 7 critical tasks, a baseline and progress to day 20.",
+      "expected": "The text chart has one row per task on a weekly scale, the 7 critical rows carry the critical mark, and a status report file is written."
+    }
+  ]
+}
