@@ -1,0 +1,65 @@
+{
+  "project": "cellular-automata-laboratory",
+  "about": "I am a complexity researcher and I need a laboratory on my own machine for running and studying grid-based rule systems. The difficulties are that interesting patterns grow without limit so the grid cannot have edges, runs of billions of steps need a clever shortcut that reuses repeated regions, rules come in many families, and finding and classifying moving and repeating patterns is a search problem of its own. The product needs a rule language, a sparse unbounded grid, a fast repeated-pattern algorithm, pattern files and a library, detection of repeating and travelling patterns, multi-state and other neighbourhood variants, rule search, statistics over many runs and experiment records.",
+  "persona": "Complexity researcher who tests each feature on realistic invented patterns and rules and reports the counts and outcomes that came out.",
+  "empty": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates.",
+  "marker": "Cargo.toml",
+  "total": 10,
+  "min_turns": 4,
+  "max_turns": 10,
+  "default_wrap": "run the offline checks, fix any failures, and summarize the result",
+  "upload": false,
+  "push": false,
+  "trajectories": [
+    {
+      "theme": "Grid and simple rules",
+      "goals": "Start with a grid of on and off cells where each cell's next state depends on how many of its eight neighbours are on. Let me choose the birth and survival counts and step it.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Print a small grid as text, and report live-cell count per step for a 1,000 by 1,000 random start over 500 steps.\n- If counts print — Offer edge choices: wrap around, dead border, or mirrored, and show they differ on a pattern that reaches the edge.\n- Once edges work — Pack cells into bits and step many at once, and report cells per second before and after.\n- If packing is faster — Prove the fast stepper equals the simple one on 200 random grids and rules.\n- Once they are equal — Add one-dimensional rules by number as well, printing each step as a line of text.\n- If one-dimensional rules run — Reject a rule string that makes no sense, with a clear message.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Rule description language",
+      "goals": "Give me a small text language for writing rules, so I can describe more than neighbour counts: conditions on particular neighbours, states and transitions.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Parse rule files with helpful errors giving line and column and what was expected.\n- If errors are helpful — Let a rule name its states and say which arrangements of neighbours count as the same under turning and flipping.\n- Once symmetry is declared — Turn a rule into a lookup table for speed and report the table size.\n- If tables work — Warn when a rule leaves some case undefined or defines it twice with different results.\n- Once the warnings work — Print any rule back in a tidy standard form that parses to the same rule.\n- If printing reparses — Include a starter set of ten original rules written in the language, each with a short description and a test.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Sparse infinite grid",
+      "goals": "Patterns grow forever. Drop the edges and store only the parts of the plane that have something in them.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Run a pattern that grows steadily for 20,000 steps and report its extent and memory used.\n- If it grows without trouble — Release empty regions as they are left behind and show memory stays flat for a travelling pattern.\n- Once memory stays flat — Handle coordinates far from the origin, beyond the range of ordinary whole numbers, without error.\n- If far coordinates work — Skip regions that are stable or repeating with period two, and report the speed gain on a mostly settled field.\n- Once settled regions are skipped — Step the active regions on several processor cores with results identical to one core.\n- If parallel stepping matches — Report bounding box, population and active-region count at any step.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Fast repeated-pattern algorithm",
+      "goals": "For regular patterns I want to jump ahead billions of steps. Store the plane as nested quarters, share identical quarters, and remember what each one turns into.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Jump a growing pattern ahead by a power-of-two number of steps and check population against the plain stepper where both can run.\n- If the two agree — Advance by any exact step count, not just powers of two.\n- Once any step count works — Report population at step one trillion of a steadily growing pattern as an exact big number.\n- If the big number prints — Free unused stored quarters when memory passes a limit, without losing correctness.\n- Once memory is bounded — Report how many distinct quarters and remembered results exist, and the hit rate.\n- If the figures print — Choose between this method and the plain stepper automatically from how the run behaves, and say which was chosen.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Pattern files and library",
+      "goals": "I need to save and load patterns in a compact run-length text form and in a plain picture-of-characters form.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Read and write both forms, with the rule and comments kept, and round-trip 500 random patterns.\n- If round trips match — Report bad files clearly: wrong sizes, unknown characters, missing end mark.\n- Once bad files are explained — Save very large patterns in the nested-quarter form so a pattern with trillions of cells is a small file.\n- If the large form reopens — Keep a library folder with an index: name, rule, size, population, notes, and search it by any of these.\n- Once the library searches — Recognise the same pattern when turned, flipped or shifted, and refuse duplicates in the library.\n- If duplicates are caught — Place, turn and combine library patterns at given positions with a small script to build bigger set-ups.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Detect oscillators and gliders",
+      "goals": "Find out what a pattern does in the long run: does it die, freeze, repeat, or travel, and with what period and speed.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Detect that a pattern repeats in place, and report its period, for periods up to several thousand.\n- If periods are found — Detect patterns that repeat shifted, and report the direction and speed as a fraction.\n- Once travellers are found — Split a settled field into its separate objects and count each kind, on a 2,000 by 2,000 random start.\n- If the census prints — Recognise objects from the library by name in that census and list unknown ones separately.\n- Once objects are named — Detect patterns whose population grows steadily forever and report the growth rate per step.\n- If growth is detected — Classify 1,000 small random starts by their fate and print the share of each fate.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Multi-state and neighbourhood variants",
+      "goals": "Go beyond on and off. Allow many states, fading states, and different ideas of who counts as a neighbour.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Support up to 256 states with rules from the language, in both the sparse grid and the fast algorithm.\n- If many states work — Add fading rules where a cell that dies passes through ageing states before it is empty.\n- Once fading works — Add four-neighbour, six-neighbour on a honeycomb, and wider-range neighbourhoods.\n- If neighbourhoods work — Add rules that depend on the exact arrangement of neighbours, not only the count.\n- Once arrangement rules work — Add rules that can be run backwards, and check a run forward then backward returns to the start.\n- If backward runs return — Add rules that alternate between two different rules on odd and even steps.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Rule search by goal",
+      "goals": "Search the space of rules for ones that do something I ask for, such as supporting travelling patterns or staying lively without exploding.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Score a rule by long-run behaviour from random starts: dies, freezes, explodes or stays active.\n- If scores print — Scan 10,000 seeded random rules across processor cores and list the 50 most active-but-bounded.\n- Once the scan finishes — Search within one rule for small travelling patterns by trying all starts up to a given size.\n- If travellers are found — Improve promising rules by small changes and reselection over many rounds, with a seed, and report the best score each round.\n- Once the rounds improve — Let me state a goal as a small expression over measured features and search for it.\n- If goal search works — Save search progress so a long search can be stopped and resumed with the same final result.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Statistics over many runs",
+      "goals": "Measure rules in bulk: density over time, how disorder changes, how fast damage spreads from one flipped cell.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Run 500 seeded random starts of a rule and report mean and spread of density at chosen steps.\n- If densities print — Measure disorder of small blocks over time and report whether it falls, holds or rises.\n- Once disorder is measured — Flip one cell and track how the difference spreads, giving a spreading speed.\n- If spreading speed prints — Sweep starting density from 1 to 99 percent and report the final state at each.\n- Once the sweep runs — Measure the sizes and lifetimes of bursts of activity and test whether they follow a power-law shape.\n- If the bursts are measured — Write all measures to comma-separated files and reload them to reprint any table.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Experiment notebooks and reports",
+      "goals": "Keep my experiments in order: a plain-text notebook file that lists the steps of a study, re-runs them, and records the results beside them.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Define the notebook layout: rule, patterns, runs, measurements, and run one from start to finish.\n- If the notebook runs — Re-run only steps whose inputs changed and mark the rest as reused.\n- Once reuse works — Record seeds, settings and file checksums so the same notebook gives the same digits elsewhere.\n- If runs repeat exactly — Write a plain-text report with tables and small character pictures of key patterns.\n- Once the report is written — Compare two notebook results and list which numbers changed.\n- If the comparison prints — Add a self-test that runs a set of short notebooks and compares them with stored results.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    }
+  ]
+}

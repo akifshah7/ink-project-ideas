@@ -4,6 +4,8 @@ All are non-web, product-sized, and buildable with only the language's standard 
 
 Each idea lists: starter language, who it is for, what it is, and 10 milestones.
 
+Full Ink roadmaps for all 70 are in [roadmaps/](roadmaps/), one `roadmap-<id>.json` per idea, where the id is the title in lowercase with hyphens. They still need machine settings before a run.
+
 ## Systems and developer tools (26)
 
 ### 1. Pattern matching engine and debugger — Rust

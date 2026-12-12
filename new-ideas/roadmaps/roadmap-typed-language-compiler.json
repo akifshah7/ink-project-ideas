@@ -1,0 +1,65 @@
+{
+  "project": "typed-language-compiler",
+  "about": "I am a language designer and I want a small statically typed language of my own, compiled to a simple stack machine that I can also run, so I can try design ideas end to end. The hard part is that type errors must be precise and readable, generics and pattern checks have to be sound, and every optimisation must leave program behaviour exactly the same. The product needs a parser with good syntax errors, a type checker, functions and recursion, records and variants, pattern matching with coverage checks, generics, code generation with a machine to run the result, optimisation passes, modules with separate compilation, and a standard library with a test runner.",
+  "persona": "Language designer who tries each feature on realistic sample programs, including deliberately wrong ones, and reports the messages and results produced.",
+  "empty": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates.",
+  "marker": "Cargo.toml",
+  "total": 10,
+  "min_turns": 4,
+  "max_turns": 10,
+  "default_wrap": "run the offline checks, fix any failures, and summarize the result",
+  "upload": false,
+  "push": false,
+  "trajectories": [
+    {
+      "theme": "Parser and syntax errors",
+      "goals": "Design a small typed language (named values, whole numbers, true/false, text, arithmetic, if, blocks, type annotations) and build the parser. Write sample programs of a few hundred lines and print the parsed tree.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Report syntax errors with line, column, the source line, a marker under the exact spot, and what was expected there.\n- If errors point exactly — Recover after an error and report up to twenty separate mistakes in one run, without follow-on noise.\n- Once recovery works — Suggest fixes for common slips: a missing closing bracket (point to the opener), a single equals sign where a comparison was meant, a missing statement end.\n- If hints appear — Add a formatter that prints any program in a standard layout and gives the same result when run twice.\n- Once the formatter is stable — Keep comments in place through formatting.\n- If comments survive — Parse a generated 50,000-line program and report the time, and make very deeply nested expressions fail with a message, not a crash.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Type checker",
+      "goals": "Check types: every expression gets a type, annotations are verified, and where an annotation is missing the type is worked out.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Make messages state the expected type, the found type, and where the expectation came from.\n- If messages explain — Check that both arms of an if agree, that conditions are true/false, and that a block's type is that of its last expression.\n- Once blocks are typed — Add changeable versus fixed named values and reject assignment to a fixed one.\n- If that is enforced — Separate whole-number and decimal types with no silent mixing, plus explicit conversion functions.\n- Once numbers are strict — After one type error, do not report further errors that only follow from the first.\n- If follow-on errors are gone — Add a command that prints the type of the expression at a given line and column.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Functions and recursion",
+      "goals": "Add functions with typed inputs and results, recursion, and functions as values passed to other functions.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Check argument count and types at every call, and that every path returns the declared type.\n- If calls are checked — Allow functions to be used before their definition, including two functions that call each other.\n- Once order does not matter — Add unnamed functions that capture surrounding values, with their types worked out.\n- If captures work — Warn about unused values, unused inputs and code that can never run after a return.\n- Once warnings appear — Add a direct tree-walking runner so programs can run now, before code generation exists, and check the results of twenty sample programs.\n- If the samples run — Fail cleanly with a depth message on runaway recursion, and with the source line on number overflow and division by zero.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Records and variants",
+      "goals": "Add record types with named fields, and variant types where a value is one of several named cases, each carrying its own data.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Check field names and types on building and on access, and suggest the nearest field name on a misspelling.\n- If field errors help — Add copy-with-changes syntax for records, and records inside records.\n- Once updates work — Allow self-referring types such as a list or tree defined through variants, and reject a type that would be infinitely large.\n- If self-referring types work — Add tuples and type nicknames, and print types in errors using the names the programmer wrote.\n- Once nicknames print — Decide and enforce which types can be compared for equality and order, with an error for comparing functions.\n- If the comparison rules hold — Add built-in \"maybe a value\" and \"result or error\" variants, with a short form for passing an error upward.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Pattern matching checks",
+      "goals": "Add a match expression that takes values apart by pattern, with the checker proving every case is covered.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — When a case is missing, show an example value that is not handled.\n- If the example is shown — Report patterns that can never be reached because earlier ones already cover them.\n- Once unreachable patterns are reported — Support nested patterns, literal values, wildcards, name binding, alternatives, and extra conditions that do not count toward coverage.\n- If nested patterns check — Allow patterns in value definitions and function inputs only when they cannot fail.\n- Once that is enforced — Check coverage over number ranges and text values sensibly, requiring a catch-all case.\n- If ranges work — Time the coverage check on a match with 500 cases over nested variants and make it fast.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Generics",
+      "goals": "Add functions and types that work for any type: a generic list, a pair, and map and filter functions, with the actual type worked out at each use.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Give good errors when the type cannot be worked out or two uses disagree, naming both places.\n- If errors name both places — Add requirements: a generic function may demand that its type can be compared or printed, checked at each call.\n- Once requirements are checked — Let programmers define their own shared behaviours (a named set of functions a type must provide) and supply them for their own types.\n- If shared behaviours work — Reject overlapping or missing implementations with a clear message.\n- Once those are rejected — Detect a type that would grow without end while being worked out, and stop with an explanation.\n- If that stops safely — Print the worked-out generic signature of every function in a file.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Code generation",
+      "goals": "Define a stack machine instruction set, compile the language to it, and build the machine that runs the result. Results must match the tree-walking runner.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Add a readable listing of compiled code with source line numbers beside the instructions.\n- If the listing reads right — Run every sample program both ways and report any difference.\n- Once both agree — Compile captured functions, records, variants and match, with match compiled so each part of a value is tested only once.\n- If matches compile well — Save compiled code to a binary file and load it, with a verifier that rejects malformed code (bad jump, empty-stack use) before running.\n- Once the verifier works — Add automatic memory reclaiming to the machine, and a stress program that creates millions of short-lived values within bounded memory.\n- If memory stays bounded — Show a source-level call trail on run-time errors, and make calls in final position not grow the stack.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Optimisation passes",
+      "goals": "Add optimisation passes, each one switchable, with evidence that behaviour does not change.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Start with working out constant expressions ahead of time and removing dead code; show instruction counts before and after.\n- If counts drop — Paste small functions into their callers, with a size limit and never for recursive ones.\n- Once that works — Remove repeated identical calculations and needless copies.\n- If those passes work — Build a checker that generates thousands of random valid programs and compares optimised against unoptimised results, shrinking and saving any failure.\n- Once the random checks are clean — Add small local clean-ups on the instruction stream and jump-to-jump shortcuts, and report the run-time speed-up on a set of benchmark programs.\n- If speed-ups show — Make sure run-time errors still report the correct source line after optimisation.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Modules and separate compilation",
+      "goals": "Split programs across files: modules with public and private names, imports, and each file compiled separately.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Give errors for a missing module, a private name used from outside, an import cycle (showing the cycle), and name clashes.\n- If errors are clear — Write an interface summary file per module and compile dependent modules from summaries alone.\n- Once summaries work — Recompile only what a change affects: a body-only change rebuilds one file, a signature change rebuilds its dependents; report what was rebuilt.\n- If rebuilds are minimal — Add a joining step that combines compiled modules, drops unused functions and reports sizes.\n- Once joining works — Detect stale or mismatched compiled files by version and content fingerprint.\n- If stale files are caught — Generate a 200-module project and report clean and after-one-change build times.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    },
+    {
+      "theme": "Standard library and test runner",
+      "goals": "Write a standard library in the language itself (lists, text, maps, maybe and result helpers, maths, printing) and a test runner for tests written in the language.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Write at least 150 library tests and fix the compiler bugs they reveal.\n- If library tests pass — Add reading and writing files and command-line arguments as machine built-ins that return result-style errors.\n- Once files work — Give the test runner filtering by name, expected-failure tests, a per-test time limit, and a summary with counts and timings.\n- If the runner reports — Add a sorted map and a hashed map to the library, with speed measurements at 100,000 entries.\n- Once maps are fast — Pull documentation comments out into a text reference, and run the examples inside those comments as tests.\n- If documented examples run — Write three larger sample programs (text statistics, a small calculator language, a route finder on a grid) as end-to-end tests and report compile and run times.",
+      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+    }
+  ]
+}
