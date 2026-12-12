@@ -5,28 +5,28 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The starting folder holds a CMake project for one C++ executable, waypath, with a CTest smoke test. The smoke check prints the project name and the shortest distance between opposite corners of a built-in square of four junctions. Use only the C++ standard library, with no network access. samples/ already holds the real maps: a road extract of one small city and a benchmark road graph of a US region. Generated cities, converted maps and reports go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
       "n": 1,
-      "fixtures": "A generated invented city of 4,000 junctions and about 10,000 road pieces in 4 road classes, with 300 one-way pieces.",
-      "expected": "Loading the file prints junction, road piece, one-way and per-class counts equal to the counts the generator printed."
+      "fixtures": "A generated invented city of 4,000 junctions and about 10,000 road pieces in 4 road classes, with 300 one-way pieces. samples/city-roads/: a road extract of one small city in its plain text form. samples/dimacs-roads/: the distance graph, travel-time graph and coordinate file of one of the smaller benchmark regions, a few hundred thousand junctions.",
+      "expected": "Loading the generated file prints junction, road piece, one-way and per-class counts equal to the counts the generator printed. For the benchmark graph the printed junction and road counts equal the counts stated in the file's own heading line. For the city extract the number of road-tag lines the converter saw equals a plain text search count over the file, and the output says how many of them became road pieces."
     },
     {
       "n": 2,
-      "fixtures": "A generated small map of 200 junctions for cross-checking, plus the 4,000-junction city with 100 seeded start and end pairs.",
-      "expected": "For each pair the printed total length or time equals the slow method's answer on the small map, and the listed roads connect end to end from start to target."
+      "fixtures": "A generated small map of 200 junctions for cross-checking, plus the 4,000-junction city with 2,000 seeded start and end pairs.",
+      "expected": "For each pair on the small map the printed total length or time equals the slow method's answer, and the listed roads connect end to end from start to target. On the city every guided answer has the same total as the plain search, and the printed average junctions visited is lower for the guided search."
     },
     {
       "n": 3,
-      "fixtures": "The 4,000-junction city with 2,000 seeded random pairs of junctions.",
-      "expected": "Every guided answer has the same total length as the plain search, and the printed average junctions visited is lower for the guided search."
+      "fixtures": "A generated 400-junction map with 30 turn rules: 15 no-left-turn, 10 no-U-turn and 5 must-go-straight. samples/city-roads/: the real city extract, whose own one-way streets and banned-turn records the converter now carries through.",
+      "expected": "A check over 500 seeded routes on the generated map finds no banned turn in any printed route, and at least 20 routes differ from the rule-free route. On the city extract the count of banned-turn records read equals a plain text search count of them in the file, the output says how many could be applied, and 500 seeded routes break none of those."
     },
     {
       "n": 4,
-      "fixtures": "A generated 400-junction map with 30 turn rules: 15 no-left-turn, 10 no-U-turn and 5 must-go-straight.",
-      "expected": "A check over 500 seeded routes finds no banned turn in any printed route, and at least 20 routes differ from the rule-free route."
+      "fixtures": "samples/city-roads/ and samples/dimacs-roads/: the real maps with whatever oddities they hold. Plus a generated folder in scratch/ of at least 40 damaged map files, text and binary, each broken in one named way with the message expected.",
+      "expected": "Every damaged file gives a message naming the line or offset with no crash; the output counts each kind of oddity found in the real maps and states how it is handled; converting each real map, saving it and loading it again gives the same content checksum; and each fault found is listed next to its new test."
     },
     {
       "n": 5,
@@ -35,28 +35,28 @@
     },
     {
       "n": 6,
-      "fixtures": "The 4,000-junction city with 10,000 seeded random queries.",
-      "expected": "All 10,000 preprocessed answers equal the plain search totals, and the printed average query time is under one thousandth of a second."
+      "fixtures": "A fixed set of 3,000 seeded queries across the generated city, the 400-junction turn-rule map and the speed tables, run with every search method, profile and departure time on offer, with the printed routes and totals saved in scratch/ before the tidy-up starts.",
+      "expected": "The whole test suite passes, the printed routes and totals for the 3,000 queries are byte-identical before and after, and the output shows one routine that every search asks for the cost of a move."
     },
     {
       "n": 7,
+      "fixtures": "The 4,000-junction city with 10,000 seeded random queries. samples/dimacs-roads/: the benchmark distance graph with 10,000 seeded random queries of its own.",
+      "expected": "On both maps all 10,000 preprocessed answers equal the plain search totals, and the printed average query time is under one thousandth of a second."
+    },
+    {
+      "n": 8,
+      "fixtures": "samples/dimacs-roads/: the benchmark distance and travel-time graphs with 5,000 seeded queries. Plus a generated region of about 1,000,000 junctions in scratch/ with 5,000 seeded random queries.",
+      "expected": "The report file lists each search method on each map with average query time, memory, and a count of answers that differ from the plain search, which is zero. The output shows before and after figures for the parts that were improved, with all 10,000 answers identical."
+    },
+    {
+      "n": 9,
       "fixtures": "The 4,000-junction city with 50 seeded pairs at least 3 kilometres apart.",
       "expected": "For each pair the output lists up to three routes, none longer than the stated limit over the best, with the share of length each has in common with the best."
     },
     {
-      "n": 8,
-      "fixtures": "The 4,000-junction city with seeded lists of 200 source places and 200 target places.",
-      "expected": "The table has 200 rows and 200 columns, 100 spot-checked entries equal single-route answers, and the printed build time is far below 40,000 times one route."
-    },
-    {
-      "n": 9,
-      "fixtures": "A generated depot and 60 delivery stops scattered over the 4,000-junction city, with a 61 by 61 travel-time table.",
-      "expected": "The printed order visits all 60 stops once and returns to the depot, the total time equals the sum of table entries along it, and it is no worse than the nearest-next tour."
-    },
-    {
       "n": 10,
-      "fixtures": "A generated region of about 1,000,000 junctions with 5,000 seeded random queries.",
-      "expected": "The report file lists each search method with average query time, memory, and a count of answers that differ from the plain search, which is zero."
+      "fixtures": "The 4,000-junction city with seeded lists of 200 source places and 200 target places. Plus a generated depot and 60 delivery stops scattered over the same city, with a 61 by 61 travel-time table.",
+      "expected": "The table has 200 rows and 200 columns, 100 spot-checked entries equal single-route answers, and the printed build time is far below 40,000 times one route. The printed tour visits all 60 stops once and returns to the depot, its total time equals the sum of table entries along it, and it is no worse than the nearest-next tour."
     }
   ]
 }

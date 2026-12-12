@@ -11,7 +11,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The starting folder is a CMake C executable with a CTest smoke test. The command, sixteen, prints its name and runs a first smoke check that adds 0x7FFF and 1 in a 16-bit register and prints 0x8000 with the overflow flag set. Use only the C standard library, no outside code and no network. Assembly samples with their expected registers and images live under tests/programs/; generated bulk inputs such as random programs and batches of student submissions go under scratch/, which is not kept in the repository."
   },
   "milestones": [
     {
@@ -22,268 +22,229 @@
       "check": "The reference table lists every instruction with its encoding, and running each of the 8 programs prints final registers equal to the expected values.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the eight number programs end with the right registers",
           "intent": "Add the condition flags, namely zero, negative, carry and overflow, and state for every instruction which flags it changes; test signed and unsigned compare-and-branch on boundary values.",
           "check": "Tests show the four flags after add, subtract and compare on boundary values such as 0x7FFF, 0x8000 and 0xFFFF, and signed and unsigned branches go the expected way."
         },
         {
-          "when": "If the flags are right",
+          "when": "With the flags right",
           "intent": "Add a stack with push and pop, call and return that use it, and a halt instruction; run a recursive routine to depth 100.",
           "check": "A recursive routine run to depth 100 halts with the expected result and the stack pointer back at its starting value."
         },
         {
-          "when": "If the simulator meets a number that is not an instruction",
+          "when": "Whenever the simulator meets a number that is not an instruction",
           "intent": "Stop with the address, the value and the register contents, and do the same for a jump outside memory.",
           "check": "A program holding an invalid word stops with the address, the value and all registers printed, and a jump outside memory does the same."
         },
         {
-          "when": "Once programs halt cleanly",
+          "when": "As soon as programs halt cleanly",
           "intent": "Add a decode command that turns numbers back into readable instructions, and check that every valid encoding decodes and re-encodes to the same number.",
           "check": "A test loops over every valid encoding and confirms decode followed by encode returns the same number, and decoding a sample program prints the expected text."
         },
         {
-          "when": "If decoding round-trips",
+          "when": "Given decoding that round-trips",
           "intent": "Add a run limit that stops a runaway program after N instructions, and a per-instruction trace to a file.",
           "check": "A runaway loop stops after exactly N instructions with a message, and the trace file has one line per instruction run."
         },
         {
-          "when": "If the trace file is written",
+          "when": "Now that a trace file is written",
           "intent": "Write twenty small test programs as numbers with expected final registers and memory, and make them the core regression suite.",
           "check": "The suite of twenty number programs runs in one command and reports twenty passes against expected registers and memory."
         }
       ]
     },
     {
-      "theme": "Assembler with labels",
+      "theme": "Assembler with labels, data sections and macros",
       "kind": "add",
-      "intent": "Writing programs as numbers is painful. Build an assembler that reads instruction names, register names, numbers and labels from a text file and produces a runnable program image.",
-      "fixtures": "A generated set of 10 assembly source files of 15 to 60 lines with labels, plus the expected program image for each as a list of words.",
-      "check": "Assembling each of the 10 files gives an image equal word-for-word to the expected one, and running the images gives the expected final registers.",
+      "intent": "Writing programs as numbers is painful. Build an assembler that reads instruction names, register names, numbers and labels from a text file and produces a runnable program image. It also needs directives for data: reserve space, place words, bytes and text, align, and separate sections for code, initialised data and zeroed data; and macros with parameters.",
+      "fixtures": "A generated set of 10 assembly source files of 15 to 60 lines with labels, plus the expected program image for each as a list of words; and a generated assembly file with a code section, an initialised data section of 40 words, 20 bytes and three text strings, a zeroed section of 100 words and four macros each used five times.",
+      "check": "Assembling each of the 10 files gives an image equal word-for-word to the expected one and running the images gives the expected final registers; for the data file the image's bytes equal the expected values at the expected addresses, alignment gaps fall where expected, the zeroed section reads as zeros, and each macro use expands to the expected instructions.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Handle labels used before they are defined, numbers in decimal, hexadecimal, binary and as characters, and simple arithmetic on constants and labels.",
-          "check": "Tests show forward labels resolve, the same constant written in decimal, hexadecimal, binary and as a character gives one encoding, and label-plus-constant arithmetic gives the right address."
+          "when": "After the ten images match word for word",
+          "intent": "Handle labels used before they are defined, numbers in decimal, hexadecimal, binary and as characters, and simple arithmetic on constants and labels. When a source file has mistakes, report every one with file, line, the source line itself and a plain reason, such as unknown instruction, value too big for the field, or a label defined twice; do not stop at the first.",
+          "check": "Tests show forward labels resolve, the same constant written in decimal, hexadecimal, binary and as a character gives one encoding, and label-plus-constant arithmetic gives the right address. A source file with six planted mistakes prints six reports, each with file, line, the source text and a reason, and no image is written."
         },
         {
-          "when": "If a source file has mistakes",
-          "intent": "Report every one with file, line, the source line itself and a plain reason, such as unknown instruction, value too big for the field, or a label defined twice; do not stop at the first.",
-          "check": "A source file with six planted mistakes prints six reports, each with file, line, the source text and a reason, and no image is written."
+          "when": "Where a branch target is too far for its field",
+          "intent": "Say how far it is and what the limit is, and add an option that swaps in a longer jump sequence automatically. Add convenience instructions that expand into real ones, such as load a full 16-bit constant, and show the expansion in the listing.",
+          "check": "A too-far branch prints its distance and the field limit, and with the option on the image holds a longer jump sequence and runs to the same result. A load-full-constant line appears in the listing as its real instructions, and running it leaves the full 16-bit value in the register."
         },
         {
-          "when": "If a branch target is too far for its field",
-          "intent": "Say how far it is and what the limit is, and add an option that swaps in a longer jump sequence automatically.",
-          "check": "A too-far branch prints its distance and the field limit, and with the option on the image holds a longer jump sequence and runs to the same result."
+          "when": "With assembly working",
+          "intent": "Write a listing file showing address, encoded numbers and source side by side, and a symbol table sorted by address. Write a sorting routine and a multiply routine of a couple of hundred lines in assembly, and add them with expected results to the regression suite.",
+          "check": "The listing file shows address, encoded words and source on each line, and the symbol table rows are in rising address order with values equal to the image offsets. The sorting routine leaves a generated 64-entry array in rising order in memory, the multiply routine returns the right products for 20 pairs, and both are in the suite."
         },
         {
-          "when": "Once assembly works",
-          "intent": "Write a listing file showing address, encoded numbers and source side by side, and a symbol table sorted by address.",
-          "check": "The listing file shows address, encoded words and source on each line, and the symbol table rows are in rising address order with values equal to the image offsets."
+          "when": "Now that macros expand",
+          "intent": "Add named constants, include files with a search path, and conditional assembly on a constant. Give macros local labels that do not clash between two uses, default argument values, and a repeat block with a counter.",
+          "check": "Tests show a named constant is replaced by its value, an included file is found on the search path, and conditional blocks are kept or dropped by the constant's value. Two uses of a macro with a local label assemble with no duplicate-label error, default arguments fill in, and a repeat block of 8 emits 8 entries with counter values 0 to 7."
         },
         {
-          "when": "If the listing is produced",
-          "intent": "Add convenience instructions that expand into real ones, such as load a full 16-bit constant, and show the expansion in the listing.",
-          "check": "A load-full-constant line appears in the listing as its real instructions, and running it leaves the full 16-bit value in the register."
+          "when": "When a macro calls itself without end or has a mistake inside it",
+          "intent": "Stop at a depth limit and show the chain of expansions with file and line for each level. Report both the line inside the macro and the line where it was used.",
+          "check": "A self-calling macro stops at the depth limit and prints the chain of expansions with file and line per level. An error inside a macro body prints both the line inside the macro and the line of the use."
         },
         {
-          "when": "If convenience instructions work",
-          "intent": "Write a sorting routine and a multiply routine of a couple of hundred lines in assembly, and add them with expected results to the regression suite.",
-          "check": "The sorting routine leaves a generated 64-entry array in rising order in memory, the multiply routine returns the right products for 20 pairs, and both are in the suite."
+          "when": "As soon as sections come out right",
+          "intent": "Let me set the start address of each section and stop with a clear message if two sections overlap or run past the end of memory. Add an option that prints the fully expanded source, and use it in a test that builds a 1000-entry lookup table with a repeat block.",
+          "check": "Sections land at the chosen start addresses in the listing, and overlapping sections or one past the end of memory each stop with a message naming the sections and addresses. The expanded-source option prints 1,000 data lines for the repeat-built table, and a test confirms all 1,000 image entries hold the expected values."
         }
       ]
     },
     {
-      "theme": "Macros and data sections",
-      "kind": "add",
-      "intent": "Add directives for data: reserve space, place words, bytes and text, align, and separate sections for code, initialised data and zeroed data. Then add macros with parameters.",
-      "fixtures": "A generated assembly file with a code section, an initialised data section of 40 words, 20 bytes and three text strings, a zeroed section of 100 words and four macros each used five times.",
-      "check": "The image's data bytes equal the expected values at the expected addresses, alignment gaps fall where expected, the zeroed section reads as zeros, and each macro use expands to the expected instructions in the listing.",
+      "theme": "Fault hunt: do the table, assembler and simulator agree",
+      "kind": "reliability",
+      "intent": "Everything later rests on the reference table, the assembler, the decoder and the simulator agreeing exactly, so before going on, go looking for places where they do not and fix them. Write a second, very plain simulator inside the tests, straight from the reference table, using wide arithmetic and no shared code, and compare it with the real one on many random programs. Assemble what the decoder prints and compare the numbers. Then go through awkward input for the assembler. Fix each fault with a test that would have caught it, and tell me what you found.",
+      "fixtures": "A seeded generator of 20,000 random valid programs of 20 to 200 instructions that always halt, a list of boundary operands (0, 1, 0x7FFF, 0x8000, 0xFFFF and shift counts 0, 15, 16), and a generated folder of awkward assembly sources: empty, a single line of 100,000 characters, 200,000 lines, no final newline, mixed line endings, stray non-text bytes.",
+      "check": "The reply lists each fault found with its cause; every fix has a test that fails on the old code; the plain simulator and the real one end with the same registers, flags and memory on all 20,000 random programs; every decoded program reassembles to the same words; and no awkward source causes a crash.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Add named constants, include files with a search path, and conditional assembly on a constant.",
-          "check": "Tests show a named constant is replaced by its value, an included file is found on the search path, and conditional blocks are kept or dropped by the constant's value."
+          "when": "After the two simulators agree on the random programs",
+          "intent": "Check every instruction against the written table one by one: for each, run it on every pair of boundary operands and compare result and all four flags with values worked out by the plain simulator, and make sure the table's text says the same thing the code does.",
+          "check": "A generated report has one row per instruction and operand pair with result and flags from both simulators, zero rows differ, and the reply lists any table entry whose wording had to be corrected."
         },
         {
-          "when": "If macros expand",
-          "intent": "Give macros local labels that do not clash between two uses, default argument values, and a repeat block with a counter.",
-          "check": "Two uses of a macro with a local label assemble with no duplicate-label error, default arguments fill in, and a repeat block of 8 emits 8 entries with counter values 0 to 7."
+          "when": "Next, for every way a source line can be wrong",
+          "intent": "Work through the assembler's grammar rather than guessing: for each instruction form, directive and macro feature, write the lines that are nearly right (missing operand, extra operand, wrong kind, value one past the limit) and make sure each gives a reason and a line number.",
+          "check": "A table in the tests holds at least 150 nearly-right lines with the expected reason for each, all pass, and none writes an image."
         },
         {
-          "when": "If a macro calls itself without end",
-          "intent": "Stop at a depth limit and show the chain of expansions with file and line for each level.",
-          "check": "A self-calling macro stops at the depth limit and prints the chain of expansions with file and line per level."
+          "when": "Where a value sits exactly at the edge of its field",
+          "intent": "Test every field at its smallest and largest value and one beyond: constants, branch distances forward and backward, section sizes up to the end of memory, the deepest stack.",
+          "check": "Tests show each field accepts its two edge values with the right encoding and rejects one beyond with a message naming the limit, and a program that fills memory to the last word assembles and runs."
         },
         {
-          "when": "If an error occurs inside a macro",
-          "intent": "Report both the line inside the macro and the line where it was used.",
-          "check": "An error inside a macro body prints both the line inside the macro and the line of the use."
+          "when": "Should the listing and the image ever disagree",
+          "intent": "Cross-check the assembler's own outputs: rebuild the image from the listing file's address and word columns and from the expanded-source option, and compare with the image for every test program.",
+          "check": "For every program in the regression suite the image rebuilt from the listing and the image assembled from the expanded source are word-for-word equal to the original image."
         },
         {
-          "when": "Once sections work",
-          "intent": "Let me set the start address of each section and stop with a clear message if two sections overlap or run past the end of memory.",
-          "check": "Sections land at the chosen start addresses in the listing, and overlapping sections or one past the end of memory each stop with a message naming the sections and addresses."
+          "when": "In case a file cannot be read or written",
+          "intent": "Go through every file the tools open: missing source, missing include, unreadable file, output folder that does not exist, output that cannot be fully written. Each must give a plain message and leave no half-written image behind.",
+          "check": "A test for each case prints a message naming the file and exits non-zero, and after an imitated write failure no image file exists under its final name."
         },
         {
-          "when": "If sections are placed correctly",
-          "intent": "Add an option that prints the fully expanded source, and use it in a test that builds a 1000-entry lookup table with a repeat block.",
-          "check": "The expanded-source option prints 1,000 data lines for the repeat-built table, and a test confirms all 1,000 image entries hold the expected values."
+          "when": "Before moving on, assuming the hunt has gone quiet",
+          "intent": "Keep the random-program comparison as a permanent test target that runs a fresh seed for a set time, prints the seed, and saves any disagreeing program, cut down to the fewest instructions that still disagree, into the regression suite.",
+          "check": "The target runs for ten seconds and prints its seed and case count, a planted fault in one instruction is caught and saved in cut-down form, and the saved program runs in the normal regression command."
         }
       ]
     },
     {
-      "theme": "Object files and linker",
+      "theme": "Object files, linker, relocation and libraries",
       "kind": "add",
-      "intent": "Students should split programs over several files. Have the assembler write object files with symbols and unfinished references, and build a linker that combines several into one program image.",
-      "fixtures": "A generated program split over 4 assembly files of about 50 lines each, where each file calls routines and reads data defined in another.",
-      "check": "Each file assembles to its own object file, the linker combines the 4 into one image, and running it gives the same final registers and memory as a single-file version of the same program.",
+      "intent": "Students should split programs over several files. Have the assembler write object files with symbols and unfinished references, and build a linker that combines several into one program image. I also want programs that can be loaded at any address, and library archives so common routines are pulled in only when needed.",
+      "fixtures": "A generated program split over 4 assembly files of about 50 lines each, where each file calls routines and reads data defined in another; and a generated program of 3 object files plus an archive of 12 small routine object files, of which the program uses 4.",
+      "check": "Each of the 4 files assembles to its own object file, the linker combines them into one image, and running it gives the same final registers and memory as a single-file version; the second program built for load address 0 and rebuilt for another address gives identical final registers and output, and its linked image holds only the 4 archive members it uses.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Add export and import directives; report undefined symbols with every place they are used, and symbols defined in two files with both locations.",
-          "check": "A missing symbol is reported with every file and line that uses it, and a symbol defined in two files is reported with both locations."
+          "when": "After the four-file program runs like the single-file one",
+          "intent": "Add export and import directives; report undefined symbols with every place they are used, and symbols defined in two files with both locations. Add a dump command that prints an object file's sections, symbols and unfinished references in readable form.",
+          "check": "A missing symbol is reported with every file and line that uses it, and a symbol defined in two files is reported with both locations. The dump command prints each object file's sections with sizes, symbols with values, and unfinished references with offsets, matching the expected counts."
         },
         {
-          "when": "If linking works",
-          "intent": "Add a dump command that prints an object file's sections, symbols and unfinished references in readable form.",
-          "check": "The dump command prints each object file's sections with sizes, symbols with values, and unfinished references with offsets, matching the expected counts."
+          "when": "With a readable dump",
+          "intent": "Write a map file showing where each file's sections landed, every symbol's final address and total sizes. Let a small layout script choose section order, start addresses and an entry point, with errors that give the script line.",
+          "check": "The map file lists each input file's section addresses, every symbol's final address and total sizes that add up to the image size. A layout script moves sections to its chosen addresses and sets the entry point as the map file then shows, and a bad script line is reported by line number."
         },
         {
-          "when": "If the dump is readable",
-          "intent": "Write a map file showing where each file's sections landed, every symbol's final address and total sizes.",
-          "check": "The map file lists each input file's section addresses, every symbol's final address and total sizes that add up to the image size."
+          "when": "For an object file that is damaged or from an older format version",
+          "intent": "Detect it from a header and check value and say what is wrong, not crash. Build a ten-file sample program of a thousand lines or more in total, link it, run it and add it to the regression suite.",
+          "check": "An object file with a changed byte or an older version number is rejected with a message saying which check failed, with no crash. The ten-file sample of over 1,000 lines links, runs to its expected output, and is listed as passing in the regression suite."
         },
         {
-          "when": "If an object file is damaged or from an older format version",
-          "intent": "Detect it from a header and check value and say what is wrong, not crash.",
-          "check": "An object file with a changed byte or an older version number is rejected with a message saying which check failed, with no crash."
+          "when": "Now that linking holds up",
+          "intent": "Define the kinds of address fix-up your instructions need, absolute word, relative branch, and high and low halves of a constant, and check each for values that do not fit. Keep fix-up records in the output on request and build a loader that places the program at a chosen address; run the same program at three addresses with identical results.",
+          "check": "Tests apply each fix-up kind, absolute word, relative branch and high and low halves, and a value that does not fit prints an error naming the symbol and the field size. The loader places one fix-up-carrying image at three addresses and the three runs print identical results."
         },
         {
-          "when": "Once the map file is written",
-          "intent": "Let a small layout script choose section order, start addresses and an entry point, with errors that give the script line.",
-          "check": "A layout script moves sections to its chosen addresses and sets the entry point as the map file then shows, and a bad script line is reported by line number."
+          "when": "As soon as a program runs the same at three addresses",
+          "intent": "Add an archive tool that bundles object files with a symbol index, lists and extracts members, and replaces one. Make the linker pull in only the archive members that satisfy undefined symbols, repeating until nothing more is needed, and list which members were pulled and why.",
+          "check": "The archive tool lists 12 members with a symbol index, extracts a member byte-for-byte equal to the original, and after a replace the list shows the new size. The linker prints each pulled member with the symbol that needed it, and a member needed only by another pulled member is included."
         },
         {
-          "when": "If the layout script works",
-          "intent": "Build a ten-file sample program of a thousand lines or more in total, link it, run it and add it to the regression suite.",
-          "check": "The ten-file sample of over 1,000 lines links, runs to its expected output, and is listed as passing in the regression suite."
+          "when": "Given selective linking that works",
+          "intent": "Write a small runtime library in assembly, with multiply, divide, text copy and compare, and number to text, with tests for each routine. Drop sections nothing refers to, and report bytes saved on the ten-file sample.",
+          "check": "Tests for multiply, divide, text copy, text compare and number to text pass on 20 generated inputs each. The link report prints bytes saved on the ten-file sample after dropping unused sections, and the sample still runs to the same output."
         }
       ]
     },
     {
-      "theme": "Relocation and libraries",
-      "kind": "add",
-      "intent": "I want programs that can be loaded at any address, and library archives so common routines are pulled in only when needed.",
-      "fixtures": "A generated program of 3 object files plus an archive of 12 small routine object files, of which the program uses 4.",
-      "check": "The program built for load address 0 and rebuilt for another address gives identical final registers and output, and the linked image holds only the 4 archive members it uses.",
+      "theme": "One instruction table and one path to memory",
+      "kind": "refactor",
+      "intent": "Next come interrupts and devices that sit at memory addresses, and I expect the simulator is not shaped for them: I gather memory is a plain array that instructions index directly, and the details of each instruction are written out separately in the simulator, the assembler, the decoder and the reference table. Tidy both before going on. One description of each instruction should feed all four, every read and write of memory should pass through one pair of functions, and the processor's state should live in one structure. No program may run differently afterwards.",
+      "fixtures": "The whole regression suite (the twenty number programs, the assembly samples, the ten-file linked sample and the library tests), with final registers, memory checksums, images, listings and map files stored before the tidy-up, plus the per-instruction trace files of five programs.",
+      "check": "The whole test suite passes; every stored image, listing, map file and trace file is byte-identical before and after; final registers and memory checksums are unchanged; a search finds no direct indexing of the memory array outside the two access functions; and the notes on how the program is organised show where an instruction is added once.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Define the kinds of address fix-up your instructions need, absolute word, relative branch, and high and low halves of a constant, and check each for values that do not fit.",
-          "check": "Tests apply each fix-up kind, absolute word, relative branch and high and low halves, and a value that does not fit prints an error naming the symbol and the field size."
+          "when": "With every stored file still byte-identical",
+          "intent": "Generate the reference table document, the assembler's instruction lookup and the decoder's text from the one description, and delete the hand-written copies.",
+          "check": "The generated reference table equals the stored one apart from agreed layout, the decode-then-encode test over every valid encoding still passes, and the reply states how many hand-written copies were removed."
         },
         {
-          "when": "If fix-ups are applied",
-          "intent": "Keep fix-up records in the output on request and build a loader that places the program at a chosen address; run the same program at three addresses with identical results.",
-          "check": "The loader places one fix-up-carrying image at three addresses and the three runs print identical results."
+          "when": "Next, in the assembler",
+          "intent": "The assembler does reading, macro expansion, layout and encoding in one long pass with shared global state. Separate it into stages that hand each other plain data, so the expanded-source option and the listing fall out of the stages instead of being special cases.",
+          "check": "Every stored image, listing and expanded-source output is byte-identical, and the reply names each stage with what it takes in and gives out."
         },
         {
-          "when": "If the loader works",
-          "intent": "Add an archive tool that bundles object files with a symbol index, lists and extracts members, and replaces one.",
-          "check": "The archive tool lists 12 members with a symbol index, extracts a member byte-for-byte equal to the original, and after a replace the list shows the new size."
+          "when": "Where the assembler and the linker each have their own copy",
+          "intent": "Symbol tables, section records and fix-up handling exist once in the assembler and again in the linker and loader. Give them one shared module with one file-format reader and writer.",
+          "check": "Object files written before the tidy-up still link, object files written after are byte-identical to the old ones, and the dump command's output is unchanged."
         },
         {
-          "when": "Once archives exist",
-          "intent": "Make the linker pull in only the archive members that satisfy undefined symbols, repeating until nothing more is needed, and list which members were pulled and why.",
-          "check": "The linker prints each pulled member with the symbol that needed it, and a member needed only by another pulled member is included."
+          "when": "Should error reports be built by hand in each tool",
+          "intent": "Route every message from the assembler, linker, archive tool and loader through one reporting function that carries file, line, source text and reason, keeping the present wording.",
+          "check": "The stored error outputs for the planted-mistake sources are unchanged, and a search finds no message printed outside the reporting function in those four tools."
         },
         {
-          "when": "If selective linking works",
-          "intent": "Write a small runtime library in assembly, with multiply, divide, text copy and compare, and number to text, with tests for each routine.",
-          "check": "Tests for multiply, divide, text copy, text compare and number to text pass on 20 generated inputs each."
+          "when": "Once the processor state is one structure",
+          "intent": "Add save and restore of the whole machine state to a file using that structure, and use it in a test that stops a run halfway, restores it in a fresh process and compares with an uninterrupted run.",
+          "check": "For five programs a run saved at the halfway instruction and resumed in a new process ends with the same registers, memory checksum and trace tail as the uninterrupted run."
         },
         {
-          "when": "If the library passes its tests",
-          "intent": "Drop sections nothing refers to, and report bytes saved on the ten-file sample.",
-          "check": "The link report prints bytes saved on the ten-file sample after dropping unused sections, and the sample still runs to the same output."
+          "when": "Before interrupts go in, provided nothing printed has moved",
+          "intent": "Split the sources into parts with clear headers (instruction table, processor, memory, assembler stages, object format, linker, tools, command line) and bring the notes on how the program is organised up to date, including a short page on how to add an instruction.",
+          "check": "The build has no warnings at the strictest setting in use, tests pass, and following the notes' page a throwaway test instruction is added by touching only the table and one execution function."
         }
       ]
     },
     {
-      "theme": "Interrupts and timers",
+      "theme": "Interrupts, timers and memory-mapped devices",
       "kind": "add",
-      "intent": "Add interrupts to the processor: a table of handler addresses, an enable flag, saving and restoring state on entry and return, and a timer that raises an interrupt every N cycles.",
-      "fixtures": "A generated assembly program with a main loop that counts and a timer handler that adds one to a memory word, with the timer set to fire every 500 cycles.",
-      "check": "After 50,000 cycles the handler's memory word holds 100, the main loop's registers equal those of a run with interrupts off at the same instruction count, and with the enable flag clear the word stays 0.",
+      "intent": "Add interrupts to the processor: a table of handler addresses, an enable flag, saving and restoring state on entry and return, and a timer that raises an interrupt every N cycles. Then give the machine devices that appear at memory addresses: a text output port, a text input port fed from a file, and a small block storage device backed by a file on disk.",
+      "fixtures": "A generated assembly program with a main loop that counts and a timer handler that adds one to a memory word, with the timer set to fire every 500 cycles; and a generated input file of 200 characters, a block storage file of 64 blocks filled with known values, and an assembly program that copies input to output and reads block 5.",
+      "check": "After 50,000 cycles the handler's memory word holds 100, the main loop's registers equal those of a run with interrupts off at the same instruction count, and with the enable flag clear the word stays 0; the captured output text equals the 200 input characters, the memory area the program read block 5 into equals that block's known values, and a block written by the program appears in the storage file.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Add several interrupt sources with priorities and per-source masks, and define what happens when one arrives during another's handler.",
-          "check": "With three sources raised at once the event order follows priority, a masked source's handler never runs, and an arrival during a handler follows the documented rule in a test."
+          "when": "After the timer count comes out at exactly 100",
+          "intent": "Add several interrupt sources with priorities and per-source masks, and define what happens when one arrives during another's handler. Add a software trap instruction, and faults for divide by zero and illegal instruction that enter handlers too, with the faulting address saved.",
+          "check": "With three sources raised at once the event order follows priority, a masked source's handler never runs, and an arrival during a handler follows the documented rule in a test. The trap instruction enters its handler, and divide by zero and an illegal instruction enter theirs with the faulting address saved where the test reads it."
         },
         {
-          "when": "If priorities work",
-          "intent": "Add a software trap instruction, and faults for divide by zero and illegal instruction that enter handlers too, with the faulting address saved.",
-          "check": "The trap instruction enters its handler, and divide by zero and an illegal instruction enter theirs with the faulting address saved where the test reads it."
+          "when": "With traps and faults entering their handlers",
+          "intent": "Add a simulator check, on request, that flags a handler returning with changed registers and names the register. Add a user and a supervisor mode with privileged instructions, and a fault when user code tries one.",
+          "check": "With the check on, a handler that returns with a changed register prints a warning naming that register, and a correct handler prints none. A privileged instruction run in user mode raises a fault whose handler runs in supervisor mode, and the same instruction in supervisor mode runs normally."
         },
         {
-          "when": "If a handler does not restore a register",
-          "intent": "Add a simulator check, on request, that flags a handler returning with changed registers and names the register.",
-          "check": "With the check on, a handler that returns with a changed register prints a warning naming that register, and a correct handler prints none."
+          "when": "Now that user and supervisor modes exist",
+          "intent": "Write a sample that switches between two tasks on the timer, each counting in its own memory area, and verify both counters advance after 100,000 cycles. Make interrupt timing exactly repeatable and record an event log with cycle numbers, so two runs can be compared line for line.",
+          "check": "After 100,000 cycles of the two-task sample both counters in their own memory areas are above zero and close to each other. Two runs write event logs with cycle numbers that are identical line for line."
         },
         {
-          "when": "Once traps exist",
-          "intent": "Add a user and a supervisor mode with privileged instructions, and a fault when user code tries one.",
-          "check": "A privileged instruction run in user mode raises a fault whose handler runs in supervisor mode, and the same instruction in supervisor mode runs normally."
+          "when": "Given devices that respond at their addresses",
+          "intent": "Describe the machine's devices in a configuration file with addresses and interrupt lines, and report overlaps or unknown device kinds with the line number. When a program touches an address with no device or memory behind it, raise a bus fault with the address and the instruction that did it.",
+          "check": "A configuration file sets device addresses and interrupt lines used by the run, and an overlap or unknown device kind is reported with its line number. A read from an unmapped address stops with a bus fault printing the address and the instruction's own address."
         },
         {
-          "when": "If modes work",
-          "intent": "Write a sample that switches between two tasks on the timer, each counting in its own memory area, and verify both counters advance after 100,000 cycles.",
-          "check": "After 100,000 cycles of the two-task sample both counters in their own memory areas are above zero and close to each other."
+          "when": "As soon as devices are configurable",
+          "intent": "Make input raise an interrupt when a character is ready, with a script that says at which cycle each character arrives. Give the storage device realistic behaviour: a busy flag, a delay in cycles per block, an interrupt on completion and an error flag for a bad block number.",
+          "check": "With an arrival script, the event log shows an input interrupt at each listed cycle and the program's output holds the characters in order. The busy flag reads set for the configured number of cycles per block, a completion interrupt is logged at the end, and a bad block number sets the error flag."
         },
         {
-          "when": "If the task switch sample runs",
-          "intent": "Make interrupt timing exactly repeatable and record an event log with cycle numbers, so two runs can be compared line for line.",
-          "check": "Two runs write event logs with cycle numbers that are identical line for line."
-        }
-      ]
-    },
-    {
-      "theme": "Memory-mapped devices",
-      "kind": "add",
-      "intent": "Give the machine devices that appear at memory addresses: a text output port, a text input port fed from a file, and a small block storage device backed by a file on disk.",
-      "fixtures": "A generated input file of 200 characters, a block storage file of 64 blocks filled with known values, and an assembly program that copies input to output and reads block 5.",
-      "check": "The captured output text equals the 200 input characters, the memory area the program read block 5 into equals that block's known values, and a block written by the program appears in the storage file.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Describe the machine's devices in a configuration file with addresses and interrupt lines, and report overlaps or unknown device kinds with the line number.",
-          "check": "A configuration file sets device addresses and interrupt lines used by the run, and an overlap or unknown device kind is reported with its line number."
-        },
-        {
-          "when": "If the devices respond",
-          "intent": "Make input raise an interrupt when a character is ready, with a script that says at which cycle each character arrives.",
-          "check": "With an arrival script, the event log shows an input interrupt at each listed cycle and the program's output holds the characters in order."
-        },
-        {
-          "when": "If the storage device works",
-          "intent": "Give it realistic behaviour: a busy flag, a delay in cycles per block, an interrupt on completion and an error flag for a bad block number.",
-          "check": "The busy flag reads set for the configured number of cycles per block, a completion interrupt is logged at the end, and a bad block number sets the error flag."
-        },
-        {
-          "when": "If a program touches an address with no device or memory behind it",
-          "intent": "Raise a bus fault with the address and the instruction that did it.",
-          "check": "A read from an unmapped address stops with a bus fault printing the address and the instruction's own address."
-        },
-        {
-          "when": "Once devices are configurable",
-          "intent": "Add a character-grid display device whose contents can be dumped to a text file at chosen cycles, and a test that checks the dump.",
-          "check": "The grid dump file written at a chosen cycle has the configured rows and columns and holds the text the program wrote, as a test compares."
-        },
-        {
-          "when": "If the grid dump works",
-          "intent": "Write a small monitor program in assembly that reads commands from the input port to show memory, change memory and load a program from storage, driven by a scripted input file.",
-          "check": "With a scripted input file, the monitor's output shows the requested memory values, a changed byte on re-display, and the output of a program it loaded from storage."
+          "when": "Following the storage device work",
+          "intent": "Add a character-grid display device whose contents can be dumped to a text file at chosen cycles, and a test that checks the dump. Write a small monitor program in assembly that reads commands from the input port to show memory, change memory and load a program from storage, driven by a scripted input file.",
+          "check": "The grid dump file written at a chosen cycle has the configured rows and columns and holds the text the program wrote, as a test compares. With a scripted input file, the monitor's output shows the requested memory values, a changed byte on re-display, and the output of a program it loaded from storage."
         }
       ]
     },
@@ -295,34 +256,73 @@
       "check": "The end-of-run report prints instructions, total cycles, load-wait cycles and branch-penalty cycles, and for the 6 short programs these equal the hand counts.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the totals equal the hand counts",
           "intent": "Model passing results forward between stages as an option, and show cycle counts with and without it on the sorting program.",
           "check": "On the sorting program the printed cycle count with forwarding on is lower than with it off, and the final memory is the same."
         },
         {
-          "when": "If stalls are counted",
+          "when": "With stalls being counted",
           "intent": "Add branch predictors to choose from, always not taken, a one-bit and a two-bit table, and report the miss rate of each on three programs.",
           "check": "A table lists the miss rate of the three predictors on three programs, and on a long loop the two-bit rate is no higher than the one-bit rate."
         },
         {
-          "when": "If predictors are compared",
+          "when": "Having seen the predictors compared",
           "intent": "Print a stage-by-cycle chart as text for a chosen range of cycles, showing which instruction is in which stage and where bubbles are.",
           "check": "The text chart for a chosen cycle range has one row per cycle and five stage columns, with bubbles in the cycles after a load wait that a test checks."
         },
         {
-          "when": "Once the pipeline numbers look right",
+          "when": "As soon as the pipeline numbers hold up",
           "intent": "Add a cache model with settable size, block size and number of ways, separate for instructions and data, reporting hits, misses and evictions.",
           "check": "The cache report prints hits, misses and evictions for instructions and data, and hits plus misses equal the number of accesses for each."
         },
         {
-          "when": "If the cache model works",
+          "when": "Given a working cache model",
           "intent": "Write a matrix sample that walks memory by rows and then by columns and show the miss counts differ the way theory says.",
           "check": "The matrix sample prints more data misses for the column walk than the row walk, by about the factor the block size predicts."
         },
         {
-          "when": "If the timing model slows the simulator badly",
+          "when": "Should the timing model slow the simulator badly",
           "intent": "Measure simulated instructions per second with timing on and off over ten million instructions and reduce the overhead.",
           "check": "A printed table gives simulated instructions per second with timing on and off over ten million instructions, before and after the change, with the timing-on figure improved."
+        }
+      ]
+    },
+    {
+      "theme": "Speed pass on the simulator",
+      "kind": "optimise",
+      "intent": "With interrupts, devices, the pipeline and the caches all in, I want to know what a run costs, because grading a class means thousands of runs. Take four long programs (the sorting routine on a large array, the matrix walk, the two-task switch sample and the monitor loading from storage), run each for a hundred million instructions with timing off, with the pipeline on, and with pipeline and caches on, and tell me simulated instructions per second for each and where the time goes. Then make it faster. Cycle counts, miss counts and results must not change by even one.",
+      "fixtures": "Four long-running assembly programs sized for 100,000,000 instructions each, with stored final registers, memory checksums, cycle totals, stall counts, predictor misses and cache hit and miss counts taken before any change; timings are the best of five on an optimised build.",
+      "check": "A table gives simulated instructions per second for the four programs in the three modes before and after, the reply says where the time went in the slowest cases, the timing-on figures are measurably better, and every stored register, checksum, cycle total and miss count is exactly equal after the change.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Decode each instruction word once and keep the decoded form, instead of taking the word apart every time it runs, with the kept form thrown away when a program writes over its own code.",
+          "check": "Instructions per second with timing off is higher after the change on all four programs, and a test program that rewrites one of its own instructions still runs to the stored result."
+        },
+        {
+          "when": "Where the cache model takes most of the time",
+          "intent": "Measure the cost of the cache lookup per access and cut it: no searching through ways with divisions or loops where masks and a small fixed loop will do, and no bookkeeping that is only needed for the report done on every access.",
+          "check": "The pipeline-and-caches figures are higher after the change, and hits, misses and evictions for instructions and data equal the stored counts exactly."
+        },
+        {
+          "when": "Next, for device and interrupt checks",
+          "intent": "The simulator should not ask every device and every interrupt source whether anything is due on every cycle. Keep the cycle number of the next due event and only look when it is reached.",
+          "check": "Instructions per second on the two-task and monitor programs is higher after the change, and their event logs with cycle numbers are identical line for line to the stored ones."
+        },
+        {
+          "when": "Should the pipeline bookkeeping still dominate with caches off",
+          "intent": "Profile the pipeline model on its own and remove per-cycle work that does not change the counts, such as rebuilding stage records that are only read by the stage chart.",
+          "check": "The pipeline-on figures are higher after the change, the stage-by-cycle chart for the stored cycle range is byte-identical, and stall and branch-penalty totals equal the stored ones."
+        },
+        {
+          "when": "With single runs faster",
+          "intent": "Time the whole chain for a small student-sized program, assemble, link, load and run, a thousand times over, and cut the start-up cost: memory cleared lazily, tables built once.",
+          "check": "Seconds for 1,000 assemble-link-run rounds of a 100-line program are printed before and after, lower after, with identical images and results."
+        },
+        {
+          "when": "Before leaving speed, given the counts still match exactly",
+          "intent": "Add a benchmark command that runs shortened versions of the four programs in the three modes, writes instructions per second to a file and compares with the last saved run within a stated tolerance.",
+          "check": "The benchmark command writes a results file, a second run reports every row within tolerance, and a planted slowdown in memory access is reported as a regression naming the affected rows."
         }
       ]
     },
@@ -334,32 +334,32 @@
       "check": "With the commands piped in, the output shows stops at an address breakpoint and a label breakpoint, one instruction per single step, step-over landing after the call, run-to-return landing in the caller, and correct registers, memory and disassembly.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the piped session lands on every expected stop",
           "intent": "Let the debugger take its commands from a script file and write a transcript, so sessions are repeatable in tests.",
           "check": "A script-driven session writes a transcript that is byte-identical on a second run and equal to a stored copy in the tests."
         },
         {
-          "when": "If breakpoints work",
+          "when": "With breakpoints working",
           "intent": "Add watchpoints on memory reads and writes, breakpoints with a condition on a register value, and stop on any interrupt entry.",
           "check": "The transcript shows a stop on a read and a write of a watched address, a conditional stop only when the register holds the given value, and a stop on interrupt entry."
         },
         {
-          "when": "If source lines are not shown",
+          "when": "Where source lines are not yet shown",
           "intent": "Have the assembler and linker carry file and line information through to the program image, and show source lines and label names in the debugger.",
           "check": "Each stop line in the transcript shows the source file, line number, source text and nearest label name."
         },
         {
-          "when": "Once watchpoints work",
+          "when": "As soon as watchpoints stop on reads and writes",
           "intent": "Keep a history of the last few thousand steps and let me step backwards through it, restoring registers and memory.",
           "check": "After 50 steps forward and 50 backward, the printed registers and a memory checksum equal those at the starting point."
         },
         {
-          "when": "If stepping backwards works",
+          "when": "Given stepping backwards that restores everything",
           "intent": "Show the call stack with routine names, and warn when a return address on the stack has been overwritten.",
           "check": "The call stack prints three routine names in order at the deepest point, and a program that overwrites a return address triggers a warning naming the stack slot."
         },
         {
-          "when": "If the call stack is shown",
+          "when": "Now that the call stack is shown",
           "intent": "Add a profile command reporting instructions, cycles and cache misses per routine and per source line, sorted.",
           "check": "The profile lists instructions, cycles and cache misses per routine and per source line in sorted order, with the instruction column summing to the run total."
         }
@@ -373,32 +373,32 @@
       "check": "The grade command prints 8 of 8, 6 of 8 and 0 of 8 for the three submissions, naming the failed case numbers.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the three submissions score 8, 6 and 0",
           "intent": "Create five realistic exercises with reference solutions, for example text reversal, a checksum, a sorted insert, an interrupt-driven counter and a cache-friendly loop.",
           "check": "Each of the five exercise packs grades its own reference solution at full marks."
         },
         {
-          "when": "If grading runs",
+          "when": "With grading running",
           "intent": "Give partial credit per test case and a feedback file that tells the student which case failed and what was expected against what was found, without revealing hidden inputs marked secret.",
           "check": "The feedback file gives a score per case with expected and found values for failed cases, and the inputs of cases marked secret appear nowhere in it."
         },
         {
-          "when": "If a submission loops forever or fails to assemble",
+          "when": "For a submission that loops forever or fails to assemble",
           "intent": "Stop it at a cycle limit or report the assembly errors, score it zero for that case, and carry on with the rest.",
           "check": "A looping submission is stopped at the cycle limit and one that fails to assemble has its errors listed, each scoring zero for those cases while the other cases are still graded."
         },
         {
-          "when": "Once feedback files are written",
+          "when": "As soon as feedback files are written",
           "intent": "Add limits to the grading: maximum cycles, maximum code size, forbidden instructions, and a rule that the calling convention's saved registers are preserved.",
           "check": "Four submissions that each break one limit, cycles, code size, a forbidden instruction and a saved register, lose marks with the broken rule named."
         },
         {
-          "when": "If limits are enforced",
+          "when": "Provided the limits are enforced",
           "intent": "Grade a folder of two hundred generated submissions in one run and write a summary table with scores, plus statistics per exercise.",
           "check": "One run over 200 generated submissions writes a summary table of 200 score rows and per-exercise statistics whose averages match the rows."
         },
         {
-          "when": "If batch grading works",
+          "when": "Following a clean batch run",
           "intent": "Flag pairs of submissions that are suspiciously alike after ignoring label names, comments and register renaming, with a similarity score.",
           "check": "The planted pairs of copied submissions with renamed labels and registers are flagged with high similarity scores, and unrelated pairs fall below the threshold."
         }

@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The folder starts as a CMake C++ executable with one CTest smoke test. The program is called hexrealm, and its smoke check builds a 6 by 4 hex map from seed 1 and prints it as rows of terrain letters, which the test compares with the expected text. Use only the C++ standard library, with no network access. Unit, building and technology tables live in data/, scenario files in scenarios/, and generated maps, command files, saves and replays go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated 20 by 15 map with two settlers and a 40-turn script that founds two cities and queues a scout and a granary.",
-      "expected": "The per-turn printout shows each city's food, production and gold, population rising when stored food reaches the stated amount, and the queued items finished on the turn the production sums predict."
+      "fixtures": "A generated 200 by 120 map from seed 9 with 500 units spread over six sides and a list of 500 move orders, with the map text and the path printouts from the code as it stands kept in scratch/ for comparison.",
+      "expected": "The reply says where the time went for generation and for pathing, prints the time for each before and after with the later figures clearly lower, and the map text and all 500 path printouts are byte-identical to the kept ones."
     },
     {
       "n": 4,
-      "fixtures": "A generated technology file of 15 entries in 4 depth levels with costs from 20 to 200, and two cities producing 12 research points a turn.",
-      "expected": "The turn printout shows research points building up on one technology at a time, each completing on the turn the cost divided by points predicts, and a technology cannot be chosen before what it needs."
+      "fixtures": "A generated 20 by 15 map with two settlers and a 40-turn script that founds two cities and queues a scout and a granary, plus a generated technology file of 15 entries in 4 depth levels with costs from 20 to 200.",
+      "expected": "The per-turn printout shows each city's food, production, gold and research, population rising when stored food reaches the stated amount, queued items finished on the turn the production sums predict, and each technology completing on the turn its cost divided by the research points predicts, never before what it needs."
     },
     {
       "n": 5,
@@ -35,28 +35,28 @@
     },
     {
       "n": 6,
+      "fixtures": "A generated folder scratch/broken/ of at least 60 damaged files, about fifteen for each kind of file the game reads, each made from a good file by one named kind of damage.",
+      "expected": "Every damaged file ends with a message naming the file and line and a non-zero exit, the game state after a refused command file equals the state before it, and the reply lists each fault found with the test added for it."
+    },
+    {
+      "n": 7,
       "fixtures": "A generated game with 4 sides on a 40 by 25 map and a script of 15 diplomacy commands covering meetings, war, peace and trades.",
       "expected": "The printout shows sides marked as met only after contact, war and peace states changing on the right turns, and an accepted deal moving gold, a resource and a technology between both sides."
     },
     {
-      "n": 7,
-      "fixtures": "A generated 50 by 30 map with 4 computer sides and no player, run for 60 turns from seed 5.",
-      "expected": "By turn 60 every side has founded at least two cities, researched technologies and built soldiers, and the per-side totals printed are the same on a second run with seed 5."
-    },
-    {
       "n": 8,
-      "fixtures": "A generated 30 by 20 map with two sides, each with 3 units and one city placed far apart.",
-      "expected": "Each side's text map marks hexes as hidden, seen before or in view, and the counts of each change correctly after a scout moves three hexes."
+      "fixtures": "A generated folder scratch/before/ holding the full printouts and per-turn checksums of 40 command-file games made with the code as it stands, covering movement, cities, research, combat and diplomacy on maps of three sizes.",
+      "expected": "The whole test suite passes, the same 40 command files give byte-identical printouts and checksums before and after the tidy-up, and a test applies a list of order records directly, without the command reader, and reaches the same checksum as the typed game."
     },
     {
       "n": 9,
-      "fixtures": "Four generated scenario setups on a 30 by 20 map, each arranged so one victory rule (conquest, score at turn 50, science project, land share) is met within 50 turns.",
-      "expected": "Each of the four runs ends on the expected turn and prints the winning side and the rule that was met."
+      "fixtures": "A generated 30 by 20 map with two sides, each with 3 units and one city placed far apart, for the sight checks, and a generated 50 by 30 map with 4 computer sides and no player, run for 60 turns from seed 5.",
+      "expected": "Each side's text map marks hexes as hidden, seen before or in view, and the counts change correctly after a scout moves three hexes; by turn 60 every computer side has founded at least two cities, researched technologies and built soldiers, and the per-side totals are the same on a second run with seed 5."
     },
     {
       "n": 10,
-      "fixtures": "A generated 40-turn game with 3 sides on a 30 by 20 map, with its orders written to a replay file and a save made at turn 40.",
-      "expected": "The reopened save gives a state checksum equal to the live game's, and running the replay file from the seed gives the same checksum at every turn."
+      "fixtures": "Four generated scenario setups on a 30 by 20 map, each arranged so one victory rule (conquest, score at turn 50, science project, land share) is met within 50 turns, with the orders of each written to a replay file and a save made at turn 40.",
+      "expected": "Each of the four runs ends on the expected turn and prints the winning side and the rule that was met; each reopened save gives a state checksum equal to the live game's, and running each replay file from the seed gives the same checksum at every turn."
     }
   ]
 }

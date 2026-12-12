@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder of unittest cases for a command called `xword`. Its first smoke check makes a 5 by 5 grid with black corners and prints `xword: 5x5 grid, 4 black squares, 10 slots, half-turn symmetry ok`. Use only the Python standard library, with no network access. `samples/` already holds the real data: English word lists (the Moby lists and SCOWL). Generated grids, lists and puzzles go under `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -15,18 +15,18 @@
     },
     {
       "n": 2,
-      "fixtures": "A generated word list of 60,000 made-up words of 3 to 15 letters, each with a score from 1 to 100, in a plain text file.",
-      "expected": "The list loads with 60,000 entries reported, and 20 pattern lookups with unknown letters return exactly the words found by a plain scan of the file."
+      "fixtures": "samples/wordlists/: the Moby single-word and common-word lists and the SCOWL English lists at their smaller size levels, as plain text with their real mix of capitals, hyphens, apostrophes and accented letters. Plus a generated word list of 60,000 made-up words of 3 to 15 letters, each with a score from 1 to 100, in a plain text file.",
+      "expected": "The generated list loads with 60,000 entries reported, and 20 pattern lookups with unknown letters return exactly the words found by a plain scan of the file; each real list reports a number of lines read equal to an independent line count of the file, says how many entries remain after duplicates are removed, and gives the same 20-lookup agreement with a plain scan."
     },
     {
       "n": 3,
-      "fixtures": "Three generated open grids of 5 by 5, 9 by 9 and 13 by 13 and the 60,000-word generated list.",
-      "expected": "Each grid is printed fully filled, every slot holds a word from the list, and every crossing square has one letter that agrees in both directions."
+      "fixtures": "samples/wordlists/: the real English lists loaded in the last session, used as the filler's dictionary. Plus three generated open grids of 5 by 5, 9 by 9 and 13 by 13 and the 60,000-word generated list for repeatable step counts.",
+      "expected": "Each grid is printed fully filled from the real lists and again from the generated list, every slot holds a word that a plain search finds in the list used, and every crossing square has one letter that agrees in both directions."
     },
     {
       "n": 4,
-      "fixtures": "Three finished generated 15 by 15 fills of differing quality, and the scored word list with tags for plurals and abbreviations.",
-      "expected": "Each fill gets a printed score, the fill planted with many low-score words scores lowest, and a new fill made by the filler scores higher than one made with scoring off."
+      "fixtures": "samples/wordlists/: the real English lists as the dictionary, since their size and letter patterns are what the filler will meet. Plus ten generated 15 by 15 patterns and three 21 by 21 patterns from fixed seeds, with the fills, step counts and times recorded before any change.",
+      "expected": "The reply says where the time went and holds a table of time, steps and peak memory before and after for all thirteen grids, the after times are lower, every fill is complete with every word found in the list by a plain search, and fills from changes that leave the search order alone are byte-identical to the recorded ones."
     },
     {
       "n": 5,
@@ -35,28 +35,28 @@
     },
     {
       "n": 6,
-      "fixtures": "A generated clue database of 5,000 clues for 2,000 answers with dates over three years, difficulty 1 to 5 and puzzle ids, plus one filled 15 by 15 puzzle.",
-      "expected": "A clue added to the database is found again by its answer, and attaching clues to the puzzle leaves each chosen entry printing its clue."
+      "fixtures": "samples/wordlists/: the real English lists exactly as staged, with all their irregular lines left in. Plus a generated set of 60 awkward inputs with the expected outcome beside each: word files with wrong encodings, missing scores, scores out of range and lines of several thousand characters; grids of 1 by 1, 3 by 3 and 45 by 45, grids that are all black or all white, and patterns that break symmetry or connection; pre-entered letters that fit no word; and grid and index files cut off at ten points.",
+      "expected": "The reply lists each fault found with the test now covering it, every line of the real lists is either loaded or reported with its line number so that loaded plus reported equals an independent line count, all 60 awkward inputs give the expected message or result with no crash, and the full test suite passes."
     },
     {
       "n": 7,
-      "fixtures": "Two generated filled puzzles, 13 by 13 and 15 by 15, with a clue for every entry and several multi-word answers.",
-      "expected": "Numbers run in reading order starting at 1, every across and down slot has a clue line with its number and answer length, and the count of clue lines equals the slot count."
+      "fixtures": "A generated clue database of 5,000 clues for 2,000 answers with dates over three years, difficulty 1 to 5 and puzzle ids, plus two generated filled puzzles, 13 by 13 and 15 by 15, with several multi-word answers.",
+      "expected": "A clue added to the database is found again by its answer, attaching clues leaves each chosen entry printing its clue, numbers run in reading order starting at 1, and every across and down slot has a clue line with its number and answer length, with the count of clue lines equal to the slot count."
     },
     {
       "n": 8,
-      "fixtures": "Three generated finished puzzles with the word list: one sound, one with a planted second solution, and one with a square where two low-score words cross.",
-      "expected": "The check passes the sound puzzle and reports the second solution and the weak square in the other two with their positions."
+      "fixtures": "samples/wordlists/: the real English lists with the starting scores given by list and size level, plus tags for plurals and abbreviations. Plus generated puzzles with known answers: three finished 15 by 15 fills of differing quality, and three finished puzzles of which one is sound, one has a planted second solution and one has a square where two low-score words cross.",
+      "expected": "Each fill gets a printed score, the fill planted with many low-score words scores lowest, a new fill made by the filler from the real lists scores higher than one made with scoring off, and the check passes the sound puzzle and reports the second solution and the weak square in the other two with their positions."
     },
     {
       "n": 9,
-      "fixtures": "A generated complete puzzle of 15 by 15 with fill, 76 clues, 4 theme marks and a notes block.",
-      "expected": "The puzzle saves to one file and reopens with grid, fill, clues, theme marks and notes all equal to the original, and the plain text export holds all of them."
+      "fixtures": "A saved set of 40 runs over generated puzzles (grids of each symmetry kind and barred grids, pattern lookups, seeded fills, theme layouts, scores, clue searches, numbered text layouts and fairness checks), each with its full printed output recorded before the tidy-up.",
+      "expected": "The whole test suite passes, the 40 saved runs give byte-identical output before and after, and the organisation notes describe the one puzzle model and list which parts read it and which may change it."
     },
     {
       "n": 10,
-      "fixtures": "A generated collection of 60 puzzles dated across one year, each with fill, clues and clue difficulty figures.",
-      "expected": "The collection report lists 60 puzzles with date and size, and each has a difficulty rating printed."
+      "fixtures": "A generated complete puzzle of 15 by 15 with fill, 76 clues, 4 theme marks and a notes block, and a generated collection of 60 puzzles dated across one year, each with fill, clues and clue difficulty figures.",
+      "expected": "The puzzle saves to one file and reopens with grid, fill, clues, theme marks and notes all equal to the original, the plain text export holds all of them, and the collection report lists 60 puzzles with date and size and a difficulty rating for each."
     }
   ]
 }

@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The folder starts with pyproject.toml, src/main.py and a tests/ folder of unittest cases for a command called `loopdesign`; its first smoke check takes the transfer function 1 over s plus 1 and prints its single pole at -1 and its steady gain of 1. Use only the Python standard library, with no outside packages and no network. Generated models, response tables and reports go in `scratch/`, which is not kept in the repository, and worked cases with hand-checked answers live in `cases/`."
   },
   "sessions": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated simple lag with time constant 1 and gain 1, over the range 0.01 to 100 on a log scale with 200 points.",
-      "expected": "The table file has 200 rows, and gain and phase at 0.1, 1 and 10 match the hand-worked values, 0.7071 and -45 degrees at 1."
+      "fixtures": "A generated seeded set of 2,000 polynomials made by multiplying known factors, grouped into well-separated, repeated, clustered, widely scaled and high-order families, with the true roots stored beside each.",
+      "expected": "A table prints the worst root error per family against a stated limit, every polynomial is either inside its limit or carries the poorly-determined warning, none crashes or runs without end, and the reply lists each fault found with the name of its new test."
     },
     {
       "n": 4,
-      "fixtures": "A generated third-order open loop with gain 2 whose gain margin, phase margin and crossover frequencies are known by hand.",
-      "expected": "Printed gain margin, phase margin and both crossover frequencies match the known values within 0.1 dB, 0.1 degree and 0.1 percent."
+      "fixtures": "A generated simple lag with time constant 1 and gain 1 over the range 0.01 to 100 on a log scale with 200 points, plus a generated third-order open loop with gain 2 whose gain margin, phase margin and crossover frequencies are known by hand.",
+      "expected": "The table file has 200 rows with gain and phase at 0.1, 1 and 10 matching the hand-worked values, 0.7071 and -45 degrees at 1, and the printed gain margin, phase margin and both crossover frequencies of the third-order loop match the known values within 0.1 dB, 0.1 degree and 0.1 percent."
     },
     {
       "n": 5,
@@ -35,23 +35,23 @@
     },
     {
       "n": 6,
-      "fixtures": "A generated fourth-order model with two inputs and two outputs, given as matrices built from known poles.",
-      "expected": "Poles from the state form and from the converted transfer functions are printed side by side and agree to eight decimal places, and converting back gives the same poles."
+      "fixtures": "A generated sixth-order plant with a 1 second delay and a three-term controller, with a seeded 10-start search tune and a seeded 1,000-case uncertainty run whose printed results are stored before any change.",
+      "expected": "The reply names where the time went, prints before and after times for both jobs with the after times lower, and the tuned settings, margins and share of unstable cases are identical to the stored results."
     },
     {
       "n": 7,
-      "fixtures": "A generated second-order continuous plant with a sample time of 0.1 seconds.",
-      "expected": "Both sampled models are printed, the hold-equivalent step response matches the continuous one at every sample instant to 1e-9, and the trapezoid one differs by a small printed amount."
+      "fixtures": "A generated fourth-order model with two inputs and two outputs, given as matrices built from known poles, plus a generated second-order continuous plant with a sample time of 0.1 seconds.",
+      "expected": "Poles from the state form and from the converted transfer functions agree to eight decimal places and converting back gives the same poles, both sampled models are printed, the hold-equivalent step response matches the continuous one at every sample instant to 1e-9, and the trapezoid one differs by a small printed amount."
     },
     {
       "n": 8,
-      "fixtures": "A generated loop with a three-term controller, a lag plant, output limits of plus and minus 1, a rate limit of 2 per second and a setpoint step of 10.",
-      "expected": "Two response tables are written, the limited controller output never leaves the range or exceeds the rate, and rise time is printed as longer with the limits."
+      "fixtures": "A generated set of 40 saved cases covering step, impulse and arbitrary-input responses, delays, stiff systems, state models with initial conditions and mixed sampled loops, each with its output table and printed measures stored before the tidy-up.",
+      "expected": "All 40 saved cases give byte-identical output tables and printed measures before and after, the full test suite passes, and the organisation notes describe the engine and the few things a block must provide."
     },
     {
       "n": 9,
-      "fixtures": "The tuned loop from session five with a step disturbance of size 1 at the plant input at 5 seconds and measurement noise of spread 0.01 from seed 3.",
-      "expected": "The report prints peak and spread of output deviation and of control effort, the output returns to the setpoint after the disturbance, and the same seed gives identical numbers."
+      "fixtures": "A generated loop with a three-term controller, a lag plant, output limits of plus and minus 1, a rate limit of 2 per second and a setpoint step of 10, plus the tuned loop from the tuning session with a step disturbance of size 1 at the plant input at 5 seconds and measurement noise of spread 0.01 from seed 3.",
+      "expected": "The limited controller output never leaves the range or exceeds the rate and rise time is printed as longer with the limits, and the disturbance report prints peak and spread of output deviation and of control effort, the output returns to the setpoint, and the same seed gives identical numbers."
     },
     {
       "n": 10,

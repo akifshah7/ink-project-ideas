@@ -5,13 +5,13 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I work on file formats and I need a terminal tool that shows me the raw bytes of a file and decodes them according to a layout I describe in a small template language. Binary formats are awkward: byte order changes between fields, lengths and offsets point elsewhere in the file, arrays are sized by earlier fields, checksums cover odd ranges, and files can be far bigger than memory. The product needs a paged hex view driven by typed commands, editing with undo, searching, the template language with nested structures and computed fields, structural comparison of two files, large-file handling, a library of templates with validation, and annotated reports.",
-  "persona": "File-format engineer who tries each feature on generated sample files with known contents and reports the offsets, values and messages the tool printed.",
+  "persona": "File-format engineer who wants each feature tried on generated sample files with known contents and on the real program files, compressed files and images in samples/, and who wants to be told the offsets, values and messages the tool printed.",
   "stack": {
     "language": "C",
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The starting folder is a CMake C executable with a CTest smoke test. The command, hexlay, prints its name and runs a first smoke check that prints the sixteen bytes 00 to 0f as one row: offset 00000000, the hex bytes and a column of dots. Use only the C standard library, no outside code and no network. The folder samples/ already holds real files copied from this machine: program files in samples/programs/, compressed files in samples/compressed/ and PNG images in samples/png/. Templates live in templates/; generated sample files go under scratch/, which is not kept in the repository."
   },
   "milestones": [
     {
@@ -22,112 +22,73 @@
       "check": "Running the script prints pages whose offset column, hex bytes and character column match the known byte pattern at each visited offset, and a second run gives byte-identical output.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After two script runs print identical pages",
           "intent": "Let me set bytes per row and grouping, show offsets in hex or decimal, and go to offsets given in hex, decimal, relative to the current place, or counted back from the end.",
           "check": "Tests show rows of 8 and 32 bytes with grouping print as set, offsets print in hex or decimal, and the four ways of giving an offset all land on the expected place."
         },
         {
-          "when": "If navigation works",
+          "when": "With navigation working",
           "intent": "Add an inspect command that shows the bytes at the current place read as every basic kind: signed and unsigned whole numbers of 1, 2, 4 and 8 bytes in both byte orders, decimals, and text.",
           "check": "The inspect output at a place holding known bytes lists every whole-number size in both byte orders, the decimal kinds and text, each equal to values worked out in the test."
         },
         {
-          "when": "If I go past the end of the file or open an empty or missing file",
+          "when": "Whenever I go past the end of the file or open an empty or missing one",
           "intent": "Say so plainly and stay in a sensible place.",
           "check": "Going past the end, opening an empty file and opening a missing file each print a plain message, and the current offset stays inside the file."
         },
         {
-          "when": "Once the inspect command works",
+          "when": "As soon as the inspect command gives the right values",
           "intent": "Add named bookmarks and a history of visited places with back and forward commands, saved in a side file that is loaded when the same file is opened again.",
           "check": "After setting three bookmarks and visiting five places, back and forward return the expected offsets, and reopening the file loads the same bookmarks from the side file."
         },
         {
-          "when": "If the side file reopens",
+          "when": "Now that the side file reopens",
           "intent": "Add a selection given as a start and a length or end, and commands that report its size and write it out to a new file.",
           "check": "A selection given as start and length and as start and end reports the same size, and the written file equals those bytes of the original."
         },
         {
-          "when": "If selections can be saved",
+          "when": "Given selections that can be saved",
           "intent": "Add a statistics command for the file or a selection: counts of each byte value, share of printable text, and a randomness measure per block to spot compressed or encrypted regions.",
           "check": "On a generated file that is half text and half random bytes, the byte counts sum to the size, the printable share is about half, and the per-block randomness measure is clearly higher for the random half."
         }
       ]
     },
     {
-      "theme": "Editing with undo",
+      "theme": "Editing with undo, and search for bytes and text",
       "kind": "add",
-      "intent": "I need to change bytes: overwrite at an offset with hex values or text, with nothing written to disk until I give a save command.",
-      "fixtures": "A generated binary file of 4,096 bytes with a saved checksum, plus a script of 10 overwrites using hex values and text at known offsets.",
-      "check": "After the overwrites the printed pages show the new bytes while the file's checksum on disk is unchanged, and after the save command the file on disk differs from the original only at the 10 edited places.",
+      "intent": "I need to change bytes: overwrite at an offset with hex values or text, with nothing written to disk until I give a save command. And I need search: find a sequence of hex bytes or a text string from the current place, forwards or backwards, and list all occurrences with offsets. Try the search and the file-kind recognition on the real files in samples/ as well as on generated ones.",
+      "fixtures": "samples/programs/, samples/compressed/ and samples/png/: real program files, compressed files and PNG images copied from this machine, used read-only for search and for recognising file kinds. Plus a generated binary file of 4,096 bytes with a saved checksum and a script of 10 overwrites at known offsets, and a generated file of 1 megabyte of random bytes with a 6-byte sequence planted at 40 known offsets and a text word planted at 25 known offsets.",
+      "check": "After the overwrites the printed pages show the new bytes while the file's checksum on disk is unchanged, and after the save command the file differs from the original only at the 10 edited places; the list-all search prints exactly the 40 planted offsets for the byte sequence and the 25 for the word, and forward and backward find from a chosen place land on the nearest planted offsets.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Add insert and delete so the file can grow or shrink, without rewriting the whole file in memory for every edit.",
-          "check": "After inserting 100 bytes and deleting 40, the saved file is 60 bytes longer with bytes after the edits shifted as expected, and a test of 10,000 small inserts on a large file finishes in a short printed time."
+          "when": "After the ten overwrites save correctly",
+          "intent": "Add insert and delete so the file can grow or shrink, without rewriting the whole file in memory for every edit. Add unlimited undo and redo, and a command that lists pending changes with offsets and old and new bytes.",
+          "check": "After inserting 100 bytes and deleting 40, the saved file is 60 bytes longer with bytes after the edits shifted as expected, and a test of 10,000 small inserts on a large file finishes in a short printed time. After 20 mixed edits, 20 undos give a buffer equal to the original and 20 redos restore the edited state, and the pending list shows offset, old and new bytes for each."
         },
         {
-          "when": "If insert and delete work",
-          "intent": "Add unlimited undo and redo, and a command that lists pending changes with offsets and old and new bytes.",
-          "check": "After 20 mixed edits, 20 undos give a buffer equal to the original and 20 redos restore the edited state, and the pending list shows offset, old and new bytes for each."
+          "when": "With pending changes listed",
+          "intent": "Mark changed bytes in the printed page, and add fill a range with a repeating value, and typed writes such as a 4-byte number in a chosen byte order. Export pending changes as a patch file and apply a patch file to another copy, checking the old bytes match first.",
+          "check": "The printed page carries a mark on each changed byte, a fill writes the repeating value across the range, and a typed 4-byte write stores the bytes in the chosen order. A patch exported from pending changes applies to a fresh copy to give the same result, and is refused on a copy whose old bytes do not match."
         },
         {
-          "when": "If changes are listed",
-          "intent": "Mark changed bytes in the printed page, and add fill a range with a repeating value, and typed writes such as a 4-byte number in a chosen byte order.",
-          "check": "The printed page carries a mark on each changed byte, a fill writes the repeating value across the range, and a typed 4-byte write stores the bytes in the chosen order."
+          "when": "Before trusting the save command with real work",
+          "intent": "Save safely: write to a temporary file and swap it in, keep a backup on request, and refuse if the file changed on disk since it was opened. When the file is read-only or the disk is full during save, report the reason and leave the original file and my pending changes intact.",
+          "check": "No temporary file remains after a save, the backup option leaves a copy equal to the old content, and a save is refused when the file was changed on disk after opening. Saving to a read-only file or a simulated full disk prints the reason, the original keeps its checksum, and the pending list is unchanged."
         },
         {
-          "when": "Once editing is solid",
-          "intent": "Save safely: write to a temporary file and swap it in, keep a backup on request, and refuse if the file changed on disk since it was opened.",
-          "check": "No temporary file remains after a save, the backup option leaves a copy equal to the old content, and a save is refused when the file was changed on disk after opening."
+          "when": "Now that plain searches find every planted offset",
+          "intent": "Allow wildcard positions and half-byte masks in hex searches, and text searches in single-byte, two-byte and variable-width encodings, with or without case sensitivity. Search for a number by value: give 1000 as a 4-byte little-end-first whole number, or 3.5 as a decimal, and find where it is stored; optionally try all sizes and both byte orders.",
+          "check": "Tests show wildcard and half-byte mask searches find planted variants, and text searches find the word stored in single-byte, two-byte and variable-width form, with case-insensitive search finding mixed-case copies. A search for 1000 as a 4-byte little-end-first number and for 3.5 as a decimal finds the planted offsets, and the try-all option reports each hit's size and byte order."
         },
         {
-          "when": "If saving is safe",
-          "intent": "Export pending changes as a patch file and apply a patch file to another copy, checking the old bytes match first.",
-          "check": "A patch exported from pending changes applies to a fresh copy to give the same result, and is refused on a copy whose old bytes do not match."
+          "when": "Should a 500 megabyte file be slow to search",
+          "intent": "Use a skip-ahead search method, read in chunks with matches across chunk edges handled, and report megabytes per second. Add a command that lists runs of readable text of at least N characters with offsets, in the supported encodings.",
+          "check": "On a generated 500 megabyte file with matches planted across chunk edges, all planted offsets are found and a megabytes-per-second figure is printed. The text-runs command lists the 30 planted runs of at least N characters with their offsets and encodings, and no shorter run."
         },
         {
-          "when": "If the file is read-only or the disk is full during save",
-          "intent": "Report the reason and leave the original file and my pending changes intact.",
-          "check": "Saving to a read-only file or a simulated full disk prints the reason, the original keeps its checksum, and the pending list is unchanged."
-        }
-      ]
-    },
-    {
-      "theme": "Search for bytes and text",
-      "kind": "add",
-      "intent": "Add search: find a sequence of hex bytes or a text string from the current place, forwards or backwards, and list all occurrences with offsets.",
-      "fixtures": "A generated file of 1 megabyte of random bytes with a 6-byte sequence planted at 40 known offsets and a text word planted at 25 known offsets.",
-      "check": "The list-all search prints exactly the 40 planted offsets for the byte sequence and the 25 for the word, and forward and backward find from a chosen place land on the nearest planted offsets.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Allow wildcard positions and half-byte masks in hex searches, and text searches in single-byte, two-byte and variable-width encodings, with or without case sensitivity.",
-          "check": "Tests show wildcard and half-byte mask searches find planted variants, and text searches find the word stored in single-byte, two-byte and variable-width form, with case-insensitive search finding mixed-case copies."
-        },
-        {
-          "when": "If searches work",
-          "intent": "Search for a number by value: give 1000 as a 4-byte little-end-first whole number, or 3.5 as a decimal, and find where it is stored; optionally try all sizes and both byte orders.",
-          "check": "A search for 1000 as a 4-byte little-end-first number and for 3.5 as a decimal finds the planted offsets, and the try-all option reports each hit's size and byte order."
-        },
-        {
-          "when": "If a 500 megabyte file is slow to search",
-          "intent": "Use a skip-ahead search method, read in chunks with matches across chunk edges handled, and report megabytes per second.",
-          "check": "On a generated 500 megabyte file with matches planted across chunk edges, all planted offsets are found and a megabytes-per-second figure is printed."
-        },
-        {
-          "when": "Once search is fast",
-          "intent": "Add a command that lists runs of readable text of at least N characters with offsets, in the supported encodings.",
-          "check": "The text-runs command lists the 30 planted runs of at least N characters with their offsets and encodings, and no shorter run."
-        },
-        {
-          "when": "If text runs are listed",
-          "intent": "Add replace for same-length and different-length replacements, going through the undo system, with a preview count first.",
-          "check": "The replace preview prints the count, same-length and different-length replaces give the expected file, and one undo restores the previous bytes."
-        },
-        {
-          "when": "If replace works",
-          "intent": "Recognise a few dozen well-known file kinds by their opening bytes, described generically in a table you write, and scan for such signatures embedded anywhere in a file.",
-          "check": "For generated files starting with each signature in the table the kind is named, and the embedded scan finds 12 signatures planted inside a larger file at their offsets."
+          "when": "Next, with text runs listed",
+          "intent": "Add replace for same-length and different-length replacements, going through the undo system, with a preview count first. Then recognise a few dozen well-known file kinds by their opening bytes, described generically in a table you write, and scan for such signatures embedded anywhere in a file; run the recognition over every real file in samples/.",
+          "check": "The replace preview prints the count, same-length and different-length replaces give the expected file, and one undo restores the previous bytes; the embedded scan finds 12 signatures planted inside a larger file at their offsets; and for every real file in samples/ the kind the tool names agrees with what the system's own file-identifying command says."
         }
       ]
     },
@@ -139,71 +100,110 @@
       "check": "Applying the template prints one line per field with its name, offset, size and value, and all six equal what the generator wrote.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After all six fields equal what the generator wrote",
           "intent": "Make a sample binary file with a header of a dozen fields and a matching template, and check every decoded value against what the generator wrote.",
           "check": "For the generated sample with a dozen header fields, a test compares every decoded value with the generator's record and finds no difference."
         },
         {
-          "when": "If fields decode",
+          "when": "With fields decoding",
           "intent": "Add byte order settings for the whole template and per field, bit fields within a byte or word, and named value lists so a number prints as its name.",
           "check": "Tests show a whole-template byte order and a per-field override decode the same bytes differently as expected, bit fields return the right bits, and a value list prints the name for a number."
         },
         {
-          "when": "If a template has a mistake",
+          "when": "When a template has a mistake in it",
           "intent": "Report the line and column with a plain reason, such as unknown kind, duplicate field name or missing size.",
           "check": "Three broken templates, with an unknown kind, a duplicate field name and a missing size, each print the line, column and a plain reason."
         },
         {
-          "when": "Once byte order and bit fields work",
+          "when": "As soon as byte order and bit fields work",
           "intent": "Add display choices per field: hex, decimal, binary, a time counted from a chosen starting date, and flags printed as the set bit names.",
           "check": "One field shown as hex, decimal and binary prints three matching forms, a time field prints the right date from the chosen start date, and a flags field prints the names of its set bits."
         },
         {
-          "when": "If the file is shorter than the template needs",
+          "when": "For a file shorter than the template needs",
           "intent": "Decode what is there, mark the cut-off field and say how many bytes were missing.",
           "check": "On a file cut 10 bytes short, the earlier fields decode, the cut-off field is marked, and the message says 10 bytes were missing."
         },
         {
-          "when": "If display choices work",
+          "when": "Following the display choices",
           "intent": "Tie the template to the hex view: show which field any offset belongs to, jump to a field by name, and edit a field by value with the right size and byte order.",
           "check": "The which-field command names the field for an offset, go-to-field moves to its offset, and an edit by value writes bytes of the right size and order that decode back to the new value."
         }
       ]
     },
     {
-      "theme": "Nested structures and arrays",
-      "kind": "add",
-      "intent": "Real formats nest. Let a template define structures that contain other structures, arrays whose length comes from an earlier field, and text that ends at a zero byte.",
-      "fixtures": "A generated binary file with a header, a count field of 50, an array of 50 records each holding an inner structure and a zero-ended name, with every value recorded in a side file.",
-      "check": "The template with nested structures decodes 50 records, every name stops at its zero byte, and all values equal the side file.",
+      "theme": "Separate reading a template from decoding with it",
+      "kind": "refactor",
+      "intent": "The next step is nested structures, arrays sized by earlier fields and fields reached through offsets, and I gather the template code is not shaped for that: it reads a template line and decodes and prints that field in the same breath, and the hex view, the editor and the search each reach into the file buffer in their own way. Tidy both first. Reading a template should produce a description tree, decoding should turn that tree plus bytes into a tree of values, and printing should only walk the values. All access to file bytes, pending edits included, should go through one layer. Nothing the tool prints may change.",
+      "fixtures": "The generated files and templates from the earlier sessions, the 12-command navigation script, the editing and search scripts, and 40 saved command sessions (pages, inspect output, edits and undo, patches, searches, template output with every display choice, error messages for broken templates) with full output stored before the tidy-up.",
+      "check": "The whole test suite passes; the 40 saved sessions give byte-identical output before and after; files saved after the same edit scripts have the same checksums as before; and the notes on how the program is organised describe the three template steps and the byte layer, and name the one place where a new field kind is added.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "With the saved sessions still byte-identical",
+          "intent": "Put the typed commands in one table giving each command's name, arguments, help line and handler, and produce the help text and the unknown-command suggestions from it.",
+          "check": "Every command appears once in the table, the help text is generated from it, script sessions give identical output, and a misspelled command still prints its present message."
+        },
+        {
+          "when": "Next, for numbers typed in and printed out",
+          "intent": "Offsets, sizes and values are parsed and formatted in many places: hex or decimal, relative or from the end, with and without grouping. Give them one small set of functions used by navigation, editing, search and templates alike.",
+          "check": "A search finds number parsing only in the shared functions, the four ways of giving an offset still land on the expected place in every command that takes one, and saved outputs are unchanged."
+        },
+        {
+          "when": "Where the same message is worded differently by different commands",
+          "intent": "Send every error and warning through one reporting function that knows the source (script line, template line and column, or file offset), keeping the present wording wherever a test already fixes it.",
+          "check": "Stored error outputs for broken templates and bad commands are unchanged, and a search finds no message printed outside the reporting function."
+        },
+        {
+          "when": "Once all byte access goes through the one layer",
+          "intent": "Prove the layer hides where bytes come from: add a second backing, used only in tests, that serves bytes from memory in small odd-sized pieces, and run the whole suite against it.",
+          "check": "The test suite passes with the file backing and with the in-memory pieces backing, and the reply gives the test count for each."
+        },
+        {
+          "when": "Should field kinds still be handled by long case lists",
+          "intent": "Describe each field kind once (its size rule, how it decodes under each byte order, how it prints under each display choice, how an edit by value encodes) and have decoding, display and editing all consult that description.",
+          "check": "A throwaway test kind is added by one description entry with no other code touched, every existing kind decodes and prints as before, and the edit-by-value tests pass."
+        },
+        {
+          "when": "Before nested structures go in, provided nothing printed has moved",
+          "intent": "Split the sources by job (byte layer, edits and undo, search, commands, template reader, decoder, printing) with a header per part, and bring the notes up to date with a paragraph on each.",
+          "check": "The build has no warnings at the strictest setting in use, tests pass, and the notes list each part with what it holds and what it may call."
+        }
+      ]
+    },
+    {
+      "theme": "Nested structures and arrays",
+      "kind": "add",
+      "intent": "Real formats nest. Let a template define structures that contain other structures, arrays whose length comes from an earlier field, and text that ends at a zero byte. As a real test, write a template for the PNG images in samples/png/, which are a run of length-prefixed blocks, and one for the opening header and section table of the program files in samples/programs/.",
+      "fixtures": "samples/png/ and samples/programs/: real PNG images and real program files copied from this machine. Plus a generated binary file with a header, a count field of 50, an array of 50 records each holding an inner structure and a zero-ended name, with every value recorded in a side file, for the exact checks.",
+      "check": "The template with nested structures decodes 50 records, every name stops at its zero byte, and all values equal the side file; for every real PNG image the decoded blocks run exactly to the end of the file, so the sizes of the decoded parts add up to the file size the system reports; and for every real program file the number of section entries decoded equals the count stored in its header.",
+      "followups": [
+        {
+          "when": "After the 50 records and the real files decode to the last byte",
           "intent": "Add conditions: a field or block that is only present when an earlier field has a certain value, and a choice between several structures by a type code.",
           "check": "On a generated file with records of three type codes and an optional block, the decoded structure kind follows each type code and the optional block appears only when its flag field is set."
         },
         {
-          "when": "If conditional fields work",
+          "when": "With conditional fields working",
           "intent": "Add fields found by following an offset stored elsewhere, relative to the file start or to the enclosing structure, and returning afterwards.",
           "check": "Fields reached through stored offsets, counted from the file start and from the enclosing structure, decode to the known values and the fields after them still decode in place."
         },
         {
-          "when": "If offsets are followed",
+          "when": "Now that stored offsets are followed",
           "intent": "Add arrays that run until an end marker or the end of the enclosing block, and length-prefixed blocks that limit how far their contents may read.",
           "check": "An array running to an end marker and one running to the end of its block return the generated item counts, and a read past a length-prefixed block's limit is reported."
         },
         {
-          "when": "If a count or offset in the file is nonsense",
+          "when": "For a count or offset in the file that is nonsense",
           "intent": "Stop with a clear message naming the field, its value and the limit instead of reading wildly or running out of memory; add a setting for the largest array allowed.",
           "check": "A file with a count of four billion or an offset past the end stops with a message naming the field, its value and the limit, and the largest-array setting changes that limit."
         },
         {
-          "when": "Once bounds are enforced",
+          "when": "As soon as bounds are enforced",
           "intent": "Print the decoded result as an indented tree with a depth limit, collapse long arrays to the first and last few items, and let me address any item by a path such as records[17].name.",
           "check": "The tree prints with indentation up to the depth limit, a long array shows its first and last few items with a count between, and the path records[17].name returns that one value."
         },
         {
-          "when": "If paths work",
+          "when": "Given paths that return single values",
           "intent": "Build a realistic container sample: a chunked file with a directory of a thousand entries pointing at variable-size records, and a template that decodes all of it.",
           "check": "The template decodes the chunked container with a directory of 1,000 entries, and all 1,000 variable-size records match the generator's side file."
         }
@@ -212,39 +212,78 @@
     {
       "theme": "Checksums and computed fields",
       "kind": "add",
-      "intent": "Formats carry checksums and sizes that must agree with the data. Let a template declare that a field should equal a checksum over a range, or an expression of other fields, and report whether the file agrees.",
-      "fixtures": "A generated set of 20 binary files with a header, a payload, a size field and a checksum field, 15 correct and 5 with a wrong checksum or size.",
-      "check": "The check output reports agree for the 15 correct files and disagree for the 5 others, naming the checksum or size field at fault in each.",
+      "intent": "Formats carry checksums and sizes that must agree with the data. Let a template declare that a field should equal a checksum over a range, or an expression of other fields, and report whether the file agrees. The PNG images in samples/png/ carry a cyclic check value on every block, so they make a good real test.",
+      "fixtures": "samples/png/: the real PNG images, every block of which ends in a stored check value. Plus a generated set of 20 binary files with a header, a payload, a size field and a checksum field, 15 correct and 5 with a wrong checksum or size.",
+      "check": "The check output reports agree for the 15 correct files and disagree for the 5 others, naming the checksum or size field at fault in each; and with the check declared in the PNG template, every block of every real image in samples/png/ reports agree, while a copy with one payload byte changed reports disagree for exactly the block that holds it.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the 15 sound files and the real images all agree",
           "intent": "Include the usual families, written by you: simple sum, exclusive-or, two cyclic check sizes with settable parameters, and a two-running-sums kind, each tested against known answers.",
           "check": "Each checksum family, sum, exclusive-or, two cyclic check sizes and the two-running-sums kind, passes tests against known answers stored for fixed inputs."
         },
         {
-          "when": "If checksums are verified",
+          "when": "With checksums verified",
           "intent": "Let the covered range be given by field names, with the checksum field itself treated as zero or skipped as the format demands.",
           "check": "A template giving the range by field names verifies generated files under both rules, checksum field treated as zero and checksum field skipped."
         },
         {
-          "when": "If the range rules work",
+          "when": "As soon as both range rules work",
           "intent": "Add an expression language for computed values and checks: arithmetic, comparisons, bit operations, sizes and offsets of fields, and sums over arrays.",
           "check": "Tests show expressions with arithmetic, comparisons, bit operations, field sizes and offsets, and sums over arrays give the expected values on a generated file."
         },
         {
-          "when": "Once expressions work",
+          "when": "Now that expressions give the expected values",
           "intent": "Add a fix command that recomputes every checksum and dependent size after an edit and writes them through the undo system.",
           "check": "After editing a payload byte the check fails, the fix command makes every check pass again, and one undo step brings the old checksum bytes back."
         },
         {
-          "when": "If a check fails",
+          "when": "When a check fails",
           "intent": "Show expected and found values, the range covered, and the fields involved, and carry on decoding the rest.",
           "check": "A failed check prints expected and found values, the covered range and the fields involved, and the fields after it are still decoded."
         },
         {
-          "when": "If the fix command works",
+          "when": "Following the fix command",
           "intent": "Add local variables and small reusable functions to templates, and use them for a format where the checksum method depends on a version field.",
           "check": "A template using a local variable and a reusable function verifies generated files of two versions, each with a different checksum method chosen by the version field."
+        }
+      ]
+    },
+    {
+      "theme": "Fault hunt with damaged files and templates",
+      "kind": "reliability",
+      "intent": "A tool for inspecting files gets pointed at broken ones all day, so before going further, try hard to break it and fix what breaks. Build a damage tester that makes hundreds of slightly broken copies of each generated sample and of each real file in samples/ (flipped bytes, cut-off tails, counts and offsets replaced by huge values) and confirm the tool never crashes or hangs and always ends in a reported problem or a clean decode. Do the same to the templates themselves. Run everything in a build with the compiler's memory-error checks on. Each fault you find gets its offending file kept as a permanent test. Tell me what you found.",
+      "fixtures": "samples/png/, samples/programs/ and samples/compressed/: the real files, copied into scratch/ and damaged there, never changed in place. Plus the generated samples and templates from earlier sessions, a seeded damage generator, and a second build with the compiler's address and undefined-behaviour checks on.",
+      "check": "The reply lists each fault found with its cause; every offending file is stored with the tests and now decodes or reports a problem within the time limit; the damage tester prints the number of broken copies made per sample, several hundred, with zero crashes and zero time-outs under the checked build; and the undamaged real files still decode exactly as before.",
+      "followups": [
+        {
+          "when": "After the damaged-copy run reports zero crashes and time-outs",
+          "intent": "Turn on the template reader: a few thousand damaged templates, structures nested hundreds deep, a structure that contains itself, an array whose length field is the array's own, expressions that divide by zero or overflow. Each must give a line, a column and a reason.",
+          "check": "A seeded run of 5,000 damaged templates ends each with a positioned message or a clean decode under the checked build, and tests cover self-containing structures, self-sized arrays and division by zero with their messages."
+        },
+        {
+          "when": "Next, as an independent check on editing",
+          "intent": "Test the editor against a plain model: apply tens of thousands of random overwrites, inserts, deletes, undos and redos both to the tool and to a simple byte array kept by the test, and compare the two after every step and after saving.",
+          "check": "A seeded run of 50,000 random edit steps reports zero differences between the tool's bytes and the model's, the saved file equals the model, and any difference found on the way is listed with its fix and its test."
+        },
+        {
+          "when": "In case a save is interrupted",
+          "intent": "Stop the save at every write, rename and delete in turn, on small files and on a file of a few hundred megabytes, and make sure the original is intact or the new file is complete, with no stray temporary file and pending edits still listed.",
+          "check": "For every stop point the file on disk has either the old checksum or the new one, no temporary file remains after reopening, and the pending list equals what it was before the save."
+        },
+        {
+          "when": "Where two ways of working out a value can be compared",
+          "intent": "Check each checksum family against a second, slow, bit-by-bit version written only for the tests, on thousands of random ranges, and check the expression language against direct arithmetic at the edges of 8, 16, 32 and 64 bits, signed and unsigned.",
+          "check": "For 10,000 seeded random ranges per family the fast and slow checksums agree, and a table of edge-value expressions gives the documented result or a clear overflow message in every row."
+        },
+        {
+          "when": "Whenever a script, bookmark file or patch file is itself malformed",
+          "intent": "Go through every side input the tool reads besides the file under inspection: command scripts with rubbish lines and very long lines, a bookmark side file that is cut short, a patch that points past the end or overlaps itself.",
+          "check": "A test for each malformed side input prints a message naming the input and the line or offset, the session carries on where that is safe, and the inspected file's checksum is unchanged."
+        },
+        {
+          "when": "Before moving on, assuming the hunt has gone quiet",
+          "intent": "Keep the damage tester as a permanent test target that takes a seed and a time limit, prints the seed, covers files and templates, and saves any offender, cut down to the smallest size that still misbehaves, into the test folder.",
+          "check": "The target runs for ten seconds and prints its seed and case count, a planted fault in array bounds is caught and saved in cut-down form, and the saved case runs under the normal test command."
         }
       ]
     },
@@ -256,149 +295,110 @@
       "check": "The compare command lists exactly 8 differing fields by path with the value from each file, and comparing a file with itself reports no differences.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After exactly eight differing fields are listed",
           "intent": "Add a plain byte comparison too, that copes with inserted and deleted bytes rather than reporting everything after as different.",
           "check": "The byte comparison on a copy with 10 bytes inserted near the start reports one insertion and no flood of later differences."
         },
         {
-          "when": "If field comparison works",
+          "when": "With field comparison working",
           "intent": "Match array items by a key field instead of position, so one added record is reported as one addition.",
           "check": "With matching by key field, a copy with one record added in the middle reports one addition and no changed records."
         },
         {
-          "when": "If records are matched by key",
+          "when": "Now that records are matched by key",
           "intent": "Let the template mark fields to ignore in comparisons, such as timestamps and checksums, and show a summary count by structure kind.",
           "check": "With timestamp and checksum fields marked to ignore, those planted differences disappear from the output, and the summary prints a count per structure kind."
         },
         {
-          "when": "If the two files need different templates or versions",
+          "when": "Where the two files need different templates or versions",
           "intent": "Compare the fields they share by name and list those only one has.",
           "check": "Comparing files of two template versions lists differences for shared field names and a separate list of fields only one has."
         },
         {
-          "when": "Once summaries work",
+          "when": "As soon as summaries print",
           "intent": "Compare three files, an original and two variants, and report fields changed by both in different ways.",
           "check": "A three-file comparison reports the 3 planted fields that both variants changed in different ways, with all three values."
         },
         {
-          "when": "If comparing files with a hundred thousand records is slow",
+          "when": "Should comparing files with a hundred thousand records be slow",
           "intent": "Measure and speed it up, and write the differences to a file that can be reloaded and filtered by path.",
           "check": "A printed timing for files of 100,000 records is lower after the change, and the saved difference file reloads and filters by path to the expected count."
         }
       ]
     },
     {
-      "theme": "Large-file handling",
-      "kind": "add",
-      "intent": "Everything must work on files much bigger than memory. Generate a 4 gigabyte sample and make opening, paging, going to an offset, searching and applying a template work without loading the whole file.",
-      "fixtures": "A generated file of 4 gigabytes made of fixed-size records with a counter in each, a marker sequence planted at 20 known offsets and a matching template.",
-      "check": "Opening, printing a page, going to an offset near the end, finding all 20 markers and decoding a record by template all give correct results, with printed peak memory a tiny part of the file size.",
+      "theme": "Speed and memory pass for files bigger than memory",
+      "kind": "optimise",
+      "intent": "Everything must work on files much bigger than memory, and I doubt it does yet. Generate a 4 gigabyte sample and measure opening, printing a page, going to an offset near the end, searching the whole file, applying a template, decoding the millionth record, a full-file checksum and a comparison of two such files. Tell me the time and peak memory for each and where they go, then bring them down until none of them loads the whole file. Results must stay the same.",
+      "fixtures": "A generated file of 4 gigabytes made of fixed-size records with a counter in each, a marker sequence planted at 20 known offsets and a matching template; a second copy with 50 records changed at known places; and the known values of the sampled records, taken from the generator.",
+      "check": "A table gives time and peak memory before and after for each of the eight operations; the reply says where time and memory went for the worst three; after the change every operation's peak memory is a tiny part of the file size; all 20 markers are found, the sampled records decode to the generator's values and the comparison lists exactly the 50 changed records.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Report peak memory for each operation and add a test that fails if a ceiling is passed.",
+          "when": "After the first before-and-after table",
+          "intent": "Report peak memory for each operation as a standing feature and add a test that fails if a stated ceiling is passed, so a later change cannot quietly load a whole file again.",
           "check": "A report prints peak memory per operation, and the memory test fails when the ceiling is set below real use and passes otherwise."
         },
         {
-          "when": "If memory stays bounded",
-          "intent": "Decode templates lazily: only the parts of the tree I ask for, so a path into the millionth record does not decode the rest when record sizes are fixed or indexed.",
-          "check": "A path into the millionth record returns its known counter value in a short printed time, and a decode counter shows the other records were not decoded."
+          "when": "Where applying a template decodes far more than was asked for",
+          "intent": "Decode templates lazily: only the parts of the tree I ask for, so a path into the millionth record does not decode the rest when record sizes are fixed or indexed. Report the time for that path before and after.",
+          "check": "A path into the millionth record returns its known counter value in a printed time far below the earlier one, and a decode counter shows the other records were not decoded."
         },
         {
-          "when": "If lazy decoding works",
-          "intent": "Make edits on huge files cheap: inserts and deletes recorded as an overlay, and saving that rewrites only what must move, with progress reported.",
-          "check": "An insert and a delete on the huge file are recorded in a short printed time, the save prints progress lines, and the saved file has the expected size and bytes around the edits."
+          "when": "Next, for edits on a huge file",
+          "intent": "Measure an insert near the start of the 4 gigabyte file and the save that follows, then make them cheap: inserts and deletes recorded as an overlay, a save that rewrites only what must move, with progress reported.",
+          "check": "Time and peak memory for the insert and for the save are printed before and after, both lower after, the save prints progress lines, and the saved file has the expected size and the expected bytes around the edit."
         },
         {
-          "when": "If saving a huge file is interrupted",
-          "intent": "Leave the original intact and recoverable, and let pending edits be stored in a journal that survives closing and reopening.",
-          "check": "After a killed save the original has its checksum unchanged, and reopening loads the pending edits from the journal."
+          "when": "Should a full-file search or checksum still take long",
+          "intent": "Use several cores where the work allows, with matches across the pieces' edges handled, and report megabytes per second before and after.",
+          "check": "A printed before and after speed for full-file search and checksum shows a gain on several cores, with the same 20 marker offsets and the same checksum value."
         },
         {
-          "when": "Once the journal reopens",
-          "intent": "Handle offsets and sizes beyond 4 gigabytes correctly everywhere, including templates, bookmarks, patches and comparisons, with a sparse generated file beyond that size as the test.",
-          "check": "On a sparse generated file larger than 4 gigabytes, a template field, a bookmark, a patch and a comparison placed past that point all report and use the correct offsets."
+          "when": "For sizes past 4 gigabytes",
+          "intent": "Make sure nothing in the fast paths holds an offset or size in too small a number: go through templates, bookmarks, patches, the overlay and comparisons with a sparse generated file beyond that size, and time the same operations on it.",
+          "check": "On a sparse generated file larger than 4 gigabytes, a template field, a bookmark, a patch and a comparison placed past that point all report and use the correct offsets, and the timing table gains a row for that file."
         },
         {
-          "when": "If a full-file search or checksum takes long",
-          "intent": "Use several cores where the work allows, and report speed before and after.",
-          "check": "A printed before and after speed for full-file search and checksum shows a gain on several cores with the same results."
+          "when": "Before leaving speed, given results that still match",
+          "intent": "Time the comparison of two files of 100,000 template records and of the two 4 gigabyte files, speed up the slower, and write the differences to a file that can be reloaded and filtered by path.",
+          "check": "Comparison times before and after are printed and lower after, the 50 changed records are still the only ones listed, and the saved difference file reloads and filters by path to the expected count."
         }
       ]
     },
     {
-      "theme": "Template library and validation",
+      "theme": "Template library, validation and annotated reports",
       "kind": "add",
-      "intent": "I want a library of templates for made-up but realistic formats, namely an image container, an archive, a sound container, a database page file and a telemetry stream, each with a generator for sample files, and automatic template choice from a file's opening bytes.",
-      "fixtures": "Five generators that each write 10 sample files of a made-up format, an image container, an archive, a sound container, a database page file and a telemetry stream, with each file's values in a side file.",
-      "check": "For all 50 sample files the tool picks the right template from the opening bytes, prints its name, and decodes values equal to the side files.",
+      "intent": "Last, the parts I hand to colleagues. I want a library of templates: for made-up but realistic formats, namely an image container, an archive, a sound container, a database page file and a telemetry stream, each with a generator for sample files, and alongside them the templates for the real PNG images and program files in samples/, with automatic template choice from a file's opening bytes. And I want to export an annotated report of a file: the hex dump with each field's name, value and meaning alongside the bytes it covers, as a plain text file.",
+      "fixtures": "samples/png/ and samples/programs/: the real PNG images and program files, for template choice and for rebuilding files byte for byte. Plus five generators that each write 10 sample files of a made-up format with each file's values in a side file, and a generated sample of one library format about 2,000 bytes long with 60 fields and a short file giving the meaning of each field.",
+      "check": "For all 50 generated sample files and every real file in samples/png/ and samples/programs/ the tool picks the right template from the opening bytes and prints its name, and the generated files decode to values equal to the side files; the exported report of the 2,000-byte sample contains the hex of all its bytes and, beside each field's bytes, the field name, value and meaning, with 60 annotations in offset order.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Let templates include other templates and share common definitions, with a search path and clear errors for missing or circular includes.",
-          "check": "Templates sharing a common definitions file through includes decode the samples as before, and a missing include and a circular include each print an error naming the files."
+          "when": "After the right template is chosen for every file",
+          "intent": "Let templates include other templates and share common definitions, with a search path and clear errors for missing or circular includes. Add a validation command that checks a file against its template's rules, such as allowed values, ranges, checksums and sizes that add up, and lists every violation with path and offset.",
+          "check": "Templates sharing a common definitions file through includes decode the samples as before, and a missing include and a circular include each print an error naming the files. The validation command lists no violations for the 50 sound samples and one violation with path and offset for each of 12 planted faults."
         },
         {
-          "when": "If includes work",
-          "intent": "Add a validation command that checks a file against its template's rules, such as allowed values, ranges, checksums and sizes that add up, and lists every violation with path and offset.",
-          "check": "The validation command lists no violations for the 50 sound samples and one violation with path and offset for each of 12 planted faults."
+          "when": "With validation reporting violations",
+          "intent": "Give each rule a severity and a message written in the template, and return an exit status suited to scripts; validate a folder of several hundred files with a summary table. Add a coverage report: which bytes of the file no field accounted for, and which were claimed by two fields.",
+          "check": "A folder run over 300 generated files prints a summary table by severity, shows each template-written message, and exits with a status that reflects the worst severity found. The coverage report on a sample with 40 planted spare bytes and one overlapping field lists those byte ranges as unaccounted and claimed twice."
         },
         {
-          "when": "If validation reports violations",
-          "intent": "Give each rule a severity and a message written in the template, and return an exit status suited to scripts; validate a folder of several hundred files with a summary table.",
-          "check": "A folder run over 300 generated files prints a summary table by severity, shows each template-written message, and exits with a status that reflects the worst severity found."
+          "when": "Now that the annotated report reads right",
+          "intent": "Export the decoded tree as structured data in two common text formats, written by your own code, and as a table with one row per field. Then rebuild a binary file from an exported tree and the template, and confirm it is byte-for-byte identical to the original for all five library formats and for every real PNG image in samples/png/.",
+          "check": "The two structured exports parse back with test readers to the same tree, and the table export has one row per field; a file rebuilt from the exported tree and the template is byte-for-byte equal to the original for a sample of each of the five library formats and for every real PNG image."
         },
         {
-          "when": "Once folder validation works",
-          "intent": "Add a coverage report: which bytes of the file no field accounted for, and which were claimed by two fields.",
-          "check": "The coverage report on a sample with 40 planted spare bytes and one overlapping field lists those byte ranges as unaccounted and claimed twice."
+          "when": "As soon as rebuilding round-trips",
+          "intent": "Let me edit values in the exported text and rebuild, with sizes, offsets and checksums recalculated. Generate a written format description from a template: a table of fields, sizes, kinds, allowed values and rules for each structure.",
+          "check": "After changing a name's length in the exported text, the rebuilt file passes validation and its size, offset and checksum fields hold the recalculated values. The generated format description holds one table per structure listing each field's size, kind, allowed values and rules, with field counts matching the template."
         },
         {
-          "when": "If coverage is reported",
-          "intent": "Build a damage tester that makes hundreds of slightly broken copies of each sample and confirms the tool never crashes or hangs and always reports a violation or a clean decode.",
-          "check": "The damage tester prints the number of broken copies made per sample, several hundred, with zero crashes, zero time-outs and each copy ending in a violation or a clean decode."
-        },
-        {
-          "when": "If the damage tester finds a crash or hang",
-          "intent": "Fix it and keep the offending file as a permanent test.",
-          "check": "The offending file is stored with the tests and now decodes or reports a violation within the time limit."
-        }
-      ]
-    },
-    {
-      "theme": "Annotated export reports",
-      "kind": "add",
-      "intent": "Finally I need to hand results to colleagues. Export an annotated report of a file: the hex dump with each field's name, value and meaning alongside the bytes it covers, as a plain text file.",
-      "fixtures": "A generated sample of one library format about 2,000 bytes long with 60 fields, and a short file giving the meaning of each field.",
-      "check": "The exported text file contains the hex of all 2,000 bytes, and beside each field's bytes the field name, value and meaning, with 60 annotations in offset order.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Export the decoded tree as structured data in two common text formats, written by your own code, and as a table with one row per field.",
-          "check": "The two structured exports parse back with test readers to the same tree, and the table export has one row per field with a row count equal to the field count."
-        },
-        {
-          "when": "If the structured export works",
-          "intent": "Rebuild a binary file from an exported tree and the template, and confirm it is byte-for-byte identical to the original for all five library formats.",
-          "check": "A file rebuilt from the exported tree and the template is byte-for-byte equal to the original for a sample of each of the five library formats."
-        },
-        {
-          "when": "If rebuilding round-trips",
-          "intent": "Let me edit values in the exported text and rebuild, with sizes, offsets and checksums recalculated.",
-          "check": "After changing a name's length in the exported text, the rebuilt file passes validation and its size, offset and checksum fields hold the recalculated values."
-        },
-        {
-          "when": "Once edited rebuilds validate",
-          "intent": "Generate a written format description from a template: a table of fields, sizes, kinds, allowed values and rules for each structure.",
-          "check": "The generated format description holds one table per structure listing each field's size, kind, allowed values and rules, with field counts matching the template."
-        },
-        {
-          "when": "If reports on big files are huge",
+          "when": "Should reports on big files come out huge",
           "intent": "Limit reports by path, depth or offset range, and summarise long arrays with counts and value ranges.",
           "check": "Reports limited by path, by depth and by offset range hold only the chosen parts, and a long array is summarised by its count and value range."
         },
         {
-          "when": "If the report options work",
+          "when": "Given report options that hold only the chosen parts",
           "intent": "Add a batch mode that validates, summarises and reports on a whole folder into an output folder with an index file, and time it on a thousand generated files.",
           "check": "The batch run on 1,000 generated files writes one report per file and an index file with 1,000 entries, and prints the total time."
         }

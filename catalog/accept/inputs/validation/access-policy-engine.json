@@ -5,7 +5,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The folder starts as a Cargo binary with src/main.rs that builds a command called `maydo`. Its first smoke check, `maydo status`, prints the name, a version number and the line `rules: 0, people: 0, answer when no rule applies: deny`. Use only the Rust standard library, with no outside crates and no network access at any point. The sample policy set and the policy tests written along the way are kept in `policies/`; generated directories, question files and decision logs go in `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated directory of 2,000 made-up people, 80 groups and 25 roles with 3,500 role grants, plus 6 planted people who have left.",
-      "expected": "The directory loads and prints counts of 2,000 people, 80 groups and 25 roles, and a rule naming a group allows a member of it and denies a non-member."
+      "fixtures": "A generated directory of 2,000 made-up people, 80 groups and 25 roles with 3,500 role grants, plus 6 planted people who have left; a generated attribute file giving 200 people a department and clearance and 300 resources an owner and classification; a calendar file with 8 holidays; and 400 questions with times, location labels and expected answers.",
+      "expected": "The directory loads and prints counts of 2,000 people, 80 groups and 25 roles, and a rule naming a group allows a member of it and denies a non-member; a rule with a when clause requiring clearance at or above the resource's classification allows the people who meet it and denies the others; and all 400 expected answers match."
     },
     {
       "n": 4,
-      "fixtures": "A generated attribute file giving 200 people a department and clearance and 300 resources an owner and classification, a calendar file with 8 holidays, and 400 questions with times, location labels and expected answers.",
-      "expected": "A rule with a when clause requiring clearance at or above the resource's classification allows the people who meet it and denies the others, and all 400 expected answers match."
+      "fixtures": "80 generated malformed policy, directory, attribute and question files, each with one named fault (cut off halfway, unknown names, duplicate ids, wrong types, bad dates, stray bytes), plus the 60-rule sample set, the 2,000-person directory and the 400 questions with expected answers.",
+      "expected": "Each of the 80 malformed files gives a message naming the file, the line and the fault, with a failure exit code and no crash report; in no case does a question that is denied with the clean files come out allowed with a damaged one; and the reply lists every fault found with the test that now covers it."
     },
     {
       "n": 5,
@@ -40,18 +40,18 @@
     },
     {
       "n": 7,
-      "fixtures": "A generated policy set of 200 rules with 12 planted rules that can never have effect and 15 planted overlapping allow and deny pairs, plus a 5,000-rule set for timing.",
-      "expected": "The analysis lists the 12 rules that never have effect, each with the rule that always decides first, and the 15 overlapping pairs."
+      "fixtures": "The 500-question and 400-question files with expected answers, the 120 policy tests, and the explanations of the 50 chosen questions in the short, full and structured forms, all saved as text before the tidy-up.",
+      "expected": "The 900 answers with their deciding rules, the 120 policy test results and the 150 saved explanations are byte for byte the same before and after the tidy-up, the whole test suite passes, and the organisation notes describe the plain form of a rule and which parts read it."
     },
     {
       "n": 8,
-      "fixtures": "The current 200-rule policy set, a proposed set with 9 edited rules, the 2,000-person directory, and a generated file of 100,000 past requests.",
-      "expected": "The comparison prints who gains and who loses which access, and each printed line is confirmed by asking that question against both sets."
+      "fixtures": "A generated policy set of 200 rules with 12 planted rules that can never have effect and 15 planted overlapping allow and deny pairs; a proposed set with 9 edited rules; the 2,000-person directory; a generated file of 100,000 past requests; plus a 5,000-rule set kept for timing later.",
+      "expected": "The analysis lists the 12 rules that never have effect, each with the rule that always decides first, and the 15 overlapping pairs; and the comparison of the current and proposed sets prints who gains and who loses which access, with each printed line confirmed by asking that question against both sets."
     },
     {
       "n": 9,
-      "fixtures": "A generated directory of 50,000 people and 3,000 nested groups, a policy set of 5,000 rules, and a file of 100,000 random questions.",
-      "expected": "The run prints the load time and the number of questions answered per second over the 100,000-question file."
+      "fixtures": "A generated directory of 50,000 people and 3,000 nested groups, a policy set of 5,000 rules, and a file of 100,000 random questions, with the answers from the unchanged evaluator saved as a file first.",
+      "expected": "The report prints load time, peak memory and questions answered per second over the 100,000-question file before and after, with a line saying where the time went; the after rate is higher; and the answer file is byte for byte the same as the one saved first."
     },
     {
       "n": 10,

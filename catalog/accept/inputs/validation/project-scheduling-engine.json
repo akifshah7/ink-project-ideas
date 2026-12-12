@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The folder starts as a small Python project: a pyproject.toml, src/main.py and a tests folder run with unittest. The command is called planner, and its first smoke check schedules a three-task chain written inside the test (2, 3 and 1 days) and prints a project length of 6 days. Use only the Python standard library, with no network access. Calendars and holiday files live in calendars/, and generated plans, resource files, progress files, scenarios and report output go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -25,38 +25,38 @@
     },
     {
       "n": 4,
-      "fixtures": "A generated resource file of 12 people and 3 pieces of equipment with calendars, availability and cost rates, assigned across an 80-task plan.",
-      "expected": "The assignment listing shows each resource's tasks with dates and units, every assigned task names a resource in the file, and total assigned hours equal the sum over tasks of duration times units."
+      "fixtures": "A generated folder scratch/broken/ of at least 60 damaged files, twenty for each of the three kinds of file, each made from a good file by one named kind of damage.",
+      "expected": "Every damaged file ends with a message naming the file and line and a non-zero exit, none ends in a traceback, and the reply lists each fault found with the test added for it."
     },
     {
       "n": 5,
-      "fixtures": "A generated plan of 50 tasks and 6 people with 8 planted double-bookings in three different weeks.",
-      "expected": "After levelling the weekly load table shows no person over their available hours, every dependency still holds, and the output lists each moved task with its old and new dates."
+      "fixtures": "A generated resource file of 12 people and 3 pieces of equipment with calendars, availability and cost rates, assigned across an 80-task plan with 8 planted double-bookings in three different weeks.",
+      "expected": "The assignment listing shows each resource's tasks with dates and units and total assigned hours equal to the sum over tasks of duration times units; after levelling the weekly load table shows nobody over their available hours, every dependency still holds, and each moved task is listed with its old and new dates."
     },
     {
       "n": 6,
-      "fixtures": "A generated 60-task plan with a saved baseline and a progress file as of day 30 holding 20 finished, 8 part-done and 4 late-starting tasks.",
-      "expected": "The baseline file is written and unchanged by later steps, the 20 finished tasks show their actual dates, and all remaining work is scheduled on or after the status date."
+      "fixtures": "A generated 20,000-task plan with 26,000 links and three calendars, and a generated 5,000-task plan with 200 resources and planted double-bookings, with the full schedule and levelling output of both from the code as it stands kept in scratch/ for comparison.",
+      "expected": "The reply says where the time went, prints the time for reading, scheduling and levelling before and after with the later figures clearly lower, and both output files are byte-identical to the kept ones."
     },
     {
       "n": 7,
-      "fixtures": "A generated plan of 40 tasks each with best, likely and worst durations, a target date 10 days after the likely-case end, and seed 31 for 2,000 runs.",
-      "expected": "The output prints a chance of meeting the target between 0 and 100 percent that is the same on two runs with seed 31, and every run's end date lies between the all-best and all-worst end dates."
+      "fixtures": "A generated 60-task plan over 12 weeks with a saved baseline, 9 critical tasks and a progress file as of day 30 holding 20 finished, 8 part-done and 4 late-starting tasks.",
+      "expected": "The baseline file is written and unchanged by later steps, the 20 finished tasks show their actual dates, all remaining work is scheduled on or after the status date, the text chart has one row per task on a weekly scale with the critical mark on exactly the critical rows, and a status report file is written."
     },
     {
       "n": 8,
-      "fixtures": "A generated base plan of 80 tasks and three scenario files of 2 to 5 changes each (add a person, drop a task, change a duration, move a date).",
-      "expected": "Each scenario prints its own end date and cost, the dropped task is absent and the changed duration present in its schedule, and the base plan file is byte-for-byte unchanged."
+      "fixtures": "A generated plan of 80 tasks each with best, likely and worst durations, a target date 10 days after the likely-case end, seed 31 for 2,000 runs, and three scenario files of 2 to 5 changes each.",
+      "expected": "The chance of meeting the target is between 0 and 100 percent, the same on two runs with seed 31, with every run's end date between the all-best and all-worst end dates; each scenario prints its own end date and cost with the dropped task absent and the changed duration present, and the base plan file is byte-for-byte unchanged."
     },
     {
       "n": 9,
-      "fixtures": "A generated portfolio of 4 plans of 50 tasks each with priorities 1 to 4, a shared pool of 15 people and 6 links between projects.",
-      "expected": "The load command reports 4 projects, 200 tasks, 15 shared people and 6 cross-project links, and each project prints its priority and end date."
+      "fixtures": "A generated folder scratch/before/ holding 40 saved sample jobs made with the code as it stands: plans of several sizes with their calendars, resources, progress and scenario files, and for each the schedule, levelling output, charts, reports and uncertainty results from fixed seeds.",
+      "expected": "The whole test suite passes, the same 40 jobs give byte-identical output files before and after the tidy-up, and a test schedules two different plans one after the other in one run and gets for each the same result as when it is run alone."
     },
     {
       "n": 10,
-      "fixtures": "A generated plan of 30 tasks over 8 weeks with 7 critical tasks, a baseline and progress to day 20.",
-      "expected": "The text chart has one row per task on a weekly scale, the 7 critical rows carry the critical mark, and a status report file is written."
+      "fixtures": "A generated portfolio of 4 plans of 50 tasks each with priorities 1 to 4, a shared pool of 15 people and 6 links between projects.",
+      "expected": "The load command reports 4 projects, 200 tasks, 15 shared people and 6 cross-project links, and each project prints its priority and end date."
     }
   ]
 }

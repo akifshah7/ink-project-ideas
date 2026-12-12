@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The folder starts as a CMake C++ executable called `tanklab` with a CTest smoke test. The smoke test runs `tanklab info`, which opens no display and prints the name, a version number and the line `tank: 0 particles, 0 walls, time 0.000 s`. Use only the C++ standard library, with no network access at any point. Lesson scenario files written along the way are kept in `lessons/`; generated particle layouts, result folders, saved states and recordings go in `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -25,18 +25,18 @@
     },
     {
       "n": 4,
+      "fixtures": "A saved set of 30 short runs from the work so far (neighbour counts on random and clumped layouts, the settling block, still water, the two plate flows, the free spinning blob, the dam break against an obstacle, the paddle and the floating block), each with its printed measures and a fingerprint of the state every 100 steps, saved before the tidy-up.",
+      "expected": "The same 30 runs print byte-identical measures and the same state fingerprints at every 100th step before and after the tidy-up, the whole test suite passes, and the organisation notes describe the one pass over neighbour pairs and how a new force joins it."
+    },
+    {
+      "n": 5,
       "fixtures": "A generated dam-break scene of 5,000 particles with a fast tap added to force high speeds, and a sloshing tank scene of 4,000 particles.",
       "expected": "The run finishes with no not-a-number values, and prints the smallest, largest and average step size used together with the count of steps."
     },
     {
-      "n": 5,
-      "fixtures": "A generated tank with 3,000 light particles and 3,000 heavy particles at a density ratio of 0.8 to 1, placed at seeded random positions mixed together.",
-      "expected": "The printed average height of the light liquid starts about equal to the heavy one and ends above it, with the two averages separated by about half the total depth."
-    },
-    {
       "n": 6,
-      "fixtures": "A generated square blob of 2,500 particles with no gravity, plus round drops of three radii and a thin liquid thread of 3,000 particles.",
-      "expected": "The printed roundness measure, the smallest over the largest distance from the centre to the edge, rises from about 0.7 towards 1, and the time it first passes 0.95 is printed."
+      "fixtures": "A generated tank with 3,000 light particles and 3,000 heavy particles at a density ratio of 0.8 to 1, placed at seeded random positions mixed together; a generated square blob of 2,500 particles with no gravity; plus round drops of three radii.",
+      "expected": "The printed average height of the light liquid starts about equal to the heavy one and ends above it, with the two averages separated by about half the total depth; and the blob's printed roundness measure, the smallest over the largest distance from the centre to the edge, rises from about 0.7 towards 1, with the time it first passes 0.95 printed."
     },
     {
       "n": 7,
@@ -45,18 +45,18 @@
     },
     {
       "n": 8,
-      "fixtures": "A generated still tank of 5,000 particles 0.5 m deep with three point probes at set depths, plus a wave scene with a paddle and four surface stations.",
-      "expected": "The table file has one row per recorded time and a pressure, speed and depth column for each probe, and in the still tank each pressure is within the stated percentage of density times gravity times probe depth."
+      "fixtures": "Three generated dam-break scenes of 10,000, 50,000 and 200,000 particles each run for 500 steps, with the final state fingerprint of each saved before any change.",
+      "expected": "The table has one row per size with time per step, memory used and the share of time in each part of the step, before and after; time per step is lower at every size afterwards; and each final state fingerprint equals the one saved first."
     },
     {
       "n": 9,
-      "fixtures": "Five written lesson scenario files (dam break, still tank, draining tank, floating block, oil over water) of 2,000 to 6,000 particles each, and a faulty copy with 3 planted mistakes.",
-      "expected": "Each of the five scenarios loads and runs to its end time and writes a results folder holding its probe tables and a summary file."
+      "fixtures": "A generated still tank of 5,000 particles 0.5 m deep with three point probes at set depths, and a wave scene with a paddle and four surface stations; plus five written lesson scenario files (dam break, still tank, draining tank, floating block, oil over water) of 2,000 to 6,000 particles each, and a faulty copy with 3 planted mistakes.",
+      "expected": "The probe table file has one row per recorded time and a pressure, speed and depth column for each probe, and in the still tank each pressure is within the stated percentage of density times gravity times probe depth; and each of the five scenarios loads and runs to its end time and writes a results folder holding its probe tables and a summary file."
     },
     {
       "n": 10,
-      "fixtures": "Three generated dam-break scenes of 10,000, 50,000 and 200,000 particles each run for 500 steps, plus a sloshing scene for a 100,000-step run.",
-      "expected": "The table has one row per size with time per step, memory used, and the change in total mass, momentum and energy over the run."
+      "fixtures": "The five lesson scenarios, the three dam-break scenes of 10,000, 50,000 and 200,000 particles, a sloshing scene for a 100,000-step run, and 2,000 generated small random tanks with mixed walls, obstacles, liquids and taps, each run for 2,000 steps.",
+      "expected": "A table gives the change in total mass, momentum, energy and volume over each lesson scenario and each dam-break size, with mass exactly constant in every closed tank; after the fixes the 2,000 random tanks finish with zero not-a-number values, zero escaped particles and zero particles inside obstacles; every tank that failed is kept as a scenario file and as a test that now passes; and the reply lists each fault found with its cause."
     }
   ]
 }

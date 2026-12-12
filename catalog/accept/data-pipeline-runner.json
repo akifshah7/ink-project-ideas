@@ -5,13 +5,13 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a data engineer and I need a local tool that runs pipelines of steps over files, each step turning input tables into output tables. The difficult parts are running only what actually changed, surviving a failure halfway without leaving half-written outputs, and being able to say exactly which inputs and which version of a step produced any output. Real data is messy, so types, bad rows and late-arriving days all have to be handled rather than assumed away. The product needs a pipeline file format, built-in table transforms, a dependency graph, change detection, data checks with quarantine, lineage, retry and resume, parallel running, backfills over date ranges, and run history with audit reports.",
-  "persona": "Data engineer who tests each change on realistic made-up tables and reports what the run printed.",
+  "persona": "Data engineer who wants each change tried on real taxi trip records as well as on made-up tables with known answers, and judges it by what the run is reported to have printed.",
   "stack": {
     "language": "Go",
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The folder starts as a Go module with a main package that builds a command called `flowrun`. Its first smoke check, `flowrun version`, prints the name, a version number and the line `steps: 0 planned, 0 ran, 0 skipped`. Use only the Go standard library, with no network access at any point. `samples/` already holds the real data, one month of New York City taxi trip records cut down and saved as comma-separated text; generated tables, step outputs and run state go in `scratch/`, which is not kept in the repository."
   },
   "milestones": [
     {
@@ -22,32 +22,32 @@
       "check": "Running the pipeline prints the 5 step names in the order written, each with a success mark, and every output file named in the pipeline exists with the expected row count.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Check the pipeline file before running and report every problem at once with line numbers: duplicate step names, missing fields, two steps writing the same output.",
           "check": "A generated pipeline file with a duplicate step name, a missing command and two steps writing the same output prints three problems in one run, each with its line number, and runs nothing."
         },
         {
-          "when": "If a failing step leaves a half-written output behind",
+          "when": "Should a failing step leave a half-written output behind",
           "intent": "Write outputs to a temporary place and only move them into position when the step succeeds.",
           "check": "After the failing step is run, its output path does not exist and no temporary file is left in the folder."
         },
         {
-          "when": "Once failed steps leave nothing behind",
+          "when": "With failed steps leaving nothing behind",
           "intent": "Capture what each step prints, including errors, into a log file per step per run, and show the last lines when a step fails.",
           "check": "Each run creates one log file per step holding that step's printed text and errors, and the failed step's last 10 log lines are printed on the screen."
         },
         {
-          "when": "Once logs are kept",
+          "when": "Now that a log is kept per step",
           "intent": "Add variables and settings per environment in the pipeline file, such as a data folder and a run date, with a clear error for one that is not defined.",
           "check": "Running with two environment settings writes outputs under two different data folders, and a pipeline using an undefined variable stops with an error naming the variable and its line."
         },
         {
-          "when": "If a stuck step blocks the run forever",
+          "when": "In case a stuck step could block the run forever",
           "intent": "Add a time limit per step that stops it, marks it as timed out and cleans up.",
           "check": "A step that sleeps for 60 seconds with a 2-second limit is stopped within about 2 seconds, marked as timed out in the summary, and leaves no output or child process behind."
         },
         {
-          "when": "Once variables work",
+          "when": "Given variables and environment settings in place",
           "intent": "Let me run a single step, a range of steps or every step with a given tag, and add a dry run that only prints what would happen.",
           "check": "Running one step, a range of steps and a tag each prints only the expected step names, and the dry run prints the planned steps while no output file is created or changed."
         }
@@ -56,351 +56,351 @@
     {
       "theme": "Typed table transforms",
       "kind": "add",
-      "intent": "Besides outside commands, I want built-in steps that work on comma-separated tables: pick columns, filter rows, compute new columns and sort. Columns should have types such as whole number, decimal, date and text.",
-      "fixtures": "A generated orders table of 10,000 rows with whole number, decimal, date and text columns, a customers table of 500 rows, 8 planted wrong-type values, and a generated 1,000,000-row table for timing.",
-      "check": "A pipeline that picks 4 columns, keeps rows above an amount, adds a computed total and sorts by date writes a file whose row count and first and last rows match the expected values in a test.",
+      "intent": "Besides outside commands, I want built-in steps that work on comma-separated tables: pick columns, filter rows, compute new columns and sort. Columns should have types such as whole number, decimal, date and text. Try it on the real taxi trips in samples/ as well as on made-up tables.",
+      "fixtures": "samples/nyc-taxi/: about 200,000 real yellow taxi trip rows from one month, as a comma-separated file with whole number, decimal, date-and-time and text columns. Plus a generated orders table of 10,000 rows with the same four kinds of column, a customers table of 500 rows, 8 planted wrong-type values, and a generated 1,000,000-row table for timing.",
+      "check": "A pipeline that picks 4 columns, keeps rows above an amount, adds a computed total and sorts by date writes a file whose row count and first and last rows match the expected values in a test; and the same pipeline on the real trips, keeping trips above a set distance, writes as many rows as a separate plain loop in the tests counts.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Add group-and-summarise with count, sum, average, smallest, largest and count of distinct values.",
           "check": "Grouping by region prints count, sum, average, smallest, largest and distinct count per group that match values worked out by a separate plain loop in the tests."
         },
         {
-          "when": "If a value of the wrong type slips through",
+          "when": "Whenever a value of the wrong type slips through",
           "intent": "Report the file, row and column of a value that does not fit its declared type, and let me choose between stopping and setting that row aside.",
           "check": "The 8 planted wrong-type values are each reported with file, row and column, and the run either stops at the first or sets 8 rows aside according to the option chosen."
         },
         {
-          "when": "Once grouping works",
+          "when": "With grouping matching the plain loop",
           "intent": "Add joins between two tables, keeping only matches, everything from the left, or everything from both, with clear handling of repeated keys and missing matches.",
           "check": "The three join kinds give the expected row counts on tables with 20 repeated keys and 30 missing matches, with missing sides written as empty values."
         },
         {
-          "when": "Once joins work",
+          "when": "As soon as the three join kinds give the right counts",
           "intent": "Add expressions for computed columns and filters with arithmetic, comparisons, text functions, date functions and sensible handling of empty values.",
           "check": "A table of 40 expressions with expected results, covering arithmetic, comparisons, text and date functions and empty values, passes as a test."
         },
         {
-          "when": "If a 1,000,000-row file takes too much memory or time",
+          "when": "Should a 1,000,000-row file take too much memory or time",
           "intent": "Process large files row by row where possible, sort files larger than memory, and report time and peak memory.",
           "check": "The report prints time and peak memory for filtering and sorting the 1,000,000-row file, with peak memory under the stated limit and the output sorted correctly."
         },
         {
-          "when": "Once expressions work",
+          "when": "Next, with expressions passing their table of cases",
           "intent": "Cope with awkward input: quoted fields with commas and line breaks, other separators, a hidden marker at the start of the file, and decimal commas.",
           "check": "Generated files with quoted commas and line breaks, a semicolon separator, a hidden start marker and decimal commas each load with the expected row count and the expected values in a checked cell."
         }
       ]
     },
     {
-      "theme": "Dependency graph and ordering",
+      "theme": "Dependency order and skipping unchanged work",
       "kind": "add",
-      "intent": "Work out the order of steps from what each one reads and writes instead of the order I wrote them. Print the graph as text.",
-      "fixtures": "A generated pipeline of 12 steps written in a shuffled order where each step reads files that others write, plus a generated pipeline of 2,000 steps for timing.",
-      "check": "The printed run order places every step after all steps that write its inputs, and the text graph lists each step with the steps it depends on.",
+      "intent": "Work out the order of steps from what each one reads and writes instead of the order I wrote them, and print the graph as text. Then make a second run skip the steps whose inputs, settings and command have not changed, and tell me for each step whether it ran or was skipped and why.",
+      "fixtures": "A generated pipeline of 12 steps written in a shuffled order where each step reads files that others write, over five input tables of 2,000 rows each; plus a generated pipeline of 2,000 steps and a folder of 10,000 small generated input files kept for timing later.",
+      "check": "The printed run order places every step after all steps that write its inputs and is identical over 20 plannings of the same file, the text graph lists each step with the steps it depends on, the first run reports all 12 steps as ran, and a second run with nothing changed reports all 12 as skipped with the reason unchanged and leaves every output file's content the same.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Detect loops and print the steps in the loop, and detect inputs that no step produces and that do not exist on disk.",
           "check": "A pipeline with a planted 3-step loop prints those three step names, and a pipeline with an input nobody writes and that is not on disk prints that file name and the step that needs it."
         },
         {
-          "when": "If the order differs between runs of the same file",
-          "intent": "Make the order the same every time for the same pipeline file.",
-          "check": "Planning the same file 20 times prints the identical order every time, checked by comparing the outputs."
-        },
-        {
-          "when": "Once the order is steady",
+          "when": "With loops and missing inputs reported by name",
           "intent": "Let me ask what is upstream and downstream of any step or file, and run one step together with everything it needs.",
           "check": "The upstream and downstream lists for a chosen step match a hand-worked list, and running one step with its needs runs exactly the upstream steps and nothing else."
         },
         {
-          "when": "Once upstream questions work",
+          "when": "Now that upstream and downstream questions match the hand-worked list",
           "intent": "Support inputs given as patterns, such as all files in a folder for a month, and steps that produce one output per input file.",
           "check": "A step with a pattern over 31 generated daily files for one month lists all 31 as inputs, and a one-output-per-input step produces 31 output files."
         },
         {
-          "when": "Once patterns work",
-          "intent": "Let one pipeline file include others, with step names kept apart, and print the combined graph.",
-          "check": "A pipeline that includes two others, both holding a step called clean, plans without a name clash, and the combined graph shows both steps under separate prefixes."
-        },
-        {
-          "when": "If planning a pipeline of 2,000 steps is slow",
-          "intent": "Make planning quick and report the timings.",
-          "check": "The timing report shows planning time for the 2,000-step pipeline before and after, with the after time lower and the planned order unchanged."
-        }
-      ]
-    },
-    {
-      "theme": "Skip unchanged work",
-      "kind": "add",
-      "intent": "On a second run, steps whose inputs, settings and command have not changed should be skipped. Tell me for each step whether it ran or was skipped and why.",
-      "fixtures": "A generated 8-step pipeline over five input tables of 2,000 rows each, plus a folder of 10,000 small generated input files for timing.",
-      "check": "The first run reports all 8 steps as ran, and a second run with nothing changed reports all 8 as skipped with the reason unchanged and leaves every output file's content the same.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Unless a file saved again with the same content is already left alone",
           "intent": "Decide by file content, not by file time, so saving a file again without changing it does not cause a rerun.",
           "check": "After an input file is saved again with the same content but a new file time, the next run still reports every step as skipped."
         },
         {
-          "when": "If changing a step's settings does not cause a rerun",
+          "when": "Where changing a step's settings does not cause a rerun",
           "intent": "Count the step's command, settings and the variables it uses as part of what it depends on.",
           "check": "Changing one step's command, one setting and one variable in turn each causes that step to be reported as ran with the reason naming what changed."
         },
         {
-          "when": "Once content decides",
+          "when": "Given content, commands and settings all decide what runs",
           "intent": "If a rerun step produces identical output, do not rerun the steps after it.",
           "check": "After a change to an input that does not alter one step's output, that step is reported as ran and the steps after it as skipped because the output was identical."
-        },
-        {
-          "when": "Once the early stop works",
-          "intent": "Notice when an output was deleted or edited by hand, rebuild it and say so.",
-          "check": "After one output file is deleted and another is edited by hand, the next run rebuilds exactly those two and prints a line for each saying why."
-        },
-        {
-          "when": "If checking 10,000 input files for changes is slow",
-          "intent": "Remember fingerprints for files whose size and time are unchanged, and report timings for a run where nothing changed.",
-          "check": "The timing report shows the time of an unchanged run over 10,000 input files before and after remembering fingerprints, with the after time lower."
-        },
-        {
-          "when": "Once the unchanged run is quick",
-          "intent": "Add a command that explains why a given step would run now, and a force option for one step and everything after it.",
-          "check": "The explain command prints the changed input behind a step's rerun, and the force option on step 4 reports steps 4 to 8 as ran and steps 1 to 3 as skipped."
         }
       ]
     },
     {
       "theme": "Data checks and quarantine",
       "kind": "add",
-      "intent": "I want checks on tables between steps: required columns, no empty values in key columns, unique keys, values within a range. Rows that fail should go to a quarantine file with the reason rather than stopping everything.",
-      "fixtures": "A generated customers table of 5,000 rows with 40 planted bad rows (empty keys, repeated keys and out-of-range ages), one table missing a required column, and a 1,000,000-row table for timing.",
-      "check": "The output holds 4,960 rows, the quarantine file holds the 40 planted rows each with a reason, and the step ends with a success exit code.",
+      "intent": "I want checks on tables between steps: required columns, no empty values in key columns, unique keys, values within a range. Rows that fail should go to a quarantine file with the reason rather than stopping everything. The real taxi trips in samples/ have plenty of rows that should fail, so use them too.",
+      "fixtures": "samples/nyc-taxi/: the real trip rows, which include trips with zero distance, negative fares, empty passenger counts and pickup times outside the month. Plus a generated customers table of 5,000 rows with 40 planted bad rows (empty keys, repeated keys and out-of-range ages), one table missing a required column, and a 1,000,000-row table for timing.",
+      "check": "On the generated table the output holds 4,960 rows, the quarantine file holds the 40 planted rows each with a reason, and the step ends with a success exit code; on the real trips the kept rows plus the quarantined rows equal the file's row count, and the number quarantined under each reason equals the count a separate plain loop in the tests gives.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Add whole-table checks: row count within a band of the previous run, totals that must match between an input and an output, and every key in one table existing in another.",
           "check": "A row count outside the band of the previous run, a total that differs between input and output, and 5 keys missing from the other table are each reported by the whole-table checks with the numbers involved."
         },
         {
-          "when": "If one bad file floods the quarantine",
+          "when": "Should one bad file be able to flood the quarantine",
           "intent": "Add a threshold that stops the step when more than a set share of rows fail, and say which check tripped it.",
           "check": "With a threshold of 5 percent, a generated file with 20 percent bad rows stops the step with a failure exit code and a message naming the check that tripped it."
         },
         {
-          "when": "Once thresholds work",
+          "when": "With the threshold stopping a bad file",
           "intent": "Let me correct quarantined rows and feed them back in, so only those rows are processed again and merged into the output.",
           "check": "After the 40 quarantined rows are corrected and fed back, the log shows only 40 rows processed and the output holds 5,000 rows with unique keys."
         },
         {
-          "when": "Once corrected rows flow back",
+          "when": "After corrected rows flow back in",
           "intent": "Add a profile of each table by column, with counts, empties, distinct values, smallest, largest and most common values, and compare it with the previous run to flag drift.",
           "check": "The profile prints counts, empties, distinct values, smallest, largest and most common values per column, and a second run on a table with a shifted column prints a drift flag for that column."
         },
         {
-          "when": "Once profiles work",
+          "when": "Now that profiles flag drift",
           "intent": "Detect when an input's columns changed (added, removed, renamed or a new type) and fail with a clear description before any step uses it.",
           "check": "Inputs with an added column, a removed column, a renamed column and a changed type each fail before any step runs, with a message describing the change."
         },
         {
-          "when": "If the checks slow the 1,000,000-row run noticeably",
+          "when": "When the checks slow the 1,000,000-row run noticeably",
           "intent": "Run all checks for a table in a single pass and report the cost with and without checks.",
           "check": "The report prints run time on the 1,000,000-row table with and without checks, and the log shows the table was read once for all checks."
         }
       ]
     },
     {
-      "theme": "Lineage of every output",
-      "kind": "add",
-      "intent": "For any output file I want to see where it came from: which steps, which input files with their fingerprints, which settings and when. Record that on every run.",
-      "fixtures": "A generated 6-step pipeline over three input tables of 3,000 rows each with a join and a grouping, plus 500 generated past run records for timing.",
-      "check": "The lineage command for the final output prints the steps that built it, each input file with its fingerprint, the settings used and the run time, and the same record exists in the lineage file after every run.",
+      "theme": "Hardening against messy files and broken runs",
+      "kind": "reliability",
+      "intent": "Real files are messier than anything we make up. Go looking for faults yourself: go through every way an input table or a pipeline file can be malformed, such as a file cut off in the middle of a row, quotes that never close, rows with too many or too few fields, an empty file, a heading with no rows, bytes that are not valid text and one enormous field, and run the real taxi file in samples/ from end to end. Each case must give a clear message naming the file and row, or set the row aside by the rules, never a crash and never a quietly wrong table. Fix what you find, add a test for each fault that would have caught it, and tell me what you found.",
+      "fixtures": "samples/nyc-taxi/: the real trip rows, used whole and with damage applied by script (cut off mid-row, a quote left open, fields dropped from 100 rows). Plus a generated set of 50 malformed tables and 20 malformed pipeline files, each with one named fault.",
+      "check": "Each of the 50 malformed tables and 20 malformed pipeline files ends either with a message naming the file and the row or line, or with the bad rows set aside and counted, and none ends in a crash report; a run over the whole real file reads exactly one row per line that a plain line count gives, less the heading; and the reply lists every fault found with the test that now covers it.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Go down to columns: for a column in an output, show which input columns and expressions it was built from through the built-in steps.",
-          "check": "For a computed column in the output, the command prints the two input columns and the expression it came from, matching the pipeline file."
+          "when": "After every malformed file gets a clear message",
+          "intent": "Do the same for a run that is cut short: stop the runner at many points while built-in steps are writing, and make sure no half-written output is ever left in place and the next run puts things right.",
+          "check": "A test that stops the runner at 50 different points finds no output file in place with partial content and no stray temporary file after the next start, and the next run's outputs have the same fingerprints as an unbroken run."
         },
         {
-          "when": "If lineage is missing for outputs of skipped steps",
-          "intent": "Keep lineage correct for outputs that were reused from an earlier run.",
-          "check": "After a run in which 4 steps were skipped, the lineage of their outputs still names the earlier run that produced them and the right input fingerprints."
+          "when": "With cut-short runs leaving nothing behind",
+          "intent": "Check the built-in steps against an independent way of working out the same answers: write slow, plain versions of filter, group, join and sort in the tests and compare them on the real trips, with money totals exact to the cent.",
+          "check": "On the real trip rows the built-in filter, group, join and sort give the same rows as the slow plain versions in the tests, summed fares agree to the cent, and each difference found on the way is fixed and kept as a test."
         },
         {
-          "when": "Once column lineage works",
-          "intent": "Go the other way: given an input file or column, list every output that a change to it would affect.",
-          "check": "Given one input column, the impact listing prints exactly the outputs and columns that a hand-worked list for the sample pipeline contains."
+          "when": "Should a deleted or hand-edited output go unnoticed",
+          "intent": "Notice when an output was deleted or edited by hand, or when the remembered state of a run is missing or damaged, rebuild what is needed and say so.",
+          "check": "After one output file is deleted, another is edited by hand and the remembered state is cut off halfway, the next run rebuilds exactly what is needed, prints a line for each saying why, and ends with the same fingerprints as a clean run."
         },
         {
-          "when": "Once impact listing works",
-          "intent": "Let me pick a row in an output by its key and trace it back to the input rows that fed it, through filters, joins and grouping.",
-          "check": "Tracing one output row by key prints the input rows that fed it, and for a grouped row the number of input rows equals the count in that group."
+          "when": "Next, for dates and numbers",
+          "intent": "Go through the awkward values: dates written several ways, leap days, times at a clock change, very large whole numbers, decimals with many places, a minus sign on zero and numbers with spaces around them.",
+          "check": "A table of 60 awkward dates and numbers with expected results passes as a test, each value that cannot be read is reported with file, row and column, and whole numbers too large to hold are refused, not wrapped round."
         },
         {
-          "when": "Once row tracing works",
-          "intent": "Add a command that checks stored outputs still match their recorded lineage and reports files that were changed outside the tool.",
-          "check": "After one stored output is edited outside the tool, the check command reports that file as not matching its recorded fingerprint and reports the others as matching."
+          "when": "Given inputs far larger than the samples",
+          "intent": "Try a generated 5,000,000-row table, a single field of 10 megabytes and an output folder that cannot be written to, and make each end in a correct result or a clear message.",
+          "check": "The 5,000,000-row run finishes with peak memory under the stated limit and a row count equal to the generated one, the 10-megabyte field is read back whole, and the unwritable folder gives a message naming it and a failure exit code."
         },
         {
-          "when": "If lineage records after 500 runs are large or slow to search",
-          "intent": "Store them compactly, keep questions quick, and report size and timings.",
-          "check": "The report prints the lineage store size and question times after 500 runs, before and after the compact form, with both size and time lower."
+          "when": "Before going back to features",
+          "intent": "Look at awkward file names and paths: spaces, letters from other alphabets, very long names, the same file reached by two different paths, and a step whose output is also its own input.",
+          "check": "Tests with 12 awkward file names run to the same outputs as plain names, one file reached by two paths is treated as one input, and a step that reads its own output is refused with the step and file named."
         }
       ]
     },
     {
-      "theme": "Retry and resume after failure",
+      "theme": "Retry, resume and parallel running",
       "kind": "add",
-      "intent": "When a step fails I want it retried a set number of times with a growing wait, and if the run still fails I want to resume later from where it stopped without redoing finished steps.",
-      "fixtures": "A generated 7-step pipeline with one step that fails its first two attempts, one step that always fails, and a helper script that kills the runner at a chosen step.",
-      "check": "The log shows the flaky step tried three times with a longer wait each time before succeeding, and after the run fails on the always-failing step a resume skips the finished steps and starts at that step.",
+      "intent": "When a step fails I want it retried a set number of times with a growing wait, and if the run still fails I want to resume later from where it stopped without redoing finished steps. I also want steps that do not depend on each other to run at the same time, up to a limit I set, with results the same as running one at a time.",
+      "fixtures": "A generated 7-step pipeline with one step that fails its first two attempts, one step that always fails, and a helper script that kills the runner at a chosen step; plus a generated pipeline of 24 steps in 6 independent chains of 4, each step taking a set short time, over generated tables of 2,000 rows.",
+      "check": "The log shows the flaky step tried three times with a longer wait each time before succeeding, and after the run fails on the always-failing step a resume skips the finished steps and starts at that step; on the 24-step pipeline with a limit of 4 the log never shows more than 4 steps running at once, the run is faster than one at a time, and every output file has the same fingerprint as in the one-at-a-time run.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Tell failures worth retrying from ones that are not, such as a bad pipeline file or a failed data check, by exit code or by a rule I set.",
           "check": "A step failing with an exit code marked as not worth retrying is tried once only, while one with a retryable code is tried the set number of times, as shown by the attempt counts in the log."
         },
         {
-          "when": "If killing the tool mid-run leaves a mess",
+          "when": "Whenever killing the tool mid-run leaves a mess",
           "intent": "On the next start, detect the interrupted run, clean up half-written files and offer to resume; prove it with a test that kills a run partway.",
           "check": "A test that kills the runner partway finds on the next start a message about the interrupted run, no half-written files in the folder, and a resume that finishes with the same outputs as an unbroken run."
         },
         {
-          "when": "Once resume works",
-          "intent": "When a step fails, keep running the steps that do not depend on it and report clearly what was done, what failed and what was not attempted.",
-          "check": "With one step failing, the summary lists the independent steps as done, the failed step as failed and the steps depending on it as not attempted."
-        },
-        {
-          "when": "Once partial runs report well",
+          "when": "With resume picking up where the run stopped",
           "intent": "Stop two runs of the same pipeline in the same folder from colliding, with a lock that recovers if its owner died.",
           "check": "A second run started in the same folder while one is active is refused with a message, and a lock left by a killed process is taken over on the next start."
         },
         {
-          "when": "Once locking works",
-          "intent": "Add steps that must always run at the end, such as cleanup or a summary, even when earlier steps failed.",
-          "check": "With an earlier step failing, the log shows the cleanup and summary steps marked always-run still ran last."
-        },
-        {
-          "when": "If retries hide a step that fails now and then",
-          "intent": "Report steps that needed retries across recent runs, with how often and how long the waits were.",
-          "check": "The retry report over 20 recorded runs lists the flaky step with the number of runs that needed retries and the total wait time, and lists no step that never retried."
-        }
-      ]
-    },
-    {
-      "theme": "Parallel steps",
-      "kind": "add",
-      "intent": "Run steps that do not depend on each other at the same time, up to a limit I set. The results must be the same as running one at a time.",
-      "fixtures": "A generated pipeline of 24 steps in 6 independent chains of 4, each step taking a set short time, over generated tables of 2,000 rows, plus one 1,000,000-row table.",
-      "check": "With a limit of 4 the log never shows more than 4 steps running at once, the run is faster than the one-at-a-time run, and every output file has the same fingerprint as in the one-at-a-time run.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Now that several steps run side by side",
           "intent": "Keep the printed progress readable while several steps run: one line per event with step name and time, and logs per step never mixed.",
           "check": "Every progress line holds one event with a step name and a time, and each step's log file contains only that step's own marker lines."
         },
         {
-          "when": "If two steps writing to the same folder clash",
-          "intent": "Detect steps that could interfere with each other and refuse them or keep them apart.",
-          "check": "A pipeline with two steps writing into the same folder with overlapping file names is refused with both step names, or the log shows they never ran at the same time."
-        },
-        {
-          "when": "Once output is tidy",
+          "when": "Assuming progress lines stay tidy",
           "intent": "Add named limits, such as at most two steps marked heavy at once and at most one step touching a given file.",
           "check": "With a limit of two heavy steps and one step per named file, the log's start and end times show at most two heavy steps overlapping and none overlapping on the same file."
         },
         {
-          "when": "Once limits work",
+          "when": "Should one failing step in a parallel run leave the others in doubt",
           "intent": "When one step fails in a parallel run, stop starting new ones, let me choose whether running ones finish or are stopped, and leave the run resumable.",
           "check": "When one step fails, no new step starts after the failure time in the log, running steps finish or are stopped according to the option, and a resume completes the rest."
+        }
+      ]
+    },
+    {
+      "theme": "Speed and memory on large tables and many files",
+      "kind": "optimise",
+      "intent": "Now that steps can run side by side I want a proper speed and memory pass over what we have. Measure a pipeline that filters, joins, groups, checks and sorts, once on the generated 1,000,000-row table and once on the real taxi trips in samples/, and tell me step by step where the time and the memory go. Then make it faster and lighter, and give me before and after numbers with every output unchanged.",
+      "fixtures": "samples/nyc-taxi/: the real trip rows, for a true-to-life mix of column types and value lengths. Plus the generated 1,000,000-row table, the generated pipeline of 2,000 steps and the folder of 10,000 small generated input files.",
+      "check": "A printed table gives time and peak memory per step for the filter, join, group, check and sort pipeline on the 1,000,000-row table and on the real trips, before and after, with a line saying where the time went; the after totals are lower; and every output file has the same fingerprint before and after.",
+      "followups": [
+        {
+          "when": "After the table shows where the time goes",
+          "intent": "Look inside reading a table: how much goes on splitting fields and how much on turning text into numbers and dates. Speed up the worst of the two.",
+          "check": "The report splits read time on the 1,000,000-row table into splitting fields and converting values before and after, the total read time is lower, and the loaded values equal those from the old reader on the real trips."
         },
         {
-          "when": "Once failures are handled",
-          "intent": "Split a single built-in transform over a large table into chunks worked on at the same time, giving the same output byte for byte.",
-          "check": "A built-in transform on the 1,000,000-row table split into 8 chunks gives an output file with the same fingerprint as the unsplit run."
+          "when": "With reading faster",
+          "intent": "A run where nothing changed should cost almost nothing. Remember fingerprints for files whose size and time are unchanged, and report timings for an unchanged run over the 10,000 input files.",
+          "check": "The timing report shows the time of an unchanged run over 10,000 input files before and after remembering fingerprints, with the after time lower, and a file changed in content but not in size is still caught by a test."
         },
         {
-          "when": "If the parallel run is not much faster",
-          "intent": "Report where the time went: waiting versus working per step, the longest chain that sets the minimum time, and a suggested limit.",
-          "check": "The report prints waiting and working time per step, the longest chain with its total time, and a suggested limit."
+          "when": "Should planning the 2,000-step pipeline take a noticeable time",
+          "intent": "Make planning quick and report the timings.",
+          "check": "The timing report shows planning time for the 2,000-step pipeline before and after, with the after time lower and the planned order unchanged."
+        },
+        {
+          "when": "Next, for one big table on a machine with several processors",
+          "intent": "Split a single built-in transform over a large table into chunks worked on at the same time, giving the same output byte for byte, and show the time with 1, 2, 4 and 8 chunks.",
+          "check": "A built-in transform on the 1,000,000-row table split into 8 chunks gives an output file with the same fingerprint as the unsplit run, and the table of times for 1, 2, 4 and 8 chunks is printed."
+        },
+        {
+          "when": "Where joins or grouping hold a whole table in memory",
+          "intent": "Measure the memory of joining the 1,000,000-row table to a 100,000-row table and of grouping by a column with very many distinct values, and bring both under a stated limit.",
+          "check": "The report gives peak memory for the join and the grouping before and after with both after figures under the stated limit, and the outputs have the same fingerprints as before."
+        },
+        {
+          "when": "Given a parallel run that is still not much faster than one at a time",
+          "intent": "Report where the time went: waiting versus working per step, the longest chain that sets the minimum time, and a suggested limit, then cut the largest piece of waiting.",
+          "check": "The report prints waiting and working time per step, the longest chain with its total time and a suggested limit, and the total run time on the 24-step pipeline is given before and after the change with fingerprints unchanged."
         }
       ]
     },
     {
       "theme": "Backfills over date ranges",
       "kind": "add",
-      "intent": "My pipeline runs once per day of data. I need to rerun it for a range of past dates, each date with its own inputs and outputs.",
-      "fixtures": "Generated daily sales files for 365 dates of 500 rows each, with 3 dates given a planted broken file and 10 dates already processed.",
-      "check": "Running the pipeline for a 14-day range writes one dated output per date, each built only from that date's input, and prints one outcome line per date.",
+      "intent": "My pipeline runs once per day of data. I need to rerun it for a range of past dates, each date with its own inputs and outputs. Use the real taxi month in samples/, split by day, next to the made-up sales files.",
+      "fixtures": "samples/nyc-taxi/: the real trip rows also split into one file per pickup date, with the stray dates outside the month kept as their own small files. Plus generated daily sales files for 365 dates of 500 rows each, with 3 dates given a planted broken file and 10 dates already processed.",
+      "check": "Running the pipeline for a 14-day range writes one dated output per date, each built only from that date's input, and prints one outcome line per date; and over the real daily files the trip counts in the dated outputs add up to the row count of the whole month's file.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Skip dates that are already complete and up to date, and show a table of dates with their status before I confirm.",
           "check": "The status table printed before confirming shows the 10 processed dates as complete, and after the run the log shows those dates were skipped."
         },
         {
-          "when": "If one bad date stops the whole range",
+          "when": "Whenever one bad date stops the whole range",
           "intent": "Carry on with the other dates, report an outcome per date at the end, and add a command to retry only the failed dates.",
           "check": "With 3 broken dates in the range, the other dates finish, the end report shows an outcome per date, and the retry command runs only those 3."
         },
         {
-          "when": "Once outcomes per date work",
+          "when": "With an outcome reported per date",
           "intent": "Handle steps that need earlier days, such as a seven-day rolling average, so dates run in the right order and the first days of a range pull in what they need.",
           "check": "For a seven-day rolling average the log shows dates run in ascending order and the first day of the range read the six earlier days, and a checked average matches a hand-worked value."
         },
         {
-          "when": "Once look-back works",
+          "when": "Now that look-back pulls in earlier days",
           "intent": "Add weekly and monthly steps that build from daily outputs and rerun only when one of their days changed.",
           "check": "After one daily output is changed, only the weekly and monthly outputs containing that day are rebuilt, as shown by ran and skipped marks."
         },
         {
-          "when": "Once weekly and monthly steps work",
+          "when": "Following working weekly and monthly steps",
           "intent": "Handle late data: when an input for an old date changes, list the dates and summaries now out of date and rebuild only those.",
           "check": "After an old date's input is changed, the listing names that date, the six later dates using it in the rolling average and its week and month, and the rebuild runs only those."
         },
         {
-          "when": "If a 365-day backfill is slow",
+          "when": "Should a 365-day backfill take too long",
           "intent": "Run several dates at once within the limits and report total time before and after.",
           "check": "The report prints total time for the 365-day backfill one date at a time and several at once, with the second lower and all output fingerprints the same."
         }
       ]
     },
     {
-      "theme": "Run history and audit reports",
-      "kind": "add",
-      "intent": "Keep a history of every run: when, which steps ran or were skipped, how long, how many rows in and out, and how it ended. Let me list runs and look at one in detail.",
-      "fixtures": "A generated 6-step pipeline run 100 times by script with varied inputs, including 8 failed runs and one step made slower over time, plus 5,000 generated run records for timing.",
-      "check": "The list command prints 100 runs with start time, duration and end state, and the detail of one run shows each step as ran or skipped with its duration and rows in and out.",
+      "theme": "One record of what every run did",
+      "kind": "refactor",
+      "intent": "Ran or skipped, retried, timed out, rows set aside, files read and written: the step runner, the change detection, the checks, the retries, the parallel runner and the backfill each keep and print these facts in their own way. Before I ask for lineage and run history, tidy this up so that every step of every run produces one record in one form, and everything that is printed or saved is made from it. Behaviour must not change: the whole test suite passes and saved runs print the same as before. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A saved set of 40 scripted runs over generated tables (plain, changed input, failing step, retry, resume, parallel, quarantine and a 14-day backfill), each with its printed summary, exit code and output fingerprints saved before the tidy-up, with clock times and durations masked.",
+      "check": "The same 40 scripted runs give byte-identical summaries once clock times and durations are masked, the same exit codes and the same output fingerprints before and after the tidy-up; the whole test suite passes; and the organisation notes describe the single run record and list every part that now writes to it or prints from it.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the 40 saved runs print the same as before",
+          "intent": "The one-at-a-time runner, the parallel runner and the backfill are three copies of nearly the same loop. Make them one, with one-at-a-time simply being a limit of one.",
+          "check": "The 40 saved runs still match, the 24-step pipeline gives the same fingerprints at limits 1 and 4 as before, and the notes show a single place where steps are started."
+        },
+        {
+          "when": "With one runner",
+          "intent": "Each built-in transform has its own loop for reading rows and handling types. Give them a shared table reader and writer and one shape for a transform, so a new transform is a small addition.",
+          "check": "Outputs of every built-in transform on the generated tables and the real trips have the same fingerprints before and after, and the notes show the steps for adding a new transform."
+        },
+        {
+          "when": "Where reading the pipeline file has grown by patching",
+          "intent": "Variables, patterns, limits, retry rules and checks were each bolted onto the reading of the pipeline file. Separate reading the text, checking it and planning from it, keeping every error message and line number as it is.",
+          "check": "The 20 malformed pipeline files print the same messages with the same line numbers before and after, and all sample pipelines plan to the same order."
+        },
+        {
+          "when": "Next, for writing files safely",
+          "intent": "Writing to a temporary place and moving into position is done separately for outputs, logs, quarantine files and remembered state. Put it in one piece that all of them use.",
+          "check": "The test that stops the runner at 50 points passes unchanged, and a search of the code reported in the reply shows one place that moves finished files into position."
+        },
+        {
+          "when": "Given state kept in several small files of different forms",
+          "intent": "Lay the remembered state out in one described form with a version number, and make folders written by the earlier form still open, converting them on first use.",
+          "check": "A state folder saved before the change opens after it, the next run skips exactly the steps it would have skipped before, and the notes describe the layout and its version number."
+        },
+        {
+          "when": "Before lineage is started",
+          "intent": "The tests set up their pipelines and tables in many slightly different ways. Give them shared helpers and say how long the suite takes before and after.",
+          "check": "The same number of tests pass before and after, the reply gives the suite's run time both times, and the notes say where the shared test helpers live."
+        }
+      ]
+    },
+    {
+      "theme": "Lineage, run history and audit reports",
+      "kind": "add",
+      "intent": "For any output file I want to see where it came from: which steps, which input files with their fingerprints, which settings and when, recorded on every run. Alongside that, keep a history of every run: when, which steps ran or were skipped, how long, how many rows in and out, and how it ended, with commands to list runs and look at one in detail.",
+      "fixtures": "A generated 6-step pipeline over three input tables of 3,000 rows each with a join and a grouping, run 100 times by script with varied inputs, including 8 failed runs and one step made slower over time.",
+      "check": "The lineage command for the final output prints the steps that built it, each input file with its fingerprint, the settings used and the run time; the list command prints 100 runs with start time, duration and end state; and the detail of one run shows each step as ran or skipped with its duration and rows in and out.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
+          "intent": "Go down to columns: for a column in an output, show which input columns and expressions it was built from through the built-in steps.",
+          "check": "For a computed column in the output, the command prints the two input columns and the expression it came from, matching the pipeline file."
+        },
+        {
+          "when": "Should lineage be missing for outputs of skipped steps",
+          "intent": "Keep lineage correct for outputs that were reused from an earlier run.",
+          "check": "After a run in which 4 steps were skipped, the lineage of their outputs still names the earlier run that produced them and the right input fingerprints."
+        },
+        {
+          "when": "With column lineage matching the pipeline file",
+          "intent": "Go the other way: given an input file or column, list every output that a change to it would affect.",
+          "check": "Given one input column, the impact listing prints exactly the outputs and columns that a hand-worked list for the sample pipeline contains."
+        },
+        {
+          "when": "Now that runs can be listed and looked at one by one",
           "intent": "Compare two runs: what changed in inputs, settings, step durations, row counts and outputs.",
           "check": "Comparing two chosen runs prints the one input, one setting and two row counts that were made to differ, plus the change in each step's duration."
         },
         {
-          "when": "If history records can be edited without anyone noticing",
+          "when": "In case history records could be edited without anyone noticing",
           "intent": "Chain the history records so that a verify command detects tampering or missing entries.",
           "check": "After one history record is edited and another removed by hand, the verify command reports both problems with their positions, and it reports clean on an untouched history."
         },
         {
-          "when": "Once comparison works",
-          "intent": "Report trends across the last 100 runs: steps getting slower, row counts drifting and failure rates, with a plain text chart.",
-          "check": "The trend report over 100 runs names the planted slowing step, prints a failure rate of 8 percent and prints a text chart with one mark per run."
-        },
-        {
-          "when": "Once trends work",
+          "when": "Given runs that compare and a history that verifies",
           "intent": "Produce an audit report for one output over a date range: every version produced, from which inputs, by which version of the step, passing which checks.",
           "check": "The audit report for one output over a date range lists each version produced with its input fingerprints, the step version and the checks passed, matching the recorded runs."
-        },
-        {
-          "when": "Once the audit report prints",
-          "intent": "Add clean-up rules that remove old logs, temporary files and old output versions while keeping what the audit report needs, with a preview first.",
-          "check": "The clean-up preview lists what would be removed without removing anything, and after the real clean-up the audit report for the same range prints the same content as before."
-        },
-        {
-          "when": "If history after 5,000 runs is slow to list or search",
-          "intent": "Make it quick and report the timings.",
-          "check": "The timing table shows list and search times over 5,000 runs before and after, with the after times lower."
         }
       ]
     }

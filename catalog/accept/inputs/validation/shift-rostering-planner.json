@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder of unittest cases for a command called `roster`. Its first smoke check sets up a three-person, one-week ward in memory and prints `roster: 3 staff, 21 shifts needed, 0 breaches`. Use only the Python standard library, with no network access. Generated wards, wishes files and rosters go under `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,43 +20,43 @@
     },
     {
       "n": 3,
+      "fixtures": "A generated set of 60 awkward cases with the expected outcome beside each: staff and cover files with missing columns, bad times, duplicate names and stray characters; shifts of zero length, of 24 hours and across the two clock-change nights; rosters whose breaches sit exactly on a limit, one minute inside it and one minute outside; and ward files cut off at ten different points.",
+      "expected": "The reply lists each fault found with the test now covering it, all 60 awkward cases give the expected message or verdict with no crash, and the full test suite passes."
+    },
+    {
+      "n": 4,
       "fixtures": "The generated 40-staff ward with cover needs for 28 days, about 500 shifts to fill, built so that a full roster exists.",
       "expected": "The built roster covers every needed shift, and the hard-rule checker run on it reports zero breaches."
     },
     {
-      "n": 4,
-      "fixtures": "The 40-staff ward plus a generated wishes file of 300 wishes: days off wanted, liked shifts and disliked shifts.",
-      "expected": "The built roster breaks no hard rule and prints how many of the 300 wishes were met, a count higher than for a roster built with wishes ignored."
-    },
-    {
       "n": 5,
-      "fixtures": "The 40-staff ward with a built four-week roster and 60 generated absences of annual leave, study days and sickness, 8 of which overlap assigned shifts.",
-      "expected": "No one is rostered on a day they are absent, and each person's hours total counts their leave days at the stated hours."
+      "fixtures": "Generated wards of 60 staff over 8 weeks and 120 staff over 12 weeks, each built so a full roster exists, plus ten fixed seeds and the cover and breach figures recorded for each before any change.",
+      "expected": "The reply shows where the time went and a table of build time before and after for both wards over the ten seeds, the after times are lower, and every built roster still has full cover and zero breaches from the checker."
     },
     {
       "n": 6,
+      "fixtures": "The 40-staff ward with a generated wishes file of 300 wishes (days off wanted, liked shifts and disliked shifts) and 60 generated absences of annual leave, study days and sickness, 8 of which overlap shifts in an already built four-week roster.",
+      "expected": "The built roster breaks no hard rule and prints how many of the 300 wishes were met, a count higher than for a roster built with wishes ignored; no one is rostered on a day they are absent, and each person's hours total counts their leave days at the stated hours."
+    },
+    {
+      "n": 7,
       "fixtures": "Three generated wards that cannot be rostered: one short of total hours, one short of a skill on four named days, and one where two rules clash for a small group.",
       "expected": "For each ward the builder reports failure together with a reason that matches the planted cause, and for a solvable ward it gives no such report."
     },
     {
-      "n": 7,
-      "fixtures": "A built four-week roster for 40 staff and 30 generated swap requests, 12 of which were planted to break a rule or a skill need.",
-      "expected": "Each request gets an allowed or refused verdict, with exactly the 12 planted ones refused."
-    },
-    {
       "n": 8,
-      "fixtures": "A built four-week roster for 40 staff with one nurse marked sick for days 10 to 12, which removes three covered shifts.",
-      "expected": "The repaired roster restores cover on the three shifts and breaks no hard rule, and the output lists which shifts changed."
+      "fixtures": "A saved set of 40 runs over four generated wards (listings, breach lists, seeded builds with and without wishes, leave requests, fairness tables, clash explanations and what-if answers), each with its full printed output and the saved ward file, recorded before the tidy-up.",
+      "expected": "The whole test suite passes, the 40 saved runs give byte-identical output and ward files before and after, and the organisation notes describe the single rule description and list which parts use it."
     },
     {
       "n": 9,
-      "fixtures": "A generated four-week repeating pattern of 28 days, 12 staff assigned to it at staggered start points, and 28 staff rostered freely.",
-      "expected": "Each pattern person's shifts repeat exactly every 28 days from their own start point, and the mixed roster prints with both kinds of staff."
+      "fixtures": "A built four-week roster for 40 staff with 30 generated swap requests, 12 of which were planted to break a rule or a skill need, and a second copy of the roster with one nurse marked sick for days 10 to 12, which removes three covered shifts.",
+      "expected": "Each swap request gets an allowed or refused verdict with exactly the 12 planted ones refused, and the repaired roster restores cover on the three shifts, breaks no hard rule, and comes with a list of which shifts changed."
     },
     {
       "n": 10,
-      "fixtures": "A finished four-week roster for 40 staff that includes nights, weekends, two public holidays and names of up to 30 letters.",
-      "expected": "The ward roster, a personal schedule and an hours table are written as text files, and the total hours in the hours table equal the sum of shift lengths in the roster."
+      "fixtures": "A generated four-week repeating pattern of 28 days with 12 staff assigned to it at staggered start points and 28 staff rostered freely, giving a finished four-week roster for 40 staff that includes nights, weekends, two public holidays and names of up to 30 letters.",
+      "expected": "Each pattern person's shifts repeat exactly every 28 days from their own start point, and the mixed roster is written out as a ward roster, a personal schedule and an hours table in text files, where the total hours in the hours table equal the sum of shift lengths in the roster."
     }
   ]
 }

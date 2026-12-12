@@ -5,7 +5,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The folder starts as a Cargo binary with src/main.rs for a command called `orbit`; its first smoke check prints the period of a 7,000 km circular orbit around a test planet and exits with code 0. Use only the Rust standard library, no outside crates and no network. samples/ already holds real data staged before the first session: planet position tables from JPL Horizons and satellite orbit element sets from CelesTrak. Generated systems, big run outputs and timing files go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -15,48 +15,48 @@
     },
     {
       "n": 2,
-      "fixtures": "A seeded set of 2,000 random orbits around one generated planet, each given as position and speed, covering stretch from 0 to 0.95 and tilt from 0 to 180 degrees.",
-      "expected": "Converting a sample state to the six shape values and back prints the original position and speed to within one part in a billion."
+      "fixtures": "samples/celestrak/: orbit element sets for a few hundred real satellites in the usual two-line text form, treated here as plain orbit shapes around the Earth. Plus a seeded set of 2,000 random orbits around one generated planet, each given as position and speed, covering stretch from 0 to 0.95 and tilt from 0 to 180 degrees.",
+      "expected": "Converting a sample state to the six shape values and back prints the original position and speed to within one part in a billion. Every real element set whose two line check digits are right is read, the count read is printed beside the count of sets in the folder, and for each the period worked out from the converted orbit size matches the laps-per-day figure written in the set to the printed tolerance."
     },
     {
       "n": 3,
-      "fixtures": "The generated seven-body system from session one plus a craft on a slow path that passes within 50,000 km of the third planet.",
-      "expected": "A one-year run prints the state of every body and the craft at monthly marks, and total energy and total spin of the system stay constant to the printed tolerance."
+      "fixtures": "samples/horizons/: daily position-and-speed tables for the Sun, the eight planets and the Moon over a few years, as published by JPL Horizons. Plus the generated seven-body system from session one with a craft on a slow path that passes within 50,000 km of the third planet, and a generated flattened planet with a thin-air table of density at 20 heights and a craft of 500 kg and 4 square metres in a 400 km orbit tilted 51 degrees.",
+      "expected": "A one-year run of the generated system prints every body and the craft at monthly marks with total energy and total spin constant to the printed tolerance. A one-year run started from the first row of the real tables prints, for each planet, the gap to the published position on the last date, each under the stated distance. A 30-day run near the flattened planet with each extra effect on by itself prints a non-zero position shift for each, and with all three off the path matches the clean two-body result."
     },
     {
       "n": 4,
-      "fixtures": "A generated planet with a craft in a 7,000 km circular orbit and a target circular orbit at 42,000 km, plus a table of 200 orbit-size ratios from 1.5 to 60.",
-      "expected": "The plan prints two burns with their speed changes and the travel time, and the numbers match the hand-worked values for those two radii to four digits."
+      "fixtures": "samples/celestrak/: the real satellite element sets, plus copies of some of them damaged on purpose in scratch/ (a wrong check digit, a line cut short, letters where a number belongs). samples/horizons/: the real planet tables. Plus generated orbits right on the awkward edges: exactly circular, exactly flat, tilt of exactly 180 degrees, speed exactly at escape.",
+      "expected": "The reply lists every fault found with the input that showed it and the test added for it, the whole test suite passes, every damaged file gives a named message with its line and a non-zero code, and no run prints a not-a-number value."
     },
     {
       "n": 5,
-      "fixtures": "Two generated planets on circular orbits at 1.0 and 1.6 distance units and a search range of 800 leaving days by 800 arrival days.",
-      "expected": "A coarse 20 by 20 search prints the five cheapest date pairs with their costs, and the cheapest lies near the half-ellipse transfer time between the two orbits."
+      "fixtures": "A generated planet with a craft in a 7,000 km circular orbit and a target circular orbit at 42,000 km. Plus two generated planets on circular orbits at 1.0 and 1.6 distance units and a search range of 800 leaving days by 800 arrival days.",
+      "expected": "The plan prints two burns with their speed changes and the travel time, matching the hand-worked values for those two radii to four digits. A coarse 20 by 20 date search prints the five cheapest date pairs with their costs, and the cheapest lies near the half-ellipse transfer time between the two orbits."
     },
     {
       "n": 6,
+      "fixtures": "The two-planet 300 by 300 date grid (90,000 cells) and the generated seven-body system run for 100 years, with their outputs saved to scratch/ before any change so they can be compared afterwards.",
+      "expected": "The reply gives a breakdown of where the time went, the run time before and after for both workloads, and a comparison showing the grid file and the 100-year final states are identical to the ones saved before the change."
+    },
+    {
+      "n": 7,
       "fixtures": "A generated planet of known mass and radius with a set of 20 incoming paths at different arrival speeds and pass heights from 500 km to 100,000 km.",
       "expected": "For each pass the output prints turn angle and speed gained in the star's frame, speed relative to the planet is equal coming in and going out, and turn falls as pass height rises."
     },
     {
-      "n": 7,
+      "n": 8,
       "fixtures": "A generated burn list of six burns totalling 4.2 km/s for a craft with 1,200 kg dry mass and an engine of stated exhaust speed.",
       "expected": "A table prints propellant used and mass left after each burn, and the starting mass over final mass equals the value from the rocket equation to five digits."
     },
     {
-      "n": 8,
-      "fixtures": "A generated flattened planet with a thin-air table of density at 20 heights and a craft of 500 kg and 4 square metres in a 400 km orbit tilted 51 degrees.",
-      "expected": "A 30-day run with each effect on by itself prints a non-zero position shift for each, and with all three off the path matches the clean two-body result."
-    },
-    {
       "n": 9,
-      "fixtures": "A generated mission file holding the seven-body system, one craft, four dated burns and a launch date, about 80 lines long.",
-      "expected": "Saving, reopening and re-running the mission prints the same arrival state digit for digit, and the saved-again file is byte-identical to the first."
+      "fixtures": "A set of 40 sample commands covering every feature so far (orbits, conversions, all-bodies runs, transfers, date grids, swing-bys, budgets), with their outputs saved to scratch/ before the tidy-up.",
+      "expected": "The same 40 saved samples give byte-identical output before and after the tidy-up, the whole test suite passes, and the notes on how the program is organised name the shared plan description and which commands use it."
     },
     {
       "n": 10,
-      "fixtures": "The saved four-burn mission from session nine with a stated error of 0.5 percent in size and 0.2 degrees in direction on every burn.",
-      "expected": "For each burn the output prints the final miss caused by a small size error and by a small direction error, and with zero error the miss is zero."
+      "fixtures": "A generated mission file holding the seven-body system, one craft, four dated burns and a launch date, about 80 lines long, with a stated error of 0.5 percent in size and 0.2 degrees in direction on every burn for the sensitivity runs.",
+      "expected": "Saving, reopening and re-running the mission prints the same arrival state digit for digit, and the saved-again file is byte-identical to the first. For each burn the output prints the final miss caused by a small size error and by a small direction error, and with zero error the miss is zero."
     }
   ]
 }

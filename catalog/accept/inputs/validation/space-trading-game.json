@@ -5,7 +5,7 @@
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The folder starts as a Go module with a main package and one test file. The program is called startrade, and its first smoke check makes a five-system star map from seed 1 and prints the five invented system names with the number of jump links between them. Use only the Go standard library, with no network access. Tables of goods, ships and equipment live in data/, and generated command files, saved games, logs and economy reports go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,8 +20,8 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated ship file of 4 classes with hull 50 to 300, tank 10 to 60, hold 20 to 400 units and price 5,000 to 120,000, and three shipyards.",
-      "expected": "The ship printout shows hull, fuel tank, hold, crew places and value for the starting ship, and buying another class at a shipyard changes money by price minus trade-in."
+      "fixtures": "A generated ship file of 4 classes with hull 50 to 300, tank 10 to 60, hold 20 to 400 units and price 5,000 to 120,000, three shipyards, and a generated equipment file of 14 items across 7 kinds with slot, power, price and technology level.",
+      "expected": "The ship printout shows hull, fuel tank, hold, crew places and value for the starting ship, buying another class changes money by price minus trade-in, the shipyard lists only items at or below the system's technology level, and fitting one changes money, free slots and free power by the item's figures."
     },
     {
       "n": 4,
@@ -30,13 +30,13 @@
     },
     {
       "n": 5,
-      "fixtures": "A generated 300-system world at day 50 with 4 stations offering 5 missions each across the four mission kinds.",
-      "expected": "The mission board prints 20 offers, each with kind, target system, deadline and pay, and each refers to a real system, good or state in the world."
+      "fixtures": "A generated 5,000-system map from seed 31 with 25 goods, 500 computer traders and seeded events, with the full table of stocks and prices at day 365 from the code as it stands kept in scratch/ for comparison.",
+      "expected": "The reply says where the time went, prints simulated days per second before and after with the later figure clearly higher, and the table of stocks and prices at day 365 is byte-identical to the kept one."
     },
     {
       "n": 6,
-      "fixtures": "A generated route of 12 jumps through lawful, lawless and frontier systems, flown with seed 23 and a scripted choice for each encounter.",
-      "expected": "The jump log lists an encounter kind or 'none' for each of the 12 jumps, the scripted choices are applied, and the same seed gives the same log twice."
+      "fixtures": "A generated 300-system world at day 50 with 4 stations offering 5 missions each across the four mission kinds, and a generated route of 12 jumps through lawful, lawless and frontier systems, flown with seed 23 and a scripted choice for each encounter.",
+      "expected": "The mission board prints 20 offers, each with kind, target system, deadline and pay, and each refers to a real system, good or state in the world; the jump log lists an encounter kind or 'none' for each of the 12 jumps with the scripted choices applied, and the same seed gives the same log twice."
     },
     {
       "n": 7,
@@ -45,18 +45,18 @@
     },
     {
       "n": 8,
-      "fixtures": "A generated equipment file of 14 items across 7 kinds with slot, power, price and technology level, and a ship with 5 slots and 20 power.",
-      "expected": "The shipyard lists only items at or below the system's technology level, and fitting one changes money, free slots and free power by the item's figures."
+      "fixtures": "A generated folder scratch/broken/ of at least 60 damaged files, a dozen for each of the five kinds of file the game reads, each made from a good file by one named kind of damage.",
+      "expected": "Every damaged file ends with a message naming the file and line and a non-zero exit, the game state after a refused command equals the state before it, and the reply lists each fault found with the test added for it."
     },
     {
       "n": 9,
-      "fixtures": "A generated game played for 100 days from a command file of 60 commands, with trades, two missions and one fight, then saved.",
-      "expected": "The reopened save prints the same calendar date, money, ship, cargo, missions, reputations and news as the live game, and 20 more scripted days give the same results from both."
+      "fixtures": "A generated folder scratch/before/ holding the full printed output and end-of-day checksums of 40 command-file games made with the code as it stands, between 50 and 400 days long, covering trade, upgrades, missions, fights, faction wars and events.",
+      "expected": "The whole test suite passes, the same 40 command files give byte-identical output and checksums before and after the tidy-up, and a test copies the world value in the middle of a game, plays the same commands on both copies and gets equal results."
     },
     {
       "n": 10,
-      "fixtures": "A generated 100-system map with 25 goods, 40 computer traders and seeded events, run forward 10 game years from seed 29.",
-      "expected": "A report file is written with sections on prices, wealth and trade flows, no price in it is negative or beyond the stated ceiling, and the same seed writes the same file twice."
+      "fixtures": "A generated game played for 100 days from a command file of 60 commands, with trades, two missions and one fight, then saved; and a generated 100-system map with 25 goods, 40 computer traders and seeded events, run forward 10 game years from seed 29.",
+      "expected": "The reopened save prints the same date, money, ship, cargo, missions, reputations and news as the live game, and 20 more scripted days give the same results from both; the report file has sections on prices, wealth and trade flows, no price in it is negative or beyond the stated ceiling, and the same seed writes the same file twice."
     }
   ]
 }

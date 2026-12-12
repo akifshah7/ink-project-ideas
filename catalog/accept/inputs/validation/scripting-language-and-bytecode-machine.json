@@ -5,53 +5,53 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The starting folder is a CMake C executable with a CTest smoke test. The command, quill, prints its name and runs a first smoke check that pushes the numbers 2 and 3 through a three-instruction program on an empty virtual machine and prints 5. Use only the C standard library, no outside code and no network. Test scripts with their expected output live under tests/scripts/; large generated scripts and benchmark texts go under scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
       "n": 1,
-      "fixtures": "A generated set of 12 script files of about 20 lines each using numbers, text, true and false, arithmetic, comparisons and variables, each with a file of the expected printed lines.",
-      "expected": "Running each of the 12 script files prints exactly its expected lines, and feeding the same lines to the prompt through standard input gives the same output."
+      "fixtures": "A generated set of 27 script files of about 20 lines each with a file of expected printed lines for each: 12 using numbers, text, true and false, arithmetic, comparisons and variables, and 15 using if and else, while loops, counting loops and the and/or operators, including five where the right-hand side of and/or would print if it ran.",
+      "expected": "Running each of the 27 script files prints exactly its expected lines, in the five stop-early scripts the right-hand side's print line is absent, and feeding the first 12 scripts to the prompt through standard input gives the same output as running the files."
     },
     {
       "n": 2,
-      "fixtures": "A generated set of 15 scripts using if and else, while loops, counting loops and the and/or operators, each with expected output, including five where the right-hand side of and/or would print if it ran.",
-      "expected": "All 15 scripts print their expected output, and in the five stop-early scripts the right-hand side's print line is absent."
-    },
-    {
-      "n": 3,
       "fixtures": "A generated set of 20 scripts with functions, including recursive factorial and sequence functions and functions passed as arguments, with expected output files.",
       "expected": "All 20 scripts print their expected output, including the right values from recursion to depth 20 and from a function stored in a variable and called later."
     },
     {
-      "n": 4,
+      "n": 3,
       "fixtures": "A generated set of 10 short scripts of 5 to 30 lines with hand-written expected instruction listings.",
       "expected": "The listing command prints, for each script, instructions with offsets, source line numbers and constant values equal to the expected listings, and running the scripts still gives the same output."
     },
     {
-      "n": 5,
+      "n": 4,
       "fixtures": "A generated script that builds and throws away a list of 1,000 text values in a loop of 100,000 turns, keeping only a running total.",
       "expected": "The script finishes with the expected total, and reported peak memory stays under a fixed limit that the same script passes many times over with clean-up switched off."
     },
     {
+      "n": 5,
+      "fixtures": "A seeded generator that damages each existing test script in 200 ways (deleted characters, swapped tokens, cut-off endings, stray bytes), a generator of 5,000 random valid small scripts, a generated script 100,000 lines long, one with expressions nested 10,000 deep, and a second build of the program with the compiler's address and undefined-behaviour checks on.",
+      "expected": "The reply lists each fault found with its cause; every fix has a test that fails on the old code; all damaged scripts end with an error message carrying a line number and a normal error exit; the 5,000 random scripts print the same output with shortcuts on and off and with clean-up at every allocation; and the checked build runs the whole suite with no report."
+    },
+    {
       "n": 6,
-      "fixtures": "A generated script that builds a list of 500 numbers and a table of 200 word-to-count pairs from literals, plus an expected output file.",
-      "expected": "The script prints the right lengths, values at chosen indexes and keys, loop totals over the list and table, and results of the basic text functions, all equal to the expected file."
+      "fixtures": "A generated script that builds a list of 500 numbers and a table of 200 word-to-count pairs from literals, and a second generated script defining three classes, such as a point, an account and a queue, creating 50 objects and calling their methods; each with an expected output file.",
+      "expected": "The first script prints the right lengths, values at chosen indexes and keys, loop totals over the list and table and results of the basic text functions; the second shows constructors set fields, methods read and change their own object's fields, and two objects of one class keep separate values; both outputs equal the expected files."
     },
     {
       "n": 7,
-      "fixtures": "A generated script defining three classes, such as a point, an account and a queue, creating 50 objects and calling their methods, with an expected output file.",
-      "expected": "The script's output equals the expected file, showing constructors set fields, methods read and change their own object's fields, and two objects of one class keep separate values."
+      "fixtures": "Every test script written so far with its stored expected output, the stored instruction listings for the 10 listing scripts, and five saved compiled files written by the old code.",
+      "expected": "The whole test suite passes, also with clean-up at every allocation; all stored script outputs and instruction listings are byte-identical before and after; the five old compiled files still load and run; and the notes on how the program is organised name the one place where a new kind of value and a new built-in function are added."
     },
     {
       "n": 8,
-      "fixtures": "A generated pair of script files where a function four calls deep divides by zero, plus the expected trace text.",
-      "expected": "The failing run prints the message and then four call lines with function name, file and line equal to the expected trace, and a second script catches the same error and prints a line afterwards."
+      "fixtures": "A generated pair of script files where a function four calls deep divides by zero, plus the expected trace text; and a generated folder of 6 script files where a main script imports three others and each module has two shared and two private names.",
+      "expected": "The failing run prints the message and then four call lines with function name, file and line equal to the expected trace, and a second script catches the same error and prints a line afterwards; the importing script prints values from the shared names of each module, and a use of a private name from outside fails with an error naming the module and the name."
     },
     {
       "n": 9,
-      "fixtures": "A generated folder of 6 script files where a main script imports three others and each module has two shared and two private names.",
-      "expected": "The main script prints values from the shared names of each module, and a use of a private name from outside fails with an error naming the module and the name."
+      "fixtures": "Six benchmark scripts with stored expected output, and a generated text of 2,000,000 lines for the word-frequency program; timings are taken as the best of five runs on an optimised build.",
+      "expected": "A table gives time and peak memory for the six benchmarks before and after, the reply says where the time went in the slowest three, those three are measurably faster, and all six outputs are byte-identical to the stored ones, also with clean-up at every allocation."
     },
     {
       "n": 10,

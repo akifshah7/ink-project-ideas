@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The starting folder is a CMake C executable named deepdelve with one CTest smoke test: `deepdelve selfcheck` prints a built-in room of 10 by 4 cells as four lines of text with one hero mark, then the hero's position after two scripted steps to the east. Use only the C standard library, with no network access. Monster, item and spell definitions go in data/ and hand-built test levels in levels/; generated levels, command scripts, saves, replays and timing output go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -30,18 +30,18 @@
     },
     {
       "n": 5,
+      "fixtures": "Seeds 1 to 200 for 200 by 100 levels, a generated open cave with a 500-step script, and a generated 200 by 100 level with 300 monsters and a 100-turn script, all in scratch/speed/, with level texts, visible-cell counts per step and final monster positions saved before the pass.",
+      "expected": "The reply gives the breakdown of where the time went in each job, levels per second and time per turn for the other two before and after with all three improved, and the saved level texts, visible-cell counts and monster positions are identical afterwards."
+    },
+    {
+      "n": 6,
       "fixtures": "A hand-built level with 12 items placed at set cells (2 weapons, 2 armour pieces, 3 food, 3 potions, 2 scrolls), a carrying limit of 10 and a script of 30 commands.",
       "expected": "The inventory list after the script matches a list written by hand, picked-up items are gone from the floor and dropped ones are back on it, the wielded weapon changes the attack figure, and the eleventh pick-up is refused with a message."
     },
     {
-      "n": 6,
-      "fixtures": "A hand-built 40 by 15 level with the hero at 20 mana, 4 monsters in a corridor and a room, and a data file defining 4 spells with cost, range and power.",
-      "expected": "A script casts all four: the bolt hits the first monster in its line, the blast hits exactly the monsters within its radius, the blink moves the hero to the chosen seen cell, the heal raises health, mana falls by each cost, and a cast without enough mana is refused."
-    },
-    {
       "n": 7,
-      "fixtures": "A hand-built 50 by 20 level with one monster of each of five behaviours (hunter, archer, coward, sleeper, guard) at set cells and a 60-turn hero script.",
-      "expected": "The log shows the hunter closing in, the archer holding 3 to 5 cells away and shooting, the coward moving away once under a third of its health, the sleeper still until the hero comes within 2 cells, and the guard never more than 4 cells from its post."
+      "fixtures": "40 seeded scripted runs of 200 to 500 commands in scratch/before/, between them covering combat, each monster behaviour, every item kind, every spell and every timed effect, with full message logs and final state dumps captured before the tidy-up starts.",
+      "expected": "The same 40 runs give byte-identical logs and state dumps afterwards, the whole test suite passes, the reply states which duplicated hero and monster code was merged, and the notes on how the program is organised are brought up to date."
     },
     {
       "n": 8,
@@ -50,13 +50,13 @@
     },
     {
       "n": 9,
-      "fixtures": "A seeded scripted run of 300 turns that visits 3 levels, picks up 6 items, leaves 2 monsters wounded and has one active effect on the hero, saved on quitting.",
-      "expected": "The state dump printed after loading equals the dump printed before quitting line for line, covering all 3 levels, the inventory, monster health, effect counters and the random source's state value."
+      "fixtures": "Seeds 1 to 2,000 for random-command runs of up to 1,000 commands each on generated dungeons, plus a generated folder scratch/broken/ of at least 30 broken level, monster, item, spell and zone files with the expected message for each.",
+      "expected": "The reply lists every fault the tester found beside its fix and the test added, a final pass over all 2,000 seeds reports zero failures, a bug planted in a test build produces a file of seed and commands that reproduces it when replayed, and each of the 30 broken files is refused with its line."
     },
     {
       "n": 10,
-      "fixtures": "A recorded run from seed 11 with 500 commands, stored as a replay file together with the final state dump from the original play.",
-      "expected": "Replaying the file prints a final state dump byte-identical to the stored one, and three repeats give the same check value."
+      "fixtures": "A seeded scripted run of 300 turns that visits 3 levels, picks up 6 items, leaves 2 monsters wounded and has one active effect on the hero, saved on quitting.",
+      "expected": "The state dump printed after loading equals the dump printed before quitting line for line, covering all 3 levels, the inventory, monster health, effect counters and the random source's state value."
     }
   ]
 }

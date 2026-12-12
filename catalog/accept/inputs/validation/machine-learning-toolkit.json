@@ -5,28 +5,28 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The folder starts with pyproject.toml, src/main.py and a tests/ folder of unittest cases for a command called `learnkit`; its first smoke check splits ten numbered rows 80 to 20 with seed 1 and prints the two lists of row numbers. Use only the Python standard library, with no outside packages and no network. `samples/uci/` already holds three real tables, Iris, Wine and handwritten digits, staged before the first session; generated datasets, model files and run logs go in `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
       "n": 1,
-      "fixtures": "A generated table of 10,000 rows with 19 feature columns and a two-class target column split 70 to 30, loaded with seed 42 and a 20 percent test share.",
+      "fixtures": "A generated table of 10,000 rows with 19 feature columns and a two-class target column split 70 to 30, loaded with seed 42 and a 20 percent test share. Plus samples/uci/iris/, samples/uci/wine/ and samples/uci/optdigits/: the real Iris, Wine and handwritten digits tables as published, each with its description file, for the follow-up that loads them.",
       "expected": "The report shows 8,000 training and 2,000 test rows with no row in both, class shares printed for each part, and the same seed gives the same split twice."
     },
     {
       "n": 2,
-      "fixtures": "Generated blob data of 2,000 rows in two classes and a noisy line of 2,000 rows built from slope 3 and intercept 1.",
+      "fixtures": "Generated blob data of 2,000 rows in two classes and a noisy line of 2,000 rows built from slope 3 and intercept 1. Plus samples/uci/optdigits/: the real handwritten digits table in its published training and test parts, with the description file that quotes nearest-neighbour accuracy on the test part.",
       "expected": "The neighbour classifier's test accuracy on the blobs is above 95 percent, and the fitted line's slope and intercept are within 0.05 of 3 and 1 with test error near the planted noise level."
     },
     {
       "n": 3,
-      "fixtures": "The generated half-moons dataset of 4,000 rows with a little noise, split 80 to 20.",
-      "expected": "The report prints depth, leaf count, and train and test accuracy with train at or above test, and the printed rules applied by hand to five rows give the tree's own predictions."
+      "fixtures": "A generated blob table of 50,000 rows in 5 columns with 1,000 query rows, and samples/uci/optdigits/: the real handwritten digits table with 64 pixel columns in its published training and test parts. Neighbour ids from the plain search are stored for both before any change.",
+      "expected": "The reply says where the time went, the tree search returns the same neighbour ids as the stored plain-search ones for every query row on both tables, and both times are printed for each table, with the tree faster on the generated one and the honest figure stated for the 64-column digits."
     },
     {
       "n": 4,
-      "fixtures": "A generated noisy two-class dataset of 5,000 rows with 20 columns, 5 of them useful, split 80 to 20.",
-      "expected": "A table of test accuracy at 1, 10, 50, 100 and 200 trees shows the forest above the single tree from 10 trees on and levelling off, and the same seed repeats the table."
+      "fixtures": "The generated half-moons dataset of 4,000 rows with a little noise, split 80 to 20, and a generated noisy two-class dataset of 5,000 rows with 20 columns, 5 of them useful, split 80 to 20.",
+      "expected": "The tree report prints depth, leaf count and train and test accuracy with train at or above test, the printed rules applied by hand to five rows give the tree's own predictions, and a table of test accuracy at 1, 10, 50, 100 and 200 trees shows the forest above the single tree from 10 trees on and levelling off, repeating exactly with the same seed."
     },
     {
       "n": 5,
@@ -35,28 +35,28 @@
     },
     {
       "n": 6,
+      "fixtures": "samples/uci/: the real Iris, Wine and handwritten digits tables, used whole and as the starting point for damage. Plus a generated folder of at least 80 damaged tables, each made from a real or generated table by one known fault, with the expected outcome recorded beside each.",
+      "expected": "Every damaged table gives its recorded outcome, either a named message or a finite result, with no crash and no not-a-number in any score, the untouched real tables give the same scores as before, and the reply lists each fault found with the name of its new test."
+    },
+    {
+      "n": 7,
       "fixtures": "A generated two-class dataset of 2,000 rows and a logistic regression model, checked with 5 folds and seed 9.",
       "expected": "The output lists five fold scores with their mean and spread, every row is used for testing exactly once, and the same call works with a tree and a neighbour model."
     },
     {
-      "n": 7,
-      "fixtures": "A generated table of 3,000 rows with number, category and text columns, planted gaps and a two-class target.",
-      "expected": "A pipeline of fill, scale, encode and model fits with one call, predicts with one call, and runs inside cross-validation with fold scores printed."
-    },
-    {
       "n": 8,
-      "fixtures": "A forest pipeline fitted on the generated 10,000-row table and saved to a model file.",
-      "expected": "The reopened model's predictions on all 10,000 rows equal the original's exactly, and the file layout matches the written format description field by field."
+      "fixtures": "A generated set of 40 saved runs covering every model family, scaler, split scheme and measure so far, each with its predictions file and printed scores stored before the tidy-up; six of the runs use the real tables in samples/uci/.",
+      "expected": "All 40 saved runs give byte-identical prediction files and printed scores before and after, the full test suite passes, and the organisation notes state the operations every model and step must offer."
     },
     {
       "n": 9,
-      "fixtures": "Six training runs of three model kinds on two generated datasets with fixed seeds.",
-      "expected": "The run log lists six entries each with data fingerprint, pipeline, settings, seed, scores, time and model version, and filtering by model kind returns two."
+      "fixtures": "A generated table of 3,000 rows with number, category and text columns, planted gaps and a two-class target, plus a forest pipeline fitted on the generated 10,000-row table and saved to a model file.",
+      "expected": "A pipeline of fill, scale, encode and model fits with one call, predicts with one call and runs inside cross-validation with fold scores printed, and the reopened forest pipeline's predictions on all 10,000 rows equal the original's exactly, with the file layout matching the written format description field by field."
     },
     {
       "n": 10,
-      "fixtures": "Four logged runs of different models on the same generated dataset, each with 5 folds and 3 seeds.",
-      "expected": "The report file has one row per run with mean score, spread, fit time, predict time and gain over baseline, matching the figures in the run log."
+      "fixtures": "Six training runs of three model kinds on two generated datasets with fixed seeds, plus four logged runs of different models on the same generated dataset, each with 5 folds and 3 seeds.",
+      "expected": "The run log lists six entries each with data fingerprint, pipeline, settings, seed, scores, time and model version, filtering by model kind returns two, and the report file has one row per chosen run with mean score, spread, fit time, predict time and gain over baseline, matching the figures in the run log."
     }
   ]
 }

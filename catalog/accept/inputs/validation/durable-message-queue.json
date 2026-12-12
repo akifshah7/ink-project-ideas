@@ -5,7 +5,7 @@
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The starting folder is a Go module with a main package that builds one command, mq; its smoke check creates a throwaway topic, appends one message, reads it back by number 0 and prints the body with \"mq smoke ok\". Use only the Go standard library, with no network access and no outside packages. Data folders, generated message files and load-test output go under scratch/, which is not kept in the repository; tests sit beside the code they cover."
   },
   "sessions": [
     {
@@ -25,18 +25,18 @@
     },
     {
       "n": 4,
-      "fixtures": "A generated topic of 1,000 job messages and a consumer script that confirms only the even-numbered ones, with a 2-second confirm limit.",
-      "expected": "After the limit passes, a second read hands out exactly the 500 odd-numbered messages again and none of the confirmed even ones."
+      "fixtures": "A generated topic of 1,000 job messages and a consumer script that confirms only the even-numbered ones, with a 2-second confirm limit. Plus a generated topic of 500 messages in which 12 marked ones always fail in the test consumer, with the retry limit set to 3.",
+      "expected": "After the limit passes, a second read hands out exactly the 500 odd-numbered messages again and none of the confirmed even ones. On the second topic the dead-letter topic ends up holding exactly the 12 marked messages, each with a stored reason, and the other 488 are confirmed."
     },
     {
       "n": 5,
-      "fixtures": "A generated topic of 50,000 messages spread over 20 files, with stored times covering ten days and a total size of about 40 MB.",
-      "expected": "With keep-for set to three days and a 10 MB size limit, the clean-up deletes whole old files, the first number left is printed, and no remaining message is older than three days or beyond the size limit by more than one file."
+      "fixtures": "A generated set of 30 saved data folders under scratch/ that between them use every command so far (split topics, keys and headers, two groups, unconfirmed lists, dead letters), each with the recorded output of one fixed list of commands taken before the tidy-up.",
+      "expected": "The whole test suite passes, the fixed command list run on the 30 saved folders gives byte-identical output before and after the tidy-up, the data files it writes are byte-for-byte the same, and the notes name the new shared layer and every file kind that goes through it."
     },
     {
       "n": 6,
-      "fixtures": "A generated topic of 500 messages in which 12 marked ones always fail in the test consumer, with the retry limit set to 3.",
-      "expected": "After the run the dead-letter topic holds exactly those 12 messages, each with a stored reason, and the other 488 are confirmed."
+      "fixtures": "A generated topic of 50,000 messages spread over 20 files, with stored times covering ten days and a total size of about 40 MB.",
+      "expected": "With keep-for set to three days and a 10 MB size limit, the clean-up deletes whole old files, the first number left is printed, and no remaining message is older than three days or beyond the size limit by more than one file."
     },
     {
       "n": 7,
@@ -45,18 +45,18 @@
     },
     {
       "n": 8,
+      "fixtures": "A generated set of 60 deliberately broken data folders under scratch/, one fault each (an empty topic file, a lookup longer than its topic, a zero-byte position file, an unconfirmed list naming a message that does not exist, an unknown format number and so on), plus one healthy folder.",
+      "expected": "Every one of the 60 broken folders gives a message naming the file and the fault with a non-zero exit code and no crash trace, the healthy folder passes, and each fault found on the way is listed with the name of the new test that catches it."
+    },
+    {
+      "n": 9,
       "fixtures": "A generated set of 20,000 messages over 300 keys, each body holding its key and a per-key counter, sent to a topic with 4 partitions.",
       "expected": "Every key appears in exactly one partition, and within each partition every key's counters come out in rising order."
     },
     {
-      "n": 9,
-      "fixtures": "A generated topic of 100,000 messages with stored times spread evenly over 48 hours, one every 1.728 seconds.",
-      "expected": "Replaying from 15:00 on the first day prints a first message whose time is the earliest one at or after that moment, and the count equals the number computed from the spacing."
-    },
-    {
       "n": 10,
-      "fixtures": "A generated load of 200,000 messages of 100 to 1,000 bytes, each carrying a producer id and counter, sent by 4 producers to 4 consumers.",
-      "expected": "The report prints messages per second, send-to-delivery delays, and lost and repeated counts that are both zero when every counter is checked."
+      "fixtures": "A generated load under scratch/ of 1,000,000 messages of 100 to 1,000 bytes, each carrying a producer id and counter, sent by 4 producers to 4 consumers over a topic with 4 partitions.",
+      "expected": "The reply names the step where most of the time went, prints messages per second and the middle, 99th-percentile and worst delay before and after, the after rate is higher, and the lost and repeated counts are zero in both runs when every counter is checked."
     }
   ]
 }

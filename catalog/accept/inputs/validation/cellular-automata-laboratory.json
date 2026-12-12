@@ -5,7 +5,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The folder starts as a Cargo binary with src/main.rs for a command called `calab`; the first smoke check steps a three-cell blinker twice under birth on 3 and survival on 2 or 3 and prints that it is back where it started. Use only the Rust standard library, no outside crates and no network. Generated grids, big pattern files, search results and timing files go in scratch/, which is not kept in the repository, and the original rules and patterns that ship with the laboratory live in rules/ and patterns/."
   },
   "sessions": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "n": 2,
-      "fixtures": "A generated rule file of about 20 lines in the new language describing a three-state rule with conditions on the north and east neighbours.",
+      "fixtures": "A generated rule file of about 20 lines in the new language describing a three-state rule with conditions on the north and east neighbours, and a 16 by 16 seeded grid to step it on.",
       "expected": "The rule file loads, and stepping a 16 by 16 seeded grid with it prints the same result as a hand-coded version of the same rule."
     },
     {
@@ -30,28 +30,28 @@
     },
     {
       "n": 5,
-      "fixtures": "A generated set of 20 patterns from 3 by 3 up to 200 by 200 cells at seeded random densities, each with a rule and two comment lines.",
-      "expected": "Each pattern saved in the run-length form and in the character-picture form reloads to the same cells, and the run-length files are smaller for the large ones."
+      "fixtures": "A generated 4,096 by 4,096 seeded random field at 30 percent density and the ever-growing pattern from the sparse-grid session, with the checksum after 1,000 steps and the exact population at step one trillion saved to scratch/ before any change.",
+      "expected": "The reply gives a breakdown of where the time went for each engine, run time and peak memory before and after, and the checksum of the random field and the exact trillion-step population match the saved ones."
     },
     {
       "n": 6,
-      "fixtures": "A generated set of 12 small patterns with known fates: three that die, three that freeze, three that repeat with periods 2, 3 and 15, and three that travel.",
-      "expected": "The tool prints a fate for each of the 12 that matches the known one, with the step at which the fate was settled."
+      "fixtures": "A generated set of 20 patterns from 3 by 3 up to 200 by 200 cells at seeded random densities, each with a rule and two comment lines. Plus a generated set of 12 small patterns with known fates: three that die, three that freeze, three that repeat with periods 2, 3 and 15, and three that travel.",
+      "expected": "Each pattern saved in the run-length form and in the character-picture form reloads to the same cells, and the run-length files are smaller for the large ones. The tool prints a fate for each of the 12 known patterns that matches the known one, with the step at which the fate was settled."
     },
     {
       "n": 7,
-      "fixtures": "A generated four-state rule file and a 128 by 128 seeded field with cells spread evenly across the four states.",
-      "expected": "Stepping the field 100 times prints the count of cells in each state per step, the four counts always sum to 16,384, and the result matches a hand-coded stepper for that rule."
+      "fixtures": "A set of 40 seeded sample commands covering every feature so far (each engine, each kind of rule, edge choices, big jumps, far coordinates, the three file forms, library searches, fate detection, a census), with their outputs and checksums saved to scratch/ before the tidy-up.",
+      "expected": "The same 40 saved samples give byte-identical output before and after the tidy-up, the whole test suite passes, and the notes on how the program is organised describe the one way of running a rule and what each engine must provide."
     },
     {
       "n": 8,
-      "fixtures": "A generated list of 20 seeded random birth and survival rules and, for each, 10 seeded random 128 by 128 starts.",
-      "expected": "Each rule prints a behaviour label and a score, and four known rules planted in the list (one empty, one frozen, one filling the grid, one lively) get the matching labels."
+      "fixtures": "A generated list of 20 seeded random birth and survival rules and, for each, 10 seeded random 128 by 128 starts. Plus the rule with birth on 3 and survival on 2 or 3 with 50 seeded random starts of 256 by 256 at 50 percent density.",
+      "expected": "Each rule prints a behaviour label and a score, and four known rules planted in the list (one empty, one frozen, one filling the grid, one lively) get the matching labels. For the 50 starts a table prints mean density at steps 0, 10, 100 and 1,000, falling from 0.5 toward a low steady value."
     },
     {
       "n": 9,
-      "fixtures": "A generated rule, birth on 3 and survival on 2 or 3, with 50 seeded random starts of 256 by 256 at 50 percent density.",
-      "expected": "A table prints mean density across the 50 starts at steps 0, 10, 100 and 1,000, falling from 0.5 toward a low steady value."
+      "fixtures": "Generated copies of every kind of file (rule files, patterns in all three forms, the library index), each damaged on purpose in many ways and kept in scratch/. Plus 1,000 seeded random pattern-and-rule cases placed across region borders, power-of-two boundaries and far coordinates, a 100,000,000-cell random field, and awkward cases: an empty pattern, a single cell, a rule that switches empty space on.",
+      "expected": "The reply lists every fault found with the input that showed it and the test added for it, the whole test suite passes, every damaged file gives a named message with its position and a non-zero code, and no run ends in a crash or a silent wrong count."
     },
     {
       "n": 10,

@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The folder starts as a CMake C executable called `mdsim` with one CTest smoke test; the smoke check places two atoms near opposite faces of a repeating box of side 10 and prints their nearest-copy distance across the edge. Use only the C standard library, no outside packages and no network. Generated samples, trajectories, energy logs and timing files go in scratch/, which is not kept in the repository, and the small hand-placed arrangements the tests need live in tests/data/."
   },
   "sessions": [
     {
@@ -20,38 +20,38 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated lattice of 500 atoms at a density of 0.8 and a starting temperature of 1.0 in reduced units, with a time step of 0.005.",
-      "expected": "Over 2,000 steps the printed total energy stays within one part in ten thousand of its start value while kinetic and potential energy each vary."
+      "fixtures": "A generated lattice of 500 atoms at a density of 0.8 and a starting temperature of 1.0 in reduced units, with a time step of 0.005. Plus a generated solid lattice of 864 atoms at density 0.85 starting at temperature 0.3, with target temperatures 0.5, 1.0 and 1.5.",
+      "expected": "Over 2,000 steps at fixed energy the printed total energy stays within one part in ten thousand of its start value while kinetic and potential energy each vary. With temperature held, for each target the printed average temperature over the last half of the run is within 2 percent of the target."
     },
     {
       "n": 4,
-      "fixtures": "A generated solid lattice of 864 atoms at density 0.85 starting at temperature 0.3, with target temperatures 0.5, 1.0 and 1.5.",
-      "expected": "For each target the printed average temperature over the last half of the run is within 2 percent of the target."
+      "fixtures": "A generated liquid-like sample of 4,000 atoms at density 0.8 after a short mixing run, and a 32,000-atom one made the same way, with the all-pairs energy and forces of each saved to scratch/ as the reference.",
+      "expected": "The reply gives time per step and the force loop's share of it before the change. The nearby-atoms method prints the same total energy as the reference to the last stored digit and a largest force difference of zero or rounding level for both sizes, with time per step before and after shown side by side."
     },
     {
       "n": 5,
-      "fixtures": "A generated liquid-like sample of 4,000 atoms at density 0.8 after a short mixing run, with the all-pairs energy and forces saved as the reference.",
-      "expected": "The nearby-atoms method prints the same total energy as the reference to the last stored digit and a largest force difference of zero or rounding level, with a lower time per step."
-    },
-    {
-      "n": 6,
       "fixtures": "A generated molecule file describing a four-atom chain with three bonds, two angles and one twist, and a box holding 50 copies.",
       "expected": "The run prints bond, angle and twist energy as separate lines, and a lone chain set at its preferred lengths and angles prints zero for all three."
     },
     {
+      "n": 6,
+      "fixtures": "A set of 40 seeded sample runs covering every feature so far (fills, mixtures, table forces, fixed-energy runs, each temperature method, melting, neighbour lists, chains, rigid bonds, charges), with their energy logs and final arrangements saved to scratch/ before the tidy-up.",
+      "expected": "The same 40 saved samples give byte-identical energy logs and final arrangements before and after the tidy-up, the whole test suite passes, and the notes on how the program is organised describe the list of forces and what each entry must provide."
+    },
+    {
       "n": 7,
-      "fixtures": "A generated liquid sample of 2,048 atoms at density 0.8 and temperature 1.0, already settled by a 5,000-step run.",
-      "expected": "The run prints average pressure, a neighbour-distance table and mean wander distance against time, with wander distance rising steadily."
+      "fixtures": "A generated liquid sample of 2,048 atoms at density 0.8 and temperature 1.0, already settled by a 5,000-step run. Plus a generated run of 1,000 atoms over 2,000 steps with positions to be saved every 20 steps, giving 100 frames.",
+      "expected": "The run prints average pressure, a neighbour-distance table and mean wander distance against time, with wander distance rising steadily. The saved file holds 100 frames, and a run stopped at step 1,000 and restarted ends at step 2,000 with the same final energy as the unbroken run."
     },
     {
       "n": 8,
-      "fixtures": "A generated run of 1,000 atoms over 2,000 steps with positions to be saved every 20 steps, giving 100 frames.",
-      "expected": "The saved file holds 100 frames, and a run stopped at step 1,000 and restarted ends at step 2,000 with the same final energy as the unbroken run."
+      "fixtures": "Generated copies of every kind of input (arrangement file, molecule file, pair table, run input file, trajectory, restart point), each damaged on purpose in many ways and kept in scratch/. Plus seeded random arrangements for cross-checks, a 1,000,000-atom sample, and starts chosen to go wrong: overlapping atoms, a far too large time step, a single atom, an empty box.",
+      "expected": "The reply lists every fault found with the input that showed it and the test added for it, the whole test suite passes, every damaged file gives a named message with its line or frame and a non-zero code, and no run prints a not-a-number value or ends in a crash."
     },
     {
       "n": 9,
-      "fixtures": "A generated liquid sample of 100,000 atoms at density 0.8 with seeded speeds, plus a small 4,000-atom copy for quick checks.",
-      "expected": "A run with four threads prints the same potential energy as one thread to at least ten digits and a shorter time per step."
+      "fixtures": "A generated liquid sample of 100,000 atoms at density 0.8 with seeded speeds, plus a small 4,000-atom copy for quick checks, with the one-thread energy log of each saved to scratch/ before the change.",
+      "expected": "The reply gives the one-thread time per step and its breakdown. A run with four threads prints the same potential energy as one thread to at least ten digits and a shorter time per step, with both times shown."
     },
     {
       "n": 10,

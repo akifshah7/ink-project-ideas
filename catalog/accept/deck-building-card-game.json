@@ -11,7 +11,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The folder starts as a small Python project: a pyproject.toml, src/main.py and a tests folder run with unittest. The command is called decktool, and its first smoke check loads a three-card set written inside the test and prints the three card names with their costs. Use only the Python standard library, with no network access. Card sets live in sets/, and generated sample sets, move scripts, game logs and reports go in scratch/, which is not kept in the repository."
   },
   "milestones": [
     {
@@ -22,32 +22,32 @@
       "check": "The load command prints 40 cards with name, cost, type and effect text, and each of two players gets a 10-card starting deck listed by name.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Report every problem in a card file with the line number and card name (missing cost, unknown card type, two cards with the same name) and keep reading so I see all the problems in one go.",
           "check": "A generated card file with 6 planted faults (two missing costs, two unknown types, two repeated names) produces exactly 6 messages, each with the right line number and card name, in one run."
         },
         {
-          "when": "If the sample set loads",
+          "when": "With the sample set loading",
           "intent": "Add a deck list file that names cards and counts, and refuse lists that name a card not in the set or break the deck size limits, saying which line is wrong.",
           "check": "A valid 30-card deck list loads with correct counts, and three bad lists (unknown card, too few cards, too many copies) are each refused with the faulty line number."
         },
         {
-          "when": "Once deck lists load",
+          "when": "Now that deck lists load",
           "intent": "Add shuffling from a seed number so the same seed always gives the same order, and print the first ten cards for two different seeds.",
           "check": "Running the shuffle twice with seed 7 prints the same first ten cards, and seed 8 prints a different ten."
         },
         {
-          "when": "If shuffling is repeatable",
+          "when": "Given a shuffle that repeats for the same seed",
           "intent": "Add a command that prints a set summary: how many cards by type and by cost, the average cost, and any cost that has no cards at all.",
           "check": "The summary's counts by type and by cost each add up to 40, the printed average cost matches a hand sum in a test, and a cost with no cards is listed as empty."
         },
         {
-          "when": "Once the summary prints",
+          "when": "As soon as the summary prints",
           "intent": "Let one card file pull in other card files, and explain clearly when two files pull each other in a loop.",
           "check": "A main file that pulls in three other files loads all their cards, and two files that pull each other in give a message naming both files instead of hanging."
         },
         {
-          "when": "If a generated set of 2,000 cards loads slowly",
+          "when": "Should a generated set of 2,000 cards load slowly",
           "intent": "Speed up loading and tell me the time before and after.",
           "check": "A generated 2,000-card set loads with the same card count before and after the change, and the output prints both load times with the second one lower."
         }
@@ -61,32 +61,32 @@
       "check": "The turn printout shows a five-card draw, coins and attack totals for each turn, and at least one reshuffle line when a deck runs out; card counts per player stay constant across hand, deck and discard pile.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Refuse illegal moves with a clear reason (playing a card that is not in hand, acting in the wrong step, acting out of turn) and leave the game unchanged after a refused move.",
           "check": "A script with three illegal moves (card not in hand, wrong step, out of turn) prints a reason for each, and a state dump before and after each refused move is identical."
         },
         {
-          "when": "If the reshuffle works",
+          "when": "Provided the reshuffle works",
           "intent": "Handle the case where deck and discard pile together hold fewer cards than the draw needs, and add a test for it.",
           "check": "A test with 3 cards left across deck and discard pile draws exactly 3 without error and the printout notes the short draw."
         },
         {
-          "when": "Once a scripted game runs to the end",
+          "when": "When a scripted game runs to the end",
           "intent": "Add the end-of-game rules: the game ends when a player's health reaches zero or three market piles are empty, and print final scores with the tie-break that was used.",
           "check": "One scripted game ends on zero health and another on three empty market piles, and each prints final scores and names the tie-break used."
         },
         {
-          "when": "If two players work",
+          "when": "With two players working",
           "intent": "Support three and four players with a turn order, and skip a knocked-out player without breaking the order.",
           "check": "A four-player scripted game prints the turn order each round, and after one player is knocked out the order skips that player and keeps the rest in sequence."
         },
         {
-          "when": "Once illegal moves are refused",
+          "when": "After illegal moves are refused",
           "intent": "Add a command that lists every legal move for the current player in a given position.",
           "check": "For a fixed position the legal-moves command prints a list that a test matches against a hand-written list of expected moves."
         },
         {
-          "when": "If the list of legal moves is right",
+          "when": "Assuming the list of legal moves is right",
           "intent": "Save a game in the middle of a turn to a file and reopen it so play carries on with exactly the same hands, piles and shuffle order.",
           "check": "A game saved mid-turn and reopened, then played on with the same script, prints the same remaining turns as a run that was never saved."
         }
@@ -100,32 +100,32 @@
       "check": "The turn printout lists each effect in written order and the hand size, coins, health, discard pile and removed-card count after each match the values in the tests.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Once the opening check passes",
           "intent": "Add effects that need a choice, such as picking a card from hand to discard or picking one of two options, let the move script supply the choice, and refuse a choice that is not allowed.",
           "check": "A script that supplies a valid choice carries out the chosen option, and a script that picks a card not in hand is refused with a message naming the allowed choices."
         },
         {
-          "when": "If choices work",
+          "when": "Now that choices work",
           "intent": "Add conditions on effects such as \"if you played another card of this colour this turn\" or \"if your discard pile holds ten or more cards\", and add sample cards that use them.",
           "check": "Tests show each conditional sample card firing when its condition is met and doing nothing when it is not, for both the same-colour and ten-card discard pile cases."
         },
         {
-          "when": "Once conditions work",
+          "when": "With conditions working",
           "intent": "Add counted and repeated effects such as \"gain one coin for each card of this type in play\" and \"do this twice\".",
           "check": "A card giving one coin per card of a type in play yields 3 coins with three such cards in play, and a 'do this twice' card shows its effect twice in the turn printout."
         },
         {
-          "when": "If an effect text cannot be understood",
+          "when": "Whenever an effect text cannot be understood",
           "intent": "Make the loader point to the exact word and line and list the effect words it knows.",
           "check": "A card file with a misspelled effect word on line 14 gives a message with line 14, the bad word and the full list of known effect words."
         },
         {
-          "when": "Once counted effects work",
+          "when": "After counted effects work",
           "intent": "Handle effects that cannot be done in full (draw three with one card left, discard from an empty hand) under one stated rule, do as much as possible, and record it in the turn printout.",
           "check": "A draw-three with one card left draws one, a discard from an empty hand does nothing, and both are marked as partial in the turn printout."
         },
         {
-          "when": "If partial effects are recorded",
+          "when": "Given partial effects recorded in the printout",
           "intent": "Add a command that explains any card in plain sentences built from its effect text, and run it over the whole sample set.",
           "check": "The explain command prints at least one plain sentence for every card in the sample set with no card skipped and no raw effect words left unexplained."
         }
@@ -139,34 +139,73 @@
       "check": "After each buy the printout shows the coins spent, the bought card on the buyer's discard pile and a row refilled to five cards; the total number of cards across market deck, row, piles and players never changes.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Assuming the opening check passes",
           "intent": "Refuse buys that cost too much or name an empty slot, and when the market deck runs out let the row shrink without errors.",
           "check": "A buy that costs too much and a buy from an empty slot are both refused with a reason, and a game that empties the market deck prints rows of 4, 3 and fewer cards without error."
         },
         {
-          "when": "If the row refills",
+          "when": "As the row refills correctly",
           "intent": "Add cards whose effects touch the market: clear a card from the row, buy a card straight to hand or to the top of the deck, make the next buy cheaper this turn.",
           "check": "Tests show a clear-card effect removing a named row card, a bought card arriving in hand and on top of the deck, and the next buy costing less in the same turn only."
         },
         {
-          "when": "Once discounts work",
+          "when": "When discounts work",
           "intent": "Make sure a price never goes below zero, apply several discounts in one stated order, and print the price working for a buy.",
           "check": "A buy with three discounts on a 2-cost card prints each step of the price working and ends at 0, never a negative number."
         },
         {
-          "when": "If the always-available piles work",
+          "when": "Provided the always-available piles work",
           "intent": "Let the set file say how many copies of each card go in the market deck and piles, and scale the pile sizes by the number of players.",
           "check": "A set file stating copy counts gives a market deck of exactly that total, and pile sizes printed for 2, 3 and 4 players follow the stated scaling rule."
         },
         {
-          "when": "Once the set file controls the copies",
+          "when": "With the set file controlling the copies",
           "intent": "Add a command that deals 10,000 opening rows from a set and reports how often each cost appears and the chance that nothing is affordable on the first turn.",
           "check": "The 10,000-row report prints a share for each cost that sums to 100 percent and one chance figure for nothing affordable, the same on two runs with one seed."
         },
         {
-          "when": "If the opening-row report prints",
-          "intent": "Add a second market style, chosen in the set file, where ten cards are picked per game and each has its own pile of ten, and tie the game end to empty piles.",
-          "check": "A set file choosing the second style starts a game with ten piles of ten cards, and a scripted game ends when the stated number of piles are empty."
+          "when": "After the opening-row report prints",
+          "intent": "Let an expansion be its own folder of card files that adds new cards, a new card type and a keyword defined in the expansion's own file out of existing effect pieces. Let me choose which sets a game uses, and explain clashes: the same card name in two sets, an expansion whose base set is missing, a keyword from a set that was not chosen.",
+          "check": "A game with base only lists 40 cards and one with base plus an 8-card generated expansion lists 48 including the new type; a card using the new keyword behaves in a test exactly like the pieces it is defined from; three planted clashes each give their own message naming the card and set; the base set files are unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Tidy-up of the effects code",
+      "kind": "refactor",
+      "intent": "Before I ask for cards that react and cards that stay in play, I want the effects code tidied. By now drawing, coins, damage, healing, discarding, removing, choices, conditions, counted effects and the market effects have each been bolted on, and I expect the code that carries them out has turned into one long tangle. Rework it so each effect kind is its own small piece listed in one table, with one place that decides order and one place that asks for a choice, so that adding a new effect kind or a new moment for effects to fire means adding one piece, not editing many. Nothing a player can observe may change. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A generated folder scratch/before/ holding the turn printouts of 40 scripted games made with the code as it stands, covering every effect kind, every market effect and the expansion keyword, from seeds 1 to 40.",
+      "check": "The whole test suite passes, the same 40 scripted games give byte-identical turn printouts before and after the tidy-up, and the reply shows a new made-up effect kind added in a test by registering one piece, with no change to the engine's main loop.",
+      "followups": [
+        {
+          "when": "Once the 40 printouts match byte for byte",
+          "intent": "Do the same for the card file reader: split reading the text, checking it, and turning effect text into effect pieces into three separate steps, so a new effect word is declared in one table that the reader, the explain command and the error messages all use.",
+          "check": "The list of known effect words printed by the misspelling message, the explain command's output for all 40 cards and the load printout are byte-identical before and after, and a test adds a word by one table entry and sees it in all three places."
+        },
+        {
+          "when": "With effect words declared in one table",
+          "intent": "Pull the game position into one clearly described structure: hands, decks, discard piles, the market, coins, health and whose step it is, with one function that copies it and one that prints it, and make save, the state dump and the legal-moves list all use those.",
+          "check": "Saved mid-turn files written before the change reopen and play on to the same remaining turns, state dumps of 10 positions are byte-identical before and after, and the tests no longer build positions by hand in more than one helper."
+        },
+        {
+          "when": "Next, provided saved games still reopen",
+          "intent": "Give every change to the game one route: each effect and each move produces a small record of what changed, and the turn printout is written from those records instead of from print lines scattered through the rules.",
+          "check": "The 40 turn printouts stay byte-identical, a search of the source shown in the reply finds no direct printing inside the rules code, and a test reads the change records of one turn and rebuilds its printout from them."
+        },
+        {
+          "when": "Should any rule still be written twice",
+          "intent": "Look for rules that exist in two places, such as the price working in the market and in the legal-moves list, or the short-draw rule in drawing and in effects, and leave each with one home that the others call.",
+          "check": "The reply lists each doubled rule found and where it now lives, the full test suite passes, and the legal-moves lists and price workings for 20 fixed positions are identical before and after."
+        },
+        {
+          "when": "After the doubled rules are gone",
+          "intent": "Sort out the tests so they follow the new shape: one test file per area, shared helpers for building a small set and a position, and no test that depends on another having run first.",
+          "check": "The same number of test cases or more run as before, the suite passes when the test files are run one at a time and in reverse order, and the reply gives the count before and after."
+        },
+        {
+          "when": "Before moving on to cards that react",
+          "intent": "Write the notes on how the program is organised: the pieces, what each one owns, how a card's text becomes effect pieces and how a turn flows through them, and a short recipe for adding a new effect kind.",
+          "check": "The notes file names every source file with one line on what it owns, and following its recipe word for word in a test adds a working effect kind that appears in the explain command and the turn printout."
         }
       ]
     },
@@ -178,229 +217,190 @@
       "check": "The turn log shows each trigger firing once on its event and each lasting card still in play for its stated number of turns, then leaving play on the right turn.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "When several triggers fire at once, resolve them in a stated order (current player first, then the order the cards came into play) and print that order in the turn log.",
           "check": "A turn where four triggers fire together prints them in the stated order, current player's first and then by order of entry, and a test compares the log lines."
         },
         {
-          "when": "If the order is printed",
+          "when": "With the order printed in the log",
           "intent": "Stop endless chains: detect a trigger loop, cut it at a stated limit, and report the cards involved.",
           "check": "Two cards built to trigger each other stop at the stated limit, and the log names both cards and the count reached."
         },
         {
-          "when": "Once loops are caught",
+          "when": "As soon as loops are caught",
           "intent": "Add lasting changes to other cards such as \"all your attack cards deal one more\" and \"cards cost the other player one more\", and make them end correctly when the card leaves play.",
           "check": "With an attack bonus card in play damage is one higher and buy prices for the other player are one higher, and both return to normal on the turn the card is destroyed."
         },
         {
-          "when": "If lasting changes end correctly",
+          "when": "Provided lasting changes end correctly",
           "intent": "Add reaction cards played from the hand during another player's turn to block or reduce an attack, with the choice supplied by the move script.",
           "check": "A script that plays a reaction card on the other player's turn reduces the attack by the printed amount, and a script with no reaction takes full damage."
         },
         {
-          "when": "Once reactions work",
+          "when": "After reactions work",
           "intent": "Add replacement effects such as \"instead of discarding this card put it on top of your deck\" and \"if you would take damage, discard a card instead\", and state which one wins when two apply.",
           "check": "A test with two replacement effects on one event shows only the one named by the stated rule applying, and the log says which rule decided."
         },
         {
-          "when": "If two replacements are settled by a stated rule",
+          "when": "Where two replacements are settled by a stated rule",
           "intent": "Add countdown cards that do something after a set number of turns, and make sure a saved game reopens with countdowns and lasting cards intact.",
           "check": "A countdown card set to 3 fires on the third turn, and a game saved at countdown 2 reopens showing countdown 2 and the same lasting cards in play."
         }
       ]
     },
     {
-      "theme": "Computer players",
+      "theme": "Computer players and balance simulation",
       "kind": "add",
-      "intent": "Give me computer players so games can run by themselves. Start with one that picks random legal moves and one that follows simple sense: play everything, then buy the most expensive card it can afford.",
-      "fixtures": "A generated batch of 100 game seeds for games between the random player and the simple-sense player on the 40-card sample set.",
-      "check": "All 100 games finish without an illegal move, the win counts printed add up to 100, and the simple-sense player wins more than half.",
+      "intent": "Give me computer players so games can run by themselves: one that picks random legal moves and one that follows simple sense, playing everything and then buying the most expensive card it can afford. Then the reason I wanted this tool: run a few thousand games between them and tell me which cards are too strong, too weak or never bought.",
+      "fixtures": "A generated batch of 100 game seeds between the random player and the simple-sense player on the 40-card sample set, and a generated run of 3,000 game seeds on the same set with two cards planted as too strong and too weak by changed costs.",
+      "check": "All 100 games finish without an illegal move, the win counts add up to 100 and the simple-sense player wins more than half; the 3,000-game report lists cards under too strong, too weak and never bought, with the two planted cards under the right headings.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Add a stronger player that plays the rest of the game out many times from each candidate move and picks the best, with a setting for how long it may think.",
           "check": "The look-ahead player takes a thinking-time setting, and the printout for one move shows more playouts with a longer setting than with a shorter one."
         },
         {
-          "when": "If the look-ahead player beats the simple one over 200 games",
+          "when": "Should the look-ahead player beat the simple one over 200 games",
           "intent": "Prove it does not cheat: it must not know the order of its own deck or the cards in the other hand, and a test should show that.",
           "check": "A test swaps the hidden order of the player's deck and the other hand while keeping what is visible the same, and the look-ahead player's chosen move scores do not change."
         },
         {
-          "when": "Once it plays fairly",
+          "when": "Now that it plays fairly",
           "intent": "Add player profiles in a file (how much it values coins, attack and thinning its deck at each stage of the game) and include three clearly different ones: rush, economy and control.",
           "check": "A profile file with rush, economy and control loads, and over 50 games each the three profiles show clearly different average counts of attack cards bought and cards removed."
         },
         {
-          "when": "If the profiles load",
-          "intent": "Run 500 games for every pairing of players and print a win table, with the first-player advantage shown separately.",
-          "check": "The win table has one cell per pairing with 500 games each, win shares in each pair sum to 100 percent, and a separate line gives the first-player win share."
-        },
-        {
-          "when": "If one look-ahead game takes more than a second",
-          "intent": "Speed it up and report games per second before and after.",
-          "check": "The output prints games per second before and after, with the later figure higher and the win counts for a fixed seed unchanged."
-        },
-        {
-          "when": "Once the win table prints",
-          "intent": "Make every computer player explain a move on request: the top three options it considered and the score of each.",
-          "check": "The explain request for any computer move prints three options with a score each, and the move actually played is the one with the highest score."
-        }
-      ]
-    },
-    {
-      "theme": "Card balance simulation",
-      "kind": "add",
-      "intent": "Now the reason I wanted this: run a few thousand games between the computer players and tell me which cards are too strong, too weak or never bought.",
-      "fixtures": "A generated run of 3,000 game seeds between the three profile players on the sample set, with two cards planted as too strong and too weak by changed costs.",
-      "check": "The report lists cards under too strong, too weak and never bought, and the two planted cards appear under the right headings.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "With the three profiles loading",
           "intent": "For every card report how often it was bought when offered, the win rate of decks that held it and the average turn it was bought, then sort and flag the outliers by a stated rule.",
           "check": "The card report has one row per card with buy rate, win rate and average buy turn, is sorted, and the flag rule is printed above the flagged rows."
         },
         {
-          "when": "If the card report prints",
+          "when": "When the card report prints",
           "intent": "Add a margin of error to each win rate and do not flag a card when the sample is too small to tell.",
           "check": "Each win rate carries a plus-or-minus figure, and a card offered fewer times than the stated minimum is marked as too few games rather than flagged."
         },
         {
-          "when": "Once margins are shown",
+          "when": "Following margins on every win rate",
           "intent": "Add what-if runs: change one card's cost or one number in its effect from the command line without editing the file, and compare before and after over the same seeds.",
           "check": "A what-if run changing one card's cost prints before and after figures over the same seeds, and the card file's contents are unchanged afterwards."
-        },
-        {
-          "when": "If what-if runs work",
-          "intent": "Add a cost suggestion for a flagged card: try costs up and down and report the cost that brings its win rate closest to even.",
-          "check": "For the planted strong card the suggestion lists the win rate at each tried cost and picks the cost whose rate is nearest 50 percent."
-        },
-        {
-          "when": "If 5,000 games take more than a couple of minutes",
-          "intent": "Use several processor cores while keeping the results identical for the same seed.",
-          "check": "A 5,000-game run on one core and on several cores writes identical report files for the same seed, and the printed time is lower with several cores."
-        },
-        {
-          "when": "Once the cost suggestion works",
-          "intent": "Find strong pairs: cards that win much more together than either does alone, and list the top twenty pairs with game counts.",
-          "check": "The pairs report lists 20 pairs with joint win rate, each card's solo win rate and the game count, sorted by the gap."
         }
       ]
     },
     {
-      "theme": "Expansion sets",
-      "kind": "add",
-      "intent": "I want to add expansions without touching the base set. Let an expansion be its own folder of card files that adds new cards, a new card type and a new keyword or two, and let me choose which sets a game uses.",
-      "fixtures": "A generated expansion folder of 8 cards with one new card type and one new keyword, alongside the 40-card base set.",
-      "check": "A game started with base only lists 40 cards, a game with base plus expansion lists 48 and includes the new type, and the base set files are unchanged.",
+      "theme": "Speed pass on simulated games",
+      "kind": "optimise",
+      "intent": "Balance runs are going to be the thing I wait for, so do a speed pass now. Time a 5,000-game run between the three profile players on the sample set, tell me where the time goes (shuffling, working out legal moves, carrying out effects, the players' thinking, writing the report), then make it clearly faster. I want games per second before and after, and the report file must be exactly the same for the same seed.",
+      "fixtures": "A generated run of 5,000 game seeds between the rush, economy and control profiles on the 40-card sample set, with the report file from the code as it stands kept in scratch/ for comparison.",
+      "check": "The reply gives a breakdown of where the time went, games per second before and after with the later figure clearly higher, and the 5,000-game report file is byte-identical to the one kept from before.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Make a sample expansion of about 30 cards, including a new keyword defined in the expansion's own file out of existing effect pieces.",
-          "check": "The sample expansion loads about 30 cards, and a card using the new keyword behaves in a test exactly like the existing effect pieces it is defined from."
+          "when": "With the first speed-up measured",
+          "intent": "Use several processor cores for a run, splitting the seeds between them, while keeping the report identical to a one-core run for the same seeds.",
+          "check": "A 5,000-game run on one core and on several cores writes byte-identical report files, and the printed time is lower with several cores."
         },
         {
-          "when": "If the expansion loads",
-          "intent": "Detect clashes (the same card name in two sets, an expansion that needs a base set that is missing, a card using a keyword from a set that was not chosen) and explain each one.",
-          "check": "Three planted clashes (same name in two sets, missing base set, keyword from a set not chosen) each produce their own message naming the card and set."
+          "when": "Once several cores give the same report",
+          "intent": "Measure the look-ahead player next: time 200 games against the simple player, say where its playouts spend their time, and make each playout cheaper without changing the move it picks.",
+          "check": "Playouts per second before and after are printed with the later figure higher, and the moves chosen over 200 fixed-seed games are identical before and after."
         },
         {
-          "when": "Once clashes are explained",
-          "intent": "Let an expansion replace or ban a base card and list what was replaced in the game header.",
-          "check": "A game header lists each replaced and banned base card, and the banned card never appears in the market over a full logged game."
+          "when": "Should copying the position show up as the main cost",
+          "intent": "Stop copying the whole game position for every playout and every what-if: copy only what a move can change, or undo moves instead.",
+          "check": "The measurement shows the share of time spent copying before and after with the later share smaller, and state dumps after 1,000 playout-and-undo rounds equal the starting dump."
         },
         {
-          "when": "If replacement works",
-          "intent": "Add a second kind of coin in the expansion that some cards produce and some cards cost, with the market refusing buys correctly.",
-          "check": "A card costing the second coin is refused when the buyer has only ordinary coins and bought when the buyer has enough of the second coin, with both balances printed."
+          "when": "After playouts are cheaper",
+          "intent": "Measure memory for a 20,000-game run and stop the run from keeping every game in memory: the card figures should be added up as games finish.",
+          "check": "Peak memory for 20,000 games is printed before and after with the later figure lower and roughly flat between 5,000 and 20,000 games, and the report equals the one from before."
         },
         {
-          "when": "Once the second coin works",
-          "intent": "Teach the computer players to value the new coin and cards through their profiles, and compare the balance report for the base set alone against base plus expansion.",
-          "check": "Profiles gain a value for the new coin, and two balance reports (base alone, base plus expansion) are written to files that differ in at least the expansion card rows."
+          "when": "Given flat memory on long runs",
+          "intent": "Speed up what-if comparisons: when one card's cost changes, do not rework the parts of the run that the change cannot touch, and say plainly which parts those are.",
+          "check": "A what-if run over 3,000 seeds prints the time before and after with the later one lower, and its before-and-after figures equal those from the slow way."
         },
         {
-          "when": "If the two balance reports differ sensibly",
-          "intent": "Add a set checker that runs over every chosen set and reports cards that can never be afforded, effect words that no card uses and keywords defined twice.",
-          "check": "A checker run over sets with three planted faults lists the card that can never be afforded, the unused effect word and the keyword defined twice."
+          "when": "Before leaving speed, provided all reports still match",
+          "intent": "Add a small timing command that runs a fixed 500-game set and prints games per second and the time breakdown, and a test that fails when the report for that set changes.",
+          "check": "The timing command prints games per second and a breakdown that sums to the total within a stated margin, and the test compares the 500-game report with a stored copy."
         }
       ]
     },
     {
-      "theme": "Game logs and replay",
+      "theme": "Game logs, replay and tournaments",
       "kind": "add",
-      "intent": "Save every game as a log file I can read and replay. The log should hold the sets used, the seed, every move and every choice, and replaying it must reach exactly the same final position.",
-      "fixtures": "A generated set of 20 complete games between computer players, each saved as a log file with sets, seed, moves and choices.",
-      "check": "Replaying each of the 20 logs reaches a final position whose printed state matches the one stored at the end of the original game, value for value.",
+      "intent": "Save every game as a log file I can read and replay: the sets used, the seed, every move and every choice, with a replay that reaches exactly the same final position. Then build tournaments on top: a list of player profiles and deck choices play everyone against everyone over many games, every game is logged, and I get a standings report in a text file.",
+      "fixtures": "A generated set of 20 complete games between computer players, each saved as a log file, and a generated entrant list of 6 profile and deck pairings playing every pairing 20 times, 300 games in all, from seed 21.",
+      "check": "Replaying each of the 20 logs reaches a final position that matches the stored one value for value; the standings text file has one row per entrant in order of wins, with wins and losses that sum to 300 games, and names a log file for every game.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Once the opening check passes",
           "intent": "Add a step-through command that prints the position after any numbered move: hands, piles, market and health.",
           "check": "Stepping to move 15 of a log prints hands, piles, market and health that equal a state dump taken at move 15 of the live game."
         },
         {
-          "when": "If the replay matches",
+          "when": "With replays matching",
           "intent": "Detect a log that was edited or cut short, and say at which move it stops matching and why.",
           "check": "A log with one move edited and a log cut off halfway are each reported with the move number where they stop matching and the reason."
         },
         {
-          "when": "Once damaged logs are explained",
+          "when": "After damaged logs are explained",
           "intent": "Keep older logs usable when a card file changes: store a fingerprint of the sets in the log and warn with a list of the changed cards when it differs.",
           "check": "After one card's cost is changed in the set file, replaying an old log prints a warning that lists that card by name and no others."
         },
         {
-          "when": "If the fingerprint warning works",
-          "intent": "Add a search over a folder of 1,000 logs, for example games where a named card was bought before turn four or where a player won after dropping below five health.",
-          "check": "A search over 1,000 generated logs for a named card bought before turn four returns the same file list as a slow test that reads every log in full."
-        },
-        {
-          "when": "If the search is slow",
-          "intent": "Build an index file so repeated searches are quick, and update it only for new logs.",
-          "check": "A second search using the index prints a lower time than the first, and adding 10 new logs updates only 10 index entries."
-        },
-        {
-          "when": "Once the search answers quickly",
-          "intent": "Add a short written summary per log: the moves where the estimated chance of winning moved the most and the buys that mattered.",
-          "check": "The summary for a log lists the five moves with the largest change in estimated win chance, each with its move number and the change in percent."
-        }
-      ]
-    },
-    {
-      "theme": "Tournament mode and reports",
-      "kind": "add",
-      "intent": "Finish with tournaments: a list of player profiles and deck choices play everyone against everyone over many games, and I get a standings report in a text file.",
-      "fixtures": "A generated entrant list of 6 profile and deck pairings playing every pairing 20 times, 300 games in all, from seed 21.",
-      "check": "A standings text file is written with one row per entrant, wins and losses that sum to 300 games across the table, and rows in order of wins.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Add a knockout format with best-of-five matches, seeded from the all-play-all stage, with the bracket printed as text.",
-          "check": "The knockout prints a text bracket seeded from the standings, and each match line shows a best-of-five score where the winner has three wins."
-        },
-        {
-          "when": "If the standings print",
+          "when": "Now that the standings print",
           "intent": "Add ratings that move after each game, show each entrant's rating history, and explain the formula in the report.",
           "check": "The report shows a rating history line per entrant with one value per game played, and the formula text in the report gives the same numbers when applied in a test."
         },
         {
-          "when": "Once ratings work",
+          "when": "Given ratings that work",
           "intent": "Make a tournament resumable: stop it after any game, and carrying on from the saved file must give the same final result as an uninterrupted run.",
           "check": "A tournament stopped after game 137 and resumed writes a final standings file identical to that of an uninterrupted run with the same seed."
         },
         {
-          "when": "If the resumed result matches",
+          "when": "Provided the resumed result matches",
           "intent": "Write the full report: standings, head-to-head table, most bought cards, longest and shortest game, average length and the log file names.",
           "check": "The full report file contains all the named sections, and the head-to-head table totals agree with the standings wins."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening round",
+      "kind": "reliability",
+      "intent": "Before I rely on this for a real set, go looking for faults yourself across everything built so far and fix what you find, each with a test that would have caught it. Start with the files I edit by hand: go through every way a card file, set file, deck list, profile file and move script can be malformed (empty, cut off halfway, wrong letters, huge numbers, the same thing stated twice) and make sure each one gives a clear message with the file and line, never a crash. Tell me what you found and what you changed.",
+      "fixtures": "A generated folder scratch/broken/ of at least 60 damaged files, a dozen for each kind of file the tool reads, each made from a good file by one named kind of damage.",
+      "check": "Every one of the damaged files ends with a message naming the file and line and a non-zero exit, none ends in a crash report, and the reply lists each fault found with the test added for it.",
+      "followups": [
+        {
+          "when": "After every damaged file gets a clear message",
+          "intent": "Check the rules against an independent way of working out the same thing: write a second, deliberately simple version of the turn and effect rules inside the tests, play 2,000 random games through both, and chase down every difference.",
+          "check": "The reply states how many of the 2,000 games agreed at first, describes each difference found and which side was wrong, and the final run shows all 2,000 final positions equal."
         },
         {
-          "when": "Once the full report is written",
-          "intent": "Add a tie-break rules file (head-to-head, then score difference, then a playoff game) and show a made-up tie being settled.",
-          "check": "A made-up tie between two entrants is settled by the rules file, and the output names which rule (head-to-head, score difference or playoff) decided it."
+          "when": "With the two versions of the rules agreeing",
+          "intent": "Test interrupted saves: stop the program at many points while it writes a saved game, a log, a search index and a tournament file, and make sure what is left on disk is either the old file or the new one, never half of each.",
+          "check": "A test that cuts each kind of write at 50 different points always reopens either the earlier file or the complete new one, and the tournament resumed after each cut ends with the same standings file."
         },
         {
-          "when": "If a 16-entrant tournament of 2,000 games takes more than a few minutes",
-          "intent": "Speed it up while keeping the results the same, and report the time before and after.",
-          "check": "A 16-entrant, 2,000-game run prints times before and after with the later one lower, and the two standings files are identical."
+          "when": "Next, with saves surviving an interruption",
+          "intent": "Push the sizes: a 5,000-card set, a deck of 2,000 cards, a game that lasts 10,000 turns, a chain of 500 triggers in one turn, a log folder of 20,000 games, and fix whatever runs out of memory, time or depth.",
+          "check": "Each of the five oversized cases finishes or stops at a stated limit with a clear message, and the reply gives the time and peak memory for each."
+        },
+        {
+          "when": "Should any count of cards ever fail to add up",
+          "intent": "Add checks that hold after every single move in every simulated game: the total number of cards never changes except by stated effects, no card is in two places, health and coins are never negative, and whose turn it is always follows the order. Run 3,000 games with the checks on.",
+          "check": "The 3,000-game run with checks on reports zero broken checks at the end, and the reply lists any that fired on the way with the fix and the test for each."
+        },
+        {
+          "when": "Given clean runs with the checks on",
+          "intent": "Go through the awkward corners of the rules on purpose: a reaction played during a trigger, a lasting card destroyed by its own trigger, a replacement effect on an empty deck, an expansion banning a card that sits in a saved game, a countdown ending on the turn the game ends.",
+          "check": "Each of at least ten named corner cases has a test with a stated expected result, and the reply says which ones behaved wrongly before and how each was settled."
+        },
+        {
+          "when": "Before calling it done",
+          "intent": "Make sure the same seed gives the same result everywhere: run the 300-game tournament and a 3,000-game balance run three times each, on one core and on several, and track down anything that differs, such as an order that depends on how the machine lists files.",
+          "check": "All three runs of each produce byte-identical standings and report files on one core and on several, and the reply names each cause of difference that was found and removed."
         }
       ]
     }

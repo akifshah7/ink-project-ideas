@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder for unittest. src/main.py is the entry point of the gridsmith command, and its first smoke check prints the project name and a built-in four by four puzzle drawn with its box dividers and its count of givens. Use only the Python standard library, with no network access. Generated puzzles, stock files and books go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -15,8 +15,8 @@
     },
     {
       "n": 2,
-      "fixtures": "Twenty generated valid classic puzzles with 22 to 30 givens.",
-      "expected": "Each finished grid has every row, column and box holding 1 to 9 once and keeps all givens, and the output prints a time and a guess count per puzzle."
+      "fixtures": "Twenty generated valid classic puzzles with 22 to 30 givens. Plus twelve generated puzzles for the answer count: 8 with one answer and 4 with a given removed so they have several.",
+      "expected": "Each finished grid has every row, column and box holding 1 to 9 once and keeps all givens, and the output prints a time and a guess count per puzzle. The 8 are reported as having exactly one answer, and each of the 4 prints two full valid grids and the cells where they differ."
     },
     {
       "n": 3,
@@ -25,33 +25,33 @@
     },
     {
       "n": 4,
-      "fixtures": "Twelve generated puzzles: 8 with one answer and 4 with a given removed so they have several.",
-      "expected": "The 8 are reported as having exactly one answer, and each of the 4 prints two full valid grids and the cells where they differ."
+      "fixtures": "Fifty seed numbers, 1 to 50, as the only input to the generator. Plus forty generated puzzles for grading: 10 needing only single steps, 10 needing pairs, 10 needing line-and-box steps and 10 needing harder patterns.",
+      "expected": "The output holds 50 puzzles that each have exactly one answer, and running one seed again gives the same puzzle character for character. Each of the forty graded puzzles prints a score, a band and the step counts behind it, and the average score rises across the four groups in order."
     },
     {
       "n": 5,
-      "fixtures": "Fifty seed numbers, 1 to 50, as the only input.",
-      "expected": "The output holds 50 puzzles that each have exactly one answer, and running one seed again gives the same puzzle character for character."
+      "fixtures": "A generated folder in scratch/ of at least 80 malformed puzzle files from a fixed seed, across the three file forms and all grid sizes, each broken in one named way with the message expected.",
+      "expected": "Every malformed file gives a message naming the line or the row and column with no crash, the output lists each fault found next to the test added for it, and the sample puzzles still read and save back identical."
     },
     {
       "n": 6,
-      "fixtures": "Forty generated puzzles: 10 needing only single steps, 10 needing pairs, 10 needing line-and-box steps and 10 needing harder patterns.",
-      "expected": "Each puzzle prints a score, a band and the step counts behind it, and the average score rises across the four groups in order."
+      "fixtures": "A fixed set saved in scratch/ before the tidy-up starts: 200 puzzles of all sizes and region shapes with their solved grids, answer counts, step lists and grades, and the puzzles generated from seeds 1 to 50.",
+      "expected": "The whole test suite passes, the solved grids, answer counts, step lists, grades and seeded puzzles are byte-identical before and after, and the output shows the row, column and box rule written in one place."
     },
     {
       "n": 7,
-      "fixtures": "Six generated puzzles: three cage-sum grids of six by six with 14 to 18 cages, and three inequality grids of five by five with 12 to 20 signs.",
-      "expected": "Each puzzle reads from its file and solves to a grid the family's checker accepts, with every cage total and every sign satisfied."
+      "fixtures": "Six generated puzzles: three cage-sum grids of six by six with 14 to 18 cages, and three inequality grids of five by five with 12 to 20 signs. Plus ten generated nine by nine puzzles: 5 with the diagonal rule and 5 with the knight's-move rule.",
+      "expected": "Each cage-sum and inequality puzzle reads from its file and solves to a grid the family's checker accepts, with every cage total and every sign satisfied. Every solved variant grid passes a checker for its extra rule, every generated variant puzzle is unique under it, and the grader prints a band for each."
     },
     {
       "n": 8,
-      "fixtures": "Ten generated nine by nine puzzles: 5 with the diagonal rule and 5 with the knight's-move rule.",
-      "expected": "Every solved grid passes a checker for its extra rule, every generated puzzle is unique under it, and the grader prints a band for each."
+      "fixtures": "A book plan of 20 easy, 20 medium, 15 hard and 5 fiendish puzzles across three families, with a seed number.",
+      "expected": "The text book has 60 numbered puzzles at the set number per page and 60 answers at the back, and each answer solves its puzzle."
     },
     {
       "n": 9,
-      "fixtures": "A book plan of 20 easy, 20 medium, 15 hard and 5 fiendish puzzles across three families, with a seed number.",
-      "expected": "The text book has 60 numbered puzzles at the set number per page and 60 answers at the back, and each answer solves its puzzle."
+      "fixtures": "Seed numbers 1 to 1,000 for the classic family, 1 to 200 for each other family and 1 to 20 for sixteen by sixteen grids, plus a 200-puzzle book plan with a seed; all output written to scratch/.",
+      "expected": "The output prints time by part before and after for each run, the totals after are lower, and every seed gives the same puzzle, grade and book text character for character as before."
     },
     {
       "n": 10,

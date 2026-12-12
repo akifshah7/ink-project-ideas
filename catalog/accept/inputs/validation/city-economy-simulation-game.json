@@ -5,7 +5,7 @@
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The starting folder is a Go module with a main package for a command named townloop; its first smoke check, `townloop selfcheck`, prints a built-in empty map of 8 by 8 cells as eight lines of text with a legend and a clock line reading month 0. Use only the Go standard library, with no network access. Small hand-built test cities live in testdata/ and scenario files in scenarios/; generated maps, command scripts, saves, table files and timing output go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "n": 3,
-      "fixtures": "A hand-built 32 by 32 city with 40 developed residential cells, 10 industrial cells and 10 commercial cells all on one road network, advanced 24 months.",
-      "expected": "The report prints workers, jobs offered, jobs filled, unfilled jobs and people without work, where filled plus unfilled equals offered and filled plus jobless equals the workforce."
+      "fixtures": "A hand-built city of 2,000 residents and 40 business cells with 120 road cells, a starting balance of 20,000 and set tax rates, run for 3 years.",
+      "expected": "Three yearly budgets print income by source, spending by item and the balance, and each closing balance equals the opening balance plus income minus spending."
     },
     {
       "n": 4,
-      "fixtures": "A hand-built city of 2,000 residents and 40 business cells with 120 road cells, a starting balance of 20,000 and set tax rates, run for 3 years.",
-      "expected": "Three yearly budgets print income by source, spending by item and the balance, and each closing balance equals the opening balance plus income minus spending."
+      "fixtures": "200 seeded generated maps in scratch/long/, each with a generated script of zoning, road, tax and loan commands spread over 100 years.",
+      "expected": "The reply lists every fault the tester found beside its fix and the test added, a final pass prints 240,000 city-months checked with zero failures, and a rule deliberately broken in a test build is caught with its seed and month printed."
     },
     {
       "n": 5,
@@ -40,18 +40,18 @@
     },
     {
       "n": 7,
-      "fixtures": "A hand-built 40 by 40 city with 6 neighbourhoods, one police station, one fire station, one clinic, one school and one park, each with a travel distance of 12 road cells.",
-      "expected": "The coverage report prints for each of the five services the count and share of buildings covered, and those counts equal a breadth-first count along roads from each service building."
+      "fixtures": "A generated fully built 256 by 256 city with 200,000 residents saved as a script in scratch/speed/, with its monthly figures and final map over 24 months saved before the pass.",
+      "expected": "The reply gives the breakdown of where the time went, the time per monthly step before and after with the second clearly lower, and the 24 months of figures and the final map are byte-identical to the saved ones."
     },
     {
       "n": 8,
-      "fixtures": "A hand-built 40 by 40 city with a dense block of 60 buildings without fire cover and a sparse block of 60 with a fire station, and a test fire started at a set cell in each from seed 9.",
-      "expected": "The month-by-month log lists burning cells and every newly burning cell is a neighbour of one already burning; the dense uncovered block loses more buildings than the covered one, and both fires are out by the end."
+      "fixtures": "30 seeded scripted cities in scratch/before/, each run for 30 years with networks, traffic and services in play, with their yearly tables, final maps and ledgers captured before the tidy-up starts.",
+      "expected": "The same 30 cities give byte-identical yearly tables, maps and ledgers afterwards, the whole test suite passes, a list command prints every registered figure by name, and the notes on how the program is organised are brought up to date with the order of the stages."
     },
     {
       "n": 9,
-      "fixtures": "Three generated scenario files, each with a starting 48 by 48 map and small city, a time limit of 10 years and two goals (such as population 5,000 and a budget surplus), plus one winning and one idle command script per scenario.",
-      "expected": "Each scenario loads and prints its goals and limit; the winning script ends with a scenario-won line listing each goal as met, and the idle script ends with a scenario-lost line at year 10."
+      "fixtures": "A hand-built 40 by 40 city with a dense block of 60 buildings without fire cover and a sparse block of 60 with a fire station, and a test fire started at a set cell in each from seed 9.",
+      "expected": "The month-by-month log lists burning cells and every newly burning cell is a neighbour of one already burning; the dense uncovered block loses more buildings than the covered one, and both fires are out by the end."
     },
     {
       "n": 10,

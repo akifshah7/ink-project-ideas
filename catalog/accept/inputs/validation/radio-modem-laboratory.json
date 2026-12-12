@@ -5,58 +5,58 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The starting folder holds a CMake project for one C executable, modembench, with a CTest smoke test. The smoke check prints the project name and the number of samples in a two-second tone at 8000 samples per second, which must come out as 16000. Use only the C standard library, with no network access. Generated sound files, channel settings and experiment tables go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
       "n": 1,
-      "fixtures": "A generated two-second WAV file at 8000 samples per second holding three tones at 600, 1000 and 1500 Hz at levels 1.0, 0.5 and 0.1.",
-      "expected": "The analysis lists three tones within one analysis step of 600, 1000 and 1500 Hz, with strengths in the ratio 1.0 to 0.5 to 0.1 within 5 percent."
+      "fixtures": "A generated two-second WAV file at 8000 samples per second holding three tones at 600, 1000 and 1500 Hz at levels 1.0, 0.5 and 0.1. Plus a generated keyed-tone WAV file carrying a 40-character test message at 20 words per minute on a 700 Hz tone.",
+      "expected": "The analysis lists three tones within one analysis step of 600, 1000 and 1500 Hz, with strengths in the ratio 1.0 to 0.5 to 0.1 within 5 percent. Decoding the keyed file prints the 40-character message exactly, and the measured short mark length matches the chosen speed within 2 percent."
     },
     {
       "n": 2,
-      "fixtures": "A generated keyed-tone WAV file carrying a 40-character test message at 20 words per minute on a 700 Hz tone.",
-      "expected": "Decoding the file prints the 40-character message exactly, and the measured short mark length matches the chosen speed within 2 percent."
+      "fixtures": "A generated two-tone WAV file carrying a 60-character message at 50 bits per second with tones 170 Hz apart. Plus a generated single-tone WAV file at 1000 Hz carrying a 50-character message by phase flips at 31.25 symbols per second.",
+      "expected": "For the two-tone file the printed bits equal the bits sent and the decoded text equals the 60-character message. For the phase file the decoded text equals the message, and each printed symbol phase is within 10 degrees of 0 or 180."
     },
     {
       "n": 3,
-      "fixtures": "A generated two-tone WAV file carrying a 60-character message at 50 bits per second with tones 170 Hz apart.",
-      "expected": "The printed bits equal the bits sent and the decoded text equals the 60-character message."
+      "fixtures": "A fixed set of 30 messages sent in each mode and option so far, keyed tone at three speeds, two-tone, two-phase and four-phase, with the WAV files and decoded text saved in scratch/ before the tidy-up starts.",
+      "expected": "The whole test suite passes, every WAV file and decoded text for the 30 messages is byte-identical before and after, and the output lists each mode as one bits-to-sound piece and one sound-to-bits piece."
     },
     {
       "n": 4,
-      "fixtures": "A generated single-tone WAV file at 1000 Hz carrying a 50-character message by phase flips at 31.25 symbols per second.",
-      "expected": "The decoded text equals the message, and each printed symbol phase is within 10 degrees of 0 or 180."
+      "fixtures": "A generated WAV file holding 50 frames of 32 data bytes each, with 5 frames deliberately damaged by flipped bits. Plus a generated stream of 100,000 random data bits with a seeded 1 percent of bits flipped after coding.",
+      "expected": "The decoder lists 50 frames with 45 marked intact and the 5 damaged frame numbers marked failed, each with its sender and receiver labels. For the coded stream the output prints the bit error count before fixing, near 1 percent of the bits, and a much lower count after fixing, with blocks holding a single error all corrected."
     },
     {
       "n": 5,
-      "fixtures": "A generated WAV file holding 50 frames of 32 data bytes each, with 5 frames deliberately damaged by flipped bits.",
-      "expected": "The decoder lists 50 frames with 45 marked intact and the 5 damaged frame numbers marked failed, each with its sender and receiver labels."
-    },
-    {
-      "n": 6,
-      "fixtures": "A generated stream of 100,000 random data bits with a seeded 1 percent of bits flipped after coding.",
-      "expected": "The output prints the bit error count before fixing, near 1 percent of the bits, and a much lower count after fixing, with blocks holding a single error all corrected."
-    },
-    {
-      "n": 7,
       "fixtures": "A generated clean WAV file of ten seconds holding a 1000 Hz tone at a known level.",
       "expected": "After adding noise at an asked ratio of 10 decibels the measured ratio from the output file is between 9.5 and 10.5 decibels."
     },
     {
-      "n": 8,
+      "n": 6,
+      "fixtures": "A generated folder in scratch/ of at least 60 awkward sound files per mode from fixed seeds: empty, silent, noise only, cut off mid-symbol and mid-frame, clipped, and very short and very long messages, each with the outcome expected.",
+      "expected": "Every awkward file ends in a decoded result or a clear message within a stated time and with no crash, and the output lists each fault found next to the test added for it."
+    },
+    {
+      "n": 7,
       "fixtures": "A generated WAV file with 1.37 seconds of silence, then a 200-symbol signal at 50 symbols per second, with light noise.",
       "expected": "The printed start offset is within half a symbol of 1.37 seconds, and the printed symbol positions are spaced one symbol length apart."
     },
     {
-      "n": 9,
+      "n": 8,
       "fixtures": "A generated 600-character message split across 32 carriers spaced evenly between 500 and 2500 Hz.",
       "expected": "The output prints the bits recovered on each of the 32 carriers, all equal to the bits sent, and the full message decodes exactly."
     },
     {
-      "n": 10,
+      "n": 9,
       "fixtures": "A seeded stream of 200,000 random bits per mode, run at signal-to-noise ratios from 0 to 12 decibels in 2-decibel steps.",
       "expected": "The table has one row per mode and ratio with a bit error rate, and for every mode the rate falls as the ratio rises."
+    },
+    {
+      "n": 10,
+      "fixtures": "The seeded sweep of 200,000 random bits per mode at signal-to-noise ratios from 0 to 12 decibels in 2-decibel steps, plus a generated one-hour sound file in scratch/ for the memory measurements.",
+      "expected": "The output prints the sweep time by part before and after, the total after is lower, and the two error-rate tables match row for row for the same seeds."
     }
   ]
 }

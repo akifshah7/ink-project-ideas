@@ -5,7 +5,7 @@
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The folder starts as a Go module with a main package that builds a command called `flowrun`. Its first smoke check, `flowrun version`, prints the name, a version number and the line `steps: 0 planned, 0 ran, 0 skipped`. Use only the Go standard library, with no network access at any point. `samples/` already holds the real data, one month of New York City taxi trip records cut down and saved as comma-separated text; generated tables, step outputs and run state go in `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -15,48 +15,48 @@
     },
     {
       "n": 2,
-      "fixtures": "A generated orders table of 10,000 rows with whole number, decimal, date and text columns, a customers table of 500 rows, 8 planted wrong-type values, and a generated 1,000,000-row table for timing.",
-      "expected": "A pipeline that picks 4 columns, keeps rows above an amount, adds a computed total and sorts by date writes a file whose row count and first and last rows match the expected values in a test."
+      "fixtures": "samples/nyc-taxi/: about 200,000 real yellow taxi trip rows from one month, as a comma-separated file with whole number, decimal, date-and-time and text columns. Plus a generated orders table of 10,000 rows with the same four kinds of column, a customers table of 500 rows, 8 planted wrong-type values, and a generated 1,000,000-row table for timing.",
+      "expected": "A pipeline that picks 4 columns, keeps rows above an amount, adds a computed total and sorts by date writes a file whose row count and first and last rows match the expected values in a test; and the same pipeline on the real trips, keeping trips above a set distance, writes as many rows as a separate plain loop in the tests counts."
     },
     {
       "n": 3,
-      "fixtures": "A generated pipeline of 12 steps written in a shuffled order where each step reads files that others write, plus a generated pipeline of 2,000 steps for timing.",
-      "expected": "The printed run order places every step after all steps that write its inputs, and the text graph lists each step with the steps it depends on."
+      "fixtures": "A generated pipeline of 12 steps written in a shuffled order where each step reads files that others write, over five input tables of 2,000 rows each; plus a generated pipeline of 2,000 steps and a folder of 10,000 small generated input files kept for timing later.",
+      "expected": "The printed run order places every step after all steps that write its inputs and is identical over 20 plannings of the same file, the text graph lists each step with the steps it depends on, the first run reports all 12 steps as ran, and a second run with nothing changed reports all 12 as skipped with the reason unchanged and leaves every output file's content the same."
     },
     {
       "n": 4,
-      "fixtures": "A generated 8-step pipeline over five input tables of 2,000 rows each, plus a folder of 10,000 small generated input files for timing.",
-      "expected": "The first run reports all 8 steps as ran, and a second run with nothing changed reports all 8 as skipped with the reason unchanged and leaves every output file's content the same."
+      "fixtures": "samples/nyc-taxi/: the real trip rows, which include trips with zero distance, negative fares, empty passenger counts and pickup times outside the month. Plus a generated customers table of 5,000 rows with 40 planted bad rows (empty keys, repeated keys and out-of-range ages), one table missing a required column, and a 1,000,000-row table for timing.",
+      "expected": "On the generated table the output holds 4,960 rows, the quarantine file holds the 40 planted rows each with a reason, and the step ends with a success exit code; on the real trips the kept rows plus the quarantined rows equal the file's row count, and the number quarantined under each reason equals the count a separate plain loop in the tests gives."
     },
     {
       "n": 5,
-      "fixtures": "A generated customers table of 5,000 rows with 40 planted bad rows (empty keys, repeated keys and out-of-range ages), one table missing a required column, and a 1,000,000-row table for timing.",
-      "expected": "The output holds 4,960 rows, the quarantine file holds the 40 planted rows each with a reason, and the step ends with a success exit code."
+      "fixtures": "samples/nyc-taxi/: the real trip rows, used whole and with damage applied by script (cut off mid-row, a quote left open, fields dropped from 100 rows). Plus a generated set of 50 malformed tables and 20 malformed pipeline files, each with one named fault.",
+      "expected": "Each of the 50 malformed tables and 20 malformed pipeline files ends either with a message naming the file and the row or line, or with the bad rows set aside and counted, and none ends in a crash report; a run over the whole real file reads exactly one row per line that a plain line count gives, less the heading; and the reply lists every fault found with the test that now covers it."
     },
     {
       "n": 6,
-      "fixtures": "A generated 6-step pipeline over three input tables of 3,000 rows each with a join and a grouping, plus 500 generated past run records for timing.",
-      "expected": "The lineage command for the final output prints the steps that built it, each input file with its fingerprint, the settings used and the run time, and the same record exists in the lineage file after every run."
+      "fixtures": "A generated 7-step pipeline with one step that fails its first two attempts, one step that always fails, and a helper script that kills the runner at a chosen step; plus a generated pipeline of 24 steps in 6 independent chains of 4, each step taking a set short time, over generated tables of 2,000 rows.",
+      "expected": "The log shows the flaky step tried three times with a longer wait each time before succeeding, and after the run fails on the always-failing step a resume skips the finished steps and starts at that step; on the 24-step pipeline with a limit of 4 the log never shows more than 4 steps running at once, the run is faster than one at a time, and every output file has the same fingerprint as in the one-at-a-time run."
     },
     {
       "n": 7,
-      "fixtures": "A generated 7-step pipeline with one step that fails its first two attempts, one step that always fails, and a helper script that kills the runner at a chosen step.",
-      "expected": "The log shows the flaky step tried three times with a longer wait each time before succeeding, and after the run fails on the always-failing step a resume skips the finished steps and starts at that step."
+      "fixtures": "samples/nyc-taxi/: the real trip rows, for a true-to-life mix of column types and value lengths. Plus the generated 1,000,000-row table, the generated pipeline of 2,000 steps and the folder of 10,000 small generated input files.",
+      "expected": "A printed table gives time and peak memory per step for the filter, join, group, check and sort pipeline on the 1,000,000-row table and on the real trips, before and after, with a line saying where the time went; the after totals are lower; and every output file has the same fingerprint before and after."
     },
     {
       "n": 8,
-      "fixtures": "A generated pipeline of 24 steps in 6 independent chains of 4, each step taking a set short time, over generated tables of 2,000 rows, plus one 1,000,000-row table.",
-      "expected": "With a limit of 4 the log never shows more than 4 steps running at once, the run is faster than the one-at-a-time run, and every output file has the same fingerprint as in the one-at-a-time run."
+      "fixtures": "samples/nyc-taxi/: the real trip rows also split into one file per pickup date, with the stray dates outside the month kept as their own small files. Plus generated daily sales files for 365 dates of 500 rows each, with 3 dates given a planted broken file and 10 dates already processed.",
+      "expected": "Running the pipeline for a 14-day range writes one dated output per date, each built only from that date's input, and prints one outcome line per date; and over the real daily files the trip counts in the dated outputs add up to the row count of the whole month's file."
     },
     {
       "n": 9,
-      "fixtures": "Generated daily sales files for 365 dates of 500 rows each, with 3 dates given a planted broken file and 10 dates already processed.",
-      "expected": "Running the pipeline for a 14-day range writes one dated output per date, each built only from that date's input, and prints one outcome line per date."
+      "fixtures": "A saved set of 40 scripted runs over generated tables (plain, changed input, failing step, retry, resume, parallel, quarantine and a 14-day backfill), each with its printed summary, exit code and output fingerprints saved before the tidy-up, with clock times and durations masked.",
+      "expected": "The same 40 scripted runs give byte-identical summaries once clock times and durations are masked, the same exit codes and the same output fingerprints before and after the tidy-up; the whole test suite passes; and the organisation notes describe the single run record and list every part that now writes to it or prints from it."
     },
     {
       "n": 10,
-      "fixtures": "A generated 6-step pipeline run 100 times by script with varied inputs, including 8 failed runs and one step made slower over time, plus 5,000 generated run records for timing.",
-      "expected": "The list command prints 100 runs with start time, duration and end state, and the detail of one run shows each step as ran or skipped with its duration and rows in and out."
+      "fixtures": "A generated 6-step pipeline over three input tables of 3,000 rows each with a join and a grouping, run 100 times by script with varied inputs, including 8 failed runs and one step made slower over time.",
+      "expected": "The lineage command for the final output prints the steps that built it, each input file with its fingerprint, the settings used and the run time; the list command prints 100 runs with start time, duration and end state; and the detail of one run shows each step as ran or skipped with its duration and rows in and out."
     }
   ]
 }

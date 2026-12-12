@@ -5,90 +5,51 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I lead a small team that often works with no connection at all, and I need an issue tracker that lives entirely in local files inside our project folder. The hard part is that each of us changes our own copy and the copies must later merge without losing comments, state changes or history, even when two people edited the same issue. It also has to stay quick with thousands of issues and never damage its files if it is stopped halfway through a save. The product needs issues with comments, workflows, labels and saved searches, plain-text boards and sprints, links between issues, full history with undo, merging of copies, time tracking, reports, and import, export and archive.",
-  "persona": "Team lead of a small software team who tests each change on a realistic made-up backlog and reports what the commands printed.",
+  "persona": "Team lead of a small software team who asks for each change to be tried on a realistic made-up backlog and judges it by what the commands are reported to have printed.",
   "stack": {
     "language": "Go",
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The folder starts as a Go module with a main package that builds a command called `trk`. Its first smoke check, `trk version`, prints the name `trk`, a version number and the line `tracker folder: none found` when it is run outside a tracker folder. Use only the Go standard library, with no network access at any point. Generated backlogs and timing data go in `scratch/`, which is not kept in the repository; the tracker keeps its own files in a `.trk/` folder inside whatever project it is started in."
   },
   "milestones": [
     {
-      "theme": "Issues and comments",
+      "theme": "Issues, comments and workflows",
       "kind": "add",
-      "intent": "I want to create issues with a title, description, assignee and priority from the command line, add comments to them, and list and show them. Make a sample backlog of about 300 issues so we have something real to try it on.",
-      "fixtures": "A generated backlog of 300 issues spread over 8 made-up assignees and 4 priorities, with 900 comments, plus a second generated backlog of 5,000 issues for timing.",
-      "check": "The list command prints 300 rows, and showing one issue prints its title, description, assignee, priority and its comments in the order they were added.",
+      "intent": "I want to create issues with a title, description, assignee and priority from the command line, add comments to them, and list and show them. Issues also need states like open, in progress, in review and done, with the allowed moves written in a settings file, and a command to move an issue from one state to the next. Make a sample backlog of about 300 issues so we have something real to try it on.",
+      "fixtures": "A generated backlog of 300 issues spread over 8 made-up assignees and 4 priorities, with 900 comments and every issue starting in the open state; a generated workflow settings file with 4 states and 6 allowed moves; plus a second generated backlog of 5,000 issues for timing later.",
+      "check": "The list command prints 300 rows, showing one issue prints its title, description, assignee, priority, state and its comments in the order they were added, and a move that the settings file does not list is refused with a failure exit code and the state left as it was.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Let me edit an issue's title, description, assignee and priority after it is created, and show clearly what changed.",
           "check": "After editing each of the four fields of one issue, the command output lists every field with its old and new value and a later show prints the new values."
         },
         {
-          "when": "If issue numbers are a plain counter",
+          "when": "Should issue numbers turn out to be a plain counter",
           "intent": "Give issues ids that cannot clash when two people create issues in separate copies of the folder, with a short form I can type.",
           "check": "A test creates 200 issues in each of two separate copies of the folder and finds no id shared between them, and an issue can be shown by typing only the short form of its id."
         },
         {
-          "when": "Once editing works",
-          "intent": "Support long descriptions and comments of many lines, read from a text file or from typed input, keeping blank lines and indentation exactly.",
-          "check": "A 60-line description with blank lines and indented lines, given once from a file and once from typed input, is saved and printed back byte for byte the same."
-        },
-        {
-          "when": "If bad input is accepted quietly",
-          "intent": "Reject an empty title, an unknown issue id and an unknown priority with a message that says what was wrong and what is allowed.",
-          "check": "An empty title, an unknown issue id and an unknown priority each end with a failure exit code and a message naming the bad value and the allowed values, and no file is changed."
-        },
-        {
-          "when": "Once comments can be added",
+          "when": "With editing in place for issues and comments can be added",
           "intent": "Let me edit and delete comments, keeping a note that the comment was changed, by whom and when.",
           "check": "After editing one comment and deleting another, show prints the new text with a note giving who changed it and when, and the deleted comment's place shows a removal note."
         },
         {
-          "when": "If listing 5,000 issues is slow",
-          "intent": "Make listing and showing quick on a 5,000-issue backlog and report the timings before and after.",
-          "check": "The printed table gives list and show times on the 5,000-issue backlog before and after the change, with the after times lower and the listed rows unchanged."
-        }
-      ]
-    },
-    {
-      "theme": "States and workflows",
-      "kind": "add",
-      "intent": "Issues need states like open, in progress, in review and done, with rules about which moves are allowed. Let me describe the workflow in a settings file and move issues through it.",
-      "fixtures": "A generated workflow settings file with 4 states and 6 allowed moves, and the 300-issue backlog with every issue starting in the open state.",
-      "check": "Moving an issue along an allowed path changes the state shown by the show command, and a move that the settings file does not list is refused with a failure exit code and the state left as it was.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Now that moves follow the settings file",
           "intent": "Let me define a second workflow for bugs with extra states such as needs-info and cannot-reproduce, and pick the workflow by issue type.",
           "check": "An issue of type bug can be moved to needs-info and cannot-reproduce while an issue of another type is refused those states, as shown by command output and tests."
         },
         {
-          "when": "If a forbidden move is only refused",
-          "intent": "When a move is not allowed, list the moves that are allowed from the current state.",
-          "check": "A refused move prints the current state and the full list of moves allowed from it, matching the settings file."
-        },
-        {
-          "when": "Once two workflows exist",
+          "when": "Given two workflows chosen by issue type",
           "intent": "Add conditions on moves, such as needing an assignee before in progress and a closing reason before done.",
           "check": "Moving to in progress without an assignee and to done without a closing reason are both refused with the missing item named, and both succeed once the item is supplied."
         },
         {
-          "when": "Once move conditions work",
+          "when": "Before moving on, provided move conditions hold",
           "intent": "Check a workflow file when it is loaded and report states nobody can reach, states with no way out and misspelled state names, with line numbers.",
           "check": "Loading a generated workflow file with one unreachable state, one state with no way out and one misspelled state name prints three findings, each with the right line number."
-        },
-        {
-          "when": "If issues can be left in a state that was removed from the workflow",
-          "intent": "Find issues sitting in a state that no longer exists and let me map them to a new state in one command.",
-          "check": "After removing a state from the workflow, a command lists the 25 issues still sitting in it, and one mapping command moves all 25 to the chosen state."
-        },
-        {
-          "when": "Once state changes are recorded",
-          "intent": "Show for any issue how long it spent in each state, and list the issues that have sat longest in review.",
-          "check": "For an issue with a scripted series of dated moves the printed time per state equals the hand-worked durations, and the longest-in-review list is in descending order of time."
         }
       ]
     },
@@ -100,112 +61,151 @@
       "check": "Filtering by a label, a state and an assignee together returns exactly the issues a plain count over the data gives, and a filter saved under a name returns the same ids when run by name.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Let me combine conditions with and, or, not and brackets in a single search line.",
           "check": "A search line mixing and, or, not and brackets returns the same set of ids as a slow reference check written in the tests, for 30 generated search lines."
         },
         {
-          "when": "If a mistyped search gives an empty result with no warning",
+          "when": "Where a mistyped search gives an empty result with no warning",
           "intent": "Report mistakes in a search line with the position of the problem and a suggestion for misspelled field names.",
           "check": "A search line with a misspelled field name and one with an unclosed bracket each print an error with the character position, and the misspelled field gets a suggested correct name."
         },
         {
-          "when": "Once combined searches work",
+          "when": "With combined searches returning the right ids",
           "intent": "Add text search over titles, descriptions and comments, with whole-phrase matching and results ordered by how well each issue matches.",
           "check": "A whole-phrase search returns exactly the 20 issues with the planted phrase, and issues where the phrase is in the title are printed above those where it appears only in a comment."
         },
         {
-          "when": "Once saved searches reopen after a restart",
+          "when": "As soon as saved searches reopen after a restart",
           "intent": "Add sorting by several fields and grouping with counts per group, for example open issues per assignee per label.",
           "check": "Grouped output of open issues per assignee per label prints counts that add up to the total number of open issues with labels, and a two-field sort prints rows in the stated order."
         },
         {
-          "when": "If text search over 5,000 issues is slow",
+          "when": "Should text search over 5,000 issues take more than a moment",
           "intent": "Keep a search index on disk that is updated as issues change, and show timings before and after.",
           "check": "The timing table shows text search on 5,000 issues before and after the index, and after editing one issue a search for its new text finds it without rebuilding the index."
         },
         {
-          "when": "Once labels are in use",
+          "when": "Now that labels are in everyday use",
           "intent": "Let me rename, merge and delete labels across all issues, with a preview of how many issues are affected before anything changes.",
           "check": "The preview for a label merge prints the number of issues affected without changing any file, and after the real run that same number of issues carries the merged label and the old label is gone."
         }
       ]
     },
     {
-      "theme": "Board and sprint views in the terminal",
+      "theme": "Boards, sprints and links between issues",
       "kind": "add",
-      "intent": "Print me a board as plain text, with a column per state and issues as cards. I also want sprints with start and end dates that I can put issues into.",
-      "fixtures": "The 300-issue backlog spread over 4 states, plus 3 generated two-week sprints with start and end dates and 20 issues placed in each.",
-      "check": "The printed board has one column heading per state and every issue id appears exactly once under its own state, and the sprint listing shows each sprint's dates and its 20 issues.",
+      "intent": "Print me a board as plain text, with a column per state and issues as cards, and give me sprints with start and end dates that I can put issues into. I also want to link issues: blocks, is blocked by, duplicates, relates to, and parent and child, with the links shown when I view an issue.",
+      "fixtures": "The 300-issue backlog spread over 4 states, 3 generated two-week sprints with start and end dates and 20 issues placed in each, and 400 generated links of five kinds including 15 parent issues with two levels of children; plus the 5,000-issue backlog with 10,000 links for timing later.",
+      "check": "The printed board has one column heading per state and every issue id appears exactly once under its own state, the sprint listing shows each sprint's dates and its 20 issues, and a blocks link added on one issue is printed as is blocked by when the other issue is shown.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Make the board fit a given width such as 80 or 120 characters, shortening long titles sensibly and keeping columns lined up, including titles with accented and double-width characters.",
           "check": "At widths 80 and 120 no printed line is wider than the limit and all column separators sit at the same character positions on every line, including for 10 generated titles with accented and double-width characters."
         },
         {
-          "when": "If a column with many cards makes the board very long",
-          "intent": "Add a limit on work in progress per column, flag columns over the limit, and fold long columns with a count of hidden cards.",
-          "check": "With a limit of 5 on a column holding 40 cards, the column heading is marked as over the limit and the folded column prints a count of 35 hidden cards."
-        },
-        {
-          "when": "Once sprints exist",
+          "when": "With sprints listing their issues",
           "intent": "Let me order issues within a sprint by rank and move an issue up, down or to a given position, keeping the order when saved and reopened.",
           "check": "After moving one issue up, one down and one to position 3, the printed sprint order matches the expected order, and it is the same after the tool is closed and started again."
         },
         {
-          "when": "Once ranking works",
-          "intent": "Add a backlog view and a command that plans a sprint by filling it from the top of the backlog until a capacity is reached.",
-          "check": "Planning a sprint with a capacity of 40 points fills it from the top of the backlog in rank order and stops with a total at or under 40, as shown in the printed plan."
-        },
-        {
-          "when": "If closing a sprint leaves unfinished issues behind",
+          "when": "In case closing a sprint would leave unfinished issues behind",
           "intent": "Close a sprint with a summary and carry unfinished issues to the next sprint or back to the backlog, whichever I choose.",
           "check": "Closing a sprint with 6 unfinished issues prints a summary with done and unfinished counts, and the 6 issues are then listed in the next sprint or the backlog according to the option given."
         },
         {
-          "when": "Once the board prints well",
-          "intent": "Add rows by assignee or by label across the board, and write the board to a text file.",
-          "check": "The board with rows by assignee prints one row per assignee with the same total card count as the plain board, and the saved text file is identical to the printed output."
-        }
-      ]
-    },
-    {
-      "theme": "Links and dependencies",
-      "kind": "add",
-      "intent": "Let me link issues: blocks, is blocked by, duplicates, relates to, and parent and child. Show the links when I view an issue.",
-      "fixtures": "The 300-issue backlog with 400 generated links of five kinds, including 15 parent issues with two levels of children, plus a 5,000-issue backlog with 10,000 links for timing.",
-      "check": "Showing an issue prints each of its links with kind and the other issue's id, and a blocks link on one issue appears as is blocked by on the other.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Now that links show from both sides",
           "intent": "Stop me from moving an issue to done while something that blocks it is still open, and say which issues are in the way.",
           "check": "Moving an issue to done while two open issues block it is refused with both ids named, and succeeds after those two are done."
         },
         {
-          "when": "If a circular chain of blocking links is accepted",
+          "when": "Whenever a circular chain of blocking links is accepted",
           "intent": "Refuse a link that would create a loop and print the loop.",
           "check": "Adding a link that would close a chain of four blocking links into a loop is refused and the four ids of the loop are printed in order."
         },
         {
-          "when": "Once blocking is enforced",
+          "when": "Given blocking is enforced on the move to done",
           "intent": "Print the tree of a large piece of work with its children and grandchildren, with progress added up at each level.",
           "check": "The printed tree for a parent with 3 children and 9 grandchildren shows done and total counts at each level that match a hand count."
+        }
+      ]
+    },
+    {
+      "theme": "Speed on a backlog of thousands",
+      "kind": "optimise",
+      "intent": "Our real backlog will run into the thousands, so before we add more I want a speed pass. Time listing, showing one issue, filtering, text search, the board and the parent and child tree on the 5,000-issue backlog with 10,000 links, tell me where the time goes in each, then make the slow ones quick. Give me the times before and after and prove that what the commands print has not changed.",
+      "fixtures": "The generated 5,000-issue backlog with 15,000 comments, 12 labels and 10,000 links, and a saved copy of the output of 30 list, show, filter, search, board and tree commands taken before any change.",
+      "check": "A printed table gives the time of each of the six commands on the 5,000-issue backlog before and after with a line saying where the time went, every after time is lower or already under the stated limit, and the 30 saved outputs are byte for byte the same after the change.",
+      "followups": [
+        {
+          "when": "After the timing table shows where the time goes",
+          "intent": "Showing a single issue should not mean reading every issue file first. Count how many files each command opens, and cut that down for show, comment and move.",
+          "check": "The printed counts of files opened by show, comment and move on the 5,000-issue backlog drop from thousands to a handful, with the before and after counts and times in one table and the output unchanged."
         },
         {
-          "when": "Once trees print",
-          "intent": "List what is ready to start now and the longest chain of blocked work across the whole backlog.",
-          "check": "The ready-to-start list contains only issues with no open blocker, and the printed longest blocked chain has the planted length of 7 issues."
+          "when": "Should text search still read every issue on each run",
+          "intent": "Keep a search index on disk that is updated as issues change, and show timings before and after.",
+          "check": "The timing table shows text search on 5,000 issues before and after the index, and after editing one issue a search for its new text finds it without rebuilding the index."
         },
         {
-          "when": "Once an issue can be marked as a duplicate",
-          "intent": "Closing an issue as a duplicate should carry its comments and labels over to the original and leave a pointer behind.",
-          "check": "After closing an issue as a duplicate, the original shows the 3 carried comments and 2 carried labels, and the closed issue shows a pointer to the original."
+          "when": "With single-issue commands quick",
+          "intent": "Look at the board and the tree next: time them with 10,000 links and stop them working out the same blockers and children again and again.",
+          "check": "The table gives board and tree times on 5,000 issues with 10,000 links before and after, with the after times lower and both outputs byte for byte the same as the saved ones."
         },
         {
-          "when": "If dependency listings on 5,000 issues with 10,000 links are slow",
-          "intent": "Make them quick and report the timings.",
-          "check": "The timing table gives ready-list and tree times on 5,000 issues with 10,000 links before and after, with the after times lower and the output unchanged."
+          "when": "Next, for commands that change many issues at once",
+          "intent": "Time a label rename that touches 2,000 issues and say how many files it writes. Make it write each file once and report the new time.",
+          "check": "The report gives the time and the number of file writes for a 2,000-issue label rename before and after, the after figures are lower, and the folder fingerprint after the rename equals the one from the slow way."
+        },
+        {
+          "when": "Given times that now look good at 5,000 issues",
+          "intent": "Measure memory as well as time on a generated 50,000-issue backlog, and make list and filter work through the issues without holding them all at once.",
+          "check": "The printed peak memory for list and filter on 50,000 issues is given before and after with the after figure lower, and the listed rows match a plain count over the generated data."
+        },
+        {
+          "when": "Before leaving speed behind",
+          "intent": "Keep the timing runs as a command I can ask you to run again later, with a stated limit per command, so a slowdown shows up as a failed check instead of going unnoticed.",
+          "check": "The timing command prints one line per measured command with its time and its limit on the 5,000-issue backlog, ends with a success exit code when all are under, and a test with a deliberately tiny limit makes it end with a failure code."
+        }
+      ]
+    },
+    {
+      "theme": "One path for every change to the files",
+      "kind": "refactor",
+      "intent": "By now issues, comments, labels, sprints, ranks and links each write their files in their own way, and that will make recording history painful. Tidy this up so that every change, whatever command made it, goes through one place that knows what was changed, by whom and when. Nothing a command prints may change: the whole test suite must pass and a saved run of commands must give the same output as before. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A script of 60 commands (create, edit, comment, move, label, rank, link, filter, board, sprint) run on a fresh copy of the 300-issue backlog, with every command's output and the final folder fingerprint saved before the tidy-up.",
+      "check": "The same 60-command script gives byte-identical output and the same final folder fingerprint before and after the tidy-up, the whole test suite passes, and the organisation notes name the single place every change now goes through and list the commands that use it.",
+      "followups": [
+        {
+          "when": "After the 60-command script gives identical output",
+          "intent": "The commands each read their own options in their own way. Move them onto one shared description of commands and options, so that adding a new command is a few lines and the help text is produced from the same description.",
+          "check": "The 60-command script still gives byte-identical output, every command's help text lists the same options it accepted before, and the notes show how a new command is added."
+        },
+        {
+          "when": "With one shared way of reading options",
+          "intent": "List, board, sprint and tree each line their columns up with their own code. Put the lining-up, width limits and title shortening in one place that all four use.",
+          "check": "Saved board, list, sprint and tree output at widths 80 and 120 is byte for byte the same before and after, and the notes name the one place that lays out columns."
+        },
+        {
+          "when": "Where the same filter rules are written out more than once",
+          "intent": "Filtering is done separately by list, saved searches and the board. Make them share one piece that decides whether an issue matches.",
+          "check": "The 30 generated search lines return the same ids as before through list, through a saved search and through the board, and the test suite passes with the duplicate code gone."
+        },
+        {
+          "when": "Next, for messages and exit codes",
+          "intent": "Error messages and exit codes are scattered through the commands. Gather them so each kind of failure has one wording and one exit code, without changing what is printed today.",
+          "check": "A saved run of 25 failing commands prints the same messages and exit codes before and after, and the notes hold a table of every failure kind with its exit code."
+        },
+        {
+          "when": "Given the main package has grown into a few very long files",
+          "intent": "Split the code into parts with clear jobs, such as reading and writing files, the rules about issues, and printing, with printing never reaching into the files directly.",
+          "check": "The build and the whole test suite pass, the 60-command script gives identical output, and the notes have a short paragraph per part saying what it owns and which parts it may use."
+        },
+        {
+          "when": "Before history is started",
+          "intent": "The tests build their sample backlogs in many slightly different ways. Give them one shared builder and say how long the suite takes before and after.",
+          "check": "The same number of tests pass before and after, the reply gives the suite's run time both times, and every test that needs a backlog gets it from the one builder."
         }
       ]
     },
@@ -217,32 +217,32 @@
       "check": "The history of one issue lists each of its changes with who, when, old value and new value in time order, and after undo the changed field shows its earlier value.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Let me undo several steps and redo them, including changes that touched many issues at once such as a label merge.",
           "check": "Three undos followed by three redos, with a label merge touching 40 issues among the steps, leave the data files identical by fingerprint to the state before the undos."
         },
         {
-          "when": "If undoing a bulk change restores only some of the issues",
+          "when": "Should undoing a bulk change restore only some of the issues",
           "intent": "Treat a bulk command as one step, so undo restores everything it touched or nothing.",
           "check": "A single undo after a bulk change that touched 40 issues restores all 40, checked by comparing every one with its saved earlier copy."
         },
         {
-          "when": "Once undo and redo work",
+          "when": "With undo and redo both proven",
           "intent": "Show an issue as it was on any past date, and list everything that changed across the tracker between two dates.",
           "check": "Showing an issue as of a past date prints the values recorded in the change script for that date, and the between-dates listing has exactly as many entries as the script holds for those dates."
         },
         {
-          "when": "Once past views work",
+          "when": "Now that past views print the recorded values",
           "intent": "Let me put a single field of an issue back to an older value without undoing later changes to other fields.",
           "check": "After putting the priority back to an older value, the priority shows the old value while a later title change is still in place, and the history has one new entry."
         },
         {
-          "when": "If stopping the tool in the middle of a save can leave damaged files",
+          "when": "Unless saves are already proven safe against being stopped halfway",
           "intent": "Make saving safe against being interrupted, so a half-written change is either finished or rolled back on the next start, and add a test that proves it.",
           "check": "A test that stops the tool at 50 different points during a save finds on each restart either the full old state or the full new state, with no file that fails to load."
         },
         {
-          "when": "If history gets slow after many changes",
+          "when": "When history reads slow down after many changes",
           "intent": "Keep history reading quick after 100,000 recorded changes and report the size on disk.",
           "check": "The report prints history read times for one issue and the size on disk after 100,000 recorded changes, with the read time under the stated limit."
         }
@@ -256,112 +256,112 @@
       "check": "After the merge my copy holds 380 issues and all comments from both sides, and the command prints counts of issues, comments and changes brought in.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "When both sides changed different fields of the same issue, keep both changes without asking.",
           "check": "For 20 issues where one side changed the title and the other the priority, the merged issue holds both new values and no conflict is reported."
         },
         {
-          "when": "If both sides changed the same field and one value silently wins",
+          "when": "Where both sides changed the same field and one value silently wins",
           "intent": "Report it as a conflict showing both values and the value they started from, and let me choose mine, theirs or type a new one.",
           "check": "The 10 planted clashes are each reported with my value, their value and the starting value, and choosing mine, theirs or a typed value leaves that value in the issue."
         },
         {
-          "when": "Once conflicts can be settled",
+          "when": "As soon as conflicts can be settled",
           "intent": "Handle the harder cases: one side deleted an issue the other edited, both sides commented, both renamed the same label differently, and a state the workflow forbids after merging.",
           "check": "Tests for an issue deleted on one side and edited on the other, comments on both sides, a label renamed two ways and a state the workflow forbids each pass with the outcome stated in the test."
         },
         {
-          "when": "Once those cases work",
+          "when": "With those harder cases passing",
           "intent": "Merging the same copy twice must change nothing, and merging A into B then B into A must leave both identical; prove it with tests on a made-up pair of 1,000-issue copies.",
           "check": "On a generated pair of 1,000-issue copies, a second merge of the same copy changes no file, and after merging each way both folders have the same fingerprint."
         },
         {
-          "when": "If a merge cannot be stopped halfway",
+          "when": "Assuming a merge cannot yet be stopped halfway",
           "intent": "Let me preview a merge without changing anything, and stop and resume a merge with the unsettled conflicts kept in a file.",
           "check": "The preview prints the planned changes while the folder fingerprint stays the same, and a merge stopped with 4 unsettled conflicts leaves a file listing those 4 that a resume picks up."
         },
         {
-          "when": "Once two copies merge cleanly",
+          "when": "Now that two copies merge cleanly",
           "intent": "Merge three or more copies that split off at different times, and keep the combined history in true time order.",
           "check": "Merging three copies that split at different times gives the same final fingerprint in any merge order, and the combined history prints in non-decreasing time order."
         }
       ]
     },
     {
-      "theme": "Time tracking and estimates",
-      "kind": "add",
-      "intent": "Let me put an estimate on an issue and log time spent against it with a date and a note. Show the remaining time per issue.",
-      "fixtures": "The 300-issue backlog with estimates on 200 issues and 1,500 generated time logs by 8 people over 6 weeks, each with a date and a note.",
-      "check": "For an issue with an 8-hour estimate and logs of 3 and 2 hours, show prints 3 hours remaining and lists both logs with their dates and notes.",
+      "theme": "Hardening the files and the merge",
+      "kind": "reliability",
+      "intent": "Before we lean on this for real work, go looking for faults yourself. Go through every way the tracker's files can be damaged or wrongly edited by hand, such as a file cut off halfway, a missing file, text in the wrong encoding, the same id twice, a link to an issue that does not exist, or a state the workflow does not know, and make sure each one gives a clear message naming the file, never a crash and never silent loss. Fix what you find, add a test for each fault that would have caught it, and tell me what you found.",
+      "fixtures": "A generated set of 40 damaged tracker folders, each a copy of the 300-issue folder with one planted fault of a named kind (cut-off file, missing file, bad encoding, repeated id, dangling link, unknown state, unreadable settings), plus the clean folder.",
+      "check": "Each of the 40 damaged folders ends with a failure exit code and a message naming the file and the fault, with no file changed and no crash report printed; the clean folder still passes; and the reply lists every fault found in the program with the test that now covers it.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Add a start and stop timer so I do not have to type durations, and handle a timer I forgot to stop overnight.",
-          "check": "With the clock set by a test, a start and stop 90 minutes apart logs 90 minutes, and a timer left running overnight is reported and capped or asked about rather than logged as 14 hours."
+          "when": "After every damaged folder gets a clear message",
+          "intent": "Do the same for merging: stop a merge at every point where it writes, and make sure the next start finds either my copy as it was or the finished merge, never something in between.",
+          "check": "A test that stops a merge of the two generated copies at 50 different points finds on each restart either the old fingerprint or the fully merged fingerprint, and the reply lists any point that failed before the fix."
         },
         {
-          "when": "If durations must be typed as minutes only",
-          "intent": "Accept forms such as 1h30m, 1.5h, 2d and 45m, with a setting for hours per working day, and reject unclear ones with a helpful message.",
-          "check": "The forms 1h30m, 1.5h, 2d and 45m are stored as 90, 90, 960 and 45 minutes with an 8-hour day setting, and unclear forms such as 1.5.h are refused with a message showing accepted forms."
+          "when": "With interrupted merges safe",
+          "intent": "Check the merge against an independent way of working out the answer: write a slow, simple merge in the tests and compare the two on many generated pairs of copies with random edits, deletions and clashes.",
+          "check": "On 200 generated pairs of copies the real merge and the slow reference merge give the same issues, comments, field values and conflict lists, and each difference found on the way is fixed and kept as a test."
         },
         {
-          "when": "Once time logs exist",
-          "intent": "Print a weekly timesheet per person with totals per day and per issue, and write it to a comma-separated file.",
-          "check": "The weekly timesheet for one person prints day totals and issue totals that both add up to the same week total, and the comma-separated file holds the same numbers."
+          "when": "Next, for awkward text",
+          "intent": "Try titles, descriptions, comments and label names with tabs, line breaks, very long lines, text that looks like an option, and a description of several megabytes, and make sure they are stored, printed, searched and merged correctly.",
+          "check": "Tests with 30 awkward texts, including a 5-megabyte description and a title starting with two dashes, show each one printed back byte for byte the same, found by search, and unchanged after a merge."
         },
         {
-          "when": "Once timesheets work",
-          "intent": "Add estimates and time spent up from child issues to parents and sprints, and flag issues that have gone over their estimate.",
-          "check": "A parent's estimate and time spent equal the sums of its children, a sprint's totals equal the sums of its issues, and the 12 planted over-estimate issues are all flagged."
+          "when": "Should two commands be able to run on one folder at the same moment",
+          "intent": "Find out what happens when two commands change the same folder at once, and make the second one wait or refuse clearly instead of both writing over each other.",
+          "check": "A test starting 20 create commands at the same moment on one folder ends with exactly 20 new issues and an intact history, and a command that cannot get its turn within the stated wait ends with a clear message."
         },
         {
-          "when": "Once totals add up",
-          "intent": "Add working calendars with weekends, holidays and days off per person, and use them to say whether a sprint's remaining work fits the remaining working days.",
-          "check": "With a calendar holding weekends, 2 holidays and 3 days off, the printed remaining working days match a hand count and the fits or does not fit answer follows from the printed hours."
+          "when": "Given copies whose clocks may be wrong",
+          "intent": "Look at what a wrong clock does: a copy with dates in the future, or a clock that went backwards between two changes. History order, undo and merge must stay well defined, with a warning.",
+          "check": "Tests with a copy dated a year ahead and a copy whose clock steps back an hour show history in a stated stable order, merges giving the same fingerprint in either direction, and a printed warning naming the odd dates."
         },
         {
-          "when": "If merged copies can hold overlapping time logs",
-          "intent": "Detect time logs by the same person that overlap in time after a merge and list them for correction.",
-          "check": "After a merge, the 5 planted pairs of overlapping logs by the same person are listed with both time ranges and no other pair is listed."
+          "when": "Before going back to features",
+          "intent": "Run long random series of commands with undo and redo mixed in against a simple model held in memory by the tests, and fix whatever disagrees.",
+          "check": "500 generated series of 100 commands each, with undo and redo mixed in, end with the tracker's issues equal to the simple model's, and the reply lists each disagreement found with the test added for it."
         }
       ]
     },
     {
-      "theme": "Reports and burndown",
+      "theme": "Time tracking, reports and burndown",
       "kind": "add",
-      "intent": "I want a burndown for a sprint: remaining work per day against the ideal line, printed as a table and a plain text chart.",
-      "fixtures": "A generated two-week sprint of 40 issues with estimates and a scripted history of daily completions, plus 6 earlier generated sprints and a scripted history of 100,000 changes for timing.",
-      "check": "The burndown table has one row per sprint day with remaining work matching the scripted completions and an ideal line falling evenly to zero, and the text chart has one mark per day in the matching rows.",
+      "intent": "Let me put an estimate on an issue and log time spent against it with a date and a note, and show the remaining time per issue. From that I want a burndown for a sprint: remaining work per day against the ideal line, printed as a table and a plain text chart.",
+      "fixtures": "The 300-issue backlog with estimates on 200 issues and 1,500 generated time logs by 8 people over 6 weeks, each with a date and a note; a generated two-week sprint of 40 issues with estimates and a scripted history of daily completions; plus 6 earlier generated sprints.",
+      "check": "For an issue with an 8-hour estimate and logs of 3 and 2 hours, show prints 3 hours remaining and lists both logs with their dates and notes; and the burndown table has one row per sprint day with remaining work matching the scripted completions and an ideal line falling evenly to zero, with one mark per day in the matching rows of the text chart.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Should durations have to be typed as minutes only",
+          "intent": "Accept forms such as 1h30m, 1.5h, 2d and 45m, with a setting for hours per working day, and reject unclear ones with a helpful message.",
+          "check": "The forms 1h30m, 1.5h, 2d and 45m are stored as 90, 90, 960 and 45 minutes with an 8-hour day setting, and unclear forms such as 1.5.h are refused with a message showing accepted forms."
+        },
+        {
+          "when": "With time logs stored against issues",
+          "intent": "Print a weekly timesheet per person with totals per day and per issue, and write it to a comma-separated file.",
+          "check": "The weekly timesheet for one person prints day totals and issue totals that both add up to the same week total, and the comma-separated file holds the same numbers."
+        },
+        {
+          "when": "After timesheets add up",
+          "intent": "Add estimates and time spent up from child issues to parents and sprints, and flag issues that have gone over their estimate.",
+          "check": "A parent's estimate and time spent equal the sums of its children, a sprint's totals equal the sums of its issues, and the 12 planted over-estimate issues are all flagged."
+        },
+        {
+          "when": "Now that the burndown matches the scripted completions",
           "intent": "Add velocity over the last several sprints and a forecast of when the backlog will be done, as a range rather than a single date.",
           "check": "Velocity over the 6 earlier sprints equals the hand-worked average, and the forecast prints an earlier and a later date with the earlier one first."
         },
         {
-          "when": "If work added in the middle of a sprint is hidden in the burndown",
+          "when": "Where work added in the middle of a sprint is hidden in the burndown",
           "intent": "Show scope changes separately, so added and removed work is visible per day.",
           "check": "For a sprint with 5 issues added on day 4 and 2 removed on day 7, the table shows added and removed work on exactly those days."
         },
         {
-          "when": "Once velocity works",
+          "when": "Given velocity over earlier sprints",
           "intent": "Report how long issues take from start to done and from creation to done, using the state history, with the middle value and the 85th percentile per issue type.",
           "check": "The printed middle value and 85th percentile of start-to-done and creation-to-done times per issue type match values worked out separately in a test from the same state history."
-        },
-        {
-          "when": "Once those times print",
-          "intent": "Add a table of how many issues were in each state on each day, and a report of issues stuck longest in their current state.",
-          "check": "Each day's row in the state count table adds up to the number of issues existing that day, and the stuck list is in descending order of days in the current state."
-        },
-        {
-          "when": "If reports over a long history are slow",
-          "intent": "Make every report quick on 5,000 issues with 100,000 recorded changes and report the timings.",
-          "check": "The timing table gives the time of every report on 5,000 issues with 100,000 recorded changes before and after, with each after time under the stated limit."
-        },
-        {
-          "when": "Once reports print",
-          "intent": "Write any report to a text file and a comma-separated file, and add a one-page status summary for a date range.",
-          "check": "The text file matches the printed report, the comma-separated file parses to the same numbers, and the status summary for a date range fits within 60 lines."
         }
       ]
     },
@@ -373,32 +373,32 @@
       "check": "After export and import into an empty folder, an export of the new folder is byte for byte the same as the first export file, and the counts of issues, comments, links and history entries match.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Import issues from a comma-separated file with a mapping of columns to fields, coping with quoted commas and line breaks inside descriptions.",
           "check": "With a column mapping file, the import creates the expected number of issues and the 30 descriptions with quoted commas and line breaks are stored exactly as written."
         },
         {
-          "when": "If one bad row stops the whole import",
+          "when": "Whenever one bad row stops the whole import",
           "intent": "Import the good rows, write the bad ones to a reject file with reasons, and print a summary.",
           "check": "The import brings in the 488 good rows, writes the 12 bad rows to a reject file with a reason on each, and prints a summary with both counts."
         },
         {
-          "when": "Once imports work",
+          "when": "With comma-separated imports working",
           "intent": "Importing the same file twice should update rather than duplicate, matching on an outside id column.",
           "check": "Importing the same file a second time leaves the issue count unchanged, and a changed row with the same outside id updates the existing issue."
         },
         {
-          "when": "Once the exported file reopens identically",
+          "when": "As soon as the exported file reopens identically",
           "intent": "Move closed issues older than a date into a separate archive file that search can still reach on request, and let me restore from it.",
           "check": "Archiving closed issues older than a date removes the expected number from the normal list, search finds them only with the archive option, and restore brings them back unchanged."
         },
         {
-          "when": "Once archiving works",
+          "when": "Following a clean archive and restore",
           "intent": "Add a check command that inspects the whole folder for damage, such as broken links, missing files and history that does not add up, and repairs what it safely can.",
           "check": "On a folder with one planted broken link, one missing file and one history that does not add up, the check command reports all three, repairs what it marks as safe and reports clean on a second run."
         },
         {
-          "when": "If exporting the large backlog is slow or the file is very big",
+          "when": "Should exporting the large backlog be slow or the file very big",
           "intent": "Make export of 5,000 issues with full history quick, offer a compact packed form, and report size and time.",
           "check": "The report prints export time and file size for 5,000 issues in plain and packed form, the packed file is smaller, and importing it gives the same folder fingerprint."
         }

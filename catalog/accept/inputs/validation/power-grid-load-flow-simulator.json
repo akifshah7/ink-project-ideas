@@ -5,13 +5,13 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The folder starts as a CMake C++ executable called `gridflow` with one CTest smoke test; the smoke check solves a two-substation, one-line case and prints the flow on the line and the voltage at the far end. Use only the C++ standard library, no outside packages and no network. samples/ already holds real data staged before the first session: the IEEE 14, 30, 57 and 118 bus test cases with their published solutions. Generated networks, results files and timing files go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
       "n": 1,
-      "fixtures": "A generated network file of 300 substations at three voltage levels, 410 lines, 60 transformers, 45 generators and 220 loads, all with ratings.",
-      "expected": "Loading prints the count of each kind of equipment matching the file, and writing the network back out gives the same text."
+      "fixtures": "samples/ieee-cases/: the IEEE 14, 30, 57 and 118 bus test cases as published, each carrying its solved voltages and angles. Plus a generated network file of 300 substations at three voltage levels, 410 lines, 60 transformers, 45 generators and 220 loads, all with ratings.",
+      "expected": "Loading the generated file prints the count of each kind of equipment matching the file, and writing the network back out gives the same text. Reading the four real cases prints substation counts of 14, 30, 57 and 118, and for each a line-and-transformer count equal to the number of branch rows counted separately in the published file."
     },
     {
       "n": 2,
@@ -20,43 +20,43 @@
     },
     {
       "n": 3,
-      "fixtures": "The generated 12-substation network with line resistances and reactive loads added, plus the 300-substation case.",
-      "expected": "The solve on the small network prints voltage size and angle at every substation with a final mismatch below the tolerance, and generation equals load plus printed losses."
+      "fixtures": "samples/ieee-cases/: the IEEE 14, 30, 57 and 118 bus test cases with their published solved voltages and angles. Plus the generated 12-substation network with line resistances and reactive loads added, and the 300-substation case.",
+      "expected": "The solve on the small network prints voltage size and angle at every substation with a final mismatch below the tolerance, and generation equals load plus printed losses. Solving each of the four real cases prints, per case, the worst gap in voltage size and in angle against the published solution, each within the stated tolerance."
     },
     {
       "n": 4,
-      "fixtures": "The solved 300-substation case with 8 lines deliberately rated below their flow and 5 substations with planted low voltages.",
-      "expected": "The check lists exactly the 8 overloaded lines and 5 low-voltage substations and nothing else."
+      "fixtures": "samples/ieee-cases/: the four published test cases with their solved voltages and angles, plus copies of them damaged on purpose in scratch/ (a row cut short, a section end marker missing, text where a number belongs). Plus generated networks chosen to be hard: load close to collapse, a line with almost no impedance, a substation hanging on one weak line, and a 50,000-substation network.",
+      "expected": "The reply lists every fault found with the input that showed it and the test added for it, the whole test suite passes, every damaged file gives a named message with its line and a non-zero code, all four real cases still match their published solutions, and no solve prints a not-a-number value or runs without a round limit."
     },
     {
       "n": 5,
+      "fixtures": "The solved 300-substation case with 8 lines deliberately rated below their flow and 5 substations with planted low voltages. Plus the same case with 20 tap-changing transformers, 6 capacitor banks and 12 substations starting below the voltage band.",
+      "expected": "The check lists exactly the 8 overloaded lines and 5 low-voltage substations and nothing else. After the solve with controls on, fewer substations are outside the band than with controls off, and every control's final position is printed."
+    },
+    {
+      "n": 6,
       "fixtures": "A generated set of 45 generators with lowest and highest output and cost curves, serving a total load of 6,200 megawatts.",
       "expected": "The dispatch prints an output per generator within its range, the outputs sum to the load, and total cost is printed."
     },
     {
-      "n": 6,
-      "fixtures": "The solved 300-substation case with 515 single outages to try: every line, transformer and generator in turn.",
-      "expected": "A results file has one row per outage with solved or not and the breach count, and removing a planted critical line shows the overloads it causes."
-    },
-    {
       "n": 7,
-      "fixtures": "The 300-substation case with 20 tap-changing transformers, 6 capacitor banks and 12 substations starting below the voltage band.",
-      "expected": "After the solve with controls on, fewer substations are outside the band than with controls off, and every control's final position is printed."
+      "fixtures": "A set of 40 sample commands covering every feature so far (loading, summaries, quick solves, factors, full solves on generated and published cases, limit checks, controls, dispatch), with their outputs saved to scratch/ before the tidy-up.",
+      "expected": "The same 40 saved samples give byte-identical output before and after the tidy-up, the whole test suite passes, and the notes on how the program is organised describe the network model, the solved-case record and how a change is applied and undone."
     },
     {
       "n": 8,
-      "fixtures": "The 300-substation case with a generated list of 6 outages that cuts the network into four pieces, one of them with no generator.",
-      "expected": "The output reports four pieces with their substation counts, and the counts sum to 300."
+      "fixtures": "The solved 300-substation case with 515 single outages to try: every line, transformer and generator in turn. Plus a generated list of 6 outages that cuts the same network into four pieces, one of them with no generator.",
+      "expected": "A results file has one row per outage with solved or not and the breach count, and removing a planted critical line shows the overloads it causes. For the six-outage list the output reports four pieces with their substation counts, and the counts sum to 300."
     },
     {
       "n": 9,
-      "fixtures": "The 300-substation base network with four generated option files: a new line, a new 400 megawatt generator, load scaled up 12 percent, and a low-load hour.",
-      "expected": "A table prints total losses, breach count and worst loading for the base and each option, and the base row equals a plain solve of the base."
+      "fixtures": "The generated 10,000-substation network with every line, transformer and generator taken out in turn, and the results file from the first run saved to scratch/ before any change.",
+      "expected": "The reply gives a breakdown of where the time went, run time and peak memory before and after, and a comparison showing the results file is byte-identical to the one saved before the change."
     },
     {
       "n": 10,
-      "fixtures": "A generated study folder with the 300-substation network, its solved state, the breach list, an outage ranking and three option results.",
-      "expected": "One command writes a text report and table files, and a spot check of ten numbers in them matches the stored results."
+      "fixtures": "The 300-substation base network with four generated option files: a new line, a new 400 megawatt generator, load scaled up 12 percent, and a low-load hour. Plus a study folder that gathers the network, its solved state, the breach list, an outage ranking and the option results.",
+      "expected": "A table prints total losses, breach count and worst loading for the base and each option, and the base row equals a plain solve of the base. One command writes a text report and table files from the study folder, and a spot check of ten numbers in them matches the stored results."
     }
   ]
 }

@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The starting folder holds a CMake project for one C++ executable, flatgeom, with a CTest smoke test. The smoke check prints the project name and whether three built-in points turn left, turn right or are in line. Use only the C++ standard library, with no network access. samples/ already holds real map outlines: country and coastline rings as plain text. Generated shapes, saved results and reports go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -15,48 +15,48 @@
     },
     {
       "n": 2,
-      "fixtures": "A generated set of 30 polygons: squares, L shapes, a 200-corner star, 5 with one to three holes, and 4 with two separate pieces.",
-      "expected": "Printed signed area, perimeter and centre of area match hand-worked values for the simple shapes, and 1,000 test points get the right inside answer."
+      "fixtures": "A generated set of 30 polygons: squares, L shapes, a 200-corner star, 5 with one to three holes, and 4 with two separate pieces. samples/natural-earth/: country and coastline outlines at the coarse scale, staged as plain text rings of longitude and latitude; countries with islands and enclaves give many pieces and holes.",
+      "expected": "Printed signed area, perimeter and centre of area match hand-worked values for the simple generated shapes, and 1,000 test points get the right inside answer. For the real outlines the printed shape, ring and corner counts equal counts taken from the staged text by a plain line count, and each country's area equals the sum of its ring areas worked out separately in a test."
     },
     {
       "n": 3,
-      "fixtures": "A generated set of 5,000 random short segments in a 1,000 by 1,000 square, plus a 300-segment subset for cross-checking.",
-      "expected": "On the 300-segment subset the sweep's list of crossing and touching pairs equals the every-pair method's list exactly, and the count for 5,000 is printed."
+      "fixtures": "A generated set of 5,000 random short segments in a 1,000 by 1,000 square, plus a 300-segment subset for cross-checking. samples/natural-earth/: the coarse country outlines taken as loose segments, with their exactly shared borders and shared corners.",
+      "expected": "On the 300-segment subset the sweep's list of crossing and touching pairs equals the every-pair method's list exactly, and the count for 5,000 is printed. On the real country outlines the sweep's pair count equals the every-pair count, run once as a slow reference."
     },
     {
       "n": 4,
-      "fixtures": "A generated set of 40 polygon pairs: overlapping squares, a star over a circle-like 64-corner shape, nested and disjoint pairs.",
-      "expected": "For each pair the printed areas satisfy union plus intersection equals A plus B, and difference plus intersection equals A, within a tiny stated tolerance."
+      "fixtures": "A generated set of 40 polygon pairs: overlapping squares, a star over a circle-like 64-corner shape, nested and disjoint pairs. samples/natural-earth/: 20 pairs of neighbouring countries from the coarse outlines, and each of those countries against a generated rectangle that cuts through it.",
+      "expected": "For each generated pair the printed areas satisfy union plus intersection equals A plus B, and difference plus intersection equals A, within a tiny stated tolerance. The same two rules hold for the 20 pairs of neighbouring real countries and for each country against its rectangle, and every result passes the polygon fault check."
     },
     {
       "n": 5,
+      "fixtures": "A fixed set of 400 cases saved in scratch/ before the tidy-up starts: the predicate triples, the 30 polygons, the sweep inputs and the 40 polygon pairs, with every printed result and written shape file kept.",
+      "expected": "The whole test suite passes, the outputs for the 400 cases are byte-identical before and after, the sweep and the edge map each have tests that use them without the combining code, and the output lists every tolerance with its one name and value."
+    },
+    {
+      "n": 6,
       "fixtures": "A generated set of 12 polygons, convex and dented, including a 100 by 60 rectangle and an L shape, offset by distances of 2, 5 and 10.",
       "expected": "For 500 sample points on each new outline the measured distance to the old outline equals the offset within the stated error for round corners, and the rectangle's outward square offset area matches the formula."
     },
     {
-      "n": 6,
-      "fixtures": "A generated set of 25 polygons from 4 to 2,000 corners, 8 of them with holes.",
-      "expected": "For every polygon the triangle areas sum to the polygon area within a tiny tolerance, the triangle count equals corners plus twice the holes minus 2, and each triangle's centre tests as inside."
-    },
-    {
       "n": 7,
-      "fixtures": "A generated set of 200,000 random points, plus two 500-corner polygons a known distance of 12.5 apart.",
-      "expected": "Every point tests on or inside the printed hull, the closest pair matches an every-pair check on a 3,000-point subset, and the polygon distance prints 12.5."
+      "fixtures": "A generated set of 25 polygons from 4 to 2,000 corners, 8 of them with holes. Plus a generated set of 200,000 random points and two 500-corner polygons a known distance of 12.5 apart.",
+      "expected": "For every polygon the triangle areas sum to the polygon area within a tiny tolerance, the triangle count equals corners plus twice the holes minus 2, and each triangle's centre tests as inside. Every point tests on or inside the printed hull, the closest pair matches an every-pair check on a 3,000-point subset, and the polygon distance prints 12.5."
     },
     {
       "n": 8,
+      "fixtures": "samples/natural-earth/: the country and coastline outlines at the medium scale, the largest real inputs to hand. Plus generated shapes in scratch/ from 1,000 to 1,000,000 corners per operation, from fixed seeds.",
+      "expected": "The timing table has rows from 1,000 to 1,000,000 corners per operation with a growth figure worked out from them, the output names where the time goes in the worst operations and shows before and after times, and every result on the generated and real inputs is identical before and after."
+    },
+    {
+      "n": 9,
       "fixtures": "A generated set of 15 outlines with arc and curve edges, including a full circle of radius 10 made of 4 arcs and a rounded rectangle.",
       "expected": "The circle's printed length is 62.8319 and area 314.1593 to 4 decimal places, and every straight-piece version stays within the chosen error of the true edge at 1,000 sample points."
     },
     {
-      "n": 9,
-      "fixtures": "A generated set of 500 nasty inputs from a fixed seed: zero-area polygons, repeated points, out-and-back spikes, self-touching outlines, and coordinates from 1e-12 to 1e12.",
-      "expected": "The report lists every operation with counts of clean results, clear errors, crashes, hangs and invalid results across the 500 inputs."
-    },
-    {
       "n": 10,
-      "fixtures": "A generated collection of 300 test cases with stored expected areas or counts, from unit squares up to the nasty inputs.",
-      "expected": "The run prints 300 cases with pass and fail counts and the worst error, and a case with a planted wrong expected area shows as a fail."
+      "fixtures": "A generated set of 500 nasty inputs from a fixed seed: zero-area polygons, repeated points, out-and-back spikes, self-touching outlines, and coordinates from 1e-12 to 1e12. samples/natural-earth/: the real country and coastline outlines, run through every operation unrepaired.",
+      "expected": "The report lists every operation with counts of clean results, clear errors, crashes, hangs and invalid results across the 500 inputs and the real outlines; a rerun after the fixes shows zero crashes, hangs and invalid results; and each formerly failing input exists as a saved test file."
     }
   ]
 }

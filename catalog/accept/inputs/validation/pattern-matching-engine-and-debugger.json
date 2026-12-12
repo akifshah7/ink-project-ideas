@@ -5,53 +5,53 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, patmatch, prints its name and runs a first smoke check that matches the pattern a.c against the text abc and prints the span 0..3. Use only the Rust standard library, no outside crates and no network. The folder samples/ already holds real data: samples/gutenberg/ has about a dozen public-domain book texts as plain text files. Generated sample files go under scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
       "n": 1,
-      "fixtures": "A generated table of 60 pattern and text pairs using plain characters, dots and bracket sets, each with the expected start and end offset or a no-match mark.",
-      "expected": "Running the tool on each of the 60 pairs prints the expected start and end offsets, and the pairs marked no-match print a no-match line."
+      "fixtures": "A generated table of 140 pattern and text pairs: 60 using plain characters, dots and bracket sets and 80 covering star, plus, question mark, brace counts and the bar, each with the expected start and end offset or a no-match mark. For the file search, samples/gutenberg/: about a dozen real public-domain book texts as plain text files, plus a generated file of 3,000 lines with 120 planted matches for the exact position checks.",
+      "expected": "Running the tool on each of the 140 pairs prints the expected start and end offsets, including zero-length matches for star and question mark, and the pairs marked no-match print a no-match line."
     },
     {
       "n": 2,
-      "fixtures": "A generated list of 80 pattern and text pairs covering star, plus, question mark, brace counts and the bar, each with the expected match span.",
-      "expected": "The test run reports all 80 pairs matching their expected spans, including zero-length matches for star and question mark."
-    },
-    {
-      "n": 3,
       "fixtures": "A generated file of 500 log lines, each with a date, a level word from a set of four and a message, plus a list of the expected date and level for each line.",
       "expected": "Running a pattern with two groups over the 500 lines prints the date and the level for every line, and these equal the expected list."
     },
     {
+      "n": 3,
+      "fixtures": "The 140 pairs and the 500 log lines from the earlier sessions, plus 40 saved command runs (matches, captures, table output, error messages for broken patterns) whose full output is stored before the tidy-up starts.",
+      "expected": "The whole test suite passes, the 40 saved command runs give byte-identical output before and after the tidy-up, and the notes on how the program is organised describe the pattern tree and name the one place where a new pattern piece is added."
+    },
+    {
       "n": 4,
-      "fixtures": "A generated set of 100 pattern and text pairs limited to features a state machine can handle, with the spans already known from the going-back matcher.",
-      "expected": "The state-machine mode returns the same span as the going-back matcher on all 100 pairs, and a step counter shows each text character was read once."
+      "fixtures": "A generated set of 200 pattern and text pairs, of which 30 use features only the going-back method supports; the spans for all of them are already known from the going-back matcher.",
+      "expected": "A method option selects either matcher and prints which one ran; the state-machine mode returns the same span as the going-back matcher on the 170 shared pairs with a step counter showing each text character was read once, and the compare mode prints agree for those 170 and skipped with a reason for the other 30."
     },
     {
       "n": 5,
-      "fixtures": "A generated set of 200 pattern and text pairs, of which 30 use features only the going-back method supports.",
-      "expected": "A method option selects either matcher and prints which one ran, and the compare mode prints agree for the 170 shared pairs and skipped with a reason for the other 30."
+      "fixtures": "samples/gutenberg/: the real public-domain book texts, a few of them in languages with accented letters. Plus a generated text file of 1,000 lines mixing four scripts and accented letters, with a side list of the expected character offsets of 150 planted words, for the exact checks.",
+      "expected": "Matches on the 150 planted words are reported at the expected character offsets, multi-script letter and digit classes match non-English characters, and the case-insensitive option finds the words in upper, lower and mixed case; on one real non-English book, the number of matches of the letter class equals a count made by a separate short test program that walks the file character by character."
     },
     {
       "n": 6,
-      "fixtures": "A generated text file of 1,000 lines mixing four scripts and accented letters, with a side list of the expected character offsets of 150 planted words.",
-      "expected": "Matches on the 150 planted words are reported at the expected character offsets, multi-script letter and digit classes match non-English characters, and the case-insensitive option finds the words in upper, lower and mixed case."
+      "fixtures": "samples/gutenberg/: the real book texts, used whole. Plus a seeded generator of 20,000 random small patterns and texts, and a generated folder of awkward files: empty, one line of two million characters, no final newline, mixed line endings, and one with invalid bytes.",
+      "expected": "The reply lists each fault found with its cause; every fix has a new test that fails on the old code; the simple reference matcher, the going-back matcher and the state machine agree on all 20,000 seeded cases and on 30 patterns run over every real book; and no awkward file causes a crash."
     },
     {
       "n": 7,
-      "fixtures": "A generated set of 25 pattern and text pairs, 15 that match and 10 that fail, each small enough that the full list of tried steps can be written out by hand.",
-      "expected": "The trace for each pair prints numbered steps naming the pattern piece and text position tried, marks each going-back point, and ends with a line stating success with the span or failure."
+      "fixtures": "A generated set of 25 pattern and text pairs, 15 that match and 10 that fail, each small enough that the full list of tried steps can be written out by hand. Plus a generated list of 40 patterns, 20 built with known blow-up shapes and 20 built to be safe, each labelled.",
+      "expected": "The trace for each pair prints numbered steps naming the pattern piece and text position tried, marks each going-back point, and ends with a line stating success with the span or failure; the inspect command prints a warning for each of the 20 risky patterns and none for the 20 safe ones, without running any pattern on text."
     },
     {
       "n": 8,
-      "fixtures": "A generated list of 40 patterns, 20 built with known blow-up shapes and 20 built to be safe, each labelled.",
-      "expected": "The inspect command prints a warning for each of the 20 risky patterns and no warning for the 20 safe ones, without running any pattern on text."
+      "fixtures": "samples/gutenberg/: the real book texts, copied into scratch/ before any change. Plus a generated text file of 100,000 lines with 5,000 planted date strings in one layout, and a copy of the expected result with the dates rewritten to another layout.",
+      "expected": "The replace command with a replacement that reorders three captured groups writes a file that is byte-for-byte equal to the expected result and reports 5,000 replacements; on a copy of each real book, swapping two captured words and then swapping them back returns a file with the same checksum as the original."
     },
     {
       "n": 9,
-      "fixtures": "A generated text file of 100,000 lines with 5,000 planted date strings in one layout, and a copy of the expected result with the dates rewritten to another layout.",
-      "expected": "The replace command with a replacement that reorders three captured groups writes a file that is byte-for-byte equal to the expected result and reports 5,000 replacements."
+      "fixtures": "samples/gutenberg/: the real book texts, joined and repeated into one file of about 500 megabytes under scratch/. Plus the stored match counts for the ten timing patterns taken before any change.",
+      "expected": "A table gives megabytes per second for the ten patterns under each method before and after, the reply says where the time went for the slowest three, at least those three are measurably faster, and every match count equals the stored one."
     },
     {
       "n": 10,

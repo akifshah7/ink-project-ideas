@@ -5,13 +5,13 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I manage a hospital ward and need a tool that builds staff rosters I can defend to my team. Rostering is hard because legal rest rules, skill cover on every shift, contracted hours, leave and personal preferences pull against each other, and often not everything can be met at once, so I need to know exactly which rule is in the way. I need staff, skills and shift definitions, a rule checker, an automatic builder, fairness measures, leave handling, explanations when no roster exists, swap requests, quick repair after sickness, repeating multi-week patterns, and printed rosters and hours reports.",
-  "persona": "Ward manager who tries each feature on a generated ward of realistic size and reports what the tool printed.",
+  "persona": "Ward manager who asks for each feature to be shown on a generated ward of realistic size and goes by what the reply says the tool printed.",
   "stack": {
     "language": "Python",
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder of unittest cases for a command called `roster`. Its first smoke check sets up a three-person, one-week ward in memory and prints `roster: 3 staff, 21 shifts needed, 0 breaches`. Use only the Python standard library, with no network access. Generated wards, wishes files and rosters go under `scratch/`, which is not kept in the repository."
   },
   "milestones": [
     {
@@ -22,32 +22,32 @@
       "check": "The staff list prints 40 rows and the shift list prints 3 with start, end and cover, and the saved ward file reopens to give identical listings.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Import staff and cover needs from comma-separated files and report each bad row with its reason.",
           "check": "Importing generated staff and cover files with 12 planted bad rows loads the good rows and reports 12 rejections with row number and reason."
         },
         {
-          "when": "If a night shift that crosses midnight gets a negative length",
+          "when": "Where a night shift that crosses midnight gets a negative length",
           "intent": "Handle shifts that cross midnight and count their hours on the right days, with tests.",
           "check": "Tests show a 21:00 to 07:30 shift has a length of 10.5 hours, with 3 counted on the start day and 7.5 on the next."
         },
         {
-          "when": "Once shifts are correct",
+          "when": "With shift lengths correct",
           "intent": "Let cover needs differ by weekday and by date, such as fewer on weekends and more on a named busy day, and by skill, such as at least one person able to take charge.",
           "check": "The printed cover need for a Saturday, for a named busy date and for an ordinary weekday differ as set, and the charge-skill need shows on each."
         },
         {
-          "when": "Once cover needs vary",
+          "when": "Now that cover needs vary",
           "intent": "Let me assign people to shifts by hand, show the roster as a text grid of staff against days, and mark shifts that are under or over cover.",
           "check": "The text grid has one row per person and one column per day, and planted under-covered and over-covered shifts are marked in the cover line."
         },
         {
-          "when": "If part-time staff are treated like full-time",
+          "when": "In case part-time staff are treated like full-time",
           "intent": "Hold contracted hours per week as a fraction and show hours rostered against contract for each person.",
           "check": "A person on a 0.6 contract shows 22.5 contracted hours a week, and the hours-against-contract column equals the sum of their assigned shifts less that figure."
         },
         {
-          "when": "Once the grid works",
+          "when": "As soon as the grid works",
           "intent": "Add skills with an expiry date, so a person whose training has lapsed stops counting towards that skill from that date.",
           "check": "A person whose skill expires mid-roster counts towards that skill's cover before the date and not from it, so the planted shift shows under cover afterwards."
         }
@@ -61,27 +61,27 @@
       "check": "The breach list holds exactly the 18 planted breaches with the right split by rule, and a clean generated roster gives none.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Put the rule limits in a rules file so I can change them, and let a rule apply to a grade or to named people only.",
           "check": "Changing the rest limit in the rules file changes the breach count as predicted, and a rule limited to one grade reports no one outside that grade."
         },
         {
-          "when": "If a breach message does not say who and when",
+          "when": "Whenever a breach message does not say who and when",
           "intent": "Name the person, the dates, the rule, the limit and the actual value in every breach.",
           "check": "Every breach line holds the person's name, the dates, the rule name, the limit and the actual value."
         },
         {
-          "when": "Once breaches are clear",
+          "when": "With breaches clearly worded",
           "intent": "Add rules over longer windows: average weekly hours over a number of weeks, at least two full days off in any fourteen, and rest after a run of nights.",
           "check": "Planted cases for average weekly hours, fewer than two days off in fourteen and missing rest after nights are each reported, and near-miss cases just inside the limits are not."
         },
         {
-          "when": "Once window rules work",
+          "when": "Following the longer-window rules",
           "intent": "Add weekend rules: no more than a set number of weekends worked in a row, and a weekend counts as worked if any shift touches it.",
           "check": "A person planted with four worked weekends in a row is reported under a limit of three, and a Friday night shift ending Saturday morning counts that weekend as worked."
         },
         {
-          "when": "If the check only looks inside the roster period",
+          "when": "Should the check only look inside the roster period",
           "intent": "Take the last days of the previous roster into account so rest and run-length rules hold across the join.",
           "check": "A shift on the first day that follows too closely after the previous roster's last shift is reported once the previous roster is supplied, and not without it."
         },
@@ -93,6 +93,45 @@
       ]
     },
     {
+      "theme": "Hardening the ward file and the rule checker",
+      "kind": "reliability",
+      "intent": "Everything later stands on the ward file and the rule checker, so before the builder goes in I want you to go looking for faults in them yourself. Go through shifts crossing midnight, clock changes, month and year ends, part-time fractions, lapsed skills, joins between roster periods, broken import files and cut-off saves, fix whatever you find, and give each fault a test that would have caught it. Tell me what you found.",
+      "fixtures": "A generated set of 60 awkward cases with the expected outcome beside each: staff and cover files with missing columns, bad times, duplicate names and stray characters; shifts of zero length, of 24 hours and across the two clock-change nights; rosters whose breaches sit exactly on a limit, one minute inside it and one minute outside; and ward files cut off at ten different points.",
+      "check": "The reply lists each fault found with the test now covering it, all 60 awkward cases give the expected message or verdict with no crash, and the full test suite passes.",
+      "followups": [
+        {
+          "when": "After the list of faults comes back with a test for each",
+          "intent": "Now check the checker an independent way: write a second, slow checker that walks every person minute by minute through the period, and compare breach lists on a few hundred random rosters.",
+          "check": "A test builds 300 random rosters from fixed seeds and the breach lists from the checker and from the minute-by-minute walk are equal in all of them, with any difference found on the way listed beside its fix."
+        },
+        {
+          "when": "Whenever a save can be cut off partway",
+          "intent": "Stop the ward file save at every write and prove the old file always still opens, and that a file from an older version is upgraded with a notice or refused by name.",
+          "check": "A test interrupts the save at every write point and each time the old file reopens with identical listings, and a file with an older version mark is upgraded with a notice or refused naming the version."
+        },
+        {
+          "when": "With saving made safe",
+          "intent": "Look hard at time: rest counted across a clock change, weekly hours for the week containing the change, a week that straddles two months, and a rule window that starts before the first roster ever. State the rule chosen for each and test it.",
+          "check": "A test table of 20 time cases prints the chosen rule and the result for each, including that rest across the autumn clock change is counted in real elapsed hours, and all match the expected column."
+        },
+        {
+          "when": "For rules files with mistakes in them",
+          "intent": "Go through every way the rules file can be wrong: an unknown rule name, a limit of zero or a negative number, a grade nobody has, the same rule twice with different limits. Each should be refused with the line number, never silently ignored.",
+          "check": "Fifteen faulty rules files are each refused with the file line and the reason, and a test shows no faulty file leaves the checker running on default limits."
+        },
+        {
+          "when": "Should hand edits be able to leave the roster in a state the checker never sees",
+          "intent": "Try hand edits in odd orders: assigning someone twice, to a shift type that was deleted, on a date outside the period, or a person removed from the staff list while still rostered. Each must be refused or cleaned up with a message.",
+          "check": "A test runs 25 odd edit sequences and after each the roster holds no assignment to an unknown person, shift or date, with a message printed for each refused step."
+        },
+        {
+          "when": "Now that odd edits are covered",
+          "intent": "Push the size: 500 staff over 52 weeks through import, listing, the grid and the full check, and make each finish in reasonable time and memory or say what limit applies.",
+          "check": "For the 500-staff, 52-week roster the output prints time and peak memory for import, grid and full check, the breach count equals the planted count, and nothing crashes."
+        }
+      ]
+    },
+    {
       "theme": "Automatic roster building",
       "kind": "add",
       "intent": "Now build the roster for me. Given the staff, the cover needs and the hard rules, fill a four-week roster that breaks none of them.",
@@ -100,112 +139,112 @@
       "check": "The built roster covers every needed shift, and the hard-rule checker run on it reports zero breaches.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Assuming the opening check passes",
           "intent": "Report how long it took and how full the cover is, and make the result repeatable from a seed number.",
           "check": "The output prints build time and cover as a percentage, and two runs with the same seed give byte-identical rosters while a different seed gives a different one."
         },
         {
-          "when": "If the builder leaves gaps that could be filled",
+          "when": "Where the builder leaves gaps that could be filled",
           "intent": "Add a search that goes back and changes earlier choices when it gets stuck, choosing the hardest shifts to cover first.",
           "check": "On a tight generated case where the simple pass leaves 9 gaps, the backtracking build leaves none and its log shows the hardest shifts were placed first."
         },
         {
-          "when": "Once backtracking works",
+          "when": "With backtracking in place",
           "intent": "Keep contracted hours within a tolerance for each person over the period, treating it as a rule the builder must meet.",
           "check": "Every person's rostered hours over the period fall within the set tolerance of contract, shown in a table with no one flagged."
         },
         {
-          "when": "Once hours are balanced",
+          "when": "Having seen hours fall within tolerance",
           "intent": "Let me fix some assignments by hand before building, and have the builder keep them and work around them.",
           "check": "Twenty hand-fixed assignments are all still present in the built roster and the checker still reports zero breaches."
         },
         {
-          "when": "If the 60-staff, 8-week case takes minutes",
+          "when": "Should the 60-staff, 8-week case take minutes",
           "intent": "Add an improvement phase that starts from a quick first roster and repairs it by local moves and swaps, with a time limit I can set.",
           "check": "The 60-staff, 8-week case returns within the time limit given on the command line, and the cover figure after the improvement phase is no lower than after the first quick roster."
         },
         {
-          "when": "Once the time limit works",
+          "when": "Now that the time limit works",
           "intent": "When no complete roster is found in time, return the best partial one with a list of uncovered shifts and the people who came closest to being able to take each.",
           "check": "On a case planted to be impossible in time, the output gives a partial roster, a list of uncovered shifts and for each the nearest candidates with the rule that blocked them."
         }
       ]
     },
     {
-      "theme": "Preferences and fairness",
-      "kind": "add",
-      "intent": "My staff have wishes: days they would like off, shifts they prefer or dislike. Build rosters that honour as many as possible and share the unpopular shifts fairly.",
-      "fixtures": "The 40-staff ward plus a generated wishes file of 300 wishes: days off wanted, liked shifts and disliked shifts.",
-      "check": "The built roster breaks no hard rule and prints how many of the 300 wishes were met, a count higher than for a roster built with wishes ignored.",
+      "theme": "Speeding up the builder",
+      "kind": "optimise",
+      "intent": "The builder needs to cope with my biggest ward. Measure it on the 60-staff, 8-week case and on a 120-staff, 12-week case: how long each takes to reach full cover, and where the time goes. Then make it faster and report before and after numbers, with the same seeds still giving rosters that cover everything and break no rule.",
+      "fixtures": "Generated wards of 60 staff over 8 weeks and 120 staff over 12 weeks, each built so a full roster exists, plus ten fixed seeds and the cover and breach figures recorded for each before any change.",
+      "check": "The reply shows where the time went and a table of build time before and after for both wards over the ten seeds, the after times are lower, and every built roster still has full cover and zero breaches from the checker.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Give each wish a weight, score a roster by wishes met, and show the score per person as well as overall.",
-          "check": "The score table shows a weighted score per person and an overall score that equals the sum of the per-person scores."
+          "when": "After the before and after table is printed",
+          "intent": "Much of the time goes on asking whether a person can take a shift. Keep running totals per person (hours this week, nights in a row, end of last shift) so that question does not re-read the whole roster, and show the answers are the same.",
+          "check": "A test asks the can-take question 100,000 times on random part-built rosters and the quick answer equals the full checker's every time, and the builds from the ten seeds are byte-identical to those from just before this change but faster."
         },
         {
-          "when": "If a few people get all their wishes and others none",
-          "intent": "Add a fairness measure across staff and make the builder improve the worst-off person first.",
-          "check": "The fairness figure is printed, and the lowest per-person score is higher with the fairness option on than off for the same seed."
+          "when": "Should the improvement phase spend its time on moves that never help",
+          "intent": "Measure which kinds of move and swap in the improvement phase are tried and how often each helps, and spend the time limit on the ones that pay.",
+          "check": "The output prints tries and successes per move kind before and after, and with the same time limit the cover reached on the tight 60-staff case is no lower and is reached sooner."
         },
         {
-          "when": "Once fairness is measured",
-          "intent": "Share nights, weekends and public holidays in proportion to contracted hours and report each person's share against their fair share.",
-          "check": "Each person's share of nights, weekends and public holidays is printed beside their fair share from contracted hours, and both columns sum to the totals worked."
+          "when": "With the improvement phase tuned",
+          "intent": "Look at memory on the 120-staff case and say what holds the most. Bring the peak down without slowing the build.",
+          "check": "Peak memory for the 120-staff, 12-week build is printed before and after and is lower, with build time no more than a tenth higher and full cover with zero breaches."
         },
         {
-          "when": "Once shares are reported",
-          "intent": "Carry a fairness balance from one roster period to the next in a saved history, so someone who had a bad month is favoured in the next.",
-          "check": "After two periods the saved history holds a balance per person, and a person planted with a poor first period gets a better score in the second."
+          "when": "When the same dead end is explored again and again",
+          "intent": "Have the backtracking remember combinations already shown to fail, so it does not walk into the same dead end twice. Report how many repeats were avoided.",
+          "check": "On the tight generated case the log prints the number of dead ends met before and after, the later number is lower, and the roster still has no gaps."
         },
         {
-          "when": "If a preferred pattern cannot be expressed",
-          "intent": "Add pattern wishes such as no single isolated working days, forward-moving shift order, and a preferred regular day off.",
-          "check": "The pattern report counts isolated single working days, backward shift moves and missed regular days off, and each count is lower with pattern wishes on."
+          "when": "Given a faster search",
+          "intent": "The full check after every hand edit is also slow on the big ward. Make it recheck only the people and days the edit touched, and prove it agrees with the full check.",
+          "check": "For 1,000 random hand edits on the 120-staff roster the quick recheck reports the same breaches as the full check, and the printed time per edit is lower than before."
         },
         {
-          "when": "Once pattern wishes work",
-          "intent": "Let me set how much weight goes to wishes, fairness and pattern quality, build with three different settings, and print a side-by-side comparison.",
-          "check": "Three builds with different weights print one comparison table of wishes met, fairness and pattern quality, and each build wins on the measure it weighted most."
+          "when": "Before moving on, provided the figures hold",
+          "intent": "Keep the timing run as a command I can ask for again, writing its figures to a dated file, with a test that fails if a small build gets more than twice as slow as its saved figure.",
+          "check": "The timing command writes one line per ward and seed to a dated file, and a test with a deliberately slowed can-take check fails naming the build while the normal run passes."
         }
       ]
     },
     {
-      "theme": "Leave and absences",
+      "theme": "Preferences, fairness and leave",
       "kind": "add",
-      "intent": "People take annual leave, study days and other absences. Record them and make sure the roster respects them and that hours are counted properly.",
-      "fixtures": "The 40-staff ward with a built four-week roster and 60 generated absences of annual leave, study days and sickness, 8 of which overlap assigned shifts.",
-      "check": "No one is rostered on a day they are absent, and each person's hours total counts their leave days at the stated hours.",
+      "intent": "My staff have wishes: days they would like off, shifts they prefer or dislike. Build rosters that honour as many as possible and share the unpopular shifts fairly. People also take annual leave, study days and other absences: record them, make sure the roster respects them, and count the hours properly.",
+      "fixtures": "The 40-staff ward with a generated wishes file of 300 wishes (days off wanted, liked shifts and disliked shifts) and 60 generated absences of annual leave, study days and sickness, 8 of which overlap shifts in an already built four-week roster.",
+      "check": "The built roster breaks no hard rule and prints how many of the 300 wishes were met, a count higher than for a roster built with wishes ignored; no one is rostered on a day they are absent, and each person's hours total counts their leave days at the stated hours.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
+          "intent": "Give each wish a weight, score a roster by wishes met, and show the score per person as well as overall.",
+          "check": "The score table shows a weighted score per person and an overall score that equals the sum of the per-person scores."
+        },
+        {
+          "when": "With per-person scores adding up to the overall score",
+          "intent": "Share nights, weekends and public holidays in proportion to contracted hours and report each person's share against their fair share.",
+          "check": "Each person's share of nights, weekends and public holidays is printed beside their fair share from contracted hours, and both columns sum to the totals worked."
+        },
+        {
+          "when": "Now that shares are reported",
+          "intent": "Carry a fairness balance from one roster period to the next in a saved history, so someone who had a bad month is favoured in the next.",
+          "check": "After two periods the saved history holds a balance per person, and a person planted with a poor first period gets a better score in the second."
+        },
+        {
+          "when": "Next, provided the saved balance favours last period's worst-off",
           "intent": "Give each absence type its own rule for whether it counts towards contracted hours and by how many hours a day.",
           "check": "With study days set to count at 7.5 hours and unpaid leave at zero, the hours table for two planted people changes by exactly those amounts."
         },
         {
-          "when": "If leave overlapping an assigned shift is accepted quietly",
+          "when": "Where leave overlapping an assigned shift is accepted quietly",
           "intent": "Flag the clash, remove the shift, and list the cover gap it leaves.",
           "check": "The 8 overlapping absences each print a clash, the shifts are removed, and the cover gap list names the 8 shifts."
         },
         {
-          "when": "Once clashes are handled",
+          "when": "As soon as clashes are handled",
           "intent": "Add a leave request step: tell me for a new request whether cover can still be met on each of those days, before I approve it.",
           "check": "A leave request over five days prints a yes or no for cover on each day, with no on the two planted tight days, and nothing is saved."
-        },
-        {
-          "when": "Once requests are assessed",
-          "intent": "Keep a leave allowance per person per year with part-time fractions and carry-over, and refuse a request that goes beyond it with the numbers shown.",
-          "check": "A request that would take a part-time person past their pro-rata allowance including carry-over is refused with the allowance, used and requested figures."
-        },
-        {
-          "when": "If too many people with the same skill are off at once",
-          "intent": "Add a limit on how many people per grade or skill may be on leave on any one day, and explain a refusal by naming the day and the limit.",
-          "check": "With a limit of two charge-skilled people on leave per day, a third request is refused and the message names the day and the limit."
-        },
-        {
-          "when": "Once limits work",
-          "intent": "Handle public holidays: who worked them, who is owed a day back, and a report of days owed per person.",
-          "check": "The public holiday report lists who worked each holiday and the days owed per person, matching the planted assignments."
         }
       ]
     },
@@ -217,27 +256,27 @@
       "check": "For each ward the builder reports failure together with a reason that matches the planted cause, and for a solvable ward it gives no such report.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Run quick counting checks first: total hours needed against hours available, and skilled people needed against skilled people present on each day, and report the shortfall.",
           "check": "The counting checks print hours needed against hours available and the skill shortfall on each of the four planted days."
         },
         {
-          "when": "If the explanation is only a total shortfall",
+          "when": "Where the explanation is only a total shortfall",
           "intent": "Find a smallest set of rules and cover needs that cannot all hold together and print it in plain words with the people and dates involved.",
           "check": "The smallest clashing set printed for the third ward is the planted rules and people, and a test removes any one member of the set and shows a roster then exists."
         },
         {
-          "when": "Once the smallest clashing set is found",
+          "when": "With the smallest clashing set found",
           "intent": "Suggest the cheapest fixes: which single rule relaxed by how much, or which extra shift from bank staff, would make a roster possible.",
           "check": "Each suggested fix, applied on its own in a test, makes the roster buildable, and the fixes are listed cheapest first."
         },
         {
-          "when": "Once fixes are suggested",
+          "when": "Following the suggested fixes",
           "intent": "Let me mark some rules as bendable with a cost, and build the roster that breaks the least, listing each bent rule.",
           "check": "With two rules marked bendable the builder returns a full roster and lists each bent rule with person, date and cost, with a total no higher than any other roster the test tries."
         },
         {
-          "when": "If finding the clashing set is slow on the large ward",
+          "when": "In case finding the clashing set is slow on the large ward",
           "intent": "Narrow the search by week and by skill group first, and report timings.",
           "check": "On the 60-staff ward the clashing set is found with timings printed before and after narrowing, and both runs name the same set."
         },
@@ -249,158 +288,119 @@
       ]
     },
     {
-      "theme": "Swap requests",
-      "kind": "add",
-      "intent": "Staff ask to swap shifts with each other all the time. Let me enter a swap request and tell me whether it is allowed.",
-      "fixtures": "A built four-week roster for 40 staff and 30 generated swap requests, 12 of which were planted to break a rule or a skill need.",
-      "check": "Each request gets an allowed or refused verdict, with exactly the 12 planted ones refused.",
+      "theme": "One description of the rules",
+      "kind": "refactor",
+      "intent": "The rules now live in four places: the checker has them one way, the builder's quick tests another, the explanation code a third and the leave checks a fourth, so a new rule means changing all of them and hoping they agree. Before I add swaps and sickness repair, which need to ask the same questions yet again, give every rule one description that the checker, the builder, the explainer and the leave checks all work from, so a new rule is written once. Nothing printed may change, and the notes on how the program is organised need bringing up to date.",
+      "fixtures": "A saved set of 40 runs over four generated wards (listings, breach lists, seeded builds with and without wishes, leave requests, fairness tables, clash explanations and what-if answers), each with its full printed output and the saved ward file, recorded before the tidy-up.",
+      "check": "The whole test suite passes, the 40 saved runs give byte-identical output and ward files before and after, and the organisation notes describe the single rule description and list which parts use it.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the 40 saved runs match byte for byte",
+          "intent": "Show me the point was reached: for the weekend rule, name the one place it is now written and the copies that went. Then do the same job for cover needs, which are also worked out separately by the grid, the builder and the leave-request check.",
+          "check": "The reply names the single place where the weekend rule and the cover calculation each now live and the copies removed, and the saved runs still match."
+        },
+        {
+          "when": "With cover worked out in one place",
+          "intent": "Hours counting is repeated too: the hours-against-contract column, the builder's tolerance, the fairness shares and leave hours each add up shifts their own way. Give them one hours calculator that splits shifts at midnight.",
+          "check": "The hours figures in every saved run are unchanged, and a test compares the one calculator with a minute-by-minute count on 500 random rosters with no difference."
+        },
+        {
+          "when": "Where the builder file has grown too long to follow",
+          "intent": "Split the builder into its stages (first pass, backtracking, improvement, scoring) with a clear hand-over between them, keeping the same seed giving the same roster.",
+          "check": "Builds from ten fixed seeds are byte-identical before and after, the reply lists the stages with one line on each, and no stage reaches into another's internal data."
+        },
+        {
+          "when": "Given a builder in clear stages",
+          "intent": "Reading and writing the ward file, the rules file, the wishes file and the fairness history are mixed into the commands. Put file handling in one part with the layouts and version marks, and show files saved before the tidy-up still open.",
+          "check": "Four files saved before the change reopen and save again byte-identically, the saved runs still match, and the organisation notes describe each file layout once."
+        },
+        {
+          "when": "Before swaps go in, provided nothing printed has changed",
+          "intent": "The tests set up their wards by hand in many places. Move them onto one shared ward maker driven by a seed, the same one the sample command uses.",
+          "check": "The test suite passes with the same number of tests, the sample command and the tests produce identical wards from the same seed, and the reply names the test files that lost duplicated set-up code."
+        },
+        {
+          "when": "Having moved the tests over",
+          "intent": "Clear out what is left behind: functions nothing calls, the old copies of each rule, and options nothing reads. List what went.",
+          "check": "The reply lists each removed function and option, a search for the old rule copies finds none, and the test suite and the 40 saved runs still pass unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Swap requests and re-planning after sickness",
+      "kind": "add",
+      "intent": "Two kinds of change to a roster that is already out. Staff ask to swap shifts with each other all the time: let me enter a swap request and tell me whether it is allowed. And when someone rings in sick for the next three days, repair the roster with as little disturbance to everyone else as possible.",
+      "fixtures": "A built four-week roster for 40 staff with 30 generated swap requests, 12 of which were planted to break a rule or a skill need, and a second copy of the roster with one nurse marked sick for days 10 to 12, which removes three covered shifts.",
+      "check": "Each swap request gets an allowed or refused verdict with exactly the 12 planted ones refused, and the repaired roster restores cover on the three shifts, breaks no hard rule, and comes with a list of which shifts changed.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
           "intent": "Check a swap against every hard rule for both people and against skill cover on both shifts, and give the reasons for a refusal.",
           "check": "Each refusal names the person and the rule or skill cover it would break, and the 18 allowed swaps leave the checker at zero breaches when applied."
         },
         {
-          "when": "If a swap between different shift lengths upsets the hours",
-          "intent": "Show the effect on each person's hours against contract and on their fairness shares before I approve.",
-          "check": "A swap of an 8-hour shift for a 12-hour one prints both people's hours against contract and fairness shares before and after."
-        },
-        {
-          "when": "Once effects are shown",
+          "when": "With refusals giving their reasons",
           "intent": "For someone who wants rid of a shift, list everyone who could take it without breaking rules, best first.",
           "check": "The candidate list for a planted shift holds only people who pass every rule, ordered best first, and matches a list made by testing all 40 staff one by one."
         },
         {
-          "when": "Once candidates are listed",
-          "intent": "Find three-way and longer swap chains when no direct swap is possible.",
-          "check": "For a planted case with no direct swap, a three-person chain is printed and applying it leaves zero breaches."
-        },
-        {
-          "when": "If two pending requests clash",
+          "when": "When two pending requests clash",
           "intent": "Keep a queue of requests with states for requested, approved, refused and withdrawn, and recheck pending ones whenever the roster changes.",
           "check": "Two requests for the same shift cannot both be approved, the queue shows a state for each, and a roster change moves a pending request planted to become invalid to refused."
         },
         {
-          "when": "Once the queue works",
-          "intent": "Keep a log of every approved swap and update the fairness history so a swapped night counts for the person who actually worked it.",
-          "check": "The swap log has one line per approved swap, and the fairness history counts the swapped night for the person who worked it."
-        }
-      ]
-    },
-    {
-      "theme": "Re-planning after sickness",
-      "kind": "add",
-      "intent": "Someone rings in sick for the next three days. Repair the roster with as little disturbance to everyone else as possible.",
-      "fixtures": "A built four-week roster for 40 staff with one nurse marked sick for days 10 to 12, which removes three covered shifts.",
-      "check": "The repaired roster restores cover on the three shifts and breaks no hard rule, and the output lists which shifts changed.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Next, provided the request queue rechecks itself after a roster change",
           "intent": "Count how many people's shifts changed and keep that number as low as possible while restoring cover and keeping every hard rule.",
           "check": "The printed count of people whose shifts changed is no higher than the smallest count found by a brute-force test on the same case."
         },
         {
-          "when": "If the repair reshuffles half the ward",
+          "when": "Should the repair reshuffle half the ward",
           "intent": "Add a cost for each changed shift, higher for changes at short notice, and never change shifts that have already been worked.",
           "check": "No shift dated before the sickness call is changed, and raising the short-notice cost moves the changes to later days."
         },
         {
-          "when": "Once changes are kept small",
+          "when": "Now that changes are kept small",
           "intent": "Offer several repair options ranked by disturbance, extra hours and fairness, and let me pick one.",
           "check": "Three or more repair options print in a table ranked by disturbance, extra hours and fairness, and choosing one applies exactly its listed changes."
-        },
-        {
-          "when": "Once options are offered",
-          "intent": "Add bank and overtime staff as a last resort with a cost, and report the cost of each option.",
-          "check": "On a case planted so that only bank staff can cover, the chosen option uses bank staff and every option prints its cost."
-        },
-        {
-          "when": "If no repair meets all rules",
-          "intent": "Use the explanation work from before to say what cannot be covered and which bendable rule would allow it.",
-          "check": "On a planted impossible repair the output names the shift that cannot be covered and the bendable rule that would allow it."
-        },
-        {
-          "when": "Once repairs explain themselves",
-          "intent": "Handle several absences arriving over a week one after another, and report the total disturbance compared with rebuilding from scratch.",
-          "check": "Five absences fed in one after another are each repaired, and the total changed shifts are printed beside the count for a full rebuild and are lower."
         }
       ]
     },
     {
-      "theme": "Multi-week patterns",
+      "theme": "Multi-week patterns and printed reports",
       "kind": "add",
-      "intent": "Some of my staff work fixed repeating patterns, like a set four-week cycle. Support those and mix them with freely rostered staff.",
-      "fixtures": "A generated four-week repeating pattern of 28 days, 12 staff assigned to it at staggered start points, and 28 staff rostered freely.",
-      "check": "Each pattern person's shifts repeat exactly every 28 days from their own start point, and the mixed roster prints with both kinds of staff.",
+      "intent": "Two last things. Some of my staff work fixed repeating patterns, like a set four-week cycle: support those and mix them with freely rostered staff. Then the paperwork: a roster I can pin on the wall, each person's own schedule, and the hours figures payroll asks for.",
+      "fixtures": "A generated four-week repeating pattern of 28 days with 12 staff assigned to it at staggered start points and 28 staff rostered freely, giving a finished four-week roster for 40 staff that includes nights, weekends, two public holidays and names of up to 30 letters.",
+      "check": "Each pattern person's shifts repeat exactly every 28 days from their own start point, and the mixed roster is written out as a ward roster, a personal schedule and an hours table in text files, where the total hours in the hours table equal the sum of shift lengths in the roster.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Define a pattern as a repeating run of shifts and days off, start people at different points in it, and roll it out over twelve weeks.",
           "check": "Rolled out over twelve weeks, each pattern person's row equals the pattern shifted by their start point and repeated three times."
         },
         {
-          "when": "If a pattern breaks a hard rule where it wraps around",
+          "when": "Where a pattern breaks a hard rule as it wraps around",
           "intent": "Check a pattern against all hard rules across its wrap and report the breach before it is ever assigned.",
           "check": "A pattern that ends on nights and starts on an early is reported as a rest breach across the wrap and cannot be assigned."
         },
         {
-          "when": "Once patterns are checked",
+          "when": "With patterns checked before they are assigned",
           "intent": "Build the roster with pattern staff fixed and the builder filling the rest, with leave overriding the pattern.",
           "check": "In the mixed build every pattern shift is kept except on leave days, cover is met by free staff, and the checker reports zero breaches."
         },
         {
-          "when": "Once mixed rosters work",
-          "intent": "Design a pattern for me: given cover needs and a team size, find a repeating cycle that everyone can follow in turn and that meets cover every day.",
-          "check": "The designed cycle for a team of 8 meets cover on every day when each person follows it one step apart, shown in a daily cover line with no shortfall."
-        },
-        {
-          "when": "If the designed pattern is unfair across the team",
-          "intent": "Make each person pass through the same mix of nights and weekends over a full cycle and print the proof.",
-          "check": "A table shows each person works the same number of nights and weekends over a full cycle."
-        },
-        {
-          "when": "Once pattern design works",
-          "intent": "Roll a twelve-week roster for the 60-staff ward with half on patterns, and report cover, rule breaches and build time.",
-          "check": "The twelve-week roll for the 60-staff ward with 30 on patterns prints the cover percentage, the breach count and the build time."
-        }
-      ]
-    },
-    {
-      "theme": "Roster and hours reports",
-      "kind": "add",
-      "intent": "Finally the paperwork: a roster I can pin on the wall, each person's own schedule, and the hours figures payroll asks for.",
-      "fixtures": "A finished four-week roster for 40 staff that includes nights, weekends, two public holidays and names of up to 30 letters.",
-      "check": "The ward roster, a personal schedule and an hours table are written as text files, and the total hours in the hours table equal the sum of shift lengths in the roster.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Next, provided the mixed build keeps every pattern shift",
           "intent": "Write the ward roster as an aligned text grid that fits a page width, split by week, with a key for shift codes and a daily cover line.",
           "check": "No line of the ward grid is longer than the page width, there is one block per week, and the daily cover line equals the count of codes in each column."
         },
         {
-          "when": "If long names or many staff break the layout",
-          "intent": "Truncate and wrap sensibly, and split into pages by grade with repeated headers.",
-          "check": "With 30-letter names and 60 staff no line goes over the width, and each grade's page begins with the header row."
-        },
-        {
-          "when": "Once the ward grid works",
+          "when": "As soon as the ward grid fits the page",
           "intent": "Write one schedule per person with shift times, total hours and days off, and a calendar file in a plain standard text format.",
           "check": "Each personal schedule's total hours match the ward roster, and the calendar file holds one event per shift with matching start and end times."
         },
         {
-          "when": "Once personal schedules work",
+          "when": "Now that personal schedules match the ward roster",
           "intent": "Produce the hours report: basic, night, weekend and public holiday hours per person, with overtime over contract, as comma-separated values.",
           "check": "In the comma-separated hours report, basic, night, weekend and holiday hours sum to total hours for each person and overtime equals the total less contract when positive."
-        },
-        {
-          "when": "If hours on a shift crossing midnight into a holiday are counted on the wrong day",
-          "intent": "Split each shift at midnight and at pay-band boundaries, with tests around holidays and clock changes.",
-          "check": "Tests show a night shift running into a public holiday puts the hours after midnight in the holiday column, and a shift over a clock change is one hour shorter or longer."
-        },
-        {
-          "when": "Once hours are right",
-          "intent": "Write a period summary: cover achieved, rules bent, wishes met, fairness shares, swaps and sickness repairs, with a comparison against the previous period.",
-          "check": "The period summary prints cover, bent rules, wishes met, fairness shares, swaps and repairs, each with a difference against a generated previous period."
         }
       ]
     }

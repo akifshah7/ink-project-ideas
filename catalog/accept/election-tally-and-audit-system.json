@@ -5,49 +5,49 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an elections clerk and need a tool that counts ballots under the several voting methods my district uses and stands up to an audit. Counting is hard because every method has exact rules for transfers, quotas, exhausted ballots and ties, a single rounding choice can change a winner, and I must be able to show step by step how each result was reached. I need a ballot file format, plurality and runoff counts, ranked-choice counting, proportional seat allocation, tie-breaking, invalid ballot handling, precinct roll-ups, sample-based audits, recount comparison, and certified result reports.",
-  "persona": "Elections clerk who tries each feature on generated ballot files of realistic size and reports the counts that came back.",
+  "persona": "Elections clerk who asks for each feature to be shown on generated ballot files of realistic size and on the real cast vote records, and goes by the counts the reply reports.",
   "stack": {
     "language": "Python",
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder of unittest cases for a command called `tally`. Its first smoke check counts a built-in five-ballot contest and prints `tally: 5 ballots, 3 candidates, winner by 3 votes to 2`. Use only the Python standard library, with no network access. `samples/` already holds the real data: published ranked-choice cast vote records from a San Francisco city election with the published results report. Generated elections go under `scratch/`, which is not kept in the repository."
   },
   "milestones": [
     {
       "theme": "Ballot file format",
       "kind": "add",
-      "intent": "First I need a way to hold an election: the contests, the candidates, and the ballots as cast. Define text file formats for these, read and check them, and make a generator for sample elections with tens of thousands of ballots.",
-      "fixtures": "A generated election of 3 contests with 4 to 6 made-up candidates each and 20,000 ballots, written by a seeded generator with the true vote totals saved alongside.",
-      "check": "The reader loads the contest, candidate and ballot files with no errors, prints 20,000 ballots read, and the per-candidate counts equal the generator's saved totals.",
+      "intent": "First I need a way to hold an election: the contests, the candidates, and the ballots as cast. Define text file formats for these, read and check them, and make a generator for sample elections with tens of thousands of ballots. The real cast vote records from a city ranked-choice contest are in samples/, so also write a converter that brings them into the same format.",
+      "fixtures": "samples/sf-cvr/: the published cast vote records for one ranked-choice contest from a San Francisco city election, a few tens of thousands of ballots, with the city's published results report for that contest saved beside them as text. Plus a generated election of 3 contests with 4 to 6 made-up candidates each and 20,000 ballots, written by a seeded generator with the true vote totals saved alongside.",
+      "check": "The reader loads the generated contest, candidate and ballot files with no errors, prints 20,000 ballots read, and the per-candidate counts equal the generator's saved totals; the converter turns the real records into the same format, and the ballot count and first-choice totals it prints equal the figures in the published results report.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Support contests of different kinds in one election: choose one, choose up to several, and rank the candidates, with each ballot carrying a precinct and a batch.",
           "check": "An election with one choose-one, one choose-up-to-three and one ranked contest loads, and every ballot prints with a precinct and a batch."
         },
         {
-          "when": "If a malformed line stops the whole read",
+          "when": "Whenever a malformed line stops the whole read",
           "intent": "Collect every problem with file and line number, carry on, and print a summary of problems by kind.",
           "check": "A file with 50 planted bad lines of five kinds still loads the other ballots and prints 50 problems with file and line and a summary of 10 per kind."
         },
         {
-          "when": "Once problems are collected",
+          "when": "With problems collected",
           "intent": "Add a compact form that stores identical ballots once with a count, and convert both ways without changing any tally.",
-          "check": "Converting to the compact form and back gives the same tallies for every contest, and the compact file has fewer lines than the full one."
+          "check": "Converting the generated election and the converted real records to the compact form and back gives the same tallies for every contest and the same bytes as before, and the compact file has fewer lines than the full one."
         },
         {
-          "when": "Once the compact form works",
+          "when": "Now that the compact form works",
           "intent": "Give each ballot a stable identifier and write a fingerprint of the whole file, so I can prove later that a file is the one that was counted.",
           "check": "Every ballot has an identifier that is the same on two reads, the file fingerprint is the same on two runs, and changing one character changes it."
         },
         {
-          "when": "If a 500,000-ballot file is slow or memory-hungry to read",
+          "when": "Should a 500,000-ballot file be slow or memory-hungry to read",
           "intent": "Read ballots as a stream and report time and peak memory before and after.",
           "check": "A 500,000-ballot file is read with time and peak memory printed before and after, and the after memory figure does not grow with file size."
         },
         {
-          "when": "Once large files read well",
+          "when": "As soon as large files read well",
           "intent": "Make the generator produce realistic patterns: precincts with different leanings, ranked ballots that stop early, and a set share of flawed ballots, all repeatable from a seed.",
           "check": "Two runs with the same seed give identical files, precinct vote shares differ as set, the share of ranked ballots that stop early is near the setting, and the flawed share is within one point of it."
         }
@@ -61,27 +61,27 @@
       "check": "The first contest prints its winner with vote counts that sum to the valid ballots, and the second names the top two candidates for a second round.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Count choose-up-to-several contests for multiple seats, and report votes, shares, undervotes and overvotes for every contest.",
           "check": "A three-seat contest elects the three highest totals, and every contest prints votes, shares, undervotes and overvotes that add up to the ballots cast."
         },
         {
-          "when": "If shares are rounded before the majority test",
+          "when": "Where shares are rounded before the majority test",
           "intent": "Do every comparison with exact whole numbers and fractions and round only for display.",
           "check": "A planted contest where the leader has exactly half the votes is reported as no majority, and one with half plus one vote as a majority."
         },
         {
-          "when": "Once comparisons are exact",
+          "when": "With comparisons exact",
           "intent": "Run a separate second-round election from its own ballot file and link its result to the first round.",
           "check": "A second-round ballot file is counted on its own, and the report shows both rounds linked with the final winner."
         },
         {
-          "when": "Once two-round contests work",
+          "when": "Following the two-round contests",
           "intent": "Add majority thresholds I can set per contest, such as a higher share to pass a measure, counted against votes cast or against valid votes as the rule says.",
           "check": "A measure needing 60 percent passes when counted against valid votes and fails when counted against votes cast, on a planted case with many blank ballots."
         },
         {
-          "when": "If a withdrawn candidate still receives votes",
+          "when": "In case a withdrawn candidate still receives votes",
           "intent": "Handle a withdrawal after ballots were printed according to a rule I can set, and show the effect.",
           "check": "With a withdrawn candidate the result is printed under each rule setting, and the number of votes affected is shown."
         },
@@ -95,149 +95,110 @@
     {
       "theme": "Ranked-choice counting",
       "kind": "add",
-      "intent": "Now the ranked contests. Count a single-winner ranked contest round by round, eliminating the last-placed candidate and moving those ballots to their next choice.",
-      "fixtures": "A generated ranked contest of 6 candidates and 10,000 ballots, with a slow reference count written by the generator to give the expected round totals.",
-      "check": "The count prints each round, the eliminated candidate and the final winner, all matching the reference count.",
+      "intent": "Now the ranked contests. Count a single-winner ranked contest round by round, eliminating the last-placed candidate and moving those ballots to their next choice. Then run it on the real contest in samples/ and compare it with the published rounds.",
+      "fixtures": "samples/sf-cvr/: the real ranked-choice contest converted in the first session, with the round-by-round totals from the city's published results report. Plus a generated ranked contest of 6 candidates and 10,000 ballots, with a slow reference count written by the generator to give the expected round totals.",
+      "check": "The count prints each round, the eliminated candidate and the final winner, all matching the reference count on the generated contest; on the real contest the winner and the order of elimination equal those in the published report, and any round total that differs from it is listed with the number of ballots behind the difference.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Assuming the opening check passes",
           "intent": "Print a round-by-round table with votes moved from and to each candidate and the ballots that ran out of choices.",
           "check": "In every round of the table, votes moved out of the eliminated candidate equal votes moved into others plus the ballots that ran out."
         },
         {
-          "when": "If a ballot that skips a ranking or ranks someone twice is counted inconsistently",
+          "when": "When a ballot that skips a ranking or ranks someone twice is counted inconsistently",
           "intent": "Add settings for skipped rankings, repeated candidates and two candidates at one ranking, and state which setting was applied.",
-          "check": "Ballots planted with a skipped ranking, a repeated candidate and two candidates at one ranking are counted differently under each setting, and the report states the setting used."
+          "check": "Ballots planted with a skipped ranking, a repeated candidate and two candidates at one ranking are counted differently under each setting, the report states the setting used, and with the settings that follow the city's stated rules every round total for the real contest equals the published report."
         },
         {
-          "when": "Once the settings work",
+          "when": "With the rankings settings in place",
           "intent": "Eliminate several candidates at once when they cannot possibly catch up, as an option, and show that the winner is the same either way on the samples.",
           "check": "With batch elimination on, the samples finish in fewer rounds and the winner is the same as without it."
         },
         {
-          "when": "Once batch elimination works",
+          "when": "Having seen batch elimination give the same winner",
           "intent": "Count multi-seat ranked contests with a quota and transfer of surplus votes at a fractional value, with the quota formula and the number of decimal places both settable.",
           "check": "A four-seat contest prints the quota from the chosen formula, elects four candidates, and shows surplus transfers at a fractional value with the set number of decimal places."
         },
         {
-          "when": "If surplus transfers give totals that drift from the number of ballots",
+          "when": "Should surplus transfers give totals that drift from the number of ballots",
           "intent": "Keep exact arithmetic to the stated precision and account for every lost fraction in a separate line so each round adds up.",
           "check": "Each round's candidate totals plus run-out ballots plus the lost-fraction line equal the number of valid ballots exactly."
         },
         {
-          "when": "Once every round adds up",
+          "when": "Now that every round adds up",
           "intent": "Add a second surplus rule that transfers only the last parcel of ballots received, and time a 300,000-ballot, 20-candidate count.",
           "check": "The last-parcel rule gives round tables that differ from the first rule on a planted case, and the time for a 300,000-ballot, 20-candidate count is printed."
         }
       ]
     },
     {
-      "theme": "Proportional seats",
-      "kind": "add",
-      "intent": "Some of my councils are elected from party lists. Turn party vote totals into seats by the usual proportional methods.",
-      "fixtures": "Generated list-vote totals for 8 made-up parties in a 25-seat council with 120,000 valid votes, plus three small hand-worked cases with known seat results.",
-      "check": "The seats printed sum to 25, and the three hand-worked cases give their known seat counts.",
+      "theme": "Speed pass on large ballot files",
+      "kind": "optimise",
+      "intent": "A county-wide election here is several hundred thousand ballots, so measure how reading and counting hold up: reading a 500,000-ballot file, a choose-one count, and a 300,000-ballot, 20-candidate ranked count with fractional transfers. Tell me where the time and memory go, make the slow parts faster, and report before and after numbers with every total and every round table unchanged.",
+      "fixtures": "Generated files from fixed seeds: a 500,000-ballot election of 3 contests, and a 300,000-ballot ranked contest with 20 candidates and 4 seats, plus the totals and round tables for each recorded before any change.",
+      "check": "The reply holds a table of time and peak memory before and after for reading and for each count, the slowest two are faster afterwards, and the recorded totals and round tables are byte-identical before and after.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Offer the highest-averages family with divisor series 1, 2, 3 and 1, 3, 5 and a modified first divisor, and show the table of quotients with the winning ones marked.",
-          "check": "Each divisor series prints a table of quotients with exactly 25 marked as winning, and the marked ones are the 25 largest."
+          "when": "After the before and after table is printed",
+          "intent": "The ranked count walks every ballot again in every round. Group identical rankings once at the start and move whole groups between candidates, and show the round tables do not change.",
+          "check": "The 300,000-ballot ranked count prints the number of distinct rankings beside the number of ballots, its time before and after with the later lower, and identical round tables."
         },
         {
-          "when": "If largest-remainder methods are missing",
-          "intent": "Add quota-and-remainder allocation with a choice of quota formulas, showing whole quotas, remainders and which remainders won.",
-          "check": "The quota method prints whole quotas and remainders for each list, and the remainder seats go to the largest remainders so the total is 25."
+          "when": "Should exact fractions be where the multi-seat count spends its time",
+          "intent": "Measure the cost of the exact arithmetic in surplus transfers and make it cheaper, for instance with scaled whole numbers at the stated precision, without changing one digit of any round.",
+          "check": "The four-seat count's time is printed before and after and is lower, and every round total and lost-fraction line is identical to the last decimal place."
         },
         {
-          "when": "Once both families work",
-          "intent": "Add an entry threshold as a share of valid votes, with exceptions I can set, and show which lists were excluded.",
-          "check": "With a 5 percent threshold the lists below it are named as excluded and get no seats, and a planted exception list is kept."
+          "when": "With the counts faster",
+          "intent": "Bring peak memory down for the 500,000-ballot file so it does not grow with the number of ballots for choose-one contests, and say what still has to be held for ranked ones.",
+          "check": "Peak memory for a choose-one count is printed for 100,000 and 500,000 ballots and is about the same, the ranked figure is printed with what it holds, and all totals match the recorded ones."
         },
         {
-          "when": "Once thresholds work",
-          "intent": "Fill the seats from each list: in list order, or reordered by personal votes above a set share.",
-          "check": "The seats of each list are filled by named candidates in list order, and a candidate planted with personal votes above the set share moves ahead."
+          "when": "When reading, checking and fingerprinting each pass over the file separately",
+          "intent": "Reading, checking and fingerprinting a file go over it more than once. Do them in one pass and report the saving.",
+          "check": "A counter shows the 500,000-ballot file is read once from start to end, the time before and after is printed with the later lower, and the fingerprint and problem list are unchanged."
         },
         {
-          "when": "If seats are allocated only in one district",
-          "intent": "Allocate in several districts, then add levelling seats so the overall result is proportional, and show each step.",
-          "check": "With four districts and levelling seats, the step-by-step output ends with overall seat shares closer to vote shares than the district-only result."
+          "when": "Given one pass over the file",
+          "intent": "Use several processor cores for the parts that can be split, such as reading batches and tallying precincts, with the result the same whatever the number of workers.",
+          "check": "Counts run with 1, 2 and 8 workers give byte-identical output, and the printed times fall as workers are added on the 500,000-ballot file."
         },
         {
-          "when": "Once levelling seats work",
-          "intent": "Report how proportional each result is with a disproportionality figure, and compare all methods side by side on the same votes.",
-          "check": "The comparison table has one row per method with seats per party and a disproportionality figure that matches a hand-worked value on the small case."
-        }
-      ]
-    },
-    {
-      "theme": "Tie-breaking rules",
-      "kind": "add",
-      "intent": "Ties do happen and the law says exactly how to break them. Detect every tie that affects an outcome and apply a stated rule.",
-      "fixtures": "Twelve small generated contests of 200 to 500 ballots, each built to hold an exact tie at a point that decides the outcome.",
-      "check": "All 12 ties are reported with the contest, the tied candidates and their equal totals, and each is settled by the stated rule with the rule named in the output.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Find ties for a seat, for elimination in a ranked count, for the last remainder seat and for the last quotient, and stop with a clear report when no rule is set.",
-          "check": "Planted ties for a seat, for elimination, for the last remainder seat and for the last quotient are each found, and with no rule set the count stops with a report and no winner."
-        },
-        {
-          "when": "If a tie is broken by whatever order the candidates were listed in",
-          "intent": "Never break a tie silently: require a rule and record which rule decided it in the count record.",
-          "check": "Reordering the candidate file does not change any result, and each count record names the rule that decided each tie."
-        },
-        {
-          "when": "Once rules are required",
-          "intent": "Add rules: by earlier-round totals looking back, by first preferences, by a recorded drawing of lots that I enter, and by a published random seed.",
-          "check": "The same tied contest settled under each of the four rules prints the rule used, and the lot-drawing and seeded rules give the entered or seeded order."
-        },
-        {
-          "when": "Once the rules work",
-          "intent": "For the seeded draw, document the procedure so anyone can redo it by hand from the seed and get the same order, with a test.",
-          "check": "A test follows the written procedure step by step from the seed with plain arithmetic and gets the same candidate order as the program."
-        },
-        {
-          "when": "If a three-way tie is handled as two two-way ties",
-          "intent": "Handle ties among any number of candidates correctly, including ties that need the rule applied more than once.",
-          "check": "A planted three-way tie is settled as one tie with a full order of the three, and a case needing the rule twice shows two entries in the record."
-        },
-        {
-          "when": "Once multi-way ties work",
-          "intent": "Report near-ties too: for each contest the smallest number of ballots that would have changed the outcome.",
-          "check": "Each contest prints the smallest number of ballots that would change the outcome, and it matches the known margin of the planted cases."
+          "when": "Before moving on, provided every total still matches",
+          "intent": "Keep the timing run as a command with its figures saved to a dated file, and add a test that fails if a count on a 20,000-ballot sample becomes more than twice as slow as its saved figure.",
+          "check": "The timing command writes one line per operation to a dated file, and a test with a deliberately slowed tally fails naming that operation while the normal run passes."
         }
       ]
     },
     {
       "theme": "Invalid ballot handling",
       "kind": "add",
-      "intent": "Not every ballot counts, and I must account for every one. Classify ballots as valid, partly valid or rejected for each contest, with a reason.",
-      "fixtures": "A generated election of 4 contests and 15,000 ballots with 900 planted flawed ballots of known kinds.",
-      "check": "For each contest the counts of valid, partly valid and rejected ballots sum to 15,000, and every ballot that is not fully valid carries a reason.",
+      "intent": "Not every ballot counts, and I must account for every one. Classify ballots as valid, partly valid or rejected for each contest, with a reason. Check the classes against the real ballots in samples/ as well, since those hold the genuine mess.",
+      "fixtures": "samples/sf-cvr/: the real contest again, whose ballots include genuine blanks, overvotes and skipped rankings, with the counts of blank, overvoted and exhausted ballots from the city's published results report. Plus a generated election of 4 contests and 15,000 ballots with 900 planted flawed ballots of known kinds.",
+      "check": "For each generated contest the counts of valid, partly valid and rejected ballots sum to 15,000 and every ballot that is not fully valid carries a reason; on the real contest the counts of blank, overvoted and exhausted ballots equal those in the published report.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Use reason codes for blank, overvoted, unknown candidate, wrong ballot style for the precinct, and duplicate identifier, and print a count of each per contest.",
           "check": "The per-contest counts for blank, overvoted, unknown candidate, wrong style and duplicate identifier match the planted numbers."
         },
         {
-          "when": "If one bad contest rejects the whole ballot",
+          "when": "Where one bad contest rejects the whole ballot",
           "intent": "Judge each contest on a ballot separately, so an overvote in one does not lose the others.",
           "check": "A ballot overvoted in one contest is rejected only there and still counts in the other three."
         },
         {
-          "when": "Once contests are judged separately",
+          "when": "With contests judged separately",
           "intent": "Add an adjudication file where I record decisions on doubtful ballots with my reason, applied on top of the automatic rules and listed in the record.",
           "check": "Forty decisions in an adjudication file change exactly those ballots, and each is listed in the record with its reason."
         },
         {
-          "when": "Once adjudication works",
+          "when": "Following adjudication",
           "intent": "Reconcile the numbers: ballots issued, returned, spoiled and counted per precinct from a separate figures file, flagging any precinct that does not balance.",
           "check": "Of 50 precincts in the figures file, the three planted with mismatched numbers are flagged and the other 47 balance."
         },
         {
-          "when": "If provisional or challenged ballots cannot be held aside",
+          "when": "In case provisional or challenged ballots cannot be held aside",
           "intent": "Hold marked ballots out of the count, and add them in or reject them later with a new count that shows the change.",
           "check": "Two hundred held ballots are left out of the first count, and the later count prints the change per candidate after 150 are added and 50 rejected."
         },
@@ -249,158 +210,197 @@
       ]
     },
     {
-      "theme": "Precinct roll-ups",
-      "kind": "add",
-      "intent": "Results have to be reported precinct by precinct and rolled up to wards, districts and the whole area.",
-      "fixtures": "A generated election of 60 precincts grouped into 12 wards and 3 districts, with 40,000 ballots over 3 contests.",
-      "check": "Results print for each precinct, ward and district and for the whole area, and at each level the totals equal the sum of the level below.",
+      "theme": "One count record for every method",
+      "kind": "refactor",
+      "intent": "Each counting method has grown its own way of doing the same things: the choose-one count, the two-round count, the single-winner ranked count and the multi-seat ranked count each read the ballots, apply the invalid-ballot rules, compare totals and print their steps separately. Before proportional seats, tie-breaking and audits go in, pull this into one shape: one place that turns ballots into what each contest sees, one way of comparing exact totals, and one count record that every method writes its steps into, so a tie rule or an audit can work with any method. No printed result may change, and the notes on how the program is organised need bringing up to date.",
+      "fixtures": "A saved set of 40 counts over five generated elections and the converted real contest (choose-one, multi-seat, two-round, ranked with each rankings setting, multi-seat ranked with both surplus rules, with adjudication files and held ballots), each with its full printed output recorded before the tidy-up.",
+      "check": "The whole test suite passes, the 40 saved counts give byte-identical output before and after, and the organisation notes describe the single count record and name the methods that write to it.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Describe the hierarchy in a file, where a precinct can belong to different districts for different contests, and total every contest at every level.",
-          "check": "With a hierarchy file where five precincts sit in different districts for different contests, each contest's district totals follow its own grouping and still sum to the area total."
+          "when": "After the 40 saved counts match byte for byte",
+          "intent": "The settings are scattered: thresholds, rankings settings, quota formula, decimal places and withdrawal rules are each read and checked where they are used. Gather them into one settings structure that is filled and checked in one place, with the command-line options and their messages exactly as now.",
+          "check": "Every saved count gives the same output, the messages for 10 saved bad option values are unchanged, and the reply names the one place where settings are checked."
         },
         {
-          "when": "If a precinct missing from the hierarchy is silently dropped",
-          "intent": "Report precincts with ballots but no place in the hierarchy, and places with no ballots.",
-          "check": "Two precincts with ballots but no place in the hierarchy and one place with no ballots are each reported by name."
+          "when": "With settings checked in one place",
+          "intent": "The file readers for contests, candidates, ballots, the compact form, adjudication and figures files each have their own line parsing and problem reporting. Give them one shared reader that collects problems with file and line.",
+          "check": "The problem lists for the saved faulty files are byte-identical, and the reply names the one reader and the six file kinds that use it."
         },
         {
-          "when": "Once the hierarchy is checked",
-          "intent": "Take results as they arrive: load precinct files in any order, show how many precincts have reported, and refuse to load the same precinct twice unless I mark it as a correction.",
-          "check": "Precinct files loaded in shuffled order give the same totals, the output shows the number reported out of 60, and a repeated precinct is refused unless marked as a correction."
+          "when": "Where table printing is repeated method by method",
+          "intent": "Round tables, vote tables and count summaries are each laid out by their own code. Move the layout into one table printer fed by the count record, with not a space changed.",
+          "check": "Every table in the 40 saved outputs is byte-identical, and the reply lists the printing code removed from each method."
         },
         {
-          "when": "Once partial reporting works",
-          "intent": "Compute turnout per precinct from registered voter numbers and flag turnout above 100 percent or far from neighbours.",
-          "check": "Turnout per precinct equals ballots over registered voters, and the precinct planted above 100 percent and the one far from its neighbours are flagged."
+          "when": "Given one table printer",
+          "intent": "Prove the count record is enough: write a small test helper that works out the winner of each saved count from the record alone, without the ballots.",
+          "check": "For all 40 saved counts the helper reads only the count record and names the same winners, and the organisation notes say which fields of the record it relies on."
         },
         {
-          "when": "If a ranked contest is rolled up by adding precinct round tables",
-          "intent": "Count ranked contests from the pooled ballots and report precinct first-preference figures separately, explaining why.",
-          "check": "The ranked contest's winner comes from the pooled count and matches a direct count of all ballots, and the precinct first-preference figures are printed apart with a note."
+          "when": "Before the seat methods go in, provided nothing printed has changed",
+          "intent": "The tests build their elections by hand in many places. Move them onto the seeded generator with one helper for planting particular ballots.",
+          "check": "The test suite passes with the same number of tests, and the reply names the test files that lost duplicated set-up code."
         },
         {
-          "when": "Once pooled counting is right",
-          "intent": "Hide results for very small precincts by merging them with a neighbour under a privacy threshold, and time the roll-up of 2,000 precincts.",
-          "check": "Precincts under the privacy threshold do not appear alone in the output, area totals are unchanged, and the time for 2,000 precincts is printed."
+          "when": "Having moved the tests over",
+          "intent": "Clear out what is left: functions nothing calls, the per-method copies of the invalid-ballot rules, and options nothing reads. List what went.",
+          "check": "The reply lists each removed function and option, and the test suite and the 40 saved counts still pass unchanged."
         }
       ]
     },
     {
-      "theme": "Sample-based audit",
+      "theme": "Proportional seats and tie-breaking rules",
       "kind": "add",
-      "intent": "After the count I must check it against the paper. Draw a random sample of ballots, compare what the auditors found with what was recorded, and tell me whether the outcome is confirmed.",
-      "fixtures": "A generated contest of 50,000 ballots in 100 batches with a 6-point margin, and an auditor-readings file for the sampled ballots holding 5 planted differences.",
-      "check": "The sample is drawn and printed, the 5 differences are found and listed, and the audit prints whether the outcome is confirmed.",
+      "intent": "Two parts of the law that need exact handling. Some of my councils are elected from party lists: turn party vote totals into seats by the usual proportional methods. And ties do happen: detect every tie that affects an outcome, in any method, and apply a stated rule.",
+      "fixtures": "Generated list-vote totals for 8 made-up parties in a 25-seat council with 120,000 valid votes, three small hand-worked cases with known seat results, and twelve small generated contests of 200 to 500 ballots, each built to hold an exact tie at a point that decides the outcome.",
+      "check": "The seats printed sum to 25 and the three hand-worked cases give their known seat counts; all 12 ties are reported with the contest, the tied candidates and their equal totals, and each is settled by the stated rule with the rule named in the output.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
+          "intent": "Offer the highest-averages family with divisor series 1, 2, 3 and 1, 3, 5 and a modified first divisor, and show the table of quotients with the winning ones marked.",
+          "check": "Each divisor series prints a table of quotients with exactly 25 marked as winning, and the marked ones are the 25 largest."
+        },
+        {
+          "when": "Where largest-remainder methods are missing",
+          "intent": "Add quota-and-remainder allocation with a choice of quota formulas, showing whole quotas, remainders and which remainders won.",
+          "check": "The quota method prints whole quotas and remainders for each list, and the remainder seats go to the largest remainders so the total is 25."
+        },
+        {
+          "when": "With both families working",
+          "intent": "Add an entry threshold as a share of valid votes, with exceptions I can set, and show which lists were excluded.",
+          "check": "With a 5 percent threshold the lists below it are named as excluded and get no seats, and a planted exception list is kept."
+        },
+        {
+          "when": "Next, provided the threshold excludes the right lists",
+          "intent": "Find ties for a seat, for elimination in a ranked count, for the last remainder seat and for the last quotient, and stop with a clear report when no rule is set.",
+          "check": "Planted ties for a seat, for elimination, for the last remainder seat and for the last quotient are each found, and with no rule set the count stops with a report and no winner."
+        },
+        {
+          "when": "As soon as ties of all four kinds are found",
+          "intent": "Add rules: by earlier-round totals looking back, by first preferences, by a recorded drawing of lots that I enter, and by a published random seed.",
+          "check": "The same tied contest settled under each of the four rules prints the rule used, and the lot-drawing and seeded rules give the entered or seeded order."
+        },
+        {
+          "when": "Now that the four tie rules work",
+          "intent": "For the seeded draw, document the procedure so anyone can redo it by hand from the seed and get the same order, with a test.",
+          "check": "A test follows the written procedure step by step from the seed with plain arithmetic and gets the same candidate order as the program."
+        }
+      ]
+    },
+    {
+      "theme": "Sample-based audit and recount comparison",
+      "kind": "add",
+      "intent": "Two ways of checking a count after the fact. First the audit against the paper: draw a random sample of ballots, compare what the auditors found with what was recorded, and tell me whether the outcome is confirmed. Second, when a recount happens, compare the second count with the first and explain every difference.",
+      "fixtures": "A generated contest of 50,000 ballots in 100 batches with a 6-point margin and an auditor-readings file for the sampled ballots holding 5 planted differences, plus two generated counts of the same 30,000-ballot election, where the second has 120 ballots read differently, 15 missing and 10 added.",
+      "check": "The sample is drawn and printed, the 5 differences are found and listed, and the audit prints whether the outcome is confirmed; the recount comparison prints both sets of totals and the change per candidate, and the changes equal the net effect of the planted differences.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
           "intent": "Draw the sample from a published seed with a documented procedure anyone can repeat, and print a pull list by batch and position.",
           "check": "The same seed gives the same pull list twice, the list is ordered by batch and position, and a test following the written procedure draws the same ballots."
         },
         {
-          "when": "If the sample size is a fixed percentage",
+          "when": "Where the sample size is a fixed percentage",
           "intent": "Work out the sample size from the margin and a chosen risk limit, so a close contest needs more ballots.",
           "check": "The sample size printed for a 2-point margin is larger than for a 10-point margin at the same risk limit."
         },
         {
-          "when": "Once the sample size follows the margin",
+          "when": "With the sample size following the margin",
           "intent": "Run a ballot-comparison audit: take the auditors' readings, classify each difference by how much it helps or hurts the winner, and update the measured risk.",
           "check": "Each of the 5 differences is classed by how many votes it helps or hurts the winner, and the measured risk is printed after each ballot."
         },
         {
-          "when": "Once risk is measured",
+          "when": "As soon as risk is measured ballot by ballot",
           "intent": "When the risk limit is not met, say how many more ballots to draw, continue the audit in rounds, and call for a full hand count when it cannot be met.",
           "check": "On a planted close contest the first round ends above the risk limit with a number of extra ballots to draw, and a planted hopeless case ends by calling for a full hand count."
         },
         {
-          "when": "If only ballot-level comparison is supported",
-          "intent": "Add batch-level comparison and a ballot-polling audit that needs no recorded interpretation, and compare the workload of the three on the same election.",
-          "check": "All three methods run on the same election and a table prints the ballots each needed, with ballot comparison needing the fewest."
-        },
-        {
-          "when": "Once the three methods work",
-          "intent": "Test the audit: plant known errors in a generated election, some harmless and some that flip the winner, and report how often the audit catches each over many seeded runs.",
-          "check": "Over 200 seeded runs the output gives the share where the audit stopped short of confirming, which is high for winner-flipping errors and low for harmless ones."
-        }
-      ]
-    },
-    {
-      "theme": "Recount comparison",
-      "kind": "add",
-      "intent": "When a recount happens I need to compare the second count with the first and explain every difference.",
-      "fixtures": "Two generated counts of the same 30,000-ballot election, where the second has 120 ballots read differently, 15 missing and 10 added.",
-      "check": "The comparison prints both sets of totals and the change per candidate, and the changes equal the net effect of the planted differences.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Next, provided the audit can continue in rounds",
           "intent": "Compare two full ballot files by identifier and list ballots that are missing, added or read differently, contest by contest.",
           "check": "The lists of missing, added and differently read ballots hold 15, 10 and 120 identifiers, broken down by contest."
         },
         {
-          "when": "If only final totals are compared",
-          "intent": "Show the change per candidate per precinct, and trace how changed ballots altered each round of a ranked count.",
-          "check": "The per-candidate, per-precinct change table sums to the total change, and for the ranked contest each round shows how its totals moved."
-        },
-        {
-          "when": "Once changes are traced",
-          "intent": "Say whether the outcome changed, and if not, how close the differences came to changing it.",
-          "check": "The output states the outcome is unchanged and gives the number of further changed ballots that would have been needed to change it."
-        },
-        {
-          "when": "Once closeness is reported",
-          "intent": "Compare when identifiers are not available, by matching batches and reporting unexplained differences in batch totals.",
-          "check": "With identifiers removed, batches are matched by name and the eight batches planted with different totals are listed as unexplained."
-        },
-        {
-          "when": "If differences are listed without any pattern",
-          "intent": "Group differences by precinct, batch and kind of change and flag batches with unusually many.",
-          "check": "Differences are grouped by precinct, batch and kind, and the batch planted with 40 of the 120 changes is flagged."
-        },
-        {
-          "when": "Once patterns are flagged",
+          "when": "Now that missing, added and changed ballots are listed",
           "intent": "Decide whether a recount is required at all under a margin rule I can set as a number of votes or a share, for every contest and method.",
           "check": "With the margin rule set at 0.5 percent and then at 100 votes, each contest prints whether a recount is required, matching the planted margins."
         }
       ]
     },
     {
-      "theme": "Certified result reports",
-      "kind": "add",
-      "intent": "Last, the official paperwork. Produce a result report for certification with everything behind it, so anyone can check the result from the documents.",
-      "fixtures": "A generated, fully counted election of 5 contests and 40,000 ballots over 30 precincts, including one ranked and one list contest.",
-      "check": "A result report is written as a text file naming the winner of every contest, and its totals match a fresh count of the ballot file.",
+      "theme": "Hardening the count from end to end",
+      "kind": "reliability",
+      "intent": "A count has to be right the first time, so before the official paperwork I want you to go looking for faults across everything built so far and fix what you find. Run the whole chain on the real records in samples/ as well as on generated elections: malformed and oddly encoded files, contests with one candidate or none, every ballot blank, ties at every stage, totals at exactly a threshold, files cut off mid-line, and every count compared with an independent second way of working it out. Each fault gets a fix and a test that would have caught it. Tell me what you found.",
+      "fixtures": "samples/sf-cvr/: the real cast vote records with the city's published results report, used as an end-to-end case with genuine irregular ballots. Plus a generated set of 80 awkward elections and files with the expected outcome beside each: broken lines, wrong encodings, duplicate identifiers, empty contests, all-blank ballots, exact ties and exact-threshold totals under every method, and files cut off at twenty different points.",
+      "check": "The reply lists each fault found with the test now covering it, all 80 awkward cases give the expected message or result with no crash, the real contest still reproduces the published round-by-round totals, and the full test suite passes.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the list of faults comes back with a test for each",
+          "intent": "Now check every method against a second, independent count: write slow, plain counters for choose-one, ranked, multi-seat ranked and each seat method that share no code with the real ones, and compare on a few thousand small random elections.",
+          "check": "A test runs 3,000 small random elections from fixed seeds through both and every winner, round table and seat table agrees, with any difference found on the way listed beside its fix."
+        },
+        {
+          "when": "Whenever the order of the input could matter",
+          "intent": "Prove that nothing depends on order: shuffle the ballots, the candidates, the precinct files and the batches, and show that every result and every count record comes out the same.",
+          "check": "For 200 shuffles of ballots, candidates and precinct files, every winner and total is unchanged and each tie is settled by its recorded rule, never by listing order."
+        },
+        {
+          "when": "With order shown not to matter",
+          "intent": "Check the rules every count must obey on random elections: each round adds up to the valid ballots, no candidate's total goes negative, elected candidates never exceed the seats, seats always sum to the council size, and adding a held ballot never changes anyone else's votes.",
+          "check": "A test of 2,000 random elections reports zero breaks of the five rules across all methods, including the lost-fraction line in multi-seat counts."
+        },
+        {
+          "when": "For audits and recounts fed bad input",
+          "intent": "Harden the checking tools themselves: auditor readings for ballots not on the pull list, a reading given twice, a recount file for a different election, a seed entered with stray spaces, and a sample asked for that is larger than the contest.",
+          "check": "Each of 15 bad audit and recount inputs is refused or reported with a clear message, none changes a saved count, and the same seed with and without stray spaces draws the same ballots."
+        },
+        {
+          "when": "Should a write be cut off while a count record is being saved",
+          "intent": "Stop every output write at every point: count records, compact files and adjudicated counts. A half-written file must never be mistaken for a finished one.",
+          "check": "A test interrupts each kind of output at every write point, and each time the earlier file is intact or the partial file is refused by name on the next read."
+        },
+        {
+          "when": "Now that half-written files are refused",
+          "intent": "Push the sizes: a contest with 200 candidates, a ranked ballot with 200 rankings, a council of 500 seats, a million ballots in one precinct and 20,000 precincts with one ballot each. Each should work in reasonable time and memory or be refused with a stated limit.",
+          "check": "For each of the five extreme elections the output prints either a correct result with time and peak memory or a refusal naming the limit, and none crashes."
+        }
+      ]
+    },
+    {
+      "theme": "Precinct roll-ups and certified result reports",
+      "kind": "add",
+      "intent": "Last, the official results. They have to be reported precinct by precinct and rolled up to wards, districts and the whole area, and then put into a result report for certification with everything behind it, so anyone can check the result from the documents.",
+      "fixtures": "A generated, fully counted election of 5 contests and 40,000 ballots over 60 precincts grouped into 12 wards and 3 districts, including one ranked and one list contest.",
+      "check": "Results print for each precinct, ward and district and for the whole area with the totals at each level equal to the sum of the level below, and a result report is written as a text file naming the winner of every contest with totals that match a fresh count of the ballot file.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
+          "intent": "Describe the hierarchy in a file, where a precinct can belong to different districts for different contests, and total every contest at every level.",
+          "check": "With a hierarchy file where five precincts sit in different districts for different contests, each contest's district totals follow its own grouping and still sum to the area total."
+        },
+        {
+          "when": "With the hierarchy file driving every level",
+          "intent": "Take results as they arrive: load precinct files in any order, show how many precincts have reported, and refuse to load the same precinct twice unless I mark it as a correction.",
+          "check": "Precinct files loaded in shuffled order give the same totals, the output shows the number reported out of 60, and a repeated precinct is refused unless marked as a correction."
+        },
+        {
+          "when": "Where a ranked contest is rolled up by adding precinct round tables",
+          "intent": "Count ranked contests from the pooled ballots and report precinct first-preference figures separately, explaining why.",
+          "check": "The ranked contest's winner comes from the pooled count and matches a direct count of all ballots, and the precinct first-preference figures are printed apart with a note."
+        },
+        {
+          "when": "Next, provided the pooled ranked count matches a direct count",
           "intent": "Write a statement of votes per contest with all levels, valid and rejected counts by reason, turnout, and the winners with the rule that elected them.",
           "check": "The statement of votes shows every level, valid and rejected counts by reason, turnout and the electing rule for each winner, with rows that add up."
         },
         {
-          "when": "If the report cannot be tied to the files that were counted",
+          "when": "Should the report not be tied to the files that were counted",
           "intent": "Include fingerprints of every input file, the rules settings used, and the tie-break and adjudication decisions.",
           "check": "The report lists a fingerprint for each input file that matches one computed separately, plus the settings and each tie-break and adjudication decision."
         },
         {
-          "when": "Once inputs are tied in",
-          "intent": "Write the full count record for ranked and proportional contests so each round or quotient table can be followed by hand.",
-          "check": "The count record for the ranked contest has every round and the list contest every quotient, and a test re-derives the winners from the record alone."
-        },
-        {
-          "when": "Once count records work",
+          "when": "Now that inputs are tied in",
           "intent": "Add a verify command that takes a report and the input files, recounts everything independently of the saved results, and confirms they match or lists what differs.",
           "check": "Verify prints a match for an untouched report, and after one figure in the report is edited it lists that figure as differing."
-        },
-        {
-          "when": "If long candidate names or many candidates break the text layout",
-          "intent": "Wrap and page the tables cleanly at a fixed width with repeated headers and page totals.",
-          "check": "With 40-letter names and 25 candidates no report line is longer than the fixed width, and each page has the header row and a page total."
-        },
-        {
-          "when": "Once the layout holds",
-          "intent": "Produce the certification pack for a generated general election of 30 contests and 400,000 ballots: reports as text and comma-separated files, a contents list, the audit summary and the recount decision for each contest, with total run time.",
-          "check": "The pack for 30 contests and 400,000 ballots holds text and comma-separated reports, a contents list naming every file, an audit summary and a recount decision per contest, with the total run time printed."
         }
       ]
     }

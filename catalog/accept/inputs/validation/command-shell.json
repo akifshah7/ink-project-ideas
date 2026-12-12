@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The starting folder holds a CMake project that builds one C executable, plus a CTest smoke test. The command is called vesh, and its first smoke check feeds it a one-line script that runs a helper printing 'hello' and confirms the reported exit status is 0. Use only the C standard library together with the operating system's own calls for processes, files and terminals; no other libraries and no network. Generated scripts, helper programs and large test folders go under scratch/, which is not kept in the repository; the harness tests will live in suite/."
   },
   "sessions": [
     {
@@ -25,38 +25,38 @@
     },
     {
       "n": 4,
+      "fixtures": "Every script from the earlier sessions (the three 40-line scripts, the 25-line redirection script, the 80-line quoting table and the case tables), with the output, error text and exit status of each recorded before the tidy-up.",
+      "expected": "The whole test suite passes, every saved script gives byte-identical output, error text and statuses before and after, the four stages sit in separate source files with their own unit tests, and the notes describe them."
+    },
+    {
+      "n": 5,
       "fixtures": "Six generated multi-line scripts, one each for if/else, while, until, for-over-words, case with patterns, and all of them nested, each with an expected output file.",
       "expected": "All six scripts print exactly their expected output, including a while loop that counts to 50 and a case statement that sorts 20 words into four groups."
     },
     {
-      "n": 5,
-      "fixtures": "A generated script file with 12 functions that take arguments, use local variables and return statuses, run with three arguments, plus an expected output file.",
-      "expected": "The script's output equals the expected file, a global variable printed after a function call still has its old value where the function used a local of the same name, and each return status is as expected."
+      "n": 6,
+      "fixtures": "A generated set of 120 self-check scripts for the harness, each with an expected output file, expected error text and expected status, ten of them built to fail on purpose; plus a suite folder of at least 300 feature tests written in this session.",
+      "expected": "On the self-check set the harness prints 110 passed and 10 failed with the ten failing names listed and exits non-zero; the 300-test suite ends with all passed and a count per feature area; and the reply lists each fault the tests exposed together with the test that now covers it."
     },
     {
-      "n": 6,
+      "n": 7,
       "fixtures": "A scripted terminal session, driven by a test program through a pretend terminal, that starts three background sleeper helpers of 1, 2 and 30 seconds and issues list, foreground, background and wait commands.",
       "expected": "The captured session text shows three job numbers with process numbers, the list command shows all three as running, and wait returns the helper's exit status once the 1-second job ends."
     },
     {
-      "n": 7,
+      "n": 8,
       "fixtures": "A generated folder of 200 files whose names mix letters, digits and three extensions, plus a table of 40 wildcard patterns with the sorted list of names each must give.",
       "expected": "For all 40 patterns the argument-printing helper receives exactly the expected names in sorted order, covering any-run, single-character and character-set forms."
     },
     {
-      "n": 8,
-      "fixtures": "A generated set of 50 key-sequence scripts (typed letters, cursor moves, word deletes, history recall and search, completion keys) each paired with the final line the editor must hold, run in a folder of 30 known file names.",
-      "expected": "A test feeds each sequence through a pretend terminal, and all 50 end with the expected line text and cursor position, with the captured control codes matching the stored expected codes for five chosen cases."
-    },
-    {
       "n": 9,
-      "fixtures": "A generated script of 60 lines that uses each built-in at least three times (export, unset, aliases, echo, identify-a-command, folder stack, option setting, resource limits, timing) with an expected output file.",
-      "expected": "The script's output equals the expected file apart from the timing figures, which are checked only for being non-negative numbers in the stated layout."
+      "fixtures": "Four generated benchmark scripts (a 200,000-round loop with arithmetic and a function call, 10,000 launches of a tiny helper, a read loop over a generated 100,000-line file, and 1,000 start-run-exit cycles), with their outputs saved before the speed work, plus the full harness suite.",
+      "expected": "The reply gives the time of each of the four benchmarks before and after with a note of where the time went, at least two of them are at least twice as fast, their outputs are byte-identical to the saved ones, and the full harness suite still passes."
     },
     {
       "n": 10,
-      "fixtures": "A generated set of 120 test scripts, each with an expected output file, expected error text and expected status, ten of them built to fail on purpose.",
-      "expected": "The harness prints 110 passed and 10 failed with the ten failing names listed, and exits non-zero because of the failures."
+      "fixtures": "A generated set of 50 key-sequence scripts (typed letters, cursor moves, word deletes, history recall and search, completion keys) each paired with the final line the editor must hold, run in a folder of 30 known file names.",
+      "expected": "A test feeds each sequence through a pretend terminal, and all 50 end with the expected line text and cursor position, with the captured control codes matching the stored expected codes for five chosen cases."
     }
   ]
 }

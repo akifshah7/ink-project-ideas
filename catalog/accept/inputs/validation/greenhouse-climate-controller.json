@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The starting folder is a CMake C executable named greenctl with one CTest smoke test: `greenctl selfcheck` steps a small built-in house through one simulated hour with no sun and no heat and prints the inside temperature at the start and at the end, which must have moved towards the outside value. Use only the C standard library, with no network access. Generated weather tables, fault files, schedules, logs and timing data go in scratch/, which is not kept in the repository; the few short fixed days that tests rely on live in tests/data/."
   },
   "sessions": [
     {
@@ -25,8 +25,8 @@
     },
     {
       "n": 4,
-      "fixtures": "A generated humid day at one-minute steps with outside humidity of 85 to 95 percent, a humidity limit of 80 percent, and 4 beds starting at soil moisture of 20, 30, 40 and 50 percent with a dry threshold of 25.",
-      "expected": "Inside humidity stays under the limit for at least 95 percent of rows with the vents and then a small heater output shown as the means, and each bed is watered only after its moisture falls below 25."
+      "fixtures": "24 saved outputs in scratch/before/: 8 generated days (spring, humid, dry, stormy, passing cloud, cold clear night, hot, mild), each with its minute table, quality summary and watering log, captured before the tidy-up starts.",
+      "expected": "The same 24 outputs are byte-identical after the tidy-up, the whole test suite passes, the reply states how many copies of the limit and wind-up code existed before and that one remains, and the notes on how the program is organised are brought up to date."
     },
     {
       "n": 5,
@@ -40,23 +40,23 @@
     },
     {
       "n": 7,
+      "fixtures": "A generated folder scratch/broken/ of at least 50 malformed files spread over the five file kinds, each with a one-line note of the expected message, plus the good versions as a control group.",
+      "expected": "Each of the 50 malformed files is refused with a message naming the file, line and fault and a failure exit code, none causes a crash or a run on partial settings, the reply lists every fault found beside the test added for it, and the whole test suite passes."
+    },
+    {
+      "n": 8,
       "fixtures": "A generated seven-day winter run at one-minute steps with a 40 kW heater, two pumps, two fans and 4 watered beds.",
       "expected": "A daily table of 7 rows prints heating energy, pump and fan electricity and water used, and each day's figures equal the sum of that day's 24 hourly rows."
     },
     {
-      "n": 8,
-      "fixtures": "A generated calm night with constant outside temperature of 5 degrees and no sun, on which the heater steps from 0 to 50 percent at hour 2 and the response is logged at 10-second steps for 6 hours.",
-      "expected": "The output prints the measured delay, time constant and gain, each within 10 percent of the values worked out from the house settings, followed by suggested controller settings."
-    },
-    {
       "n": 9,
-      "fixtures": "A generated 180-day weather series from a seed, moving from late-winter days averaging 2 degrees to summer days averaging 24, at 5-minute steps (51,840 rows).",
-      "expected": "The summary prints 26 weekly rows with inside temperature low, average and high, humidity, energy, water and alarm count; weekly heating energy is higher in the first month than the last, and the same seed gives the same table."
+      "fixtures": "A generated 180-day weather series from a fixed seed and the 10 generated test days of the search in scratch/speed/, with the 180-day 15-minute table and the search's result table saved before the pass.",
+      "expected": "The reply gives the breakdown of where the time went for both jobs, their times before and after with both lower, and the saved 180-day table and search result table are byte-identical afterwards."
     },
     {
       "n": 10,
-      "fixtures": "A generated three-day run that produces an event log of about 2,000 entries: setpoint changes, actuator moves, 6 alarms, 2 overrides and 3 planted faults, each stamped with the simulated time.",
-      "expected": "Every log line has a time, kind and detail, the times never go backwards, and the counts of each kind printed by the question command equal counts made with a plain text search."
+      "fixtures": "A generated 180-day weather series from a seed, moving from late-winter days averaging 2 degrees to summer days averaging 24, at 5-minute steps (51,840 rows).",
+      "expected": "The summary prints 26 weekly rows with inside temperature low, average and high, humidity, energy, water and alarm count; weekly heating energy is higher in the first month than the last, and the same seed gives the same table."
     }
   ]
 }

@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The folder starts with pyproject.toml, src/main.py and a tests/ folder of unittest cases for a command called `epi`; the first smoke check runs a 100-person, 10-day outbreak and prints that susceptible, infected and recovered still add up to 100. Use only the Python standard library, no outside packages and no network. samples/ already holds real data staged before the first session: daily case counts by region for 2020 to 2023 from the JHU CSSE COVID-19 data. Generated towns, run outputs and timing files go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated town of 50,000 people placed into about 20,000 households, 25 schools and 1,500 workplaces from target size tables and a seed.",
-      "expected": "A seeded 150-day outbreak prints daily new cases, every case after the first ten has a recorded infector who was infectious at the time, and the same seed gives the same table."
+      "fixtures": "A generated town of 50,000 people placed into about 20,000 households, 25 schools and 1,500 workplaces from target size tables and a seed. Plus a generated outbreak set-up of 10,000 people, 5 starting cases and a reproduction number of 1.8, to be run under 200 different seeds.",
+      "expected": "A seeded 150-day outbreak prints daily new cases, every case after the first ten has a recorded infector who was infectious at the time, and the same seed gives the same table. Across the 200 seeded runs the output prints the middle value and the low and high ends of total infected, and two different seeds print two different totals."
     },
     {
       "n": 4,
-      "fixtures": "A generated outbreak set-up of 10,000 people, 5 starting cases and a reproduction number of 1.8, to be run under 200 different seeds.",
-      "expected": "The output prints the middle value and the low and high ends of total infected across the 200 runs, and running two seeds prints two different totals."
+      "fixtures": "A generated town of 1,000,000 people built from the same target tables, and the 10,000-person set-up run under seeds 1 to 1,000, with daily tables and per-run totals saved to scratch/ before any change.",
+      "expected": "The reply gives a breakdown of where the time went, the run time, people-days per second and peak memory before and after for both workloads, and a comparison showing the saved daily tables and per-run totals are byte-identical for the same seeds."
     },
     {
       "n": 5,
@@ -35,13 +35,13 @@
     },
     {
       "n": 6,
-      "fixtures": "A generated series of 120 daily case counts produced from a known spread rate of 0.25 and 8 starting cases, with seeded counting noise.",
-      "expected": "The fit prints its estimated settings and the curve it implies, and the fitted curve stays within the noise band of the generated counts."
+      "fixtures": "samples/jhu-covid/: the real daily confirmed-case table by region for 2020 to 2023 from the JHU CSSE COVID-19 data, kept as published (running totals, one row per region, one column per day). Plus a generated series of 120 daily case counts produced from a known spread rate of 0.25 and 8 starting cases with seeded counting noise, and a generated true infection curve of 150 days peaking on day 60 with a mean report delay of 6 days, a 30 percent weekend dip and 40 percent of infections reported.",
+      "expected": "On the generated series the fit prints its estimated settings within 10 percent of the known ones and a fitted curve inside the noise band. Loading the real table prints the number of regions and days, which match an independent count of its rows and columns, and for every region the daily new counts worked out from the running totals add back up to the last running total. A fit to the first 120 days with cases in one real region prints its settings and the gap between fitted and reported counts."
     },
     {
       "n": 7,
-      "fixtures": "A generated true infection curve of 150 days peaking on day 60, with a mean report delay of 6 days, a 30 percent weekend dip and 40 percent of infections reported.",
-      "expected": "The reported series totals about 40 percent of the true infections and shows lower values on every sixth and seventh day."
+      "fixtures": "samples/jhu-covid/: the full real case table, every region, 2020 to 2023. Plus generated copies of each kind of input file (model description, contact table, measure schedule, case series, town file) damaged on purpose and kept in scratch/, and a generated series with one planted day of 5,000 backlog cases and one day of minus 300.",
+      "expected": "The reply lists every fault found with the input that showed it and the test added for it, and the whole test suite passes. Every region in the real table gets one status line, the number of status lines equals the number of region rows, and the count of days on which a running total goes down matches a separate short count written only for this check. Every damaged file gives a named message with its line."
     },
     {
       "n": 8,
@@ -50,13 +50,13 @@
     },
     {
       "n": 9,
-      "fixtures": "A generated base study on the five-band town with four scenario files: no action, action on day 20, action on day 50 and a vaccine order starting with the oldest.",
-      "expected": "One table prints total cases, peak and deaths for the four scenarios, and early action shows fewer cases than late action."
+      "fixtures": "A set of 40 seeded sample runs covering every model and feature so far (compartment variants, bands, person-by-person, random batches, measures, fits, delays, places), with their output tables saved to scratch/ before the tidy-up.",
+      "expected": "The same 40 saved samples give byte-identical output before and after the tidy-up, the whole test suite passes, and the notes on how the program is organised describe the one way of running a model and which models sit behind it."
     },
     {
       "n": 10,
-      "fixtures": "A generated study folder holding a population file, a model description, 120 days of case data, one fit and three scenarios with their results.",
-      "expected": "Reopening the folder and re-running everything gives result files byte-identical to the stored ones."
+      "fixtures": "A generated base study on the five-band town with four scenario files: no action, action on day 20, action on day 50 and a vaccine order starting with the oldest. Plus a study folder holding a population file, a model description, one fit and three scenarios with their results, whose case data is the first 120 days with cases for one region copied from samples/jhu-covid/.",
+      "expected": "One table prints total cases, peak and deaths for the four scenarios, and early action shows fewer cases than late action. Reopening the study folder and re-running everything, the fit to the real series included, gives result files byte-identical to the stored ones."
     }
   ]
 }

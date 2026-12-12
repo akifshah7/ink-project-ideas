@@ -5,13 +5,13 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a stock controller for a mid-sized warehouse and I need a terminal system that knows what is where and why. Stock is hard because the same item sits in many locations in different lots, quantities are promised to orders before they are picked, units change between pallet, case and each, and the books must still add up after a count finds a difference. I need items and locations, receiving against expected deliveries, putaway rules, order allocation and picking, lots and expiry, counts and adjustments, replenishment, returns, a complete audit history, and performance and accuracy reports.",
-  "persona": "Stock controller who runs each feature on a generated warehouse with realistic volumes and reports the figures that came back.",
+  "persona": "Stock controller who asks for each feature to be shown on a generated warehouse with realistic volumes and goes by the figures the reply reports.",
   "stack": {
     "language": "Go",
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The starting folder is a Go module with a main package for a command called `stock`. Its first smoke check loads a tiny built-in warehouse and prints `stock: 2 items, 3 locations, 40 units on hand, books balance`. Use only the Go standard library, with no network access. Generated warehouses, delivery files and scan files go under `scratch/`, which is not kept in the repository, and tests sit beside the code in `_test.go` files."
   },
   "milestones": [
     {
@@ -22,112 +22,73 @@
       "check": "Stock by item and stock by location both total the same number of units, and after saving and reopening the file both listings print identical output.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Generate a sample warehouse with 2,000 items and 5,000 locations and import both from comma-separated files, reporting every rejected row with its reason.",
           "check": "Importing generated files of 2,000 items and 5,000 locations with 30 planted bad rows loads the good rows and prints 30 rejections, each with row number and reason."
         },
         {
-          "when": "If a duplicate item code or location is accepted",
+          "when": "Where a duplicate item code or location is accepted",
           "intent": "Refuse duplicates and bad location names with a message that says which rule was broken.",
           "check": "Adding an item code or location that already exists, or a location name missing a level, is refused with a message naming the broken rule, and the counts do not change."
         },
         {
-          "when": "Once import works",
+          "when": "With import working",
           "intent": "Add units of measure per item, such as each, case and pallet with conversion factors, and show stock in any of them without rounding errors.",
           "check": "An item with 12 each per case and 40 cases per pallet shows the same stock in all three units, and converting there and back returns the exact starting number."
         },
         {
-          "when": "Once units convert correctly",
+          "when": "Now that units convert correctly",
           "intent": "Give locations a type, a weight limit and a volume limit, and refuse stock that would not fit.",
           "check": "Putting stock that goes over a location's weight or volume limit is refused with the limit and the attempted figure, and stock that fits is accepted."
         },
         {
-          "when": "If the saved file reopens correctly",
+          "when": "Provided the saved file reopens correctly",
           "intent": "Make saving safe against a cut-off write and add a version mark so an older file is upgraded or clearly refused.",
           "check": "A test cuts the save off halfway and the old file still opens unchanged, and a file with an older version mark is either upgraded with a notice or refused by name."
         },
         {
-          "when": "Once limits are enforced",
+          "when": "As soon as limits are enforced",
           "intent": "Add a stock move command between locations that checks quantity, capacity and unit, and never lets stock go negative.",
           "check": "A valid move lowers one location and raises the other by the same amount, and moves that are too large, too heavy or in an unknown unit are refused with stock unchanged."
         }
       ]
     },
     {
-      "theme": "Receiving",
+      "theme": "Receiving and putaway",
       "kind": "add",
-      "intent": "I need to record deliveries. Let me enter an expected delivery from a supplier with lines, then receive against it and see what is still outstanding.",
-      "fixtures": "Twenty generated expected deliveries from 6 made-up suppliers with 5 to 15 lines each, about 200 lines in all.",
-      "check": "After receiving part of one delivery, the outstanding list shows each line's ordered, received and remaining quantities and they add up, and stock on hand rises by the received amounts.",
+      "intent": "I need to record deliveries and then get them off the dock. Let me enter an expected delivery from a supplier with lines, receive against it and see what is still outstanding. Then the system should tell me where to put each thing: suggest a location for stock on the dock using rules I can set.",
+      "fixtures": "Twenty generated expected deliveries from 6 made-up suppliers with 5 to 15 lines each, about 200 lines in all, plus a generated dock holding 40 pallets of 25 different items and a warehouse of 600 locations of which 200 are already partly filled.",
+      "check": "After receiving part of one delivery, the outstanding list shows each line's ordered, received and remaining quantities and they add up, and stock on hand rises by the received amounts; every dock pallet gets a printed suggested location that exists, is not full, and follows the default rule, with the rule named beside it.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Handle a short delivery, an over delivery and an item that was not expected at all, each with its own outcome and a tolerance I can set.",
           "check": "A short line, an over-delivered line and an unexpected item each print their own outcome, and changing the tolerance from 5 to 10 percent flips the planted borderline case."
         },
         {
-          "when": "If receiving the same line twice doubles the stock without warning",
-          "intent": "Track received quantity per line and stop anything beyond the tolerance unless I confirm it.",
-          "check": "Receiving the same line a second time beyond tolerance is stopped with the received-so-far figure, and goes through only with the confirm option."
-        },
-        {
-          "when": "Once tolerances work",
+          "when": "With tolerances working",
           "intent": "Receive into a dock location first and mark the stock as waiting for putaway, so it cannot be promised to orders yet.",
           "check": "Received stock sits in the dock location flagged as waiting for putaway, and the free-to-promise figure for that item does not rise."
         },
         {
-          "when": "Once dock stock is held back",
+          "when": "Now that dock stock is held back",
           "intent": "Add a quality hold: a received line can be put on hold, released or rejected, with rejected stock going to a quarantine location.",
           "check": "A held line is left out of free stock, a released line is added back, and a rejected line shows its full quantity in the quarantine location."
         },
         {
-          "when": "If receiving in cases against a line ordered in eaches gives wrong numbers",
-          "intent": "Convert between the units on the delivery and the units received and show both.",
-          "check": "Receiving 5 cases against a line ordered as 60 each shows both units on the line and leaves zero outstanding."
-        },
-        {
-          "when": "Once holds work",
-          "intent": "Import a batch of 300 expected deliveries from a file and receive a day's worth from a scan-style text file, with a summary of differences per supplier.",
-          "check": "Loading 300 generated deliveries and a scan file of 1,200 lines prints a per-supplier summary whose short, over and unexpected counts match the planted differences."
-        }
-      ]
-    },
-    {
-      "theme": "Putaway rules",
-      "kind": "add",
-      "intent": "After receiving, the system should tell me where to put each thing. Suggest a location for stock on the dock using rules I can set.",
-      "fixtures": "A generated dock holding 40 pallets of 25 different items, and a warehouse of 600 locations of which 200 are already partly filled.",
-      "check": "Every dock pallet gets a printed suggested location that exists, is not full, and follows the default rule, with the rule named beside it.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Next, provided holds keep stock out of the free figure",
           "intent": "Let me write rules in a file: by item group, by zone, heavy items low, fast movers near the front, and apply them in order with the first match winning.",
           "check": "With a rules file of five ordered rules, each suggestion names the first rule that matched, and swapping two rules changes the suggestions for the planted items only."
         },
         {
-          "when": "If a suggestion ignores the location limits",
+          "when": "Where a suggestion ignores the location limits",
           "intent": "Respect weight and volume limits, and split a pallet over several locations only when no single one fits.",
           "check": "No suggestion goes over any location's weight or volume limit, and a pallet is split only in the planted case where no single location can take it."
         },
         {
-          "when": "Once rules apply in order",
-          "intent": "Prefer topping up a location that already holds the same item and lot before opening an empty one, and never mix lots in one location unless the rule allows it.",
-          "check": "A pallet of an item and lot already stored is sent to that same location while room remains, and no location ends up with two lots unless the rule allows it."
-        },
-        {
-          "when": "If no location fits",
-          "intent": "Explain which rule or limit excluded each candidate zone rather than just saying none found.",
-          "check": "For a pallet planted to fit nowhere, the output lists each candidate zone with the rule or limit that ruled it out."
-        },
-        {
-          "when": "Once explanations work",
+          "when": "As soon as rules apply in order and limits hold",
           "intent": "Produce putaway task lists for a whole dock of several hundred pallets, ordered to shorten the walk, with total distance reported.",
           "check": "The task list for 300 generated pallets covers every pallet once, and the reported walk distance is lower than the distance for the same tasks in dock order."
-        },
-        {
-          "when": "Once task lists work",
-          "intent": "Let me confirm a task into a different location than suggested, record the override with a reason, and report how often suggestions are overridden.",
-          "check": "Confirming three tasks into other locations stores each reason, and the override report shows three overrides out of the tasks confirmed with the right percentage."
         }
       ]
     },
@@ -139,27 +100,27 @@
       "check": "Each order shows promised quantities per line, and every pick list line names a location that holds at least the quantity to pick.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Assuming the opening check passes",
           "intent": "Keep promised stock separate from free stock so two orders can never be promised the same units, and show both figures per item.",
           "check": "For every item, promised plus free equals on hand, and two orders for the last units of one item leave the second one unpromised."
         },
         {
-          "when": "If an order with not enough stock is quietly part-promised",
+          "when": "Should an order with not enough stock be quietly part-promised",
           "intent": "Add order rules: ship complete, allow part shipment, or back-order the rest, and say which applied.",
           "check": "The 10 short orders each print which rule applied, ship complete, part shipment or back-order, and the promised quantities follow that rule."
         },
         {
-          "when": "Once promises are correct",
+          "when": "With promises correct",
           "intent": "Order each pick list as a walking route through the aisles and report the distance against the unordered list.",
           "check": "Each pick list prints route distance and unordered distance, and the route figure is never the larger one."
         },
         {
-          "when": "Once routes work",
+          "when": "Having seen routes come out no longer than the unordered list",
           "intent": "Combine many small orders into one batch pick with a sort list per order, and wave-release 500 generated orders by cut-off time and priority.",
           "check": "A batch pick of 20 small orders has one line per item and location with a sort list that splits it back into exact order quantities, and 500 generated orders are released into waves in cut-off and priority order."
         },
         {
-          "when": "If a picker finds less than the system says",
+          "when": "Whenever a picker finds less than the system says",
           "intent": "Record a short pick, re-promise from another location if there is one, and flag the first location for a count.",
           "check": "A recorded short pick re-promises the shortfall from a second location where one exists and adds the first location to the count task list."
         },
@@ -171,6 +132,45 @@
       ]
     },
     {
+      "theme": "One place for stock figures",
+      "kind": "refactor",
+      "intent": "The stock figures are worked out in too many places now: on hand, on the dock waiting for putaway, on hold, promised to orders and free to promise are each added up inside the receiving, putaway, order and picking commands in their own way. Before I bring in lot numbers and expiry dates, which will cut every one of those figures a further way, pull them into one stock book that every command asks, with one set of states a unit can be in and one way of moving between them. No figure the program prints may change, and the notes on how the program is organised need bringing up to date.",
+      "fixtures": "A saved script of 45 commands run against three generated warehouses (listings by item and location, receipts, holds, putaway suggestions, promises, pick lists, short picks, shipments and cancellations), with every printed output and the saved file recorded before the tidy-up.",
+      "check": "The whole test suite passes, the 45 saved commands print byte-identical output and write byte-identical files before and after, and the organisation notes describe the single stock book, the states a unit can be in and which commands use it.",
+      "followups": [
+        {
+          "when": "After the 45 saved commands match byte for byte",
+          "intent": "Unit conversion between each, case and pallet is also done in several places, each with its own rounding. Move it into one small part with exact whole-number arithmetic that everything else calls.",
+          "check": "The reply names the one conversion routine and the places that now call it, the saved commands still match, and a test converts 1,000 random quantities there and back through every unit pair with no difference."
+        },
+        {
+          "when": "With one conversion routine in place",
+          "intent": "The checks that refuse a change (unknown item, over weight, over volume, negative stock, wrong unit) are repeated in each command. Put them in one list of rules that every stock change passes through, so a new rule is added once.",
+          "check": "Every refusal message in the saved runs is unchanged, and a test adds a throwaway rule in one place and sees it applied to receive, move, putaway and pick."
+        },
+        {
+          "when": "Where saving and loading are tangled up with the commands",
+          "intent": "Separate reading and writing of the saved file from the commands, so the file layout lives in one part with its version mark, and show that a file written before the tidy-up reopens.",
+          "check": "Three files saved before the change reopen and save again byte-identically, the saved commands still match, and the organisation notes describe the file layout in one place."
+        },
+        {
+          "when": "Given a separate file layer",
+          "intent": "The command-line code is one long chain of cases. Give each command its own small part with its options and help text declared the same way, without changing a single line of help output.",
+          "check": "Help text for every command is byte-identical to saved copies, exit codes are unchanged for 20 saved good and bad invocations, and the reply lists the new parts with their sizes."
+        },
+        {
+          "when": "Before lots go in, provided nothing printed has changed",
+          "intent": "The tests build their warehouses by hand in many places. Give them one shared builder for items, locations, deliveries and orders from a seed, and move the tests over to it.",
+          "check": "The test suite passes with the same number of tests as before, the generator command and the tests produce identical warehouses from the same seed, and the reply names the test files that lost duplicated set-up code."
+        },
+        {
+          "when": "Having moved the tests onto one builder",
+          "intent": "Clear out what the tidy-up left behind: functions nothing calls, the old per-command totals, and options nothing reads. List what went.",
+          "check": "The reply lists each removed function and option, the standard vet tool reports nothing, and the test suite and the 45 saved commands still pass unchanged."
+        }
+      ]
+    },
+    {
       "theme": "Lots and expiry",
       "kind": "add",
       "intent": "Many of my items have lot numbers and expiry dates. Track stock by lot and make picking take the earliest expiry first.",
@@ -178,73 +178,112 @@
       "check": "Stock by lot sums to stock by item for every item, and a pick for an item held in three lots takes the lot with the earliest expiry date.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Require lot and expiry at receiving for items marked as lot-tracked and refuse a receipt whose remaining life is below a minimum set per item.",
           "check": "A receipt without lot or expiry for a lot-tracked item is refused, and so is one with 20 days of life left against a 30-day minimum, each with the reason shown."
         },
         {
-          "when": "If picking takes a later lot while an earlier one is available",
+          "when": "Where picking takes a later lot while an earlier one is available",
           "intent": "Promise by earliest expiry across all locations, and show which lot each pick line uses.",
           "check": "For a planted item with lots in four locations, the pick lines use lots in expiry order across locations and each line prints its lot number."
         },
         {
-          "when": "Once earliest-expiry picking works",
+          "when": "With earliest-expiry picking working",
           "intent": "Add a customer rule for minimum remaining life at shipping, and explain when an order cannot be promised because of it even though stock exists.",
           "check": "An order for a customer needing 90 days of remaining life is not promised from a 60-day lot, and the message says stock exists but fails the life rule."
         },
         {
-          "when": "Once customer rules work",
+          "when": "Following the customer life rules",
           "intent": "Add a lot recall: block a lot everywhere, list where it sits, which open orders it is promised to, and which shipped orders contained it.",
           "check": "After recalling a lot its free stock is zero everywhere, and the recall report lists its locations, the open orders promised from it and the shipped orders that held it, matching the planted counts."
         },
         {
-          "when": "If blocked stock is still promised",
+          "when": "In case blocked stock is still promised",
           "intent": "Take blocked, held and expired stock out of free stock in every figure and report.",
           "check": "Free stock in the item, location and order views all leave out blocked, held and expired units, and the three views give the same figure."
         },
         {
-          "when": "Once recall works",
+          "when": "Now that recall works",
           "intent": "Write an expiry report for the next 30, 60 and 90 days with quantity and value, on a sample with 10,000 lot records.",
           "check": "On a 10,000-lot sample the 30, 60 and 90 day rows of the expiry report match quantities and values worked out separately from the lot file."
         }
       ]
     },
     {
-      "theme": "Stock counts and adjustments",
+      "theme": "Stock counts, adjustments and returns",
       "kind": "add",
-      "intent": "I need to count stock and correct the books. Create count tasks, let me enter what was found, and post the differences.",
-      "fixtures": "A generated warehouse of 500 stocked locations and a found-quantities file for 100 count tasks, of which 15 differ from the books.",
-      "check": "After posting, the 15 planted locations show the found quantity, the other 85 are unchanged, and the differences list holds exactly those 15 with signed amounts.",
+      "intent": "Two ways the books get put right. I need to count stock and correct the books: create count tasks, let me enter what was found, and post the differences. And customers send things back: record a return against the original order, decide what happens to each unit, and adjust the stock.",
+      "fixtures": "A generated warehouse of 500 stocked locations with a found-quantities file for 100 count tasks, of which 15 differ from the books, and a history of 200 shipped orders with 40 returns against them, each return with 1 to 5 units and a reason.",
+      "check": "After posting, the 15 planted locations show the found quantity, the other 85 are unchanged and the differences list holds exactly those 15 with signed amounts; each return is linked to its order, every returned unit has a recorded decision, and stock in each location changes by the units sent there.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Freeze the book quantity at the moment a count task is created so movements during the count are handled correctly in the difference.",
           "check": "A move made after the count task was created but before the result was entered does not show up as a difference, and the posted adjustment equals found minus frozen book plus the move."
         },
         {
-          "when": "If a difference is posted without any check",
+          "when": "Where a difference is posted without any check",
           "intent": "Require a recount by someone else above a tolerance in quantity or value, and an approval step with a reason code before posting.",
           "check": "A difference above tolerance cannot be posted until a recount by a different user and an approval with a reason code are recorded, and each step shows in the task record."
         },
         {
-          "when": "Once approval works",
+          "when": "With approval in place",
           "intent": "Add a cycle count plan that puts fast and valuable items on a frequent schedule and slow ones on a rare one, and print today's task list.",
           "check": "Over a simulated 60 days, items planted as fast and valuable appear on the daily task list at least four times as often as slow ones, and today's list prints."
         },
         {
-          "when": "Once cycle plans work",
-          "intent": "Support a blind count that hides the book quantity, and a full count of a zone that also catches stock found in locations the books say are empty.",
-          "check": "The blind count sheet prints no book quantities, and a zone count with stock planted in five locations the books show as empty lists those five as finds."
+          "when": "Next, provided the cycle count lists favour fast and valuable items",
+          "intent": "Check a return against what was actually shipped: refuse more units than shipped, and for lot-tracked items match the lot that went out.",
+          "check": "A return of more units than were shipped is refused with both figures, and a lot-tracked return naming a lot that never went out on that order is refused."
         },
         {
-          "when": "If a count finds an item in the wrong lot or unit",
-          "intent": "Record it as a lot or unit correction rather than a loss and a gain.",
-          "check": "A count that finds the right quantity under another lot posts one lot correction entry and no loss and gain pair, leaving the item total unchanged."
+          "when": "Should every returned unit go straight back into free stock",
+          "intent": "Add an inspection step with outcomes: back to stock, repack, send to supplier, or scrap, each moving stock to the right place.",
+          "check": "Units given each of the four inspection outcomes end up in four different places, and free stock rises only by the back-to-stock units."
         },
         {
-          "when": "Once corrections work",
-          "intent": "Report count accuracy by zone, by item class and over time, in units and in value, on a sample of several thousand counts.",
-          "check": "On 5,000 generated counts the accuracy report by zone, item class and month matches figures worked out separately from the count file, in units and in value."
+          "when": "Now that inspection outcomes work",
+          "intent": "Apply the expiry rules to returned stock, so short-life returns cannot go back to pick locations.",
+          "check": "A returned unit with 10 days of life left is kept out of pick locations and the message names the expiry rule."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening the books",
+      "kind": "reliability",
+      "intent": "Before I build more on top, I want you to go looking for ways the books can go wrong and fix what you find. Go through every command that changes stock and try to break the rule that on hand equals free plus promised plus held plus blocked, for every item, lot and location: bad input files, quantities of zero or negative or huge, actions in the wrong order, the same action twice, and a save cut off partway. Each fault you find gets a fix and a test that would have caught it. Tell me what you found.",
+      "fixtures": "A generated set of 70 awkward cases with the expected outcome beside each: import files with missing columns, stray quotes, blank lines and wrong units; scan files with unknown codes; quantities of zero, negative and beyond any location limit; receipts, picks, shipments, cancellations, counts and returns applied twice or out of order; and saved files cut off at ten different points.",
+      "check": "The reply lists each fault found with the test now covering it, all 70 awkward cases give the expected refusal or result with no crash, the balance rule holds after every one, and the full test suite passes.",
+      "followups": [
+        {
+          "when": "After the list of faults comes back with a test for each",
+          "intent": "Now check the totals an independent way: write a slow, plain recount that starts from an empty warehouse and replays every accepted command, and compare it with the stock book after a few hundred random sequences of commands.",
+          "check": "A test runs 300 random sequences of 200 commands from fixed seeds and the stock book equals the plain replay for every item, lot and location in all of them, with any difference found on the way listed beside its fix."
+        },
+        {
+          "when": "Whenever a save can be interrupted",
+          "intent": "Cut the save off at every write, not only halfway, and during each multi-step action such as a batch pick or a count posting. The next start must give either the state before the action or the state after it, never a mix.",
+          "check": "A test interrupts saving at every write point during ten different actions, and each reopened file equals the before or the after state exactly and passes the balance rule."
+        },
+        {
+          "when": "With interrupted saves covered",
+          "intent": "Look at dates and times: expiry on the day itself, a leap day, the turn of the year, a receipt dated in the future and a count entered before its task was created. Decide the rule for each and test it.",
+          "check": "A test table of 20 date cases prints the stated rule and the outcome for each, including that a lot expiring today is not free to promise, and all match the expected column."
+        },
+        {
+          "when": "For very large input files",
+          "intent": "Feed it a delivery with 100,000 lines, an order with 20,000 lines and an import of 500,000 locations, and make sure each finishes in reasonable memory or is refused with a stated limit.",
+          "check": "For each of the three oversized inputs the output prints either correct totals with peak memory or a refusal naming the limit, and none crashes or leaves a part-loaded file."
+        },
+        {
+          "when": "Should two users be able to post against the same stock at once",
+          "intent": "Work out what happens when two runs of the program change the same file at the same moment, such as two picks of the last units, and make one wait or be refused so stock is never promised or shipped twice.",
+          "check": "A test starts two picks of the last five units at the same time, exactly one succeeds, the other is refused or waits with a clear message, and the balance rule holds afterwards."
+        },
+        {
+          "when": "Now that two runs at once are safe",
+          "intent": "Add a self-check command that tests every rule the books must obey (no negative stock, promises never above on hand, no mixed lots where forbidden, limits respected, every count task and return in a valid state) and names each break it finds.",
+          "check": "The self-check exits with code zero on a clean generated warehouse, and on a copy with eight planted breaks it exits non-zero and names all eight by rule, item and location."
         }
       ]
     },
@@ -256,27 +295,27 @@
       "check": "A top-up task list is printed with one task for each of the low pick locations that has reserve stock, each naming a reserve location that holds the quantity, and a reorder list names the items with no reserve.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Give each pick location a minimum and a maximum per item and create a task when it falls below the minimum, filling to the maximum from the earliest-expiry reserve.",
           "check": "Each task fills its pick location exactly to the maximum, starts only when stock is below the minimum, and takes from the reserve lot with the earliest expiry."
         },
         {
-          "when": "If tasks are created only after a pick has already failed",
+          "when": "When tasks appear only after a pick has already failed",
           "intent": "Look ahead at released orders and create top-up tasks before the pick location runs out.",
           "check": "With released orders that would empty a pick location now above its minimum, a task for it appears before any pick is recorded as failed."
         },
         {
-          "when": "Once look-ahead works",
+          "when": "With look-ahead working",
           "intent": "Work out suggested minimum and maximum from the last weeks of picks per item, and show where current settings are too low or too high.",
           "check": "For items with a planted steady pick rate, the suggested minimum and maximum fall inside the expected band, and the too-low and too-high lists name the planted items."
         },
         {
-          "when": "Once suggestions work",
+          "when": "Following the minimum and maximum suggestions",
           "intent": "Add supplier reorder proposals from stock on hand, promised stock, incoming deliveries, lead time and a safety margin, rounded to the supplier's pack size.",
           "check": "Each reorder quantity is a whole multiple of the supplier pack size and covers lead-time demand plus the safety margin less stock on hand, free of promises, and incoming deliveries."
         },
         {
-          "when": "If the reserve is empty",
+          "when": "In case the reserve is empty",
           "intent": "Say so on the task list and raise the item to the top of the reorder proposal instead of creating a task that cannot be done.",
           "check": "An item with an empty reserve gets no top-up task, shows a reserve-empty note on the task list, and sits at the top of the reorder proposal."
         },
@@ -288,119 +327,80 @@
       ]
     },
     {
-      "theme": "Returns",
+      "theme": "Audit history and management reports",
       "kind": "add",
-      "intent": "Customers send things back. Record a return against the original order, decide what happens to each unit, and put the books right.",
-      "fixtures": "A generated history of 200 shipped orders and 40 returns against them, each return with 1 to 5 units and a reason.",
-      "check": "Each return is linked to its order, every returned unit has a recorded decision, and stock in each location changes by the units sent there.",
+      "intent": "Every change to stock must leave a trace I can show an auditor: who, when, what, from where to where and why. I want to query that history and prove the books agree with it. On top of that history give me the management reports: how well we receive, pick and ship, how accurate the stock is, and where space is wasted.",
+      "fixtures": "A generated 90 days of activity by 8 users on 300 items across 4 zones: 1,500 receipts, 8,000 pick lines, 2,000 shipments and 600 counts, about 15,000 stock movements in all, each with time, user, quantity, from, to and reason.",
+      "check": "A history query by item, by user and by date range returns the planted number of entries with all fields filled, stock rebuilt from the movements equals the books, and reports for receiving, picking, shipping, stock accuracy and space each print with totals that match counts worked out separately from the generated activity.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Check a return against what was actually shipped: refuse more units than shipped, and for lot-tracked items match the lot that went out.",
-          "check": "A return of more units than were shipped is refused with both figures, and a lot-tracked return naming a lot that never went out on that order is refused."
-        },
-        {
-          "when": "If every returned unit goes straight back into free stock",
-          "intent": "Add an inspection step with outcomes: back to stock, repack, send to supplier, or scrap, each moving stock to the right place.",
-          "check": "Units given each of the four inspection outcomes end up in four different places, and free stock rises only by the back-to-stock units."
-        },
-        {
-          "when": "Once outcomes work",
-          "intent": "Apply the expiry rules to returned stock, so short-life returns cannot go back to pick locations.",
-          "check": "A returned unit with 10 days of life left is kept out of pick locations and the message names the expiry rule."
-        },
-        {
-          "when": "Once expiry applies to returns",
-          "intent": "Add returns to suppliers for rejected and recalled stock, with a shipment document as a text file and stock taken off the books at dispatch.",
-          "check": "A supplier return writes a text shipment document listing its lines, and stock falls at dispatch and not before."
-        },
-        {
-          "when": "If a return arrives with no order reference",
-          "intent": "Accept it as an unreferenced return into quarantine with a reason, and list those for follow-up.",
-          "check": "A return with no order reference lands in quarantine with its reason and shows up in the follow-up list."
-        },
-        {
-          "when": "Once supplier returns work",
-          "intent": "Report return rates by item, customer and reason over a generated quarter of activity, and the value recovered against the value scrapped.",
-          "check": "Over a generated quarter of 3,000 shipments and 300 returns, the rates by item, customer and reason and the recovered and scrapped values match figures worked out separately."
-        }
-      ]
-    },
-    {
-      "theme": "Audit history",
-      "kind": "add",
-      "intent": "Every change to stock must leave a trace I can show an auditor: who, when, what, from where to where and why. I want to query that history and prove the books agree with it.",
-      "fixtures": "A generated log of 5,000 stock movements over 30 days by 8 users on 300 items, each with time, user, quantity, from, to and reason.",
-      "check": "A history query by item, by user and by date range returns the planted number of entries with all fields filled, and stock rebuilt from the movements equals the books.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Record every stock-changing action from the earlier work as a movement entry and add a check that rebuilds current stock purely from the movements and compares it to the books.",
           "check": "Each kind of action, receive, putaway, move, pick, ship, adjust and return, leaves a movement entry in a test, and the rebuild check reports zero differences."
         },
         {
-          "when": "If the rebuild and the books differ",
-          "intent": "List each item and location that differs and the first movement after which they part ways.",
-          "check": "After one book figure is changed by hand the check lists that item and location and names the first movement after which the two part ways."
-        },
-        {
-          "when": "Once they agree",
+          "when": "As soon as the rebuild and the books agree",
           "intent": "Show stock as it stood at any past date and time, per item, lot and location.",
           "check": "Stock asked for at five past times equals the running totals from the generator's own record at those times, per item, lot and location."
         },
         {
-          "when": "Once past-date stock works",
+          "when": "With past-date stock working",
           "intent": "Chain the history so that a changed or removed past entry is detected, and add a verify command that points at the first bad entry.",
           "check": "The verify command passes on a clean history, and after entry 2,500 is altered or removed it fails and points at that entry."
         },
         {
-          "when": "If a wrong entry needs fixing",
+          "when": "When a wrong entry needs fixing",
           "intent": "Never edit history: add a reversal entry linked to the original, and show both in every query.",
           "check": "After a reversal the original entry is unchanged, both entries appear linked in queries, and their net effect on stock is zero."
         },
         {
-          "when": "Once reversals work",
-          "intent": "Trace one lot from receipt through every move to the orders it shipped on, and test queries on a history of 500,000 generated movements for speed.",
-          "check": "The trace of a planted lot lists its receipt, each move and the two orders it shipped on, and query times on 500,000 generated movements are printed and under the stated limit."
-        }
-      ]
-    },
-    {
-      "theme": "Performance and accuracy reports",
-      "kind": "add",
-      "intent": "Give me the management reports: how well we receive, pick and ship, how accurate the stock is, and where space is wasted.",
-      "fixtures": "A generated 90 days of activity: 1,500 receipts, 8,000 pick lines, 2,000 shipments and 600 counts across 4 zones.",
-      "check": "Reports for receiving, picking, shipping, stock accuracy and space each print with totals that match counts worked out separately from the generated activity.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Next, provided a reversal and its original net to zero",
           "intent": "Report dock-to-stock time, pick rate per hour, orders shipped on time and complete, and short-pick rate, per day and per week.",
           "check": "Dock-to-stock time, picks per hour, on-time-and-complete share and short-pick rate print per day and per week, and the weekly rows equal the properly weighted daily rows."
         },
         {
-          "when": "If a report gives only totals",
-          "intent": "Break each figure down by zone, shift and item class, and list the ten worst cases behind each one.",
-          "check": "Each figure breaks down by zone, shift and item class so that the parts add back to the total, and each has a list of ten worst cases."
-        },
-        {
-          "when": "Once breakdowns work",
+          "when": "Now that the daily and weekly figures agree",
           "intent": "Add a stock ageing and slow-mover report with value, and a space report showing how full each zone is by volume and weight.",
           "check": "The ageing report total value equals stock value on hand, the planted slow movers are listed, and each zone's fill percentages equal used over limit for volume and weight."
+        }
+      ]
+    },
+    {
+      "theme": "Speed pass on a year of history",
+      "kind": "optimise",
+      "intent": "A real year here is around half a million movements, so I want to know how the system copes at that size. Generate a year of activity for the 2,000-item, 5,000-location warehouse, time opening the file, posting a day's work, a history query, the rebuild check, the past-date stock view and each management report, and tell me where the time and memory go. Then make the slowest ones faster and report before and after numbers with every figure unchanged.",
+      "fixtures": "A generated year of activity from a fixed seed: 2,000 items, 5,000 locations and 500,000 stock movements, plus a saved set of 30 queries and reports whose output was recorded before any change.",
+      "check": "The reply holds a table of time and peak memory before and after for each timed operation on the 500,000-movement file, at least the three slowest are faster afterwards, and the 30 recorded outputs are byte-identical before and after.",
+      "followups": [
+        {
+          "when": "After the before and after table is printed",
+          "intent": "Reports should not re-read the whole history each time. Keep daily summaries that update as movements are posted, and prove the summaries equal a full recalculation.",
+          "check": "After 1,000 more movements are posted the daily summaries equal a full recalculation in every figure, and report times from summaries are printed beside the earlier figures and are lower."
         },
         {
-          "when": "Once ageing works",
-          "intent": "Classify items into fast, medium and slow by picks and by value, and list items whose location does not suit their class.",
-          "check": "Class sizes add up to the item count, and the planted fast items stored in back locations appear on the mismatch list."
+          "when": "Should opening the file still take more than a second or two",
+          "intent": "Opening the file to post one pick should not mean reading a year of history. Change how the history is stored so a command reads only what it needs, and convert an existing file the first time it is opened.",
+          "check": "Time to open the 500,000-movement file and post one pick is printed before and after and is lower, a counter shows only part of the file was read, and a file in the old layout is converted with a notice and gives the same 30 recorded outputs."
         },
         {
-          "when": "If reports on the large history are slow",
-          "intent": "Keep daily summaries that update as movements are posted, and prove the summaries equal a full recalculation.",
-          "check": "After 1,000 more movements are posted the daily summaries equal a full recalculation in every figure, and the report time from summaries is printed as lower."
+          "when": "With opening no longer reading everything",
+          "intent": "History queries by item, by lot and by date range: measure each on the year of data and add whatever lookup tables are needed so none scans every movement.",
+          "check": "Query times by item, lot and date range are printed before and after, each is lower, the entries returned are identical, and the lookup tables are rebuilt correctly when a file is opened without them."
         },
         {
-          "when": "Once summaries are fast",
-          "intent": "Write a month-end pack: all reports as text and comma-separated files in a dated folder, with a contents list and a check that totals agree across reports.",
-          "check": "The dated month-end folder holds each report as a text and a comma-separated file plus a contents list, and the cross-check prints that totals agree across reports."
+          "when": "When the past-date view replays from the first movement",
+          "intent": "Stock as it stood at a past date should not replay the year from the start. Keep periodic snapshots and replay only from the nearest one, and show the answers still match a full replay.",
+          "check": "Past-date stock at 20 random times equals a full replay for every item, lot and location, and the printed time per lookup is lower than before."
+        },
+        {
+          "when": "Given faster history",
+          "intent": "Now the planning side at size: promising and wave release for 5,000 open orders and the replenishment run with look-ahead. Say where the time goes and speed up the worst.",
+          "check": "Times for promising and releasing 5,000 generated orders and for the replenishment run are printed before and after, both lower, and the promises, waves and task lists are identical."
+        },
+        {
+          "when": "Before calling this done, provided the figures still match",
+          "intent": "Bring memory down too: say what the program holds in memory with the year loaded and cut the largest part. Then keep the timing run as a command, with a test that fails if an operation gets more than twice as slow on a small sample.",
+          "check": "Peak memory with the year loaded is printed before and after and is lower, the timing command writes one line per operation to a dated file, and a test with a deliberately slowed query fails naming that query."
         }
       ]
     }

@@ -5,7 +5,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The starting folder holds a Cargo binary project, meshmend, with src/main.rs. Its first smoke check prints the project name and the triangle count and bounding box of a built-in unit cube: 12 triangles and 1 by 1 by 1. Use only the Rust standard library, with no outside crates and no network access. Generated meshes, damaged copies and reports go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "n": 3,
-      "fixtures": "The generated ball with 3 holes cut by removing 1, 6 and 20 triangles, plus a cube with 2 extra faces glued onto one edge.",
-      "expected": "The output reports 3 hole loops whose edge counts match the cuts, and 1 edge on the cube shared by more than 2 faces."
+      "fixtures": "A generated ball of two million triangles saved in the text, binary and indexed layouts in scratch/, plus the cube, ball and ring to confirm that nothing else changed.",
+      "expected": "The output prints read, write and join times and peak memory for two million triangles before and after with a breakdown by part, the worst figures are lower after, and the corner, edge and face counts and the written files are identical."
     },
     {
       "n": 4,
-      "fixtures": "The generated cube with 2 triangles removed from one side, and the ball with 4 small holes of 3 to 8 edges.",
-      "expected": "After filling, detection reports zero open edges on both meshes, and the cube's volume prints as 1.0."
+      "fixtures": "The generated ball with 3 holes cut by removing 1, 6 and 20 triangles, a cube with 2 extra faces glued onto one edge, and a cube with 2 triangles removed from one side.",
+      "expected": "The output reports 3 hole loops on the ball whose edge counts match the cuts, and 1 edge on the first cube shared by more than 2 faces. After filling, detection reports zero open edges on the ball and on the opened cube, and that cube's volume prints as 1.0."
     },
     {
       "n": 5,
@@ -35,23 +35,23 @@
     },
     {
       "n": 6,
-      "fixtures": "A generated ball of 20,480 triangles with radius 1 and a bumpy surface of 50,000 triangles.",
-      "expected": "Asking for 2,000 triangles gives a mesh with 2,000 within a few, and the printed largest distance from the old surface is under 1 percent of the bounding box size."
+      "fixtures": "A generated folder in scratch/ of at least 120 broken mesh files from a fixed seed, 40 in each layout, each damaged in one named way with the message expected.",
+      "expected": "Every broken file gives a message naming the byte or line with no crash, the output lists each fault found next to the test added for it, and the clean sample shapes still load with the same counts."
     },
     {
       "n": 7,
-      "fixtures": "A generated ball of 5,120 triangles with seeded random bumps of up to 2 percent of the radius added to every corner.",
-      "expected": "The output prints roughness before and after with the after figure lower, and the change in volume as a percentage."
+      "fixtures": "A generated ball of 20,480 triangles with radius 1 and a bumpy surface of 50,000 triangles. Plus a generated ball of 5,120 triangles with seeded random bumps of up to 2 percent of the radius added to every corner.",
+      "expected": "Asking for 2,000 triangles gives a mesh with 2,000 within a few, and the printed largest distance from the old surface is under 1 percent of the bounding box size. For the bumpy ball the output prints roughness before and after smoothing with the after figure lower, and the change in volume as a percentage."
     },
     {
       "n": 8,
-      "fixtures": "A generated hollow box 40 by 30 by 20 with 2.0 walls, one of which is thinned to 0.6 over a patch.",
-      "expected": "Printed thickness is 2.0 within 5 percent on the normal walls, and the faces flagged under a 1.0 minimum all lie in the thinned patch."
+      "fixtures": "A fixed set of 60 runs saved in scratch/ before the tidy-up starts: detection, hole filling, cutting, outer skin, simplifying, smoothing and remeshing on the sample shapes and their damaged versions, with every written mesh and printed report kept.",
+      "expected": "The whole test suite passes, the written meshes and printed reports of the 60 runs are byte-identical before and after, and the output shows one set of mesh edits and one spatial lookup used by every operation."
     },
     {
       "n": 9,
-      "fixtures": "The generated unit cube, a ball of radius 1 with 20,480 triangles and a ring with radii 2 and 0.5, with a density of 1.25 grams per cubic centimetre.",
-      "expected": "The cube prints volume 1 and area 6 exactly, the ball and ring are within 1 percent of their formulas, and each mass equals volume times density."
+      "fixtures": "A generated hollow box 40 by 30 by 20 with 2.0 walls, one of which is thinned to 0.6 over a patch. Plus the generated unit cube, a ball of radius 1 with 20,480 triangles and a ring with radii 2 and 0.5, with a density of 1.25 grams per cubic centimetre.",
+      "expected": "Printed thickness is 2.0 within 5 percent on the normal walls, and the faces flagged under a 1.0 minimum all lie in the thinned patch. The cube prints volume 1 and area 6 exactly, the ball and ring are within 1 percent of their formulas, and each mass equals volume times density."
     },
     {
       "n": 10,

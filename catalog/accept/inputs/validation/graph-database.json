@@ -5,7 +5,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The starting folder is a Cargo binary with src/main.rs that builds one command, linkdb; its smoke check makes two nodes and one edge in memory, walks from the first to its neighbour and prints that neighbour's label with \"linkdb smoke ok\". Use only the Rust standard library: no outside crates and no network. samples/openflights/ already holds two real tables, airports and the routes between them, staged before the first session. Generated networks, data folders and timing reports go under scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,23 +20,23 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated graph of 500 people, 300 companies and 4,000 OWNS and PAID edges, plus 10 sample pattern queries with expected row counts.",
-      "expected": "The Person-OWNS-Company-PAID-Company query returns the same rows as a plain nested-loop script, and all 10 queries give their expected counts."
+      "fixtures": "Generated comma-separated files of 20,000 node rows and 60,000 edge rows. Plus samples/openflights/: the real published airports table and routes table, unchanged, with their missing-value markers, quoted names containing commas and routes that name airports the airports table does not have.",
+      "expected": "After import the node and edge counts are 20,000 and 60,000, sampled records match their rows, and an exported query result has the expected row count. For the real tables, the airport node count equals the row count a separate short script gives for the airports table, and the route edges loaded plus the route rows reported as having a missing end add up to that script's row count for the routes table."
     },
     {
       "n": 4,
-      "fixtures": "A generated ownership graph of 1,000 companies with chains up to 8 hops and 20 seeded circles.",
-      "expected": "OWNS between 1 and 5 hops from a chosen company returns the set a plain depth-limited search gives, and the shortest path between two chosen nodes has the known length."
+      "fixtures": "A generated graph of 500 people, 300 companies and 4,000 OWNS and PAID edges, plus 10 sample pattern queries with expected row counts. Plus a generated ownership graph of 1,000 companies with chains up to 8 hops and 20 seeded circles. Plus samples/openflights/: the airports and routes graph loaded in the last session.",
+      "expected": "The Person-OWNS-Company-PAID-Company query returns the same rows as a plain nested-loop script, and all 10 queries give their expected counts. OWNS between 1 and 5 hops from a chosen company returns the set a plain depth-limited search gives, and the shortest path between two chosen nodes has the known length. On the real routes, the airports reachable within two flights of a chosen airport equal the set a separate breadth-first script over the routes table gives, and the fewest-flights count for 50 sampled airport pairs equals that script's."
     },
     {
       "n": 5,
-      "fixtures": "A generated graph of 100,000 Person nodes with a name and a unique account number.",
-      "expected": "After building an index on account number, a lookup returns the right node and the printed number of records read is a handful rather than 100,000."
+      "fixtures": "samples/openflights/: the real airports and routes tables, unchanged. Plus a generated folder under scratch/ of 50 malformed table files, one fault each, with a note beside each of how many good rows it holds.",
+      "expected": "For both real tables the rows loaded plus the rows reported equal the row count from a separate script, and exporting the loaded graph, loading it into a new database and running compare prints \"identical\"; each of the 50 malformed files loads exactly its noted good rows and reports the rest with a reason and no crash; every fault found is listed with its new test."
     },
     {
       "n": 6,
-      "fixtures": "A generated graph of 2,000 people, 1,000 companies, 5,000 OWNS edges and 50,000 PAID edges with amounts.",
-      "expected": "Companies owned per person and total payments per pair match the totals from a plain script over the edge list."
+      "fixtures": "A generated graph of 2,000 people, 1,000 companies, 5,000 OWNS edges and 50,000 PAID edges with amounts. Plus samples/openflights/: the airports and routes graph, for totals checked against a separate count over the two tables.",
+      "expected": "Companies owned per person and total payments per pair match the totals from a plain script over the edge list. On the real graph, the ten airports with the most routes out and the number of airports per country equal the figures a separate count script gives from the routes and airports tables."
     },
     {
       "n": 7,
@@ -45,18 +45,18 @@
     },
     {
       "n": 8,
-      "fixtures": "Generated comma-separated files of 20,000 node rows and 60,000 edge rows.",
-      "expected": "After import the node and edge counts are 20,000 and 60,000, sampled records match their rows, and an exported query result has the expected row count."
+      "fixtures": "A saved set of 300 queries of every kind so far, run over the generated graphs and over the airports and routes graph loaded from samples/openflights/, each with its output recorded before the tidy-up.",
+      "expected": "The whole test suite passes, all 300 saved queries give byte-identical output before and after the tidy-up, and the notes list the kinds of step and say where a new one would be added."
     },
     {
       "n": 9,
-      "fixtures": "A generated graph of 50,000 nodes with very uneven label sizes (49,000 Person, 1,000 Company) and 8 sample queries.",
-      "expected": "Each query prints a plan with estimated and real row counts per step and returns the same rows as a fixed plain plan."
+      "fixtures": "A generated graph of 100,000 Person nodes with a name and a unique account number. Plus a generated graph of 50,000 nodes with very uneven label sizes (49,000 Person, 1,000 Company) and 8 sample queries.",
+      "expected": "After building an index on account number, a lookup returns the right node and the printed number of records read is a handful rather than 100,000. Each of the 8 sample queries prints a plan with estimated and real row counts per step and returns the same rows as a fixed plain plan."
     },
     {
       "n": 10,
-      "fixtures": "A generated network of 200,000 nodes and one million edges where a few nodes have thousands of links and most have under ten.",
-      "expected": "The run prints load time, file size and query times, and the stored edge count is exactly 1,000,000."
+      "fixtures": "A generated network of 200,000 nodes and one million edges where a few nodes have thousands of links and most have under ten. Plus a reference file of expected row counts for the twelve standard queries, worked out by a plain script.",
+      "expected": "The run prints load time, file size and a twelve-row timing table whose row counts match the reference file, the stored edge count is exactly 1,000,000, and the slowest query is named with where its time went and its before and after times, its result unchanged."
     }
   ]
 }

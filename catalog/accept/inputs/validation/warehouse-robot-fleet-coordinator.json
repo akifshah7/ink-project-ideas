@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The starting folder is a CMake C++ executable named fleetplan with one CTest smoke test: `fleetplan selfcheck` loads a built-in open floor of 5 by 5 cells and prints its cell count of 25 and the shortest route between opposite corners, which must be 8 steps. Use only the C++ standard library, with no network access. Generated floors, task lists, event files, replay files and timing data go in scratch/, which is not kept in the repository; the few small floors that tests rely on live in tests/data/."
   },
   "sessions": [
     {
@@ -30,33 +30,33 @@
     },
     {
       "n": 5,
+      "fixtures": "A generated folder scratch/awkward/ of at least 40 awkward floor, fleet and task setups, each with a one-line note of the expected outcome (a valid plan, or a refusal naming the cause).",
+      "expected": "Each of the 40 setups gives a plan that the separate checker passes or a one-line refusal naming the cause, none hangs or ends abnormally, the reply lists every fault found beside the test added for it, and the whole test suite passes."
+    },
+    {
+      "n": 6,
       "fixtures": "A generated two-hour shift on the sample floor with 10 robots starting at 40 to 100 percent charge, 3 chargers and 120 tasks, with set charge costs per move and per lift.",
       "expected": "The table shows each robot's battery level every 5 minutes, no value is at or below zero, and the charger log never has two robots on one charger at the same time."
     },
     {
-      "n": 6,
+      "n": 7,
       "fixtures": "A generated one-hour shift with 15 robots and 80 tasks on the sample floor, with an event file holding an aisle closure from minute 30 to 50 and a spill in one cell from minute 12.",
       "expected": "No robot position falls in a closed cell during its closed time in the run record, the clash checker reports 0, and every task is completed or listed as held."
     },
     {
-      "n": 7,
-      "fixtures": "A generated snapshot of 4 robots around a shelf block where each waits for the cell held by the next, plus a second snapshot of 4 robots in a plain queue that is not a circle.",
-      "expected": "For the first snapshot the output lists the 4 robots and 4 cells of the circle in order, and for the queue snapshot it reports no deadlock."
-    },
-    {
       "n": 8,
-      "fixtures": "A generated two-hour shift with 12 robots and 150 tasks, 30 of them marked urgent, each with a due time from 5 to 40 minutes after release.",
-      "expected": "The results show the average finish time of urgent tasks is earlier relative to release than that of normal tasks, and the late count is lower than with the same shift planned in plain arrival order."
+      "fixtures": "30 saved runs in scratch/before/: 10 seeded shifts, each run plain, with an event file, and with a charger failure, with the full printed log and final tables captured before the tidy-up starts.",
+      "expected": "The same 30 runs give byte-identical logs and tables after the tidy-up, the whole test suite passes, the notes on how the program is organised are brought up to date, and the reply shows the fixed order in which the engine handles events that fall at the same time."
     },
     {
       "n": 9,
-      "fixtures": "A generated eight-hour shift of 3,000 tasks on the sample floor, run with fleet sizes of 5, 10, 20, 30 and 40 robots from one seed.",
-      "expected": "A five-row table prints tasks per hour, average task time and four time shares per fleet size, the four shares in each row add up to 100 percent, and tasks per hour rises from 5 to 10 robots."
+      "fixtures": "A generated 30-minute shift with 10 robots, 40 tasks and 2 blockage events, saved as a replay file.",
+      "expected": "Reopening the file without running the planner prints the same task completion times and event list as the live run, and the record holds a position for all 10 robots at every step."
     },
     {
       "n": 10,
-      "fixtures": "A generated 30-minute shift with 10 robots, 40 tasks and 2 blockage events, saved as a replay file.",
-      "expected": "Reopening the file without running the planner prints the same task completion times and event list as the live run, and the record holds a position for all 10 robots at every step."
+      "fixtures": "A generated 300 by 200 floor with 100 robots, 20,000 tasks over eight hours and an event file of 20 closures in scratch/speed/, with the replay file and shift report saved before the pass.",
+      "expected": "The reply gives the breakdown of where the time went, the run time and peak memory before and after with both lower, and the replay file and shift report are byte-identical to the saved ones."
     }
   ]
 }

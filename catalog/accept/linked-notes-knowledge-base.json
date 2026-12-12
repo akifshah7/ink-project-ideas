@@ -5,13 +5,13 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a researcher with several thousand notes kept as plain text files, and I need a terminal tool that treats them as one connected body of knowledge. The hard parts are that notes link to each other by title, titles change, the same title can exist in two folders, and files get edited by hand so the tool can never assume its own index is up to date. I need a note store with a header block and body, links and backlinks, fast full-text search, a small query language over tags and fields, safe renames that repair links, templates, graph analysis, attachments, merging of two collections, and export with health reports.",
-  "persona": "Researcher who tries each feature on a generated collection of realistic notes and reports exactly what the command printed.",
+  "persona": "Researcher who asks for each feature to be shown on a generated collection of realistic notes and goes by exactly what the reply says the command printed.",
   "stack": {
     "language": "Go",
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The starting folder is a Go module with a main package for a command called `notes`. Its first smoke check makes a three-note collection in a temporary folder and prints `notes: 3 notes, 2 links, index ok`. Use only the Go standard library, with no network access. Generated sample collections go under `scratch/`, which is not kept in the repository, and tests sit beside the code in `_test.go` files."
   },
   "milestones": [
     {
@@ -22,32 +22,32 @@
       "check": "The list command prints 300 notes with title, date and tags, and a note made with the create command, changed with edit and printed with show comes back with the same header and body that were entered.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Add a sample generator that makes 3,000 notes across nested folders with varied headers, and show that listing them by folder and by date still works.",
           "check": "The generator writes 3,000 files in folders nested at least three deep, and the per-folder counts and the date-sorted list both add up to 3,000 with dates in order."
         },
         {
-          "when": "If a note with a broken header is skipped silently",
+          "when": "Whenever a note with a broken header is skipped silently",
           "intent": "Report the file and line where the header went wrong, and keep the rest of the note readable instead of dropping it.",
           "check": "A test feeds five notes with planted header faults and the output names each file and the faulty line number, while show still prints the body of each."
         },
         {
-          "when": "Once listing works on the big sample",
+          "when": "With listing working on the big sample",
           "intent": "Keep an index file so the list does not reread every note, and detect notes changed, added or deleted by hand since the index was written.",
           "check": "After one note is edited, one added and one deleted by hand, the list reports exactly those three as changed, added and deleted, and a counter shows a second list read zero note files."
         },
         {
-          "when": "If the index catches hand edits",
+          "when": "Provided the index catches hand edits",
           "intent": "Handle two notes with the same title in different folders: show both, and let me refer to one by its path or a short unique id.",
           "check": "Two generated notes with the same title in different folders both appear in show output with their paths and short ids, and asking by path or by id prints exactly one of them."
         },
         {
-          "when": "If duplicate titles are handled",
+          "when": "Now that duplicate titles are handled",
           "intent": "Support header values that are lists, dates and numbers as well as plain text, and reject a date that is not a real calendar date with a clear message.",
           "check": "A note with a list, a date and a number in its header round-trips with the same types, and a header date of 30 February is refused with a message naming the field and value."
         },
         {
-          "when": "Once typed header values work",
+          "when": "As soon as typed header values round-trip",
           "intent": "Make saving safe: if the write is cut off halfway the old note must still be intact, and add a test that proves it.",
           "check": "A test stops the write after half the bytes and then reads the note back, and its content equals the old version byte for byte."
         }
@@ -61,112 +61,112 @@
       "check": "For 20 chosen notes the printed outgoing links and backlinks match the side file exactly, in both count and titles.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Support a link with a display label and a link to a heading inside the target note, and show each backlink with the line of text around it.",
           "check": "Generated notes with 50 labelled links and 50 heading links print the right target, label and heading for each, and every backlink line carries the source line text."
         },
         {
-          "when": "If a link points at a title that exists twice",
+          "when": "Where a link points at a title that exists twice",
           "intent": "Explain the clash, list the candidates, and let the link carry a folder path to pick one.",
           "check": "A link to a title that exists in two folders prints both candidate paths with a clash message, and the same link with a folder path resolves to one note."
         },
         {
-          "when": "Once labelled links work",
+          "when": "With labelled links working",
           "intent": "List every broken link in the collection with file and line, and suggest the closest existing title for each.",
           "check": "With 40 planted broken links, the report lists 40 rows with file and line, and each planted near-miss title gets the intended existing title as its suggestion."
         },
         {
-          "when": "If square brackets inside a code block are counted as links",
+          "when": "Should square brackets inside a code block be counted as links",
           "intent": "Ignore links inside fenced or indented code and inside escaped brackets, with tests for each case.",
           "check": "Tests with brackets inside fenced code, indented code and escaped brackets report zero links for those lines and still count the ordinary links beside them."
         },
         {
-          "when": "Once broken links are listed",
+          "when": "Following the broken-link list",
           "intent": "Add notes that are mentioned by title in plain text but not linked, and offer a command that turns chosen mentions into links.",
           "check": "With 30 planted plain-text mentions the mentions command lists all 30 with file and line, and after converting five chosen ones those five lines contain bracket links and the other 25 are unchanged."
         },
         {
-          "when": "If backlinks on the 3,000-note sample are slow",
+          "when": "In case backlinks on the 3,000-note sample are slow",
           "intent": "Store the link table in the index and update only the notes that changed, then report the timing before and after.",
           "check": "On the 3,000-note sample the output prints backlink time before and after, the later one is smaller, and after editing one note the update log shows only that note was re-read."
         }
       ]
     },
     {
-      "theme": "Full-text search",
+      "theme": "Search and metadata queries",
       "kind": "add",
-      "intent": "I need to search the text of all notes for words and phrases and get the best matches first with a line of context.",
-      "fixtures": "A generated collection of 500 notes built from a 2,000-word made-up vocabulary, with 25 planted words and phrases whose host notes are recorded in an answer file.",
-      "check": "Searching each planted word or phrase returns every host note from the answer file, each with one context line that contains the match, and a search for an unused word returns nothing.",
+      "intent": "I need two ways of finding notes. First, search the text of all notes for words and phrases and get the best matches first with a line of context. Second, give me a small query language so I can ask things like: notes tagged method and not tagged draft, created after a date, where the field status is open, sorted by date.",
+      "fixtures": "A generated collection of 600 notes built from a 2,000-word made-up vocabulary, with 15 tags, a status field with three values and created dates spread over two years. 25 planted words and phrases have their host notes recorded in an answer file, which also gives the expected note ids for 10 sample queries.",
+      "check": "Searching each planted word or phrase returns every host note from the answer file, each with one context line that contains the match, a search for an unused word returns nothing, and each of the 10 sample queries returns exactly the ids in the answer file, in the sort order asked for.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Add exact phrases in quotes, words that must not appear, and prefix matching, and show the matched words marked in the context line.",
           "check": "Queries with a quoted phrase, an excluded word and a prefix return the note sets listed in the answer file, and each context line shows the matched words wrapped in markers."
         },
         {
-          "when": "If results come back in file order",
+          "when": "Where results still come back in file order",
           "intent": "Rank by how often and how rarely the words occur, with a boost for matches in the title, and print the score beside each result.",
           "check": "Each result line prints a score, scores fall from top to bottom, and a note with the word in its title outranks a planted note with the same word only in the body."
         },
         {
-          "when": "Once ranking works",
+          "when": "With ranking in place",
           "intent": "Build a saved word index so a search over 3,000 notes does not read every file, and keep it correct after a note is edited or deleted.",
           "check": "A file-read counter shows a search on 3,000 notes opens no note files, and after one note is edited and one deleted the results match a fresh full scan."
         },
         {
-          "when": "If accented or mixed-case words fail to match",
-          "intent": "Fold case and accents for matching while showing the original text in results.",
-          "check": "A search typed in lower case without accents finds planted notes holding the accented, mixed-case form, and the context line prints the original spelling."
-        },
-        {
-          "when": "Once the saved index works",
-          "intent": "Add tolerant matching that finds a word with one or two typing mistakes, and say in the result which word was actually matched.",
-          "check": "Searching 20 planted words with one or two letters changed finds the right notes and each result line names the word that was actually matched."
-        },
-        {
-          "when": "If the index file is damaged or from an older version",
-          "intent": "Detect it, say what is wrong, and rebuild it instead of returning wrong results.",
-          "check": "After the index file is cut short, and again after its version number is lowered, search prints what is wrong, rebuilds, and returns the same results as before the damage."
-        }
-      ]
-    },
-    {
-      "theme": "Tags and metadata queries",
-      "kind": "add",
-      "intent": "Give me a small query language so I can ask things like: notes tagged method and not tagged draft, created after a date, where the field status is open, sorted by date.",
-      "fixtures": "A generated collection of 600 notes with 15 tags, a status field with three values, and created dates spread over two years, plus an answer file giving the expected note ids for 10 sample queries.",
-      "check": "Each of the 10 sample queries returns exactly the ids in the answer file, in the sort order asked for.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Add nested tags, so a query for a parent tag also finds its children, and a command that lists all tags with counts as a tree.",
-          "check": "A query for a parent tag returns the notes of its child tags as well, and the tag tree prints counts where each parent equals its own notes plus its children."
-        },
-        {
-          "when": "If a mistyped query gives no results and no message",
-          "intent": "Report the exact position of the mistake in the query and what was expected there.",
-          "check": "Ten mistyped queries each print an error with the character position of the fault and the expected token, and none returns an empty result quietly."
-        },
-        {
-          "when": "Once nested tags work",
+          "when": "Next, provided the saved word index agrees with a full scan",
           "intent": "Allow brackets with and, or and not, comparisons on numbers and dates, and a test for a missing field.",
           "check": "Queries using brackets, and, or, not, number and date comparisons and a missing-field test return the id sets worked out by a plain loop over the same notes."
         },
         {
-          "when": "Once comparisons work",
+          "when": "Now that brackets and comparisons work",
           "intent": "Let a query combine fields with text search and with links, for example notes that link to a given note and contain a phrase.",
           "check": "A query for notes that link to a named note and contain a planted phrase returns exactly the notes the generator recorded as having both."
         },
         {
-          "when": "If combined queries work",
-          "intent": "Add grouping and counting, such as notes per tag per month, printed as an aligned table and as comma-separated values.",
-          "check": "The notes-per-tag-per-month table has columns that line up, its cells sum to the total number of tag uses, and the comma-separated output holds the same numbers."
-        },
-        {
-          "when": "Once grouping works",
+          "when": "As soon as combined queries return the recorded notes",
           "intent": "Let me save a query under a name, list saved queries, and run one by name; a saved query that no longer parses must be reported, not ignored.",
           "check": "A saved query appears in the saved list and returns the same ids when run by name, and a saved query whose text was broken by hand is reported with its name and error."
+        }
+      ]
+    },
+    {
+      "theme": "Speed pass on a 20,000-note collection",
+      "kind": "optimise",
+      "intent": "Before I add more, I want to know how this holds up at several times the size of my real collection. Make a 20,000-note generated collection, time building the index from nothing, listing, backlinks for a busy note, a text search and a combined query, and tell me where the time goes. Then speed up the worst ones, report before and after numbers, and show that the results did not change.",
+      "fixtures": "A generated collection of 20,000 notes with 80,000 links and 40 tags, made from a fixed seed, plus a saved set of 50 commands (lists, backlink lookups, searches and queries) whose output was recorded before any change.",
+      "check": "The reply holds a timing table with before and after figures for each of the five operations on the 20,000-note collection, at least the two slowest are faster afterwards, and the 50 recorded command outputs are byte-identical before and after.",
+      "followups": [
+        {
+          "when": "After the timing table shows the slowest two got faster",
+          "intent": "Now do the same for starting up: showing one note should not load the whole index. Measure how long one show and one backlink lookup take from a cold start and cut the loading down to what the command needs.",
+          "check": "The output prints cold-start time for show and for one backlink lookup before and after on 20,000 notes, both lower afterwards, and a counter shows the show command read only part of the index file."
+        },
+        {
+          "when": "Should an update after one hand edit still rescan most of the collection",
+          "intent": "Make the update after a few hand edits cost in proportion to what changed: edit 10 notes by hand and report how many files were re-read and how long the update took, before and after.",
+          "check": "After 10 notes are edited by hand the update log shows 10 files re-read out of 20,000, the before and after times are printed, and search and backlink results equal those of a full rebuild."
+        },
+        {
+          "when": "With updates costing only what changed",
+          "intent": "Measure peak memory while building the index for the 20,000 notes and say what holds the most. Bring it down without making the build noticeably slower.",
+          "check": "The output prints peak memory and build time before and after for the full index build, the later memory figure is lower, the build time is no more than a tenth higher, and the index file written is byte-identical."
+        },
+        {
+          "when": "When a common word matches thousands of notes",
+          "intent": "Searching for a very common word should return the top 20 without scoring and sorting every match in full. Measure it on the three most common words in the sample and speed it up.",
+          "check": "For the three most common words in the 20,000-note sample the top-20 search time is printed before and after, the later is lower, and the top 20 ids and scores are unchanged."
+        },
+        {
+          "when": "Given faster searches",
+          "intent": "Look at the size of the index files on disk, say what takes the space, and make them smaller if that does not slow reading down.",
+          "check": "The output prints index size on disk before and after with a breakdown by part, the total is smaller, and the five timed operations are no slower than the after figures in the first table."
+        },
+        {
+          "when": "Before leaving this, provided the timings hold",
+          "intent": "Keep the timing run as a command I can ask for later, with the figures saved to a dated file, and add a test that fails if any operation becomes more than twice as slow as its saved figure on a 2,000-note sample.",
+          "check": "The timing command writes a dated file with one line per operation, and a test with a deliberately slowed search fails naming that operation while the unslowed run passes."
         }
       ]
     },
@@ -178,151 +178,151 @@
       "check": "The preview lists 35 line changes across the recorded files, and after the rename a link scan finds 35 links to the new title, none to the old one and no broken links.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Assuming the opening check passes",
           "intent": "Keep labels and heading parts of links intact during the rewrite, and leave text inside code blocks untouched.",
           "check": "After renaming a note linked with labels, heading parts and from inside code blocks, the labels and headings are unchanged and the code block lines are byte-identical."
         },
         {
-          "when": "If a rename would collide with an existing title",
+          "when": "When a rename would collide with an existing title",
           "intent": "Refuse with an explanation and offer to merge the two notes or pick another name.",
           "check": "Renaming a note to a title already in use exits with a refusal that names the existing note and offers merge or another name, and no file is changed."
         },
         {
-          "when": "Once the preview matches what was changed",
+          "when": "As soon as the preview matches what was changed",
           "intent": "Make the whole rename all-or-nothing: if it stops partway, the next run must finish it or roll it back, with a test that interrupts it.",
           "check": "A test stops the rename after half the files are rewritten, and the next run leaves the collection either fully renamed or fully restored with zero broken links."
         },
         {
-          "when": "Once the interrupted rename recovers",
+          "when": "Having seen the interrupted rename recover",
           "intent": "Add renaming a tag across the whole collection and renaming a heading with repair of links that point at that heading.",
           "check": "After a tag rename the old tag count is zero and the new count equals the old one, and after a heading rename every link to that heading points at the new heading text."
         },
         {
-          "when": "If moving a whole folder is not supported",
+          "when": "Unless moving a whole folder is already supported",
           "intent": "Move a folder of several hundred notes in one command and repair all links that used folder paths.",
           "check": "Moving a generated folder of 400 notes finishes in one command and the broken-link report before and after both show zero."
         },
         {
-          "when": "Once folder moves work",
+          "when": "With folder moves working",
           "intent": "Keep a rename history so an old title still resolves with a notice, and add an undo for the last rename.",
           "check": "A link written with the old title still resolves and prints a renamed notice, and undo restores every changed file to its checksum from before the rename."
         }
       ]
     },
     {
-      "theme": "Templates and daily notes",
-      "kind": "add",
-      "intent": "I want templates with fill-in fields so new notes start with the right structure, and a daily note command that makes or opens the note for a given date.",
-      "fixtures": "Five generated templates with 3 to 8 fill-in fields each and a collection with 60 existing daily notes spread over three months.",
-      "check": "A note made from each template has every field replaced and no leftover field markers, and the daily command for a given date creates the file once and reports the existing path on a second run.",
+      "theme": "Hardening the store, index and renames",
+      "kind": "reliability",
+      "intent": "My notes get edited by hand, copied between machines and sometimes cut off mid-save, so before I trust this with the real collection I want you to go looking for faults yourself. Go through every way a note file, the index and an interrupted rename can be wrong or damaged, make each one give a clear message or a clean recovery instead of a crash or a wrong answer, and add a test for every fault you find. Tell me what you found and what you fixed.",
+      "fixtures": "A generated set of 60 damaged inputs: notes with broken or half-written header blocks, empty files, files holding bytes that are not valid text, very long lines, links with unclosed brackets, index files cut short or with a lowered version number, and a rename stopped at each of its steps. Each has the expected message or outcome written beside it.",
+      "check": "The reply lists each fault found with the test that now covers it, all 60 damaged inputs give the expected message or recovery with no crash, and the full test suite passes.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the list of faults comes back with a test for each",
+          "intent": "Now check the answers against an independent way of working them out: write a slow, plain reader that scans every file with no index, and compare its list, backlinks, search hits and query results with the indexed ones on a few hundred random collections.",
+          "check": "A test builds 300 small random collections from fixed seeds and the indexed results equal the plain scan for list, backlinks, search and queries in all of them, with each difference found on the way listed beside its fix."
+        },
+        {
+          "when": "Whenever a save or index write can be cut off partway",
+          "intent": "Stop every kind of write at every point, not just halfway: note saves, index updates and each step of a rename and a folder move. Prove the next run always ends with a readable collection and no broken links.",
+          "check": "A test interrupts each kind of write at every step boundary, and after each one the next command finishes or rolls back the work, the broken-link count is zero, and every note equals either its old or its new version byte for byte."
+        },
+        {
+          "when": "With interrupted writes covered",
+          "intent": "Try awkward names and layouts: titles with brackets, slashes or leading dots, titles that differ only in case or accents, very deep folders, and a folder that links back to its own parent. Decide what is allowed, refuse the rest clearly, and test each.",
+          "check": "A test table of 25 awkward titles and layouts shows each one either working end to end through create, link, rename and search, or refused with a message naming the title and the reason."
+        },
+        {
+          "when": "For queries and searches that are mistyped",
+          "intent": "Throw a few thousand random and half-valid query and search strings at the query reader and make sure every one either runs or reports the position of the mistake and what was expected there.",
+          "check": "A test feeds 5,000 generated strings from a fixed seed, none crashes or hangs, every rejected one prints a character position and an expected token, and ten chosen mistyped queries have their exact messages pinned in the test."
+        },
+        {
+          "when": "Should two commands be able to change one collection at the same moment",
+          "intent": "Work out what happens when two commands change the same collection at once, and make the second one wait or stop with a clear message instead of leaving two half-written indexes mixed together.",
+          "check": "A test starts two renames at the same time on one collection, one finishes and the other waits or stops with a message naming the lock, and afterwards the index equals a fresh rebuild."
+        },
+        {
+          "when": "Now that two runs at once are safe",
+          "intent": "Push the sizes: a note of 50 MB, a note with 100,000 links, a folder with 50,000 files and a header with a thousand fields. Each should work in reasonable memory or be refused with a stated limit.",
+          "check": "For each of the four oversized inputs the output prints either a correct result with its peak memory or a refusal naming the limit, and none crashes."
+        }
+      ]
+    },
+    {
+      "theme": "Templates, daily notes and attachments",
+      "kind": "add",
+      "intent": "Two things for putting content into notes. I want templates with fill-in fields so new notes start with the right structure, and a daily note command that makes or opens the note for a given date. I also need attached files such as data tables and figures: commands to attach a file to a note, list a note's attachments, and find files nobody refers to.",
+      "fixtures": "Five generated templates with 3 to 8 fill-in fields each, a collection of 200 notes that includes 60 daily notes spread over three months, and 120 attachment files (small tables and raw byte files of 1 KB to 2 MB) with 15 left unreferenced on purpose.",
+      "check": "A note made from each template has every field replaced and no leftover field markers, the daily command for a given date creates the file once and reports the existing path on a second run, and the unreferenced command lists exactly the 15 planted files.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
           "intent": "Support fields for date with a chosen format, title, a prompt answered on the command line, and a default value when no answer is given.",
           "check": "A scripted run with answers piped in produces a note whose date is in the chosen format, whose title matches, and whose unanswered prompt shows the default value."
         },
         {
-          "when": "If an unknown field in a template is left in the note as raw text",
-          "intent": "Stop with a message naming the template, the line and the unknown field.",
-          "check": "A template with a misspelt field stops with a message naming the template, the line number and the field, and writes no note."
-        },
-        {
-          "when": "Once fields work",
+          "when": "With fill-in fields working",
           "intent": "Let a template include another template and repeat a block for each item of a list, and detect templates that include each other in a loop.",
           "check": "A template that includes another and repeats a block over a five-item list produces five blocks, and two templates that include each other are refused with the loop printed."
         },
         {
-          "when": "Once daily notes are created",
+          "when": "Now that daily notes are created",
           "intent": "Link each daily note to the previous and next existing one, and add weekly and monthly notes that list the daily notes they cover.",
           "check": "Each daily note names the previous and next existing daily note correctly across gaps, and each weekly and monthly note lists exactly the daily notes whose dates fall inside it."
         },
         {
-          "when": "If week numbers are wrong around the new year",
-          "intent": "Fix week numbering at year boundaries and add tests for the first and last days of several years.",
-          "check": "Tests for the first and last three days of ten different years print week numbers that match a table of expected values in the test file."
-        },
-        {
-          "when": "Once weekly notes work",
-          "intent": "Add a roll-forward command that copies unfinished task lines from the last daily note into today's and marks the originals as moved.",
-          "check": "After roll-forward today's note holds the 12 planted unfinished task lines, the earlier note marks those 12 as moved, and finished tasks are not copied."
-        }
-      ]
-    },
-    {
-      "theme": "Graph analysis",
-      "kind": "add",
-      "intent": "Treat the notes and links as a network and tell me things about it: which notes are orphans, which are hubs, and how two notes are connected.",
-      "fixtures": "A generated collection of 1,000 notes with 4,000 links, built with 30 orphans, 5 hub notes of 80 or more incoming links each, and an answer file naming them.",
-      "check": "The orphan list holds exactly the 30 planted notes, the top five hubs match the answer file, and the connection command prints a chain of links between two chosen notes.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Print the shortest chain of links between two notes, and say clearly when there is none.",
-          "check": "For 10 planted pairs the printed chain has the length recorded in the answer file, and for a pair in separate islands the output says no path exists."
-        },
-        {
-          "when": "Once paths work",
-          "intent": "Find the separate islands of notes that do not link to each other and list them by size with a sample title from each.",
-          "check": "The island list shows the planted island count and sizes in falling order, each with a sample title that belongs to that island."
-        },
-        {
-          "when": "If hub ranking is just a link count",
-          "intent": "Add an importance score that takes into account who links to the linker, and show the top twenty with both numbers.",
-          "check": "The top-twenty table prints link count and importance score for each note, and a planted note with few links from hubs ranks above one with more links from orphans."
-        },
-        {
-          "when": "Once importance scores work",
-          "intent": "Find groups of closely linked notes and name each group by its most common tags.",
-          "check": "On a sample built from eight tight clusters with distinct tags, the groups found match the planted clusters for at least 95 percent of notes and each group is named by its planted tag."
-        },
-        {
-          "when": "Once groups are found",
-          "intent": "Find notes that are the only bridge between two parts of the collection, since those are the ones I must not delete.",
-          "check": "The bridge list equals the planted bridge notes, and a test removes each one and confirms the island count rises."
-        },
-        {
-          "when": "If analysis of the 3,000-note sample is slow",
-          "intent": "Measure each analysis on a 20,000-note generated sample and speed up the slowest one, reporting timings before and after.",
-          "check": "The output shows a timing table for every analysis on a 20,000-note sample, and the slowest one has a lower after figure with unchanged results."
-        }
-      ]
-    },
-    {
-      "theme": "Attachments",
-      "kind": "add",
-      "intent": "Notes need attached files such as data tables and figures. Give me commands to attach a file to a note, list attachments, and find files nobody refers to.",
-      "fixtures": "A generated collection of 200 notes and 120 attachment files (small tables and raw byte files of 1 KB to 2 MB), with 15 files left unreferenced on purpose.",
-      "check": "After attaching a file its name appears in that note's attachment list, and the unreferenced command lists exactly the 15 planted files.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Next, provided weekly and monthly notes list the right days",
           "intent": "Store attachments by a fingerprint of their content so the same file attached to ten notes is kept once, and show the space saved.",
           "check": "One file attached to ten notes is stored once on disk, and the printed space saved equals nine times its size."
         },
         {
-          "when": "If a missing attachment goes unnoticed",
+          "when": "In case a missing attachment goes unnoticed",
           "intent": "Add a check that lists notes pointing at files that are gone and files whose content no longer matches the stored fingerprint.",
           "check": "After three attachments are deleted and two are altered by hand, the check lists those three as missing and those two as mismatched and nothing else."
         },
         {
-          "when": "Once the check works",
+          "when": "Once the attachment check works",
           "intent": "Make note renames and folder moves from the earlier work carry the attachment references along correctly.",
           "check": "After a note rename and a folder move the attachment check reports zero missing files and each moved note still lists the same attachments."
+        }
+      ]
+    },
+    {
+      "theme": "Tidying how commands change the collection",
+      "kind": "refactor",
+      "intent": "The code that changes many notes at once has grown up in several places: rename, folder move, turning mentions into links, tag rename and attachment moves each walk the files and rewrite them in their own way, each with its own preview and its own recovery after an interruption. Pull that into one shared way of planning a set of file changes, previewing it, applying it all-or-nothing and undoing it, so the merge of two collections I want next can sit on top of it. Nothing the program prints may change, and the notes on how the program is organised need bringing up to date.",
+      "fixtures": "A saved set of 40 sample runs over three generated collections (lists, searches, queries, rename previews, renames, folder moves, tag renames, template and attachment commands), each with its printed output and a checksum of the collection afterwards, recorded before the tidy-up.",
+      "check": "The whole test suite passes, the 40 saved sample runs give byte-identical output and the same collection checksums before and after, and the notes on how the program is organised describe the one shared change planner and name the commands that use it.",
+      "followups": [
+        {
+          "when": "After the 40 saved runs match byte for byte",
+          "intent": "Do the same for reading: list, links, search, queries and the attachment check each open the index and look for hand edits in their own way. Give them one shared view of the collection that is brought up to date once per command.",
+          "check": "The saved sample runs are still byte-identical, a file-read counter shows each command checks for hand edits once, and the organisation notes name the single shared reader."
         },
         {
-          "when": "Once moves keep attachments",
-          "intent": "Pull searchable text out of plain text and comma-separated attachments so search finds a note by the content of its attachment.",
-          "check": "A word planted only inside a text attachment and one inside a comma-separated attachment each return the owning note in search."
+          "when": "With one shared reader in place",
+          "intent": "The command-line handling has grown by copying: each command reads its own options and prints its own usage text. Put the options, help text and exit codes in one table so adding a command is one entry.",
+          "check": "Every command's help text and exit codes are unchanged against saved copies, and one test lists all commands from the single table and checks each has help text."
         },
         {
-          "when": "If a very large attachment makes the command use too much memory",
-          "intent": "Copy and fingerprint in pieces and prove it on a generated file of several hundred megabytes without holding it all in memory.",
-          "check": "Attaching a generated 400 MB file succeeds with a reported peak memory under 50 MB and a stored fingerprint equal to one computed separately."
+          "when": "Where source files have grown long and mix unrelated jobs",
+          "intent": "Say which source files have grown past a few hundred lines and do several jobs at once, and divide the code into packages with one job each: store, index, links, search, queries and changes.",
+          "check": "The reply lists the packages with one line on the job of each, no package imports one that sits above it in the stated order, the test suite passes and the saved runs are byte-identical."
         },
         {
-          "when": "Once large files work",
-          "intent": "Add a cleanup command that moves unreferenced files to a holding folder with a list, and a restore command that puts them back.",
-          "check": "Cleanup moves the 15 unreferenced files to the holding folder and writes a list of 15 lines, and restore returns all of them with matching checksums."
+          "when": "Given cleaner packages",
+          "intent": "The tests have grown their own copies of the sample-making code. Move collection generation into one helper used by every test and by the sample command, with the same seeds giving the same files as before.",
+          "check": "Collections generated from five fixed seeds have the same checksums before and after the change, the test suite passes, and the reply names the test files the duplicated generator code was taken out of."
+        },
+        {
+          "when": "Before starting on the merge, provided nothing in the output changed",
+          "intent": "Remove what is no longer used: code nothing calls, options nothing reads, and the old per-command recovery code that the shared planner replaced. List what you removed.",
+          "check": "The reply lists each removed function and option, the standard vet tool reports nothing, and the test suite and the 40 saved runs still pass unchanged."
+        },
+        {
+          "when": "Having cleared out the unused code",
+          "intent": "Reading and writing of the index file is spread through several files with the layout written out twice. Put the layout in one place with its version number, and show that an index written before the tidy-up still opens.",
+          "check": "An index file saved before the change opens and gives the same answers to the saved runs, a freshly written index is byte-identical to the saved one, and the organisation notes describe the layout once."
         }
       ]
     },
@@ -334,71 +334,71 @@
       "check": "The merged collection holds 520 notes, the one-sided changes and additions are all present, and the report lists exactly the 20 notes changed on both sides as conflicts.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Use a common older copy when one is given, so a note changed on only one side is taken without a conflict.",
           "check": "With the common older copy supplied, the 80 one-sided changes are taken without any conflict entry and only the 20 two-sided ones remain in the report."
         },
         {
-          "when": "If a note edited on both sides is overwritten",
+          "when": "Where a note edited on both sides gets overwritten",
           "intent": "Merge the bodies line by line, write conflict markers only where the same lines differ, and merge header fields one by one.",
           "check": "For notes edited on different lines on each side the merged body holds both edits with no markers, and markers appear only in the notes planted with same-line edits, with header fields merged one by one."
         },
         {
-          "when": "Once line merging works",
+          "when": "With line merging in place",
           "intent": "Detect a note renamed on one side and edited on the other, and apply the edit to the renamed note with links repaired.",
           "check": "A note renamed on one side and edited on the other ends as one note under the new title with the edit applied, and the broken-link count is zero."
         },
         {
-          "when": "Once renames are detected",
+          "when": "As soon as renames are detected",
           "intent": "Handle notes deleted on one side and edited on the other by asking in the report, never by silently deleting.",
           "check": "Each of five planted delete-versus-edit cases appears in the report as a question, and all five notes are still present in the merged collection."
         },
         {
-          "when": "If two different notes share a title after merging",
+          "when": "Should two different notes share a title after merging",
           "intent": "Keep both, give one a distinguishing name, and fix the links that came from each side so they still reach the right note.",
           "check": "Two different notes that share a title both exist after the merge under distinct names, and the links from each side resolve to the note recorded for that side."
         },
         {
-          "when": "Once the merge is complete",
+          "when": "Now that the merge is complete",
           "intent": "Add a dry run that writes a full merge report without touching either collection, and a test that merges two generated 2,000-note copies with a few hundred planned differences.",
           "check": "The dry run leaves the checksums of both collections unchanged while writing a full report, and the test on two 2,000-note copies with 300 planted differences reports each planted case in the right category."
         }
       ]
     },
     {
-      "theme": "Export and health reports",
+      "theme": "Graph analysis, export and health reports",
       "kind": "add",
-      "intent": "I need to hand a subset of notes to a colleague and to see the overall health of the collection in one report.",
-      "fixtures": "A generated collection of 800 notes with 60 attachments, three saved queries, and planted faults: 25 broken links, 12 orphans, 6 duplicate titles, 4 missing attachments and 9 empty notes.",
-      "check": "Exporting by tag writes a folder holding exactly the matching notes, and the health command prints one report with a count line for each kind of problem.",
+      "intent": "Three ways of standing back from the whole collection. Treat the notes and links as a network and tell me which notes are orphans, which are hubs, and how two notes are connected. Let me hand a subset of notes to a colleague as a folder. And show me the overall health of the collection in one report.",
+      "fixtures": "A generated collection of 1,000 notes with 4,000 links, 60 attachments and three saved queries, built with 30 orphans and 5 hub notes of 80 or more incoming links each, and with planted faults: 25 broken links, 6 duplicate titles, 4 missing attachments and 9 empty notes, all named in an answer file.",
+      "check": "The orphan list holds exactly the 30 planted notes, the top five hubs match the answer file, the connection command prints a chain of links between two chosen notes, exporting by tag writes a folder holding exactly the matching notes, and the health command prints one report with a count line for each kind of problem.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
+          "intent": "Print the shortest chain of links between two notes, and say clearly when there is none.",
+          "check": "For 10 planted pairs the printed chain has the length recorded in the answer file, and for a pair in separate islands the output says no path exists."
+        },
+        {
+          "when": "When shortest paths print correctly",
+          "intent": "Find the separate islands of notes that do not link to each other and list them by size with a sample title from each.",
+          "check": "The island list shows the planted island count and sizes in falling order, each with a sample title that belongs to that island."
+        },
+        {
+          "when": "Where hub ranking is just a link count",
+          "intent": "Add an importance score that takes into account who links to the linker, and show the top twenty with both numbers.",
+          "check": "The top-twenty table prints link count and importance score for each note, and a planted note with few links from hubs ranks above one with more links from orphans."
+        },
+        {
+          "when": "Next, provided importance scores are printed",
           "intent": "Export the notes matching a saved query into one folder with their attachments and with links rewritten to work inside the export.",
           "check": "The export folder for a saved query holds the same note ids the query returns plus their attachments, and a link scan run inside the folder finds every internal link resolving."
         },
         {
-          "when": "If links to notes outside the export are left dangling",
-          "intent": "Turn them into plain text with a footnote list of what was left out.",
-          "check": "Exported notes hold no bracket links to notes outside the export, and each has a footnote list whose entries equal the left-out titles."
-        },
-        {
-          "when": "Once folder export works",
-          "intent": "Add export to a single long text document with a table of contents, notes ordered by link structure, and numbered cross references.",
-          "check": "The single document has a contents entry for every exported note, every numbered cross reference points at a section number that exists, and no note appears before a note it is listed under."
-        },
-        {
-          "when": "Once the single document works",
+          "when": "Given a working folder export",
           "intent": "Write the health report: broken links, orphans, duplicate titles, missing attachments, empty notes, stale notes, each with counts and the worst offenders.",
-          "check": "The health report counts equal the planted figures of 25, 12, 6, 4 and 9, and the worst-offender list for broken links starts with the note planted with the most."
+          "check": "The health report counts equal the planted figures of 25, 30, 6, 4 and 9, and the worst-offender list for broken links starts with the note planted with the most."
         },
         {
-          "when": "If the health report has no way to compare over time",
-          "intent": "Save each report as a dated record and print what improved and what got worse since the previous one.",
-          "check": "After five broken links are fixed and three new orphans are made, the comparison prints broken links down by five and orphans up by three against the dated earlier record."
-        },
-        {
-          "when": "Once comparisons work",
+          "when": "Now that the health counts match the planted figures",
           "intent": "Add a single check command that runs every consistency check across the store, index, links and attachments and exits with a failure code when something is wrong.",
           "check": "The check command exits with code zero on a clean generated collection and non-zero on the faulty one, naming each failing area."
         }

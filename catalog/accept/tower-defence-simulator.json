@@ -11,7 +11,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The folder starts as a Cargo binary with src/main.rs and one test. The program is called towersim, and its first smoke check reads a 5 by 3 level grid written inside the test and prints the enemy path from the entry to the base with its length in squares. Use only the Rust standard library, no outside crates and no network access. Hand-written levels go in levels/ and tower and enemy tables in data/, while generated levels, wave files, build lists and run results go in scratch/, which is not kept in the repository."
   },
   "milestones": [
     {
@@ -22,32 +22,32 @@
       "check": "For each level the command prints the path as a list of squares from entry to base and its length, and a test confirms each step is to a neighbouring open square.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Report level file mistakes with line and column: no entry, no base, a row of the wrong length, an unknown symbol, or an entry that cannot reach the base.",
           "check": "Five faulty level files (no entry, no base, short row, unknown symbol, walled-in entry) each give a message with the line and column of the fault."
         },
         {
-          "when": "If the path is found",
+          "when": "With the path found",
           "intent": "Support several entries and several bases, send each enemy to its nearest base by walking distance, and print each path length.",
           "check": "A level with three entries and two bases prints one path per entry with its length, and each ends at the base with the smaller walking distance."
         },
         {
-          "when": "Once several paths print",
+          "when": "Now that several paths print",
           "intent": "Add terrain that changes walking speed (mud, road) and choose the quickest path instead of the shortest, showing both when they differ.",
           "check": "On a level with mud and road the output prints both the shortest and the quickest path with their travel times, and the quickest has the lower time."
         },
         {
-          "when": "If quickest and shortest differ correctly",
+          "when": "Where quickest and shortest differ correctly",
           "intent": "Let towers block ground on open-field levels: re-route enemies when a tower is placed and refuse a placement that would seal off the base.",
           "check": "Placing a tower on the path prints a new longer path, and a placement that would seal the base is refused with the path left unchanged."
         },
         {
-          "when": "Once blocking placements are refused",
+          "when": "As soon as blocking placements are refused",
           "intent": "Add fixed waypoint paths as a second level style, where the file lists the route and enemies follow it smoothly between points at exact distances.",
           "check": "A waypoint level's enemy position printed at set times lies on the listed route, and the distance travelled equals speed times time within a small tolerance."
         },
         {
-          "when": "If a 200 by 200 level takes long to path",
+          "when": "Should a 200 by 200 level take long to path",
           "intent": "Speed it up and report the time before and after.",
           "check": "Pathing a 200 by 200 level prints times before and after, with the later one lower and the same path length."
         }
@@ -61,32 +61,32 @@
       "check": "With no towers the run reports all 120 enemies reaching the base, each with an arrival time equal to its start time plus path length divided by speed.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Run in fixed small time steps so the result is exactly the same every time, and print a timeline of entries, positions at chosen times and arrivals.",
           "check": "Two runs print identical timelines, with every entry, the positions at times 10, 20 and 30, and every arrival."
         },
         {
-          "when": "If the timeline is repeatable",
+          "when": "Given a timeline that repeats exactly",
           "intent": "Add wave details: gaps between enemies, mixed groups, a delay before a group, different entries, and a wave that starts early when the field is empty.",
           "check": "A wave file using gaps, a mixed group, a delayed group, a second entry and an early-start rule produces entry times in the timeline that match hand-worked values in a test."
         },
         {
-          "when": "Once mixed waves run",
+          "when": "When mixed waves run",
           "intent": "Add base lives, a different life cost per enemy kind, and defeat when lives run out, with the time and the enemy that ended it.",
           "check": "With 20 base lives and per-kind life costs the run ends in defeat, printing the time and the enemy kind that took the last life."
         },
         {
-          "when": "If defeat is reported",
+          "when": "Provided defeat is reported",
           "intent": "Check wave files on load: unknown enemy kind, negative gap, a group sent to an entry that does not exist, each with its line.",
           "check": "A wave file with an unknown kind, a negative gap and a missing entry reports all three with their line numbers."
         },
         {
-          "when": "Once wave mistakes are reported",
+          "when": "With wave mistakes reported by line",
           "intent": "Add scaling: each later wave can multiply health and count by a rule in the file, and a command prints a table of total health and reward per wave for 50 waves.",
           "check": "The 50-wave table prints total health and reward per wave, and rows 1, 10 and 50 match the scaling rule worked by hand."
         },
         {
-          "when": "If 20,000 enemies on the field run slowly",
+          "when": "For 20,000 enemies on the field that run slowly",
           "intent": "Speed the run up, with results unchanged, and report steps per second before and after.",
           "check": "A 20,000-enemy run prints steps per second before and after, the later figure higher, with identical arrival counts and times."
         }
@@ -100,32 +100,32 @@
       "check": "The run prints kills and leaks that sum to 30, and a test with one tower and one enemy confirms the shot count equals time in range times firing rate.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Once the opening check passes",
           "intent": "Add targeting rules I can set per tower: first along the path, last, strongest, weakest, nearest. Show on one test wave that each rule picks a different enemy.",
           "check": "On one test wave with a fixed moment in time, the five targeting rules print five different chosen enemy numbers."
         },
         {
-          "when": "If the rules pick differently",
+          "when": "Assuming the rules pick differently",
           "intent": "Add shots that take time to fly: a shot can miss a fast enemy or land on one that is already dead, and wasted shots are counted.",
           "check": "With shot flight time on, the run reports a count of missed and wasted shots above zero for a fast enemy kind, and total damage dealt drops accordingly."
         },
         {
-          "when": "Once flying shots are counted",
+          "when": "With flying shots counted",
           "intent": "Add armour and damage types (piercing, blast, fire) with a table of how each type does against each armour, read from a file.",
           "check": "A damage table file of 3 types by 3 armours loads, and single-shot tests show damage equal to base damage times the table entry."
         },
         {
-          "when": "If the damage table applies",
+          "when": "After the damage table applies",
           "intent": "Add a per-tower report after a run: shots, hits, damage dealt, kills, time spent idle and damage wasted on overkill.",
           "check": "The tower report has a row per tower, and the sums of kills and damage across towers equal the run's totals, with overkill shown separately."
         },
         {
-          "when": "Once the tower report prints",
+          "when": "Now that the tower report prints",
           "intent": "Add turning time and a minimum range for some towers, and blocked squares that stop line of sight for towers that need it.",
           "check": "A slow-turning tower fires later than an instant one in the timeline, an enemy inside the minimum range is not shot, and a blocked square between tower and enemy stops the shot."
         },
         {
-          "when": "If line of sight blocks shots",
+          "when": "Where line of sight blocks shots",
           "intent": "Make finding targets fast with 300 towers and thousands of enemies, and report the time.",
           "check": "A run with 300 towers and 5,000 enemies prints the target-finding time, and the kills match the slow method's."
         }
@@ -139,268 +139,268 @@
       "check": "The run prints gold after every purchase and kill, the balance never goes below zero, and final gold equals start plus rewards minus spending.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given a passing opening check",
           "intent": "Refuse purchases I cannot afford at that moment, and add a build-list mode that waits until the gold is there, reporting when each purchase actually happened.",
           "check": "A purchase at a moment of too little gold is refused in strict mode, and in waiting mode the report lists the later time each purchase actually happened."
         },
         {
-          "when": "If waiting purchases are reported",
+          "when": "As waiting purchases are reported",
           "intent": "Add upgrade paths that branch: a tower takes one of two lines and the other is then closed, all defined in the tower file.",
           "check": "A tower upgraded down one branch is refused an upgrade from the other branch with a message, and its stats match the chosen branch in the tower file."
         },
         {
-          "when": "Once branches lock",
+          "when": "When branches lock",
           "intent": "Add selling at part of the money spent, interest paid on unspent gold between waves, and a bonus for calling the next wave early.",
           "check": "Selling returns the stated share of money spent, interest between waves equals the rate times unspent gold, and an early call adds the stated bonus, all shown as separate lines."
         },
         {
-          "when": "If interest and bonuses add up",
+          "when": "Provided interest and bonuses add up",
           "intent": "Print an economy report for each wave: income by source, spending, gold in hand, and the value of everything built.",
           "check": "The economy report has a row per wave whose income by source minus spending equals the change in gold in hand, plus a built-value column."
         },
         {
-          "when": "Once the economy report prints",
+          "when": "After the economy report prints",
           "intent": "Check a tower file for value mistakes: an upgrade that costs more yet lowers damage per second, or a step that is better in every way than a dearer one.",
           "check": "A tower file with two planted faults (a dearer upgrade with lower damage per second, a step beaten in every way by a cheaper one) lists both by tower and step."
         },
         {
-          "when": "If the value check finds its planted mistakes",
+          "when": "Assuming the value check finds its planted mistakes",
           "intent": "Add a table of damage per second per gold for every tower and upgrade step against each armour type.",
           "check": "The table has one row per tower and upgrade step and one column per armour type, and three spot-checked cells equal damage per second divided by total cost."
         }
       ]
     },
     {
-      "theme": "Special effects",
-      "kind": "add",
-      "intent": "Towers need more than damage. Add slowing, poison over time, splash damage in a radius, stun, and armour breaking, each with a strength and a length of time.",
-      "fixtures": "A generated set of 5 effect towers (slow, poison, splash, stun, armour break) and one wave of 40 enemies in a tight group.",
-      "check": "Single-tower tests show a slowed enemy's speed cut by the stated share for the stated time, poison total equal to rate times time, splash hitting every enemy within the radius, a stunned enemy not moving, and armour lowered.",
+      "theme": "Hardening round",
+      "kind": "reliability",
+      "intent": "I am about to pile effects and odd enemies on top of this, so first go looking for faults yourself in what exists and fix what you find, each with a test that would have caught it. Begin with the files I write by hand: go through every way a level grid, an enemy table, a tower table, a wave file and a build list can be malformed (empty, cut off halfway, ragged rows, a negative number, a huge number, a name used twice, a purchase on a square that is not a build square) and make sure each gives a clear message with file, line and column, never a crash. Tell me what you found.",
+      "fixtures": "A generated folder scratch/broken/ of at least 60 damaged files, a dozen for each of the five kinds of file, each made from a good file by one named kind of damage.",
+      "check": "Every damaged file ends with a message naming the file, line and column and a non-zero exit, none ends in a panic, and the reply lists each fault found with the test added for it.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After every damaged file gets a clear message",
+          "intent": "Check the simulator against an independent way of working out the same result: for 300 small generated cases with one or two towers on a straight path, work out shots, kills, leaks and final gold by plain arithmetic inside the tests and compare.",
+          "check": "The reply states how many of the 300 cases agreed at first, describes each disagreement and which side was wrong, and the final run shows all 300 equal in shots, kills, leaks and gold."
+        },
+        {
+          "when": "With the arithmetic agreeing on every small case",
+          "intent": "Go after exactness: find every place where a result could depend on rounding or on the order things happen to be stored in, such as two towers picking a target in the same step or two enemies arriving together, and fix each under a stated rule.",
+          "check": "A 10-wave level run 20 times, with towers and enemy groups listed in shuffled order in their files, prints the same final lives, gold and per-tower report every time, and the reply lists the stated tie rules."
+        },
+        {
+          "when": "Next, with ties settled by stated rules",
+          "intent": "Add checks that hold at every time step in test runs: every enemy that entered is on the field, killed or leaked, exactly once; gold equals start plus income minus spending; no tower sits on a square that is not a build square; no enemy is off the path. Run 50 generated levels with the checks on.",
+          "check": "The 50 runs finish with zero broken checks, and the reply lists any that fired on the way with the fix and test for each."
+        },
+        {
+          "when": "Should any size make the run fall over",
+          "intent": "Push the sizes and edges: a level with a path one square long, a 300 by 300 level, a wave of one million enemies, a wave file with no waves, a tower with zero range, a firing rate faster than the time step, a build list of 5,000 purchases.",
+          "check": "Each of the seven cases finishes or is refused with a clear message, and the reply gives the time and peak memory for the large ones."
+        },
+        {
+          "when": "Given clean results at every size tried",
+          "intent": "Work through the awkward moments on purpose: an enemy killed on the step it reaches the base, a tower sold with a shot in the air, a purchase and a reward at the same instant, an upgrade bought while the tower is turning, a re-route that happens while enemies are on the blocked square.",
+          "check": "At least ten named cases each have a test with a stated expected result, and the reply says which behaved wrongly before and how each was settled."
+        },
+        {
+          "when": "Before effects go in",
+          "intent": "Compare the time-step run with a much finer step on 40 generated levels and tell me how far the results drift; where a coarse step changes who wins, find the cause and fix it or state the limit clearly.",
+          "check": "The reply gives a table of lives and gold at the normal and the fine step for all 40 levels, the levels with a different outcome are explained one by one, and a test pins the agreed behaviour."
+        }
+      ]
+    },
+    {
+      "theme": "Special effects and unusual enemies",
+      "kind": "add",
+      "intent": "Towers need more than damage, and I need the enemies that break my layouts. Add slowing, poison over time, splash damage in a radius, stun and armour breaking, each with a strength and a length of time. Then add flyers that ignore the path and go straight for the base, and splitters that break into smaller enemies when killed.",
+      "fixtures": "A generated set of 5 effect towers (slow, poison, splash, stun, armour break) with one wave of 40 enemies in a tight group, and a generated level with a winding 60-square path, one wave of 20 flyers and one wave of 10 splitters that each break into 2 smaller enemies.",
+      "check": "Single-tower tests show speed cut by the stated share for the stated time, poison total equal to rate times time, splash hitting every enemy within the radius, a stunned enemy not moving and armour lowered; flyer arrival times equal straight-line distance divided by speed, and killing all splitters produces 20 children with 30 enemies counted for that wave.",
+      "followups": [
+        {
+          "when": "Once the opening check passes",
           "intent": "Define stacking rules: the strongest slow wins, poisons add up to a limit, a stun cannot be chained forever. State the rules and test each one.",
           "check": "Three tests show two slows giving the stronger only, poison stacking stopping at the limit, and a second stun inside the guard time having no effect."
         },
         {
-          "when": "If the stacking rules hold",
+          "when": "With the stacking rules holding",
           "intent": "Add aura towers that make nearby towers fire faster or reach farther, and stop two of the same aura from doubling up.",
           "check": "A tower beside an aura tower shows the raised firing rate or range, and beside two of the same aura shows the same figure as with one."
         },
         {
-          "when": "Once auras apply",
+          "when": "After auras apply",
           "intent": "Add enemy abilities: a healer that restores those around it, a shield that soaks the first hits, resistance to slowing, and a burst of speed when hurt.",
           "check": "Tests show a healer raising neighbours' health, a shield absorbing the first stated number of hits, a resistant enemy slowed less, and a hurt enemy's speed rising below the stated health."
         },
         {
-          "when": "If enemy abilities run",
-          "intent": "Add chain lightning that jumps to the nearest enemy not yet hit, losing strength per jump, and beams that grow stronger the longer they stay on one target.",
-          "check": "A chain shot's damage list falls by the stated share per jump with no enemy hit twice, and a beam's damage per step rises while it stays on one target and resets on a switch."
-        },
-        {
-          "when": "Once chains and beams work",
-          "intent": "Print an effect report: for each effect, total time applied, damage it caused, and how much path time slowing added.",
-          "check": "The effect report lists time applied and damage per effect, and the added path time from slowing equals the difference in arrival times with slows off."
-        },
-        {
-          "when": "If the effect report prints",
-          "intent": "Keep results exactly repeatable with every effect running together on a 60-wave level, and prove it by comparing two runs.",
-          "check": "Two runs of the 60-wave level with every effect active write result files that compare as identical byte for byte."
-        }
-      ]
-    },
-    {
-      "theme": "Wave editor",
-      "kind": "add",
-      "intent": "I need to edit waves without hand-typing files. Give me an editor driven by text commands: add, copy, move and remove groups, change counts and timings, and save the result as a wave file.",
-      "fixtures": "A generated starting wave file of 5 waves with 3 groups each, and a script of 20 editor commands that add, copy, move, remove and retime groups.",
-      "check": "The saved wave file loads in the simulator without error and holds exactly the groups, counts and times a test expects after the 20 commands.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Add undo and redo for every editor command, and a list command that shows a wave as a timeline in text.",
-          "check": "After 10 commands, 10 undos return a file equal to the original and 10 redos return the edited one, and the list command prints groups in time order."
-        },
-        {
-          "when": "If undo works",
-          "intent": "Add templates such as \"rush\", \"tank line\" and \"mixed swarm\" with settings, and a command that scales a whole wave to a target total health.",
-          "check": "Each of the three templates fills a wave with its stated mix, and the scale command leaves the wave's total health within one enemy of the target."
-        },
-        {
-          "when": "Once templates fill a wave",
-          "intent": "Add a generator that builds a full 40-wave set from a difficulty curve I describe (start, slope, a boss every tenth wave), from a seed.",
-          "check": "A 40-wave set generated from seed 3 has total health per wave following the stated start and slope, a boss in waves 10, 20, 30 and 40, and is identical on a second run."
-        },
-        {
-          "when": "If the generated set follows the curve",
-          "intent": "Add editor checks that warn before saving: a wave with no reward, two groups overlapping at one entry so tightly that enemies stack, a gap of more than a minute.",
-          "check": "Saving a wave set with three planted problems prints three warnings (no reward, stacked groups, gap over a minute), each naming the wave."
-        },
-        {
-          "when": "Once warnings appear",
-          "intent": "Add a preview: run the wave being edited against a saved build and print lives lost and the tightest moment without leaving the editor.",
-          "check": "The preview command prints lives lost and the time of the tightest moment, equal to the figures from a full simulator run of the same wave and build."
-        },
-        {
-          "when": "If the preview runs",
-          "intent": "Let an editor session be saved as a script of commands and run again on another level, with a clear message at the first command that fails.",
-          "check": "A saved script replays on a second level to the same wave file, and on a level missing an entry it stops with a message naming the first failing command."
-        }
-      ]
-    },
-    {
-      "theme": "Flying and splitting enemies",
-      "kind": "add",
-      "intent": "Two enemy kinds that break my layouts: flyers that ignore the path and go straight for the base, and splitters that break into smaller enemies when killed.",
-      "fixtures": "A generated level with a winding 60-square path, one wave of 20 flyers and one wave of 10 splitters that each break into 2 smaller enemies.",
-      "check": "Flyer arrival times equal straight-line distance divided by speed, and killing all splitters produces 20 children, with 30 enemies counted for that wave.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Now that enemy abilities run",
           "intent": "Make towers declare whether they can hit ground, air or both, and warn when a level has flyers but the build has nothing that can reach them.",
           "check": "A ground-only tower never shoots a flyer in the timeline, and a build with no air-capable tower on a flyer level prints a warning."
         },
         {
-          "when": "If the warning appears",
+          "when": "When the no-air-defence warning appears",
           "intent": "Let splitters split several levels deep, with children placed along the path behind the parent and rewards and lives counted correctly for every piece.",
           "check": "A splitter set to three levels deep with 2 children each yields 15 pieces in total, children appear behind the parent's position, and rewards and lives sum over all pieces."
         },
         {
-          "when": "Once deep splits count correctly",
-          "intent": "Add burrowers that cannot be targeted for stretches of the path, and carriers that drop passengers when they die or at set points.",
-          "check": "No shots are logged at a burrower during its hidden stretches, and a carrier releases its stated number of passengers at death and at the set points."
-        },
-        {
-          "when": "If carriers drop passengers",
+          "when": "Provided deep splits count correctly",
           "intent": "Make splash and chain effects treat air and ground correctly, and make the \"first\" targeting rule compare a flyer's remaining distance fairly with a walker's.",
           "check": "A ground-only splash leaves flyers in its radius undamaged, a chain skips enemies it cannot hit, and 'first' picks whichever of flyer or walker has less remaining distance."
-        },
-        {
-          "when": "Once flyers and walkers are ranked fairly",
-          "intent": "Add flight routes with their own waypoints and no-fly squares, and flyers that land and walk the rest of the way.",
-          "check": "A flyer on a flight route passes its waypoints in order, never enters a no-fly square, and after its landing point its positions follow the ground path."
-        },
-        {
-          "when": "If a wave that splits into 50,000 pieces slows the run",
-          "intent": "Keep it fast and report the peak number of enemies and the time.",
-          "check": "A wave that splits into 50,000 pieces prints the peak enemy count and run time, with kill and leak totals equal to the slow method's."
         }
       ]
     },
     {
-      "theme": "Automatic solver for a level",
-      "kind": "add",
-      "intent": "This is the big one. Given a level, search for a build list that wins without losing a life, and tell me the cheapest one you can find.",
-      "fixtures": "A generated level of 15 by 12 squares with 10 waves, 400 starting gold, 3 tower kinds and 20 build squares.",
-      "check": "The solver prints a build list and its cost, and running that list through the simulator ends with zero lives lost.",
+      "theme": "Tidy-up of the simulation core",
+      "kind": "refactor",
+      "intent": "The solver I want next will need to run a level thousands of times, stop at a wave, change the build and carry on. I doubt the code can do that as it has grown: I expect one long step routine where movement, targeting, shots, effects, abilities and gold are tangled together, tied to the command that prints the report. Tidy it. A run should be something the rest of the program calls with a level and a build and gets back a result record; the whole state of a run should be one value that can be copied at a wave boundary and continued later; and each effect and enemy ability should be one entry in a table. No number in any report may change. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A generated folder scratch/before/ holding the full reports (timeline, tower report, economy report, effect report) of 40 runs made with the code as it stands, covering every tower kind, effect, enemy ability, flyer and splitter on levels of three sizes.",
+      "check": "The whole test suite passes, the same 40 runs give byte-identical report files before and after the tidy-up, and a test copies a run's state at the end of wave 5, continues both copies and gets the same final result as a straight run.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Once all 40 reports match byte for byte",
+          "intent": "Make the reports come from one stream of events (entered, shot, hit, effect applied, killed, leaked, bought, sold) that the run produces, so that a new report is a new reader of the stream and the rules contain no printing.",
+          "check": "The 40 report files stay byte-identical, the reply shows no printing left inside the rules code, and a test rebuilds the tower report for one run from its event stream alone."
+        },
+        {
+          "when": "With reports built from the event stream",
+          "intent": "Give the four file readers one shared way of reading: one piece that tracks file, line and column and builds the messages, used by the level, enemy, tower and wave readers.",
+          "check": "The messages for the 60 damaged files from the hardening round are byte-identical before and after, and the reply gives the count of source lines in the readers before and after."
+        },
+        {
+          "when": "Next, provided the damaged-file messages are unchanged",
+          "intent": "Store enemies, towers and shots in one consistent way with stable numbers for each, so that a shot can name its target safely after other enemies have died and nothing depends on where an item sits in a list.",
+          "check": "The 40 reports stay byte-identical, and a test kills enemies in the middle of a volley and shows every remaining shot landing on or missing its own named target."
+        },
+        {
+          "when": "Should any rule still be written in two places",
+          "intent": "Look for rules that exist twice, such as damage against armour in the run and in the value table, or path time in the wave table and in the run, and leave each with one home.",
+          "check": "The reply lists each doubled rule and where it now lives, and the value tables, wave tables and the 40 reports are identical before and after."
+        },
+        {
+          "when": "After the doubled rules are gone",
+          "intent": "Arrange the tests to match: helpers that build a small level and a small build in one line, tests grouped by area, and the 40 saved reports kept as a standing check that any later change can be run against.",
+          "check": "The same number of tests or more run as before, a single command compares all 40 saved reports and prints 40 matches, and the reply gives the test counts before and after."
+        },
+        {
+          "when": "Before the solver goes in",
+          "intent": "Write the notes on how the program is organised: the state of a run, the order of work inside one time step, the event stream, the tables of effects and abilities, and a short recipe for adding a new effect.",
+          "check": "The notes name every source file with one line on what it owns, and following the recipe in a test adds a made-up effect that shows up in the run and in the effect report."
+        }
+      ]
+    },
+    {
+      "theme": "Automatic solver and difficulty grading",
+      "kind": "add",
+      "intent": "This is the big one. Given a level, search for a build list that wins without losing a life, and tell me the cheapest one you can find. Then use the solver to grade the level: how much spare gold the best build has, how many different builds win, and how exact the timing has to be.",
+      "fixtures": "A generated level of 15 by 12 squares with 10 waves, 400 starting gold, 3 tower kinds and 20 build squares, and four generated levels of 10 waves each built to be easy, medium, hard and unwinnable by scaling enemy health.",
+      "check": "The solver prints a build list and its cost, and running that list through the simulator ends with zero lives lost; the grade printout gives spare gold, count of winning builds and timing slack for each of the four levels, in the order easy, medium, hard, with the last marked as not winnable.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
           "intent": "Start with a simple greedy builder (always buy what adds the most damage where enemies spend the most time) and report how far it gets and where it leaks.",
           "check": "The greedy builder prints its build list, the wave it first leaks on, the number of leaks and the path square where most got through."
         },
         {
-          "when": "If the greedy builder reports its leaks",
+          "when": "With the greedy builder reporting its leaks",
           "intent": "Add a real search that improves a build by trying changes (move, swap, upgrade, change the timing) and keeps the best, with a time budget and a seed.",
           "check": "With a 30-second budget and seed 4 the search prints a result at least as good as the greedy one, and the same seed gives the same build twice."
         },
         {
-          "when": "Once the search beats the greedy builder",
-          "intent": "Report several different winning builds, not small variations of one, and say how they differ in tower mix.",
-          "check": "The report lists at least three winning builds with a tower-mix count each, and each pair differs by more than the stated number of towers."
-        },
-        {
-          "when": "If different builds are found",
+          "when": "As soon as the search beats the greedy builder",
           "intent": "Add limits I can set: no more than a number of towers, a banned tower kind, a fixed build for the first five waves. Say clearly when no win was found within the budget.",
           "check": "Builds found under a tower cap, a banned kind and a fixed opening all obey those limits, and an impossible limit prints 'no win found within the budget'."
         },
         {
-          "when": "If the search takes more than a few minutes on a 30-wave level",
-          "intent": "Speed it up by re-running only the waves that a change affects, and by using several processor cores with the same answer for the same seed.",
-          "check": "The 30-wave search prints times before and after, and runs on one and several cores with the same seed give the same build list."
-        },
-        {
-          "when": "Once the search is quicker",
-          "intent": "Add the opposite search: find the weakest wave set, by total health, that beats a given build, to show where the build is thin.",
-          "check": "The opposite search prints a wave set and its total health, the given build loses to it in the simulator, and it wins against the same set at 90 percent health."
-        }
-      ]
-    },
-    {
-      "theme": "Difficulty grading",
-      "kind": "add",
-      "intent": "Use the solver to grade levels. For each level tell me how hard it is: how much spare gold the best build has, how many different builds win, and how exact the timing has to be.",
-      "fixtures": "Four generated levels of 10 waves each, built to be easy, medium, hard and unwinnable by scaling enemy health.",
-      "check": "The grade printout gives spare gold, count of winning builds and timing slack for each level, and the grades come out in the order easy, medium, hard, with the last marked as not winnable.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Now that limits on the search are respected",
           "intent": "Define the grade from measured parts (margin of the cheapest win, share of random sensible builds that win, lives lost by the greedy builder) and print the parts with the grade.",
           "check": "Each grade is printed with its three measured parts, and applying the stated formula to those parts in a test gives the same grade."
         },
         {
-          "when": "If the parts are printed",
+          "when": "Given the parts printed with each grade",
           "intent": "Give a per-wave difficulty curve, flag spikes where one wave is far harder than those around it, and name the enemy kind that causes it.",
           "check": "A level with one wave's health tripled shows that wave flagged as a spike on the per-wave curve and names the enemy kind behind it."
         },
         {
-          "when": "Once spikes are flagged",
+          "when": "When spikes are flagged",
           "intent": "Add a fairness check: a level that can only be won with one exact tower in one exact square is reported as a puzzle, with the proof.",
           "check": "A level built with a single winning square is reported as a puzzle, with the proof listing that every other tested tower and square loses."
-        },
-        {
-          "when": "If puzzle levels are detected",
-          "intent": "Add tuning help: name a target grade and get suggested changes to wave health or starting gold that reach it, checked by running again.",
-          "check": "The tuning command prints a suggested change to wave health or starting gold, and the re-run grade printed after applying it is within the stated margin of the target."
-        },
-        {
-          "when": "Once tuning reaches the target",
-          "intent": "Grade for three skill levels by limiting the solver (no selling, late reactions, no branch upgrades) and show the three grades side by side.",
-          "check": "Three grades are printed side by side for the limited solvers, and the most limited one is never easier than the least limited."
-        },
-        {
-          "when": "If grading 20 levels takes too long",
-          "intent": "Store results keyed by the level contents so unchanged levels are not graded again, and report the time saved.",
-          "check": "Grading 20 levels a second time with one level edited re-grades only that one and prints the time saved."
         }
       ]
     },
     {
-      "theme": "Level packs and replays",
-      "kind": "add",
-      "intent": "Wrap it up as packs. A pack is a folder of levels with shared tower and enemy files and an order; I want one command to check, grade and summarise a whole pack, and replays of any run.",
-      "fixtures": "A generated pack folder of 5 levels with shared tower and enemy files, an order file and one level with a planted error.",
-      "check": "The pack command prints a check, grade and summary line for four levels and reports the planted error in the fifth by file and line, and a replay of one run prints the same final lives and gold.",
+      "theme": "Speed pass on solving and grading",
+      "kind": "optimise",
+      "intent": "Solving and grading are where the waiting will be, so do a speed pass. Time the search on a 30-wave level with a fixed seed and budget of tries, and time the grading of 20 levels; tell me where the time goes (running waves, finding targets, copying state, the search itself), then make both clearly faster. I want the numbers before and after, and the build found and every grade must be the same.",
+      "fixtures": "A generated 30-wave level of 25 by 20 squares with 5 tower kinds, and a generated folder of 20 levels of 10 waves each, with the solver's build list and the 20 grade printouts from the code as it stands kept in scratch/ for comparison.",
+      "check": "The reply says where the time went, prints simulated waves per second and total time before and after for both jobs with the later figures clearly better, and the build list and all 20 grade printouts are byte-identical to the kept ones.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "With the first before and after numbers reported",
+          "intent": "Stop re-running waves that a change cannot affect: when the search alters a purchase at wave 12, continue from the state kept at the end of wave 11 instead of starting from the first wave.",
+          "check": "The search prints how many waves were simulated before and after for the same seed and budget, the later count is lower, and the build found is identical."
+        },
+        {
+          "when": "Once unaffected waves are skipped",
+          "intent": "Use several processor cores for the search and for grading, with the same answer for the same seed however many cores are used.",
+          "check": "Runs on one core and on several print identical build lists and grades for the same seed, and the printed time is lower with several cores."
+        },
+        {
+          "when": "Should finding targets be the largest share of a run",
+          "intent": "Make finding targets fast with 300 towers and thousands of enemies, so a tower looks only at enemies near it, and keep every targeting rule's choice the same.",
+          "check": "A run with 300 towers and 5,000 enemies prints steps per second before and after with the later figure higher, and its per-tower report is byte-identical."
+        },
+        {
+          "when": "After target finding is quick",
+          "intent": "Measure memory on a wave that splits into 50,000 pieces and on a search that keeps a state per wave, and cut both down without changing results.",
+          "check": "Peak memory and peak enemy count are printed before and after for both cases, the later memory figures are lower, and the run results are the same."
+        },
+        {
+          "when": "Given grades that still match the kept ones",
+          "intent": "Store grading results keyed by the contents of the level and its tower and enemy tables, so unchanged levels are not graded again, and say what makes a stored result out of date.",
+          "check": "Grading the 20 levels a second time prints the time saved and 20 reused results, and editing one level's wave file causes exactly that level to be graded again."
+        },
+        {
+          "when": "Before moving on, provided no result has shifted",
+          "intent": "Add a timing command that runs a fixed set (one long run, one search, five gradings) and prints the time for each, plus a test that fails when any result in that set changes.",
+          "check": "The timing command prints three times and a checksum of the results, and the test compares that checksum with a stored value."
+        }
+      ]
+    },
+    {
+      "theme": "Wave editor, level packs and replays",
+      "kind": "add",
+      "intent": "Wrap it up with the tools I will use every day. First an editor driven by text commands so I do not hand-type wave files: add, copy, move and remove groups, change counts and timings, and save the result. Then packs: a folder of levels with shared tower and enemy files and an order, with one command to check, grade and summarise the whole pack, and replays of any run.",
+      "fixtures": "A generated starting wave file of 5 waves with 3 groups each and a script of 20 editor commands, plus a generated pack folder of 5 levels with shared tower and enemy files, an order file and one level with a planted error.",
+      "check": "The wave file saved by the editor holds exactly the groups, counts and times a test expects after the 20 commands and loads in the simulator; the pack command prints a check, grade and summary line for four levels and reports the planted error in the fifth by file and line, and a replay of one run prints the same final lives and gold.",
+      "followups": [
+        {
+          "when": "Once the opening check passes",
+          "intent": "Add undo and redo for every editor command, and a list command that shows a wave as a timeline in text.",
+          "check": "After 10 commands, 10 undos return a file equal to the original and 10 redos return the edited one, and the list command prints groups in time order."
+        },
+        {
+          "when": "With undo and redo working",
+          "intent": "Add a generator that builds a full 40-wave set from a difficulty curve I describe (start, slope, a boss every tenth wave), from a seed.",
+          "check": "A 40-wave set generated from seed 3 has total health per wave following the stated start and slope, a boss in waves 10, 20, 30 and 40, and is identical on a second run."
+        },
+        {
+          "when": "Assuming the generated set follows the curve",
+          "intent": "Add editor checks that warn before saving: a wave with no reward, two groups overlapping at one entry so tightly that enemies stack, a gap of more than a minute.",
+          "check": "Saving a wave set with three planted problems prints three warnings (no reward, stacked groups, gap over a minute), each naming the wave."
+        },
+        {
+          "when": "After editor warnings appear",
           "intent": "Write a pack report file: each level's grade, the cheapest winning cost, flagged spikes, and whether difficulty rises smoothly across the pack.",
           "check": "The pack report file has a row per level with grade, cheapest winning cost and spikes, and a line saying whether grades rise in pack order."
         },
         {
-          "when": "If the pack report is written",
+          "when": "When the pack report is written",
           "intent": "Save a run as a replay file with the level fingerprint, the seed and the build list, and play it back to the same final numbers.",
           "check": "A replay file holds the level fingerprint, seed and build list, and playing it back prints final lives, gold and kills equal to the original run."
         },
         {
-          "when": "Once the replay matches",
+          "when": "Now that the replay matches",
           "intent": "Detect a replay made on a level that has since changed, say what changed, and offer to re-run it on the new version with the differences listed.",
           "check": "After one square of a level is edited, the replay is flagged as made on an older version, the changed square is named, and the re-run lists differences in the results."
-        },
-        {
-          "when": "If changed levels are detected",
-          "intent": "Add unlock rules to a pack (towers that become available at certain levels, stars carried over) and check that every level can be won with what is unlocked by then.",
-          "check": "With unlock rules in place the checker confirms each level is winnable with the towers unlocked by then, and flags a level that needs a tower unlocked later."
-        },
-        {
-          "when": "Once unlock rules are checked",
-          "intent": "Compare two versions of a pack and list levels whose grade moved by more than a set amount after a tower or enemy file was edited.",
-          "check": "After one tower's damage is edited, the comparison of two pack versions lists exactly the levels whose grade moved by more than the set amount."
-        },
-        {
-          "when": "If the version comparison prints",
-          "intent": "Build an original sample pack of 12 levels with rising grades using the generator and solver, and include the full pack report.",
-          "check": "The sample pack folder has 12 level files, grades in the report are in rising order, and the full report file is included."
         }
       ]
     }

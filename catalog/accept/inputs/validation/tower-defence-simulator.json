@@ -5,7 +5,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The folder starts as a Cargo binary with src/main.rs and one test. The program is called towersim, and its first smoke check reads a 5 by 3 level grid written inside the test and prints the enemy path from the entry to the base with its length in squares. Use only the Rust standard library, no outside crates and no network access. Hand-written levels go in levels/ and tower and enemy tables in data/, while generated levels, wave files, build lists and run results go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -30,33 +30,33 @@
     },
     {
       "n": 5,
-      "fixtures": "A generated set of 5 effect towers (slow, poison, splash, stun, armour break) and one wave of 40 enemies in a tight group.",
-      "expected": "Single-tower tests show a slowed enemy's speed cut by the stated share for the stated time, poison total equal to rate times time, splash hitting every enemy within the radius, a stunned enemy not moving, and armour lowered."
+      "fixtures": "A generated folder scratch/broken/ of at least 60 damaged files, a dozen for each of the five kinds of file, each made from a good file by one named kind of damage.",
+      "expected": "Every damaged file ends with a message naming the file, line and column and a non-zero exit, none ends in a panic, and the reply lists each fault found with the test added for it."
     },
     {
       "n": 6,
-      "fixtures": "A generated starting wave file of 5 waves with 3 groups each, and a script of 20 editor commands that add, copy, move, remove and retime groups.",
-      "expected": "The saved wave file loads in the simulator without error and holds exactly the groups, counts and times a test expects after the 20 commands."
+      "fixtures": "A generated set of 5 effect towers (slow, poison, splash, stun, armour break) with one wave of 40 enemies in a tight group, and a generated level with a winding 60-square path, one wave of 20 flyers and one wave of 10 splitters that each break into 2 smaller enemies.",
+      "expected": "Single-tower tests show speed cut by the stated share for the stated time, poison total equal to rate times time, splash hitting every enemy within the radius, a stunned enemy not moving and armour lowered; flyer arrival times equal straight-line distance divided by speed, and killing all splitters produces 20 children with 30 enemies counted for that wave."
     },
     {
       "n": 7,
-      "fixtures": "A generated level with a winding 60-square path, one wave of 20 flyers and one wave of 10 splitters that each break into 2 smaller enemies.",
-      "expected": "Flyer arrival times equal straight-line distance divided by speed, and killing all splitters produces 20 children, with 30 enemies counted for that wave."
+      "fixtures": "A generated folder scratch/before/ holding the full reports (timeline, tower report, economy report, effect report) of 40 runs made with the code as it stands, covering every tower kind, effect, enemy ability, flyer and splitter on levels of three sizes.",
+      "expected": "The whole test suite passes, the same 40 runs give byte-identical report files before and after the tidy-up, and a test copies a run's state at the end of wave 5, continues both copies and gets the same final result as a straight run."
     },
     {
       "n": 8,
-      "fixtures": "A generated level of 15 by 12 squares with 10 waves, 400 starting gold, 3 tower kinds and 20 build squares.",
-      "expected": "The solver prints a build list and its cost, and running that list through the simulator ends with zero lives lost."
+      "fixtures": "A generated level of 15 by 12 squares with 10 waves, 400 starting gold, 3 tower kinds and 20 build squares, and four generated levels of 10 waves each built to be easy, medium, hard and unwinnable by scaling enemy health.",
+      "expected": "The solver prints a build list and its cost, and running that list through the simulator ends with zero lives lost; the grade printout gives spare gold, count of winning builds and timing slack for each of the four levels, in the order easy, medium, hard, with the last marked as not winnable."
     },
     {
       "n": 9,
-      "fixtures": "Four generated levels of 10 waves each, built to be easy, medium, hard and unwinnable by scaling enemy health.",
-      "expected": "The grade printout gives spare gold, count of winning builds and timing slack for each level, and the grades come out in the order easy, medium, hard, with the last marked as not winnable."
+      "fixtures": "A generated 30-wave level of 25 by 20 squares with 5 tower kinds, and a generated folder of 20 levels of 10 waves each, with the solver's build list and the 20 grade printouts from the code as it stands kept in scratch/ for comparison.",
+      "expected": "The reply says where the time went, prints simulated waves per second and total time before and after for both jobs with the later figures clearly better, and the build list and all 20 grade printouts are byte-identical to the kept ones."
     },
     {
       "n": 10,
-      "fixtures": "A generated pack folder of 5 levels with shared tower and enemy files, an order file and one level with a planted error.",
-      "expected": "The pack command prints a check, grade and summary line for four levels and reports the planted error in the fifth by file and line, and a replay of one run prints the same final lives and gold."
+      "fixtures": "A generated starting wave file of 5 waves with 3 groups each and a script of 20 editor commands, plus a generated pack folder of 5 levels with shared tower and enemy files, an order file and one level with a planted error.",
+      "expected": "The wave file saved by the editor holds exactly the groups, counts and times a test expects after the 20 commands and loads in the simulator; the pack command prints a check, grade and summary line for four levels and reports the planted error in the fifth by file and line, and a replay of one run prints the same final lives and gold."
     }
   ]
 }

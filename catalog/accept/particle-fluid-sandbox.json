@@ -5,13 +5,13 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I teach simulation and I need a 2D particle-based liquid sandbox that students run from the command line, with results judged from numbers and saved files rather than by watching. Particle liquids are touchy: they blow up when the time step is too big, lose volume, leak through walls and clump at the surface. I need tens of thousands of particles at a reasonable speed, and measurements such as depth, pressure at a point and flow rate that can be compared with textbook answers. The product needs neighbour search, pressure and viscosity, boundaries and obstacles, stable time-stepping, two liquids of different density, surface tension, inflow and outflow, measurement probes, scenario files with replay, and scale and conservation reports.",
-  "persona": "Simulation teacher who tests each change on small tank setups with textbook answers and reports the numbers that came out.",
+  "persona": "Simulation teacher who asks for each change to be tried on small tank setups with textbook answers and judges it by the numbers that are reported back.",
   "stack": {
     "language": "C++",
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The folder starts as a CMake C++ executable called `tanklab` with a CTest smoke test. The smoke test runs `tanklab info`, which opens no display and prints the name, a version number and the line `tank: 0 particles, 0 walls, time 0.000 s`. Use only the C++ standard library, with no network access at any point. Lesson scenario files written along the way are kept in `lessons/`; generated particle layouts, result folders, saved states and recordings go in `scratch/`, which is not kept in the repository."
   },
   "milestones": [
     {
@@ -22,32 +22,32 @@
       "check": "The run prints the total number of neighbour pairs found within the radius and the search time, and the search is faster than testing every pair on the same data.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Check the search against testing every pair on random and on clumped layouts and report any difference.",
           "check": "On 10 random and 10 clumped layouts of 5,000 particles the neighbour lists equal those from testing every pair, with zero differences printed."
         },
         {
-          "when": "If the search slows badly when particles pile into one corner",
+          "when": "Should the search slow badly when particles pile into one corner",
           "intent": "Make it cope with uneven crowding and with a tank much bigger than the liquid in it.",
           "check": "The timing table shows the search time on the corner-clumped layout and in a tank 100 times larger than the liquid stays within a stated multiple of the even layout."
         },
         {
-          "when": "Once crowding is handled",
+          "when": "With uneven crowding handled",
           "intent": "Add smoothing weight functions and estimate density at each particle; in a regular block it should match the target within a stated percentage, printed for the middle and the edges.",
           "check": "In a regular block of 10,000 particles the printed density is within the stated percentage of the target in the middle, and the shortfall at the edges is printed separately."
         },
         {
-          "when": "Once density matches",
+          "when": "Now that density matches the target in a regular block",
           "intent": "Keep particles ordered in memory by grid cell so neighbours sit near each other, and report the speed-up.",
           "check": "The report prints search and density time before and after ordering particles by grid cell, with the after time lower and the same pair count."
         },
         {
-          "when": "Once ordering helps",
+          "when": "Given particles ordered by grid cell",
           "intent": "Let particles be added and removed during a run while each keeps a stable id.",
           "check": "After 2,000 particles are removed and 3,000 added during a run, every remaining particle keeps its id and no id appears twice in the saved state."
         },
         {
-          "when": "Once ids are stable",
+          "when": "As soon as ids stay stable through adding and removing",
           "intent": "Use several processor cores for search and density with identical results, and print a table for 1, 2, 4 and 8 cores.",
           "check": "The table for 1, 2, 4 and 8 cores prints the time for each, and the neighbour and density fingerprints are identical in all four rows."
         }
@@ -61,32 +61,32 @@
       "check": "The printed settled depth is within 5 percent of 0.32 m, the depth that the block's volume gives in the tank, and the time at which motion energy fell below the stated limit is printed.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Check still-water pressure: at rest it should grow with depth as density times gravity times depth; print measured against expected at five depths.",
           "check": "The table of measured against expected pressure at five depths in still water shows each within the stated percentage of density times gravity times depth."
         },
         {
-          "when": "If the settled liquid is squeezed at the bottom or keeps jiggling",
+          "when": "Where the settled liquid is squeezed at the bottom or keeps jiggling",
           "intent": "Tune the pressure response so density stays within 1 percent of the target, and report the largest compression.",
           "check": "The report prints the largest compression in the settled liquid, under 1 percent, and a remaining speed under the stated limit."
         },
         {
-          "when": "Once it is nearly incompressible",
+          "when": "With compression held under 1 percent",
           "intent": "Offer a second pressure method that repeats a correction until density is constant, and compare the two for cost, compression and largest stable step.",
           "check": "The comparison table for the two pressure methods prints cost per step, largest compression and largest stable step for each."
         },
         {
-          "when": "Once the comparison prints",
+          "when": "Now that the two pressure methods are compared",
           "intent": "Check viscosity on known cases: flow between two plates with one moving gives a straight-line speed profile, and flow driven by a steady push gives a curved profile with a predicted peak.",
           "check": "The speed profile between a fixed and a moving plate fits a straight line within the stated error, and the pushed flow's peak speed is within the stated percentage of the predicted value."
         },
         {
-          "when": "Once the profiles match",
+          "when": "After both plate-flow profiles match",
           "intent": "Fix particles clumping into pairs, which shows as uneven spacing: measure how regular the spacing is and improve it.",
           "check": "The printed spacing measure, the spread of nearest-neighbour distances, is smaller after the fix and the count of particle pairs closer than half the spacing is near zero."
         },
         {
-          "when": "Once spacing is regular",
+          "when": "Next, with spacing regular",
           "intent": "Check that a free blob with no gravity keeps its momentum and its spin, and report the drift.",
           "check": "For a free spinning blob over 2,000 steps with no gravity, the printed drift in total momentum and in spin is under the stated tolerance."
         }
@@ -100,34 +100,73 @@
       "check": "After 5 simulated seconds the printed count of particles outside the tank or inside an obstacle is zero.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given zero escaped particles in the dam break",
           "intent": "Fix the density error near walls, where particles see fewer neighbours, so pressure on the tank floor matches the weight of the liquid above.",
           "check": "The printed total pressure force on the tank floor in still water is within the stated percentage of the weight of the liquid."
         },
         {
-          "when": "If particles stick to walls or stack in layers along them",
+          "when": "Whenever particles stick to walls or stack in layers along them",
           "intent": "Offer slipping and non-slipping walls, with the measured speed profile next to the wall for each.",
           "check": "The measured speed next to the wall is printed for both settings, near zero for the non-slipping wall and near the flow speed for the slipping wall."
         },
         {
-          "when": "Once wall behaviour can be chosen",
+          "when": "With slipping and non-slipping walls to choose from",
           "intent": "Report the total force and turning force of the liquid on each obstacle; a submerged obstacle should feel an upward push equal to the weight of liquid it displaces.",
           "check": "For a fully submerged circle the printed upward force is within the stated percentage of the weight of liquid it displaces, and the sideways force is near zero."
         },
         {
-          "when": "Once that push matches",
+          "when": "Now that the upward push on a submerged obstacle matches",
           "intent": "Add obstacles moving on a scripted path, such as a paddle or a lifting gate, without leaks at speed.",
           "check": "With a paddle on a scripted path and a gate lifting at 2 m/s, the escaped and inside-obstacle counts stay at zero for the whole run."
         },
         {
-          "when": "Once moving obstacles hold",
+          "when": "Provided moving obstacles hold without leaks",
           "intent": "Add a free rigid body pushed by the liquid: a lighter block should float at the predicted depth and a heavier one should sink.",
           "check": "A block at half the liquid's density settles with half its height under the surface within the stated tolerance, and a block at twice the density ends on the floor."
         },
         {
-          "when": "Once floating depth matches",
+          "when": "Before moving on, with the floating depth right",
           "intent": "Handle sharp corners and walls thinner than the particle spacing: fire 500 fast particles at them and report that none crossed from either side.",
           "check": "The report for 500 fast particles fired at sharp corners and a wall thinner than the spacing, from both sides, prints zero crossings."
+        }
+      ]
+    },
+    {
+      "theme": "One pass over neighbours for every force",
+      "kind": "refactor",
+      "intent": "Density, pressure, viscosity and the wall forces each run their own loop over neighbours with their own copy of the weight functions, and the values held per particle live in several separate lists that have to be kept in step by hand. I am about to ask for automatic time steps, a second liquid and surface tension, each of which adds forces and values per particle, so tidy this first: one pass over neighbour pairs that any force can join, and one place that owns the values per particle. Results must not change at all: the whole test suite passes and saved runs give the same numbers. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A saved set of 30 short runs from the work so far (neighbour counts on random and clumped layouts, the settling block, still water, the two plate flows, the free spinning blob, the dam break against an obstacle, the paddle and the floating block), each with its printed measures and a fingerprint of the state every 100 steps, saved before the tidy-up.",
+      "check": "The same 30 runs print byte-identical measures and the same state fingerprints at every 100th step before and after the tidy-up, the whole test suite passes, and the organisation notes describe the one pass over neighbour pairs and how a new force joins it.",
+      "followups": [
+        {
+          "when": "After the 30 runs give the same fingerprints",
+          "intent": "Straight walls, circles, many-sided obstacles and moving obstacles are each handled by special cases where particles meet solids. Give every solid shape the same few questions to answer (how far, which way, how fast is it moving here), so a new shape is one piece.",
+          "check": "The dam break, paddle, lifting gate and floating block runs give the same fingerprints and zero escaped particles as before, and the notes show the steps for adding a solid shape."
+        },
+        {
+          "when": "With solids behind one set of questions",
+          "intent": "Target density, stiffness, smoothing radius and viscosity are written in several places, some of them twice. Put them in one named set of settings per liquid that a command can print, keeping every value as it is.",
+          "check": "The settings command prints every value with its name, the 30 runs give the same fingerprints with the defaults, and the notes say where a liquid's settings live."
+        },
+        {
+          "when": "Where one long function does the whole step",
+          "intent": "Break the step into stages (search, density, forces, move, solids) with clear inputs and outputs, so each can be timed and tested on its own.",
+          "check": "The 30 runs still give the same fingerprints, and a new option prints the time spent in each stage for the settling block."
+        },
+        {
+          "when": "Next, for the numbers that get reported",
+          "intent": "Depth, pressure at a point, force on an obstacle and energy are each summed up by their own code. Give them shared measuring helpers that use the same weight functions as the liquid itself.",
+          "check": "Every printed measure in the 30 saved runs is byte-identical before and after, and the test suite passes with the duplicate sums gone."
+        },
+        {
+          "when": "Given work split across cores in two different ways",
+          "intent": "Search and density each divide their work between cores with their own code. Use one helper for both that always combines results in the same order.",
+          "check": "The neighbour and density fingerprints are identical for 1, 2, 4 and 8 cores as before, and the notes name the one helper that divides work."
+        },
+        {
+          "when": "Before time-stepping is started",
+          "intent": "The tests set up their tanks and blocks with copied code. Give them one shared builder, group the tests by area, and say how long the suite takes before and after.",
+          "check": "The same number of tests pass before and after, the reply gives the suite's run time both times, and the test list shows the tests grouped by area."
         }
       ]
     },
@@ -139,112 +178,73 @@
       "check": "The run finishes with no not-a-number values, and prints the smallest, largest and average step size used together with the count of steps.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Detect a run going wrong (speeds or densities far out of bounds, values that are not numbers), stop with a clear report of when and where, and save the last good state.",
           "check": "A run forced to blow up with a fixed large step stops with a report of the time, the particle and its position, and the saved last good state loads and holds only sensible values."
         },
         {
-          "when": "If the automatic step becomes tiny and the run crawls",
+          "when": "Should the automatic step become tiny and the run crawl",
           "intent": "Report which limit is holding the step down and which particle causes it, with an optional speed cap and a count of how often it was used.",
           "check": "The report names which limit (speed, force or viscosity) held the step down most often and the particle id responsible, and with the speed cap on prints how many times it was used."
         },
         {
-          "when": "Once the cause is reported",
+          "when": "With the limiting cause reported",
           "intent": "Compare stepping methods on a sloshing tank: swing time and decay over 20 swings, and keep the best.",
           "check": "The table of swing time and decay over 20 swings of the sloshing tank for each stepping method is printed, with the kept method named."
         },
         {
-          "when": "Once a method is chosen",
+          "when": "Now that a stepping method is chosen",
           "intent": "Give output at exact times whatever the step size, so runs with different step limits can be compared frame by frame.",
           "check": "Two runs with different step limits both write frames at exactly 0.05-second marks, shown by the frame times in the output files."
         },
         {
-          "when": "Once frames line up",
+          "when": "As soon as frames line up at exact times",
           "intent": "Run a convergence study: the same dam break at three particle sizes and three step limits, with a table of front position over time against the shallow-water estimate.",
           "check": "The convergence table prints the front position over time for three particle sizes and three step limits against the shallow-water estimate, with the error smaller at the finest size."
         },
         {
-          "when": "Once the study prints",
+          "when": "Following the convergence study",
           "intent": "Save the full state and continue later to an identical result, including when the step size was changing.",
           "check": "A run saved at 1.3 seconds and continued gives the same state fingerprint at 3 seconds as an unbroken run, with the step size changing across the save point."
         }
       ]
     },
     {
-      "theme": "Two liquids with different density",
+      "theme": "Two liquids and surface tension",
       "kind": "add",
-      "intent": "I want two liquids, such as oil over water: different densities and viscosities that do not mix. Start them stirred together and show they separate by reporting the average height of each.",
-      "fixtures": "A generated tank with 3,000 light particles and 3,000 heavy particles at a density ratio of 0.8 to 1, placed at seeded random positions mixed together.",
-      "check": "The printed average height of the light liquid starts about equal to the heavy one and ends above it, with the two averages separated by about half the total depth.",
+      "intent": "I want two liquids, such as oil over water: different densities and viscosities that do not mix. Start them stirred together and show they separate by reporting the average height of each. Add surface tension as well: a square blob with no gravity should pull itself into a circle; report how round it gets and how long that takes.",
+      "fixtures": "A generated tank with 3,000 light particles and 3,000 heavy particles at a density ratio of 0.8 to 1, placed at seeded random positions mixed together; a generated square blob of 2,500 particles with no gravity; plus round drops of three radii.",
+      "check": "The printed average height of the light liquid starts about equal to the heavy one and ends above it, with the two averages separated by about half the total depth; and the blob's printed roundness measure, the smallest over the largest distance from the centre to the edge, rises from about 0.7 towards 1, with the time it first passes 0.95 printed.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the opening check passes",
           "intent": "Fix the density estimate where light and heavy particles are neighbours, so there is no false gap or pressure spike; print pressure down through both layers against expected.",
           "check": "The table of pressure down through both settled layers against expected shows each within the stated percentage, with no jump at the boundary larger than the stated amount."
         },
         {
-          "when": "If the boundary between them is noisy or stray particles stay trapped",
+          "when": "In case the boundary between the liquids is noisy or stray particles stay trapped",
           "intent": "Sharpen the boundary and report the number of stray particles over time.",
           "check": "The printed count of stray particles, those sitting inside the other layer, falls over time to under the stated number."
         },
         {
-          "when": "Once the layers are clean",
-          "intent": "Put the heavy liquid on top: the boundary should become unstable; measure how fast a small ripple grows and compare with the textbook rate.",
-          "check": "With the heavy liquid on top and a small planted ripple, the measured growth rate of the ripple height is within the stated percentage of the textbook rate."
-        },
-        {
-          "when": "Once growth is measured",
-          "intent": "Let a bubble of light liquid rise through heavy liquid and report its rise speed and its width-to-height ratio.",
-          "check": "The bubble report prints a steady rise speed and a width-to-height ratio at the end, with the bubble's particle count unchanged."
-        },
-        {
-          "when": "Once the bubble works",
+          "when": "With the two layers clean",
           "intent": "Keep density ratios up to 1 to 1,000 stable and report the step size needed.",
           "check": "Runs at density ratios 1 to 10, 1 to 100 and 1 to 1,000 finish without blowing up, and the step size needed for each is printed."
         },
         {
-          "when": "Once high ratios run",
-          "intent": "Add optional slow mixing: a dissolved quantity such as salt that spreads between neighbours, keeps its total, and changes density.",
-          "check": "With mixing on, the printed total of the dissolved quantity stays constant within rounding, its spread across particles shrinks over time, and density changes with it."
-        }
-      ]
-    },
-    {
-      "theme": "Surface tension",
-      "kind": "add",
-      "intent": "Add surface tension. A square blob with no gravity should pull itself into a circle; report how round it gets and how long that takes.",
-      "fixtures": "A generated square blob of 2,500 particles with no gravity, plus round drops of three radii and a thin liquid thread of 3,000 particles.",
-      "check": "The printed roundness measure, the smallest over the largest distance from the centre to the edge, rises from about 0.7 towards 1, and the time it first passes 0.95 is printed.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "Now that the blob pulls itself round",
           "intent": "Compare the pressure inside a round drop with the formula, tension over radius, for three drop sizes.",
           "check": "The table of inside pressure for three drop sizes against tension over radius shows each within the stated percentage."
         },
         {
-          "when": "If a drop at rest shows false swirling currents",
+          "when": "Should a drop at rest show false swirling currents",
           "intent": "Reduce them and report the largest speed in a drop that should be still.",
           "check": "The largest speed in a drop that should be still is printed before and after, with the after value lower and under the stated limit."
         },
         {
-          "when": "Once the drop is quiet",
-          "intent": "Stretch a drop and release it; measure the swing time of the wobble against theory.",
-          "check": "The measured swing time of a stretched and released drop, taken from its width over time, is within the stated percentage of theory."
-        },
-        {
-          "when": "Once the wobble matches",
+          "when": "Given a quiet drop",
           "intent": "Add a contact-angle setting on walls: a drop on the floor should settle to that angle; measure it for 30, 90 and 150 degrees.",
           "check": "The measured contact angle of a drop settled on the floor is within the stated number of degrees of 30, 90 and 150 for the three settings."
-        },
-        {
-          "when": "Once angles match",
-          "intent": "Show liquid climbing a narrow gap between two plates and compare the height with the formula.",
-          "check": "The printed height reached by liquid between two close plates is within the stated percentage of the formula."
-        },
-        {
-          "when": "Once climbing matches",
-          "intent": "Handle break-up and merging: a thin thread should split into drops, counted and sized, and two colliding drops should merge with volume kept.",
-          "check": "The thread run prints the number and sizes of the drops formed, and two colliding drops end as one group of particles with total volume within 1 percent of the sum."
         }
       ]
     },
@@ -256,151 +256,151 @@
       "check": "The table of volume in the tank each second against rate times time shows the measured volume within the stated percentage at every row.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Following a passing opening check",
           "intent": "Drain a tank through a hole in the bottom: outflow speed should follow the square root of depth; report it and the time to empty.",
           "check": "The table of outflow speed against depth while draining follows the square root of depth within the stated percentage, and the time to empty is printed next to the predicted time."
         },
         {
-          "when": "If the inflow comes in pulses or new particles overlap",
+          "when": "Whenever the inflow comes in pulses or new particles overlap",
           "intent": "Smooth the inflow with a speed profile and hold the rate within 1 percent.",
           "check": "The inflow rate measured over each tenth of a second stays within 1 percent of the set rate, and no new particle is created closer than half the spacing to another."
         },
         {
-          "when": "Once inflow is steady",
+          "when": "With inflow held steady",
           "intent": "Build an open channel with inflow at one end and outflow at the other that reaches a steady depth without waves bouncing back from the outlet.",
           "check": "The printed channel depth at three stations stays steady within the stated percentage over the last 5 seconds, with the size of any wave returning from the outlet printed."
         },
         {
-          "when": "Once the channel is steady",
+          "when": "Now that the channel keeps a steady depth",
           "intent": "Add wrap-around sides, where liquid leaving on the right re-enters on the left, with neighbour search working across the seam.",
           "check": "With wrap-around sides the particle count stays constant, and neighbour lists for particles near the seam equal those from testing every pair with wrapped distances."
         },
         {
-          "when": "Once wrap-around works",
+          "when": "Assuming wrap-around sides keep the particle count",
           "intent": "Put a round obstacle in the channel: report the drag force and, at higher speed, the frequency of the side-to-side force.",
           "check": "The report prints the average drag force on the round obstacle and, at the higher speed, the main frequency of the side-to-side force taken from its record over time."
         },
         {
-          "when": "Once that frequency is measured",
+          "when": "Given a measured side-to-side frequency",
           "intent": "Add an inlet that holds a pressure instead of a rate, and a pump region that pushes liquid; a loop of two tanks should reach balance.",
           "check": "The measured pressure at the pressure inlet stays within the stated percentage of its setting, and the two tanks in the pumped loop reach levels that stop changing, as printed."
         }
       ]
     },
     {
-      "theme": "Measurement probes",
-      "kind": "add",
-      "intent": "Students need instruments: probes placed in the tank that record pressure, speed and depth at a point over time into a table file.",
-      "fixtures": "A generated still tank of 5,000 particles 0.5 m deep with three point probes at set depths, plus a wave scene with a paddle and four surface stations.",
-      "check": "The table file has one row per recorded time and a pressure, speed and depth column for each probe, and in the still tank each pressure is within the stated percentage of density times gravity times probe depth.",
+      "theme": "Scale to hundreds of thousands of particles",
+      "kind": "optimise",
+      "intent": "Classes will want bigger tanks, so find out how far this scales. Run dam breaks of 10,000, 50,000 and 200,000 particles for 500 steps and report time per step and memory, broken down by part of the step, before changing anything. Then speed up the worst parts and show me before and after, with the final state of each run unchanged.",
+      "fixtures": "Three generated dam-break scenes of 10,000, 50,000 and 200,000 particles each run for 500 steps, with the final state fingerprint of each saved before any change.",
+      "check": "The table has one row per size with time per step, memory used and the share of time in each part of the step, before and after; time per step is lower at every size afterwards; and each final state fingerprint equals the one saved first.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Add line and area probes: flow rate through a line, speed profile along a line, and average density in a region.",
-          "check": "The flow rate through a line across a channel is within the stated percentage of the tap rate, and the average density in a region is within the stated percentage of the target."
-        },
-        {
-          "when": "If probe readings are very noisy",
-          "intent": "Average over time and space with stated windows, and show the noise before and after on a still tank.",
-          "check": "The spread of readings on the still tank is printed before and after averaging, with the after spread smaller and the windows stated."
-        },
-        {
-          "when": "Once readings are smooth",
-          "intent": "Add wave gauges: surface height over time at several stations, and from them wave speed and period, checked against the shallow-water speed.",
-          "check": "The wave speed worked out from arrival times at the four stations is within the stated percentage of the shallow-water speed, and the period matches the paddle's."
-        },
-        {
-          "when": "Once wave speed matches",
-          "intent": "Write density, speed and pressure on a regular grid to a file and to a picture file with a colour scale, and check the grid's total mass equals the particles' total.",
-          "check": "The grid file's total mass equals the particles' total within the stated tolerance, and the picture file has the expected size with pixel values lying on the stated colour scale."
-        },
-        {
-          "when": "Once grid output is checked",
-          "intent": "Record whole-tank measures every step: energy of motion, energy of height, energy lost to viscosity, centre of mass and total volume.",
-          "check": "The per-step file holds the five whole-tank measures, and in a closed tank the energy of motion plus height plus the amount lost to viscosity stays constant within the stated tolerance."
-        },
-        {
-          "when": "Once those are recorded",
-          "intent": "Add probes fixed to a moving obstacle, and marked tracer particles with recorded paths, path lengths and a measure of mixing.",
-          "check": "A probe fixed to a moving paddle reports positions following the paddle's path, and each tracer's recorded path length equals the sum of its step moves, with a mixing measure printed."
-        }
-      ]
-    },
-    {
-      "theme": "Scenario files and replays",
-      "kind": "add",
-      "intent": "A lesson should be a text file: tank shape, liquids, obstacles, taps, probes and run time. Load a scenario, run it and write results into a folder. Write five lesson scenarios.",
-      "fixtures": "Five written lesson scenario files (dam break, still tank, draining tank, floating block, oil over water) of 2,000 to 6,000 particles each, and a faulty copy with 3 planted mistakes.",
-      "check": "Each of the five scenarios loads and runs to its end time and writes a results folder holding its probe tables and a summary file.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Report mistakes with line numbers: overlapping shapes, liquid placed inside an obstacle, a probe outside the tank.",
-          "check": "The faulty scenario prints 3 mistakes with line numbers: two overlapping shapes, liquid placed inside an obstacle and a probe outside the tank."
-        },
-        {
-          "when": "Once errors are clear",
-          "intent": "Add sweeps: a scenario with a list of values, such as five viscosities, runs each and makes one comparison table.",
-          "check": "A sweep over five viscosities writes five result folders and one comparison table with five rows."
-        },
-        {
-          "when": "If running a scenario twice gives slightly different numbers",
-          "intent": "Make results bit-identical on any number of cores, proved by a fingerprint.",
-          "check": "The fingerprint of the final state is identical for two runs and for 1, 2, 4 and 8 cores."
-        },
-        {
-          "when": "Once runs repeat exactly",
-          "intent": "Record particle positions per saved frame in a compact file; a replay command should recompute probe readings from the recording without simulating again, and jump to any frame.",
-          "check": "Probe readings recomputed from the recording equal the tables from the live run, and jumping to frame 50 gives the same positions as reading the frames in order."
-        },
-        {
-          "when": "Once replay works",
-          "intent": "Add expected results inside a scenario, such as settled depth within 2 percent, so a lesson marks itself pass or fail.",
-          "check": "A lesson expecting the settled depth within 2 percent prints pass, and the same lesson with a wrong expected value prints fail with the measured and expected numbers."
-        },
-        {
-          "when": "Once lessons mark themselves",
-          "intent": "Add timed events in a scenario: open a gate at two seconds, turn a tap off, remove an obstacle, change the direction of gravity.",
-          "check": "The probe tables show the effect of each timed event at its set time: flow past the gate starting at two seconds, the volume levelling off when the tap turns off, and the liquid's centre shifting after gravity changes direction."
-        }
-      ]
-    },
-    {
-      "theme": "Scale and conservation reports",
-      "kind": "add",
-      "intent": "Finally I want to know how far this scales and how far it can be trusted: run 10,000, 50,000 and 200,000 particles and report time per step, memory, and how well mass, momentum and energy are kept.",
-      "fixtures": "Three generated dam-break scenes of 10,000, 50,000 and 200,000 particles each run for 500 steps, plus a sloshing scene for a 100,000-step run.",
-      "check": "The table has one row per size with time per step, memory used, and the change in total mass, momentum and energy over the run.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
+          "when": "After the first table shows where the time goes",
           "intent": "Break the time down by part of the step and by number of cores, and fix the worst part.",
           "check": "The breakdown table gives time for each part of the step at 1, 2, 4 and 8 cores, and the worst part's time is lower in the after table."
         },
         {
-          "when": "If 200,000 particles is far from usable",
+          "when": "Should 200,000 particles still be far from usable",
           "intent": "Reuse neighbour lists for several steps with a safety margin and pack particle data more tightly; report before and after.",
           "check": "The before and after report for 200,000 particles shows lower time per step and memory with reused neighbour lists, and zero missed neighbours against a full search."
         },
         {
-          "when": "Once it is faster",
+          "when": "With neighbour lists reused",
+          "intent": "Look at memory on its own: report the bytes held per particle by each part, cut the largest, and say how many particles fit in a stated amount of memory.",
+          "check": "The report prints bytes per particle by part before and after with the total lower, and a 1,000,000-particle scene loads and runs 10 steps within the stated memory limit."
+        },
+        {
+          "when": "Where the tank is much larger than the liquid in it",
+          "intent": "Make time and memory follow the amount of liquid and not the size of the tank, and show it with the same dam break placed in a tank a hundred times larger.",
+          "check": "Time per step and memory for the 50,000-particle dam break in the tank a hundred times larger are within a stated multiple of the ordinary tank, with the same final fingerprint."
+        },
+        {
+          "when": "Next, for the pressure method that repeats a correction",
+          "intent": "Count how many repeats it needs per step, start each step from the previous step's answer, and report the repeats and the time saved.",
+          "check": "The report prints average repeats per step and time per step before and after for the 50,000-particle scene, with both lower and the largest compression still under 1 percent."
+        },
+        {
+          "when": "Given runs that write frames and saved states as they go",
+          "intent": "Measure what share of a 200,000-particle run goes on writing frames and saved states, and make the files compact and quick to write while still reopening to an identical state.",
+          "check": "The report gives the time and size per written frame before and after with both lower, and a state saved in the new form and continued gives the same fingerprint at the end as an unbroken run."
+        }
+      ]
+    },
+    {
+      "theme": "Probes, scenario files and replay",
+      "kind": "add",
+      "intent": "Students need instruments: probes placed in the tank that record pressure, speed and depth at a point over time into a table file. And a lesson should be a text file: tank shape, liquids, obstacles, taps, probes and run time, which is loaded, run and written out as a results folder. Write five lesson scenarios.",
+      "fixtures": "A generated still tank of 5,000 particles 0.5 m deep with three point probes at set depths, and a wave scene with a paddle and four surface stations; plus five written lesson scenario files (dam break, still tank, draining tank, floating block, oil over water) of 2,000 to 6,000 particles each, and a faulty copy with 3 planted mistakes.",
+      "check": "The probe table file has one row per recorded time and a pressure, speed and depth column for each probe, and in the still tank each pressure is within the stated percentage of density times gravity times probe depth; and each of the five scenarios loads and runs to its end time and writes a results folder holding its probe tables and a summary file.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
+          "intent": "Add line and area probes: flow rate through a line, speed profile along a line, and average density in a region.",
+          "check": "The flow rate through a line across a channel is within the stated percentage of the tap rate, and the average density in a region is within the stated percentage of the target."
+        },
+        {
+          "when": "With line and area probes reading right",
+          "intent": "Add wave gauges: surface height over time at several stations, and from them wave speed and period, checked against the shallow-water speed.",
+          "check": "The wave speed worked out from arrival times at the four stations is within the stated percentage of the shallow-water speed, and the period matches the paddle's."
+        },
+        {
+          "when": "Now that wave speed matches the shallow-water value",
+          "intent": "Record whole-tank measures every step: energy of motion, energy of height, energy lost to viscosity, centre of mass and total volume.",
+          "check": "The per-step file holds the five whole-tank measures, and in a closed tank the energy of motion plus height plus the amount lost to viscosity stays constant within the stated tolerance."
+        },
+        {
+          "when": "Should a mistake in a scenario file go unreported",
+          "intent": "Report mistakes with line numbers: overlapping shapes, liquid placed inside an obstacle, a probe outside the tank.",
+          "check": "The faulty scenario prints 3 mistakes with line numbers: two overlapping shapes, liquid placed inside an obstacle and a probe outside the tank."
+        },
+        {
+          "when": "Given lessons that load, run and write their results",
+          "intent": "Record particle positions per saved frame in a compact file; a replay command should recompute probe readings from the recording without simulating again, and jump to any frame.",
+          "check": "Probe readings recomputed from the recording equal the tables from the live run, and jumping to frame 50 gives the same positions as reading the frames in order."
+        },
+        {
+          "when": "Following a replay that matches the live run",
+          "intent": "Add expected results inside a scenario, such as settled depth within 2 percent, so a lesson marks itself pass or fail.",
+          "check": "A lesson expecting the settled depth within 2 percent prints pass, and the same lesson with a wrong expected value prints fail with the measured and expected numbers."
+        }
+      ]
+    },
+    {
+      "theme": "Conservation, limits and fault hunting",
+      "kind": "reliability",
+      "intent": "Before students rely on the numbers, go looking for faults yourself and tell me how far the results can be trusted. For every lesson scenario and for the three dam-break sizes, follow total mass, momentum, energy and volume through the run and find where any of them drifts further than the physics allows. Then run a couple of thousand small random tanks and check every step for values that are not numbers, particles outside the tank or inside an obstacle, and liquid volume shrinking. Fix what you find, keep each failing setup as a test, and tell me what you found.",
+      "fixtures": "The five lesson scenarios, the three dam-break scenes of 10,000, 50,000 and 200,000 particles, a sloshing scene for a 100,000-step run, and 2,000 generated small random tanks with mixed walls, obstacles, liquids and taps, each run for 2,000 steps.",
+      "check": "A table gives the change in total mass, momentum, energy and volume over each lesson scenario and each dam-break size, with mass exactly constant in every closed tank; after the fixes the 2,000 random tanks finish with zero not-a-number values, zero escaped particles and zero particles inside obstacles; every tank that failed is kept as a scenario file and as a test that now passes; and the reply lists each fault found with its cause.",
+      "followups": [
+        {
+          "when": "After the random tanks run clean",
           "intent": "Track volume over a long sloshing run of 100,000 steps, report the drift and correct it.",
           "check": "The volume drift over 100,000 steps of sloshing is printed before and after the correction, with the after drift under the stated percentage."
         },
         {
-          "when": "Once volume holds",
-          "intent": "Gather every textbook check so far (still-water pressure, plate flows, draining, drop pressure, wave speed, floating) into one command with a table of measured, expected, error and pass or fail.",
-          "check": "One command prints a table with a row for each textbook check giving measured, expected, error and pass or fail."
+          "when": "With volume holding over a long run",
+          "intent": "Check everything against answers worked out independently: gather every textbook check so far (still-water pressure, plate flows, draining, drop pressure, wave speed, floating) into one command with a table of measured, expected, error and pass or fail, and chase down any row that fails.",
+          "check": "One command prints a table with a row for each textbook check giving measured, expected, error and pass or fail, every row passes, and the reply names each row that failed at first and what was wrong."
         },
         {
-          "when": "Once that table prints",
-          "intent": "Compare against stored results from the previous run and flag any loss of accuracy or speed.",
-          "check": "The comparison against the stored previous results prints unchanged when nothing moved, and flags a check whose error or time was deliberately made worse."
+          "when": "Next, for files",
+          "intent": "Go through every way a scenario file, a saved state or a recording can be malformed or cut off, and make sure each gives a clear message. A results folder from a run that was stopped halfway must be marked as unfinished.",
+          "check": "Forty generated malformed and cut-off scenario, state and recording files each give a message naming the file and the place with no crash report, and a run stopped at 20 different points leaves a results folder whose summary says it is unfinished."
         },
         {
-          "when": "Once that comparison works",
-          "intent": "Write a limits report: for particle count, density ratio, viscosity and speed, find where the simulation breaks and print safe ranges for students.",
-          "check": "The limits report prints a safe range for particle count, density ratio, viscosity and speed, with the first value at which each sweep failed."
+          "when": "Should two runs of one scenario differ in any digit",
+          "intent": "Make results bit-identical on any number of cores, across a save and continue at any moment and in a replay, proved by fingerprints.",
+          "check": "For each of the five lesson scenarios the fingerprint of the final state is identical for two runs, for 1, 2, 4 and 8 cores and for a run saved and continued at three random times, and probe tables recomputed from the recording equal the live ones."
+        },
+        {
+          "when": "Given setups that students are bound to get wrong",
+          "intent": "Try the awkward setups: an empty tank, a single particle, a tank filled to the brim, no gravity, zero viscosity, an obstacle touching a wall, a tap placed inside an obstacle and a run time of zero.",
+          "check": "Each of the eight awkward setups ends either in a sensible result or in a clear message naming the problem, shown by tests, with no not-a-number value in any of them."
+        },
+        {
+          "when": "Before handing it to a class",
+          "intent": "Write a limits report: for particle count, density ratio, viscosity and speed, find where the simulation breaks and print safe ranges for students, and warn when a scenario goes outside them.",
+          "check": "The limits report prints a safe range for particle count, density ratio, viscosity and speed, with the first value at which each sweep failed, and loading a scenario outside a safe range prints a warning naming the value."
         }
       ]
     }

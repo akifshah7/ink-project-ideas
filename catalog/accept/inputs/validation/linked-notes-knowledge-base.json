@@ -5,7 +5,7 @@
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The starting folder is a Go module with a main package for a command called `notes`. Its first smoke check makes a three-note collection in a temporary folder and prints `notes: 3 notes, 2 links, index ok`. Use only the Go standard library, with no network access. Generated sample collections go under `scratch/`, which is not kept in the repository, and tests sit beside the code in `_test.go` files."
   },
   "sessions": [
     {
@@ -20,13 +20,13 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated collection of 500 notes built from a 2,000-word made-up vocabulary, with 25 planted words and phrases whose host notes are recorded in an answer file.",
-      "expected": "Searching each planted word or phrase returns every host note from the answer file, each with one context line that contains the match, and a search for an unused word returns nothing."
+      "fixtures": "A generated collection of 600 notes built from a 2,000-word made-up vocabulary, with 15 tags, a status field with three values and created dates spread over two years. 25 planted words and phrases have their host notes recorded in an answer file, which also gives the expected note ids for 10 sample queries.",
+      "expected": "Searching each planted word or phrase returns every host note from the answer file, each with one context line that contains the match, a search for an unused word returns nothing, and each of the 10 sample queries returns exactly the ids in the answer file, in the sort order asked for."
     },
     {
       "n": 4,
-      "fixtures": "A generated collection of 600 notes with 15 tags, a status field with three values, and created dates spread over two years, plus an answer file giving the expected note ids for 10 sample queries.",
-      "expected": "Each of the 10 sample queries returns exactly the ids in the answer file, in the sort order asked for."
+      "fixtures": "A generated collection of 20,000 notes with 80,000 links and 40 tags, made from a fixed seed, plus a saved set of 50 commands (lists, backlink lookups, searches and queries) whose output was recorded before any change.",
+      "expected": "The reply holds a timing table with before and after figures for each of the five operations on the 20,000-note collection, at least the two slowest are faster afterwards, and the 50 recorded command outputs are byte-identical before and after."
     },
     {
       "n": 5,
@@ -35,18 +35,18 @@
     },
     {
       "n": 6,
-      "fixtures": "Five generated templates with 3 to 8 fill-in fields each and a collection with 60 existing daily notes spread over three months.",
-      "expected": "A note made from each template has every field replaced and no leftover field markers, and the daily command for a given date creates the file once and reports the existing path on a second run."
+      "fixtures": "A generated set of 60 damaged inputs: notes with broken or half-written header blocks, empty files, files holding bytes that are not valid text, very long lines, links with unclosed brackets, index files cut short or with a lowered version number, and a rename stopped at each of its steps. Each has the expected message or outcome written beside it.",
+      "expected": "The reply lists each fault found with the test that now covers it, all 60 damaged inputs give the expected message or recovery with no crash, and the full test suite passes."
     },
     {
       "n": 7,
-      "fixtures": "A generated collection of 1,000 notes with 4,000 links, built with 30 orphans, 5 hub notes of 80 or more incoming links each, and an answer file naming them.",
-      "expected": "The orphan list holds exactly the 30 planted notes, the top five hubs match the answer file, and the connection command prints a chain of links between two chosen notes."
+      "fixtures": "Five generated templates with 3 to 8 fill-in fields each, a collection of 200 notes that includes 60 daily notes spread over three months, and 120 attachment files (small tables and raw byte files of 1 KB to 2 MB) with 15 left unreferenced on purpose.",
+      "expected": "A note made from each template has every field replaced and no leftover field markers, the daily command for a given date creates the file once and reports the existing path on a second run, and the unreferenced command lists exactly the 15 planted files."
     },
     {
       "n": 8,
-      "fixtures": "A generated collection of 200 notes and 120 attachment files (small tables and raw byte files of 1 KB to 2 MB), with 15 files left unreferenced on purpose.",
-      "expected": "After attaching a file its name appears in that note's attachment list, and the unreferenced command lists exactly the 15 planted files."
+      "fixtures": "A saved set of 40 sample runs over three generated collections (lists, searches, queries, rename previews, renames, folder moves, tag renames, template and attachment commands), each with its printed output and a checksum of the collection afterwards, recorded before the tidy-up.",
+      "expected": "The whole test suite passes, the 40 saved sample runs give byte-identical output and the same collection checksums before and after, and the notes on how the program is organised describe the one shared change planner and name the commands that use it."
     },
     {
       "n": 9,
@@ -55,8 +55,8 @@
     },
     {
       "n": 10,
-      "fixtures": "A generated collection of 800 notes with 60 attachments, three saved queries, and planted faults: 25 broken links, 12 orphans, 6 duplicate titles, 4 missing attachments and 9 empty notes.",
-      "expected": "Exporting by tag writes a folder holding exactly the matching notes, and the health command prints one report with a count line for each kind of problem."
+      "fixtures": "A generated collection of 1,000 notes with 4,000 links, 60 attachments and three saved queries, built with 30 orphans and 5 hub notes of 80 or more incoming links each, and with planted faults: 25 broken links, 6 duplicate titles, 4 missing attachments and 9 empty notes, all named in an answer file.",
+      "expected": "The orphan list holds exactly the 30 planted notes, the top five hubs match the answer file, the connection command prints a chain of links between two chosen notes, exporting by tag writes a folder holding exactly the matching notes, and the health command prints one report with a count line for each kind of problem."
     }
   ]
 }

@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The folder starts as a CMake C++ executable called `raster` with a CTest smoke test; the smoke check fills one triangle into an 8 by 8 picture in memory and prints its filled pixel count. Use only the C++ standard library, with no outside packages and no network. Generated meshes, textures and rendered frames go in `scratch/`, which is not kept in the repository, and the small regression scenes with their stored reference pictures live in `regress/`."
   },
   "sessions": [
     {
@@ -20,28 +20,28 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated unit cube at the origin and a camera at a known position looking at it with a 60 degree field of view.",
-      "expected": "The printed screen positions of the eight corners match hand-worked values within half a pixel."
+      "fixtures": "A generated unit cube at the origin with a camera at a known position looking at it with a 60 degree field of view, plus a generated floor plane of two large triangles that extends from behind the camera to the far distance.",
+      "expected": "The printed screen positions of the eight cube corners match hand-worked values within half a pixel, the floor's filled pixel count matches the count worked out from the horizon row within 1 percent, and no pixel above the horizon is touched."
     },
     {
       "n": 4,
-      "fixtures": "A generated floor plane of two large triangles that extends from behind the camera to the far distance.",
-      "expected": "The floor's filled pixel count matches the count worked out from the horizon row within 1 percent, and no pixel above the horizon is touched."
+      "fixtures": "A generated ball of 2,000 triangles with one white light above and to the right of the camera, plus a generated 64 by 64 checked texture with 8 pixel squares and a tilted wall with ten probe points at known texture positions.",
+      "expected": "The report prints the brightest and darkest pixel on the ball, with the brightest on the side facing the light and the darkest equal to the ambient level, and for all ten probe points the printed texture pixel that was read equals the expected one."
     },
     {
       "n": 5,
-      "fixtures": "A generated ball of 2,000 triangles with one white light above and to the right of the camera.",
-      "expected": "The report prints the brightest and darkest pixel on the ball, with the brightest on the side facing the light and the darkest equal to the ambient level."
+      "fixtures": "A generated set of 40 saved scenes covering lines, the 360-triangle fan, crossing triangles, see-through layers, cut floors, every light kind and every texture mode, each with the checksums of its colour and depth images recorded before the tidy-up.",
+      "expected": "All 40 saved scenes give byte-identical colour and depth images before and after, the full test suite passes, and the organisation notes name each stage, what it receives and what it hands on."
     },
     {
       "n": 6,
-      "fixtures": "A generated 64 by 64 checked texture with 8 pixel squares and a tilted wall with ten probe points at known texture positions.",
-      "expected": "For all ten probe points the printed texture pixel that was read equals the expected one."
+      "fixtures": "The lit textured ball scene from earlier sessions, drawn once by the built-in path and once through user-supplied per-corner and per-pixel steps.",
+      "expected": "The two image files are byte-identical, and a test confirms the carried values reach the per-pixel step."
     },
     {
       "n": 7,
-      "fixtures": "The lit textured ball scene from earlier sessions, drawn once by the built-in path and once through user-supplied per-corner and per-pixel steps.",
-      "expected": "The two image files are byte-identical, and a test confirms the carried values reach the per-pixel step."
+      "fixtures": "Generated seeded sets: 2,000 random tilings of the whole picture by triangles in which each pixel should be hit exactly once, 10,000 sliver and zero-area triangles, and triangles with coordinates up to a billion, all drawn into a picture with guard rows around it.",
+      "expected": "Across the 2,000 tilings the hit-count buffer shows zero pixels hit twice or missed, the guard rows are untouched in every case, no run crashes or hangs, and the reply lists each fault found with the name of its new test."
     },
     {
       "n": 8,
@@ -50,13 +50,13 @@
     },
     {
       "n": 9,
-      "fixtures": "A generated set of five plain-text mesh files and one scene file placing 20 objects with four materials, two lights and a camera.",
-      "expected": "The scene renders with no built-in scene code, the loader reports 20 objects and their triangle totals, and the picture matches the same scene built in code byte for byte."
+      "fixtures": "A generated set of five plain-text mesh files and one scene file placing 20 objects with four materials, two lights and a camera, rendered at 800 by 600 with statistics on.",
+      "expected": "The loader reports 20 objects and their triangle totals, the picture matches the same scene built in code byte for byte, and a statistics file is written in which triangles in equals cut plus skipped plus drawn whole, alongside pixels shaded and rejected and time per stage."
     },
     {
       "n": 10,
-      "fixtures": "The 20-object generated scene from the previous session, rendered at 800 by 600 with statistics on.",
-      "expected": "A statistics file is written with triangles in, cut, skipped and drawn, pixels shaded and rejected, and time per stage, and triangles in equals cut plus skipped plus drawn whole."
+      "fixtures": "A generated scene of 5,000 scattered objects totalling a million triangles with textures, two lights and a shadow map, rendered at 1920 by 1080, with the checksum of its picture recorded before any change.",
+      "expected": "The reply gives time per stage before the change, names the slowest stage and what was done to it, and shows the before and after frame times with an identical picture checksum."
     }
   ]
 }

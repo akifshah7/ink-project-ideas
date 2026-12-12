@@ -5,90 +5,51 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a packaging engineer and I need our own compressor and archive format for shipping large bundles of files, built from first principles so we control every byte. The hard part is that output must decode bit for bit on any input, including empty, tiny, already-compressed and multi-gigabyte files, while staying fast and using bounded memory, and that a damaged archive must be detected and salvaged instead of quietly producing garbage. The product needs dictionary and entropy coding stages, a checksummed block format, streaming, an archive holding many files with listing and partial extraction, solid and per-file modes, recovery records, parallel compression, and benchmark reports.",
-  "persona": "Packaging engineer who tries each feature on realistic generated file trees and reports the sizes, timings and errors that came back.",
+  "persona": "Packaging engineer who asks for each feature to be tried on the real corpus files in samples/ and on realistic generated file trees, and goes by the sizes, timings and errors the replies report.",
   "stack": {
     "language": "Rust",
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The starting folder holds a Cargo binary with src/main.rs. The command is called packbox, and its first smoke check run-length codes the eight bytes 'aaaabbbb' in memory, decodes them again and prints both sizes and 'round trip OK'. Use only the Rust standard library, no outside crates and no network. samples/ already holds real benchmark files, samples/canterbury/ (the Canterbury corpus) and samples/silesia/ (the Silesia corpus), which must never be changed; generated test files and trees go under scratch/, which is not kept in the repository."
   },
   "milestones": [
     {
-      "theme": "Run-length and dictionary coding",
+      "theme": "Dictionary and entropy coding",
       "kind": "add",
-      "intent": "Start with two simple methods: run-length coding, then a dictionary method that replaces repeated strings with references back to earlier data. Compress and decompress generated test files and prove the round trip is exact.",
-      "fixtures": "Three generated test files of 1 MB each: text-like words drawn from a 2,000-word list, a repeated 64-byte pattern, and seeded random bytes.",
-      "check": "For both methods each file decompresses to bytes with the same checksum and length as the original, and the repeated-pattern file comes out under 5 percent of its original size.",
+      "intent": "Start with two simple methods: run-length coding, then a dictionary method that replaces repeated strings with references back to earlier data. Compress and decompress the real files in samples/canterbury/ and some generated test files, and prove the round trip is exact.",
+      "fixtures": "samples/canterbury/: the 11 real files of the Canterbury corpus (English text, source code, a spreadsheet, a picture, a program and more). Plus three generated test files of 1 MB each for the exact size checks: text-like words drawn from a 2,000-word list, a repeated 64-byte pattern, and seeded random bytes.",
+      "check": "For both methods each generated file and each of the 11 Canterbury files decompresses to bytes with the same length and checksum as the original, with each original's checksum also confirmed by the machine's own checksum command, and the repeated-pattern file comes out under 5 percent of its original size.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Build a set of test inputs (text-like, repetitive, random, all zeros, empty, one byte) and report the ratio for each.",
-          "check": "A report prints one ratio row for each of six generated inputs (text-like, repetitive, random, all zeros, empty, one byte), and the empty and one-byte inputs round-trip exactly."
+          "when": "After every round trip gives back the same bytes",
+          "intent": "Build a set of test inputs (text-like, repetitive, random, all zeros, empty, one byte) and report the ratio for each, and for each Canterbury file.",
+          "check": "A report prints one ratio row for each of six generated inputs (text-like, repetitive, random, all zeros, empty, one byte) and one for each of the 11 Canterbury files, and the empty and one-byte inputs round-trip exactly."
         },
         {
-          "when": "If round trips hold",
+          "when": "With a ratio row for every input",
           "intent": "Make match finding fast with a hash of recent positions, and report speed on a 50 MB input.",
           "check": "A 50 MB generated input is compressed with the megabytes-per-second figure printed for the old and the hashed match finder, the new figure is higher and the round trip still matches."
         },
         {
-          "when": "Once matching is fast",
+          "when": "Once matching is fast on the 50 MB input",
           "intent": "Add compression levels that trade search effort for ratio, and show the trade in a table.",
           "check": "A table prints compressed size and time for each level on the same 10 MB input, sizes do not grow as the level rises, and time does."
         },
         {
-          "when": "If levels differ measurably",
-          "intent": "Handle overlapping matches (a reference that runs into the bytes it is producing) and very long runs correctly.",
-          "check": "Hand-built streams with a reference that overlaps its own output and a generated run of 10,000,000 equal bytes both decode to the expected bytes in a test."
+          "when": "Now that levels trade time for size as they should",
+          "intent": "Add a second stage that gives short bit codes to common symbols and long codes to rare ones, built from the symbol counts.",
+          "check": "On a generated 2 MB file whose byte values follow a steeply uneven frequency curve (a few values very common, most rare), the coded output is smaller than the input, decodes to identical bytes, and a printed code table shows the most common symbol with the shortest code and no code being the start of another."
         },
         {
-          "when": "Once overlaps decode",
-          "intent": "Add lazy matching: check whether waiting one byte gives a longer match, and report the gain.",
-          "check": "The report prints compressed sizes with and without lazy matching on the text-like file, the lazy size is smaller, and the percent gain is shown."
+          "when": "Following an exact decode from the bit codes",
+          "intent": "Store the code table compactly in the output and rebuild it when decoding, limit code length to a maximum, and handle the edge cases: one distinct symbol, two symbols, all 256 byte values equally common.",
+          "check": "The output file alone, with no side data, decodes exactly, and the printed size of the stored table is under 200 bytes for the 256-symbol case; with the maximum set to 15 bits no code in the printed table is longer than 15, and inputs with one distinct symbol, two symbols and all 256 values equally common each round-trip in a test."
         },
         {
-          "when": "If lazy matching helps",
-          "intent": "Make sure random data never grows by more than a tiny fixed overhead, by falling back to stored form.",
-          "check": "A 10 MB random file compresses to no more than its own size plus a stated fixed number of bytes per block, and decodes back exactly."
-        }
-      ]
-    },
-    {
-      "theme": "Entropy coding",
-      "kind": "add",
-      "intent": "Add a second stage that gives short bit codes to common symbols and long codes to rare ones, built from the symbol counts.",
-      "fixtures": "A generated 2 MB file whose byte values follow a steeply uneven frequency curve (a few values very common, most rare), plus its exact symbol counts.",
-      "check": "The coded output is smaller than the input, decodes to identical bytes, and a printed code table shows the most common symbol with the shortest code and no code being the start of another.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Store the code table compactly in the output and rebuild it when decoding.",
-          "check": "The output file alone, with no side data, decodes exactly, and the printed size of the stored table is under 200 bytes for the 256-symbol case."
-        },
-        {
-          "when": "If the table round-trips",
-          "intent": "Limit code length to a maximum and handle the edge cases: one distinct symbol, two symbols, all 256 byte values equally common.",
-          "check": "With the maximum set to 15 bits no code in the printed table is longer than 15, and inputs with one distinct symbol, two symbols and all 256 values equally common each round-trip in a test."
-        },
-        {
-          "when": "Once edge cases pass",
-          "intent": "Decode with a lookup table instead of bit by bit and report the speed-up.",
-          "check": "Decoding a 50 MB coded file prints times for the bit-by-bit and lookup-table decoders, the second is faster, and both outputs have the same checksum."
-        },
-        {
-          "when": "If decoding is fast",
+          "when": "Given exact round trips at the edge cases",
           "intent": "Use separate code tables for plain bytes, match lengths and match distances from the dictionary stage.",
           "check": "The dump of a compressed block shows three separate tables for plain bytes, lengths and distances, and the text-like file is smaller than with a single shared table."
-        },
-        {
-          "when": "Once separate tables are in",
-          "intent": "Add a range-narrowing arithmetic coder as an alternative and compare ratio and speed against the bit codes.",
-          "check": "A comparison table lists output size, compress time and decompress time for the bit codes and the arithmetic coder on each test input, and both round-trip exactly."
-        },
-        {
-          "when": "If both coders work",
-          "intent": "Compare the measured output size with the theoretical minimum from symbol frequencies on each test input and explain gaps over 2 percent.",
-          "check": "For each test input the report prints the minimum size computed from symbol frequencies beside the measured size and the percent gap, with a written reason on every row over 2 percent."
         }
       ]
     },
@@ -100,34 +61,73 @@
       "check": "The output starts with the signature bytes and version, a block walk reads a method, two sizes and a checksum for each block to the exact end of file, and decompression gives the original checksum.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the block walk reaches the exact end of the file",
           "intent": "Choose per block between stored, dictionary-only and dictionary-plus-entropy, whichever is smallest.",
           "check": "The block listing shows the random part held as stored blocks and other parts using the two compressed methods, and no block is larger than its stored form would be."
         },
         {
-          "when": "If the per-block choice works",
+          "when": "With the smallest method chosen for each block",
           "intent": "Flip one bit at 1,000 random places in a compressed file and show every flip is detected.",
           "check": "A seeded test flips one bit at 1,000 random positions, one at a time, and prints 1,000 of 1,000 detected with no wrong output accepted."
         },
         {
-          "when": "Once all flips are caught",
+          "when": "Once all 1,000 single-bit flips are caught",
           "intent": "Give precise errors for a wrong signature, an unsupported version, a cut-short file and an absurd size field, without crashing or grabbing huge memory.",
           "check": "Four bad files (wrong signature, version 99, cut at 60 percent, a size field of 4 billion) each give a different named error and a non-zero exit, with peak memory staying under 100 MB."
         },
         {
-          "when": "If bad files are refused safely",
+          "when": "When bad files are refused without a crash or a huge grab of memory",
           "intent": "Add a whole-file checksum and a test command that verifies without writing output.",
           "check": "The test command prints 'OK' for a good file and 'FAILED' for one with a changed byte, exits 0 and non-zero in turn, and creates no output file in either case."
         },
         {
-          "when": "Once verification works",
+          "when": "Provided the test command tells a good file from a changed one",
           "intent": "Write a plain-language description of the format to a text file, and add a dump command that prints every header and block field of a file.",
           "check": "A format description text file exists, and the dump command prints every header and block field under the same field names used in that description."
         },
         {
-          "when": "If the dump matches the description",
+          "when": "Given a dump that uses the field names of the written description",
           "intent": "Feed the decoder 10,000 randomly mangled files and confirm it never crashes or hangs.",
           "check": "A run feeding 10,000 seeded mangled files to the decoder prints 10,000 handled, zero crashes and zero runs over the per-file time limit."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening on real files and hostile input",
+      "kind": "reliability",
+      "intent": "Before we build on this, go looking for faults yourself. Run every method and level over the real files in samples/ and over every awkward generated shape you can think of (empty, one byte, exactly one block, one byte over a block, ten million equal bytes, data that is already compressed), and attack the decoder with hand-built bad streams. Every round trip must give back the same bytes and every bad stream must give a clear error. Fix what you find, add a test that would have caught each fault, and tell me what turned up.",
+      "fixtures": "samples/canterbury/ and samples/silesia/: the 11 Canterbury files and the 12 Silesia files, real and untouched. Plus a generated set of 40 awkward inputs with sizes around every block boundary, and 200 hand-built bad streams.",
+      "check": "Every corpus file and every awkward input round-trips at every method and level, with the checksum of the output equal to the one the machine's own checksum command gives for the original; each of the 200 bad streams gives a named error and no crash; the reply lists every fault found together with its new test.",
+      "followups": [
+        {
+          "when": "After every corpus file comes back byte for byte",
+          "intent": "Check the decoder by an independent route: write a second, deliberately simple decoder straight from the format description, slow but plainly right, and compare it with the real one on every corpus file and on 2,000 seeded generated files.",
+          "check": "Both decoders give identical output on all 23 corpus files and on 2,000 generated files at every level, and any disagreement found is listed with its fix and its test."
+        },
+        {
+          "when": "Where a reference overlaps the bytes it is producing",
+          "intent": "Handle overlapping matches (a reference that runs into the bytes it is producing) and very long runs correctly.",
+          "check": "Hand-built streams with a reference that overlaps its own output and a generated run of 10,000,000 equal bytes both decode to the expected bytes in a test."
+        },
+        {
+          "when": "With hand-built streams decoding as expected",
+          "intent": "Attack the size fields: streams that claim enormous output from a few bytes, lengths that overflow when added together, distances that reach back before the start of the data, code tables that describe impossible codes. Each must be refused before any large amount of memory is taken.",
+          "check": "A test of 300 generated hostile headers and blocks ends with each one refused by a named error, peak memory under 100 MB throughout, and no arithmetic overflow stop on a debug build."
+        },
+        {
+          "when": "Should an interrupted run be able to leave a half-written file",
+          "intent": "Go through every place a file is written: cut the write short at many points and make sure what is left is never taken for a good file by the test command or the decompressor.",
+          "check": "A test cuts the output at 200 points across a compress run; the test command reports every cut file as failed and none as OK, and decompressing any of them ends with an error and a non-zero exit."
+        },
+        {
+          "when": "Given correct handling of cut-off files",
+          "intent": "Feed the decoder changed copies of real compressed corpus files, far more than before: 200,000 seeded changes (bit flips, swapped blocks, repeated blocks, deleted spans), with a time limit per file.",
+          "check": "A run of 200,000 changed files prints zero crashes, zero runs over the time limit and zero cases where changed data was accepted as good; any fault found is fixed and its seed kept as a test."
+        },
+        {
+          "when": "Before moving on, provided the whole suite passes",
+          "intent": "Check that the same input always gives the same compressed bytes: across repeated runs, with the input read in different piece sizes, and in debug and release builds.",
+          "check": "For every corpus file the compressed output has the same checksum across three runs, across read sizes of 1 byte, 4 kB and 1 MB, and across the debug and release builds."
         }
       ]
     },
@@ -139,112 +139,112 @@
       "check": "Piping generator to compressor to decompressor to a checksum tool prints the same checksum as the generator alone, and peak memory of both tools stays under 64 MB.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the piped 5 GB stream gives the same checksum at both ends",
           "intent": "Report peak memory on a 2 GB generated input and keep it under a limit I set.",
           "check": "On a 2 GB generated input the printed peak memory is under the limit given on the command line, and stays there when the limit is halved."
         },
         {
-          "when": "If memory stays bounded",
+          "when": "With peak memory under the limit I set",
           "intent": "Let matches reach back across block boundaries within a window, and show the ratio gain over independent blocks.",
           "check": "The report prints compressed size with independent blocks and with a shared window on a 200 MB text-like input, and the windowed size is smaller."
         },
         {
-          "when": "Once the window spans blocks",
+          "when": "Now that matches reach back across block boundaries",
           "intent": "Handle input of unknown length from a pipe, and input that ends exactly on a block boundary.",
           "check": "Piped inputs of unknown length, of exactly one block, of exactly three blocks and of zero bytes all round-trip with matching checksums."
         },
         {
-          "when": "If pipe input works",
+          "when": "As soon as piped input of any length round-trips",
           "intent": "Print progress and a final summary (bytes in, bytes out, ratio, speed) on the error stream so the output stream stays clean.",
           "check": "With output redirected to a file, the file's checksum equals that of a quiet run, and the captured error stream holds progress lines and a final line with bytes in, bytes out, ratio and speed."
         },
         {
-          "when": "Once the summary prints",
+          "when": "Having kept the output stream clean of progress lines",
           "intent": "Remove a partial output file if the run fails or the disk fills, and never overwrite an existing file unless told to.",
           "check": "A run stopped by a simulated full disk leaves no partial output file, and a run aimed at an existing file is refused and leaves that file's checksum unchanged unless the overwrite option is given."
         },
         {
-          "when": "If cleanup works",
+          "when": "Next, with failed runs leaving no partial file behind",
           "intent": "Decode several compressed streams joined end to end as one.",
           "check": "Three compressed streams joined end to end decode to the three originals joined in the same order, checked by checksum."
         }
       ]
     },
     {
-      "theme": "Archive with many files",
-      "kind": "add",
-      "intent": "Now an archive: pack a whole folder tree into one file with names, sizes, times and permissions, and unpack it again identically.",
-      "fixtures": "A generated folder tree of 500 files in 40 folders with sizes from 0 bytes to 2 MB, assorted permission bits and modification times spread over two years.",
-      "check": "After pack and unpack into a new folder, a compare script reports zero differences in names, sizes, checksums, times and permissions across all 500 files and 40 folders.",
+      "theme": "Separating the coding stages from blocks, streams and commands",
+      "kind": "refactor",
+      "intent": "The compressor has grown in one piece: match finding, bit codes, block framing, file reading and the command line all know about each other. Before I ask for an archive that holds many files, pull these apart: coding stages that turn bytes into bytes and know nothing about files, a block reader and writer, a streaming layer that works on any source and destination, and a thin command line on top. The compressed bytes must not change by a single bit. Bring the notes on how the program is organised up to date.",
+      "fixtures": "samples/canterbury/: the 11 real files, compressed at every level before the tidy-up with the checksum of each output saved. Plus 10 generated inputs treated the same way, and the printed output of 30 saved command lines.",
+      "check": "The whole test suite passes, every saved compressed output is byte-identical before and after, the 30 command lines print the same text with the same exit statuses, the coding stages build and pass their tests without touching a file, and the notes describe the layers.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Generate a test tree of 20,000 files of mixed sizes, with empty files, empty folders, deep nesting and long names, and verify the unpacked tree matches.",
-          "check": "A generated tree of 20,000 files with 200 empty files, 50 empty folders, 30 levels of nesting and 200-letter names unpacks with zero differences reported."
+          "when": "After every compressed output matches bit for bit",
+          "intent": "Bits are read and written by hand in several places, each with slightly different shifting. I want one bit reader and one bit writer, used by every coder.",
+          "check": "A single bit reader and writer pair with its own unit tests is the only code that shifts bits into the output, the reply names the copies that were removed, and the saved outputs are identical."
         },
         {
-          "when": "If the tree matches",
-          "intent": "Store symbolic links and hard links as links, not as copies.",
-          "check": "After unpacking a tree with 20 symbolic links and 15 hard-link groups, the links are still symbolic links with the same targets and the hard-linked names share one file record, with the archive holding each content once."
+          "when": "With one bit reader and writer everywhere",
+          "intent": "Decoding problems are reported as a mix of text messages, numbers and sudden stops. Make one error type that lists every named failure and is passed up to the command line, with no stop-on-failure calls left anywhere in the decoding path.",
+          "check": "A search of the decoding path finds no call that stops the program on failure, every named error from the earlier tests still appears with the same wording, and the run of 10,000 mangled files still passes."
         },
         {
-          "when": "Once links survive",
-          "intent": "Handle awkward names: spaces, accented and non-Latin characters, names that differ only in letter case.",
-          "check": "Sixty files with spaces, accented letters, non-Latin letters and pairs differing only in letter case unpack with a byte-identical name list."
+          "when": "Now that every failure has one named kind",
+          "intent": "Methods and levels are picked by conditions scattered around the code. Describe each method and level in one table, so that adding one is a single entry.",
+          "check": "The methods and levels printed by the help text come from the one table, and the outputs for every level are byte-identical to the saved ones."
         },
         {
-          "when": "If names survive",
-          "intent": "Refuse to unpack entries that would land outside the target folder (absolute paths, \"..\", links pointing outside), naming the entry.",
-          "check": "Three hand-built archives holding an absolute path, a '..' path and a link pointing outside are each refused with the entry named, and no file appears outside the target folder."
+          "when": "Assuming methods and levels sit in one table",
+          "intent": "The buffer handling for streaming is repeated in the compressor and the decompressor. Share one windowed buffer with a stated memory bound.",
+          "check": "One window type with unit tests is used in both directions, peak memory on the 2 GB generated input is no higher than before, and the round-trip checksums match."
         },
         {
-          "when": "Once escapes are refused",
-          "intent": "Detect files with identical content and store the content once.",
-          "check": "A tree with 100 copies of the same 1 MB file gives an archive close to the size of one compressed copy, and all 100 unpack with the right checksum."
+          "when": "Where tests build their inputs by hand",
+          "intent": "The tests repeat input generation and the compress, decompress, compare steps over and over. Give them one shared helper for seeded inputs and round-trip checking.",
+          "check": "The number of tests is the same or higher and all pass, every round-trip test uses the helper, and the reply gives the test line count before and after."
         },
         {
-          "when": "If identical files are stored once",
-          "intent": "Add, replace and delete entries in an existing archive without rewriting the whole thing where possible.",
-          "check": "After adding five entries, replacing three and deleting four in a 500-entry archive, the listing shows the expected 501 entries, the unpack matches, and the printed bytes rewritten are far less than the archive size."
+          "when": "Before moving on, provided outputs are still identical",
+          "intent": "Clear out leftovers: early experiments, functions nothing calls, duplicated checksum code. The build should print no warnings.",
+          "check": "The reply lists what was removed with line counts, the build prints no warnings, and the suite and the saved outputs are unchanged."
         }
       ]
     },
     {
-      "theme": "Partial extraction and listing",
+      "theme": "Archive with many files, listing and partial extraction",
       "kind": "add",
-      "intent": "I need to list an archive and pull out one file without reading the rest. Add an index that makes this quick.",
-      "fixtures": "A generated archive of 3,000 files in 100 folders, with a separate list of each entry's path, size and checksum.",
-      "check": "The list command prints 3,000 entries matching the separate list, and pulling out one named file writes only that file with the right checksum.",
+      "intent": "Now an archive: pack a whole folder tree into one file with names, sizes, times and permissions, and unpack it again identically.",
+      "fixtures": "samples/: the two staged corpus folders, packed as a small tree of 23 real files. Plus a generated folder tree of 500 files in 40 folders with sizes from 0 bytes to 2 MB, assorted permission bits and modification times spread over two years.",
+      "check": "After pack and unpack into a new folder, a compare script reports zero differences in names, sizes, checksums, times and permissions across all 500 generated files and 40 folders, and the 23 corpus files unpack with checksums equal to those the machine's own checksum command gives for the originals.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "List entries with size, compressed size, ratio, time and checksum, in a short form and a detailed form.",
-          "check": "The short form prints one path per line, 3,000 lines, and the detailed form adds size, compressed size, ratio, time and checksum that match the separate list."
+          "when": "After the compare script reports zero differences",
+          "intent": "Generate a test tree of 20,000 files of mixed sizes, with empty files, empty folders, deep nesting and long names, and verify the unpacked tree matches.",
+          "check": "A generated tree of 20,000 files with 200 empty files, 50 empty folders, 30 levels of nesting and 200-letter names unpacks with zero differences reported."
         },
         {
-          "when": "If listing works",
-          "intent": "Extract by exact path, by folder and by wildcard pattern, with an exclude option.",
-          "check": "Extracting by exact path gives 1 file, by folder gives that folder's 30 files, and by the pattern '*.txt' with one folder excluded gives the count a test computes from the list."
+          "when": "With the 20,000-file tree unpacking exactly",
+          "intent": "Store symbolic links and hard links as links, not as copies, and handle awkward names: spaces, accented and non-Latin characters, names that differ only in letter case.",
+          "check": "After unpacking a tree with 20 symbolic links and 15 hard-link groups, the links are still symbolic links with the same targets and the hard-linked names share one file record, with the archive holding each content once; sixty files with spaces, accented letters, non-Latin letters and pairs differing only in letter case unpack with a byte-identical name list."
         },
         {
-          "when": "Once patterns work",
-          "intent": "Show that extracting one small file from a 2 GB archive reads only a small part of it; report the bytes read.",
-          "check": "Pulling one 10 kB file from a generated 2 GB archive prints bytes read under 1 MB, and the file's checksum is right."
+          "when": "For entries that would land outside the target folder",
+          "intent": "Refuse to unpack entries that would land outside the target folder (absolute paths, \"..\", links pointing outside), naming the entry.",
+          "check": "Three hand-built archives holding an absolute path, a '..' path and a link pointing outside are each refused with the entry named, and no file appears outside the target folder."
         },
         {
-          "when": "If little is read",
+          "when": "Now that unpacking is both exact and safe",
+          "intent": "I need to list an archive and pull out one file without reading the rest. Add an index that makes this quick.",
+          "check": "For a generated archive of 3,000 files in 100 folders with a separate list of each entry's path, size and checksum: the list command prints 3,000 entries matching the separate list, and pulling out one named file writes only that file with the right checksum."
+        },
+        {
+          "when": "Once a single named file can be pulled out alone",
+          "intent": "Extract by exact path, by folder and by wildcard pattern, with an exclude option, and show that extracting one small file from a 2 GB archive reads only a small part of it; report the bytes read.",
+          "check": "Extracting by exact path gives 1 file, by folder gives that folder's 30 files, and by the pattern '*.txt' with one folder excluded gives the count a test computes from the list; pulling one 10 kB file from a generated 2 GB archive prints bytes read under 1 MB, and the file's checksum is right."
+        },
+        {
+          "when": "Should the index at the end be missing or damaged",
           "intent": "Rebuild the index by scanning when the index at the end of the archive is missing or damaged.",
           "check": "With the last 4 kB of the archive cut off, and with the index overwritten by zeros, the list command reports that it rebuilt the index by scanning and prints the same entries as before."
-        },
-        {
-          "when": "Once the index rebuilds",
-          "intent": "Print one entry's contents to the output stream, and verify chosen entries without extracting them.",
-          "check": "Printing one entry to the output stream gives its exact bytes by checksum, and verifying 50 chosen entries prints 50 'OK' lines and writes no files."
-        },
-        {
-          "when": "If verifying works",
-          "intent": "Compare an archive against a folder on disk and list what is missing, extra or different.",
-          "check": "After two files are deleted from the folder, three added and four changed, the compare command lists exactly 2 missing, 3 extra and 4 different by path."
         }
       ]
     },
@@ -256,34 +256,73 @@
       "check": "Both archives unpack to trees identical to the source, and the solid archive is less than half the size of the per-file archive.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After both archives unpack to trees identical to the source",
           "intent": "Compare both modes on a tree of many small similar files and on a tree of a few large unrelated ones.",
           "check": "A table prints both modes' sizes for the small-similar tree and for a tree of five unrelated 50 MB files, and the gap between modes is large on the first and within a few percent on the second."
         },
         {
-          "when": "If solid wins on small files",
+          "when": "With solid mode clearly ahead on small similar files",
           "intent": "Group files into solid chunks of a size I set, so pulling one file out only decodes its chunk.",
           "check": "With 4 MB solid chunks, pulling one file prints decoded bytes of at most one chunk, against the whole stream without chunking."
         },
         {
-          "when": "Once chunks limit the work",
+          "when": "Once pulling one file decodes only its own chunk",
           "intent": "Sort files by type and name before packing to improve the ratio, and report the gain.",
           "check": "The report prints archive size with and without sorting on a tree of 2,000 files of five mixed kinds, with the sorted size smaller and the percent gain shown."
         },
         {
-          "when": "If sorting helps",
+          "when": "Given a smaller archive from sorting",
           "intent": "Detect already-compressed or random-looking files and store them without trying to compress.",
           "check": "In a tree with 50 random-byte files and 50 already-compressed files, the listing shows all 100 as stored, and pack time is lower than with the detection switched off."
         },
         {
-          "when": "Once such files are skipped",
+          "when": "Now that random-looking files are stored as they are",
           "intent": "Add a preset dictionary built from sample files, stored in the archive, to help per-file mode on small files.",
           "check": "A dictionary built from 200 sample files is listed as an entry in the archive, per-file mode with it gives a smaller archive than without, and unpacking needs no outside file."
         },
         {
-          "when": "If the dictionary helps",
+          "when": "Assuming the preset dictionary helps per-file mode",
           "intent": "Pick the mode and chunk size automatically from the mix of file sizes, and explain the choice in the output.",
           "check": "Automatic mode on three different generated trees prints the mode and chunk size it chose with a reason line naming the file-size mix, and its archive is within 5 percent of the best manual setting."
+        }
+      ]
+    },
+    {
+      "theme": "Benchmark reports and a speed pass",
+      "kind": "optimise",
+      "intent": "Build a benchmark command that runs every method and level over the real Silesia files in samples/silesia/ and over a standard set of generated inputs, checks every round trip, and writes a report of ratio, compress speed, decompress speed and peak memory. Then use it: tell me which stage takes the time, make the slowest one faster, and show before and after numbers with no compressed size worse than before.",
+      "fixtures": "samples/silesia/: the 12 real files of the Silesia corpus, used whole. Plus a standard set of eight generated inputs of 10 MB each (text-like, source-code-like, table-like, repetitive, random, zeros, mixed, many small records) made from fixed seeds.",
+      "check": "The benchmark command exits 0 and writes a report with one row for every combination of method, level and input, every row marked as a verified round trip; the reply names the slowest stage from a timing breakdown and shows it at least 20 percent faster on the same inputs, with no ratio worse than before.",
+      "followups": [
+        {
+          "when": "After the report covers every method, level and input",
+          "intent": "Write the report as text and as comma-separated values, repeat the timings, discard warm-up runs, and report the spread.",
+          "check": "A text report and a comma-separated file both exist with the same number of rows; the report states the number of repeats and discarded warm-up runs, and each timing has a spread column whose value is under 10 percent of its average."
+        },
+        {
+          "when": "With timings steady from one repeat to the next",
+          "intent": "Save results and compare against a saved earlier run, flagging any ratio or speed that got worse by more than 5 percent.",
+          "check": "Comparing against a saved run changed by hand to be 10 percent better on two rows flags exactly those two rows as worse by more than 5 percent, and exits non-zero."
+        },
+        {
+          "when": "Now that any slowdown gets flagged",
+          "intent": "Take decompression next: measure it stage by stage on the Silesia files, say where the time goes, and speed it up, for instance by decoding the bit codes through a lookup table instead of bit by bit.",
+          "check": "Decompress speed for each Silesia file is printed before and after, the total time is at least 30 percent lower, and every output checksum is unchanged."
+        },
+        {
+          "when": "Should the top level be many times slower than the default",
+          "intent": "Look at match finding at the highest levels: measure where the search time goes on the largest Silesia file and cut the wasted searches without giving up ratio.",
+          "check": "Top-level compress time on the largest Silesia file is printed before and after and is at least 25 percent lower, the compressed size is within half a percent of before, and the round trip is exact."
+        },
+        {
+          "when": "Where memory climbs with the level or the number of entries",
+          "intent": "Measure peak memory for each level, and for listing and extracting from a 20,000-entry archive, and bring down the worst of them.",
+          "check": "Peak memory per level and for list and extract on a generated 20,000-entry archive is printed before and after, the worst figure is at least a third lower, and all results are unchanged."
+        },
+        {
+          "when": "Provided the gains hold on a repeat measurement",
+          "intent": "Per-file mode on thousands of small files spends its time on set-up rather than on coding. Measure packing and unpacking the 20,000-file tree, find the fixed cost per file and cut it.",
+          "check": "Pack and unpack times for the generated 20,000-file tree are printed before and after and both are at least 30 percent lower, with an identical unpacked tree and an archive no larger than before."
         }
       ]
     },
@@ -295,32 +334,32 @@
       "check": "The repair command on the damaged copy prints the region it fixed, and the repaired archive has the same checksum as the undamaged one.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the repaired archive matches the undamaged checksum",
           "intent": "Let me choose the recovery amount as a percentage and show that damage up to that amount is repaired exactly.",
           "check": "With recovery set to 5 percent, a copy with 4 percent of its bytes damaged in one stretch repairs to the exact original checksum, and the archive is about 5 percent larger than one with no recovery data."
         },
         {
-          "when": "If repair works",
+          "when": "With damage up to the chosen percentage repaired exactly",
           "intent": "When damage exceeds what can be repaired, salvage every intact file and list the lost ones.",
           "check": "With 20 percent of bytes damaged the tool reports that repair is not possible, extracts every intact file with a correct checksum, and lists the lost files by path."
         },
         {
-          "when": "Once salvage works",
+          "when": "Once every intact file can be salvaged from a badly damaged copy",
           "intent": "Survive damage to the header and to the index by keeping backup copies.",
           "check": "Copies with the header zeroed and with the index zeroed both still list all 300 entries, and the output says a backup copy was used."
         },
         {
-          "when": "If headers survive",
+          "when": "Given backup copies of the header and the index",
           "intent": "Handle a span of bytes deleted or inserted in the middle by finding the next block marker and carrying on.",
           "check": "A copy with 1,000 bytes deleted mid-file and one with 1,000 bytes inserted each lose only the files in the hit block, with all other files extracted correctly."
         },
         {
-          "when": "Once carrying on works",
+          "when": "As soon as reading carries on past deleted or inserted bytes",
           "intent": "Add a test tool that damages archives in named ways (bit flips, zeroed region, cut tail, deleted span) from a seed.",
           "check": "The damage tool lists four named kinds, the same seed and kind produce byte-identical damaged files twice, and different seeds produce different ones."
         },
         {
-          "when": "If the damage tool works",
+          "when": "Having built the seeded damage tool",
           "intent": "Run 500 seeded damage cases and report counts of repaired, salvaged and lost, with no crashes.",
           "check": "A run of 500 seeded damage cases prints counts of repaired, salvaged and lost that sum to 500, with zero crashes."
         }
@@ -334,73 +373,34 @@
       "check": "A run with four workers produces an output file with the same checksum as the one-worker reference, and it decompresses to the original.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After four workers give the same checksum as one",
           "intent": "Show the output is byte-identical with 1, 2, 4 and 8 workers.",
           "check": "A script runs with 1, 2, 4 and 8 workers and prints four identical output checksums."
         },
         {
-          "when": "If output is identical",
+          "when": "With identical output at every worker count",
           "intent": "Report the speed-up per worker count on a 1 GB input, and find what limits it.",
           "check": "On a 1 GB generated input a table prints wall time and speed-up for each worker count, with a line naming the measured limit such as the read stage or the ordered writer."
         },
         {
-          "when": "Once the limit is found",
+          "when": "Now that the limit on the speed-up has a name",
           "intent": "Bound memory by limiting how many blocks wait in the queue; show peak memory per worker count.",
           "check": "With the queue limited to 16 blocks, a table of peak memory per worker count stays under a stated bound, and the outputs are still identical."
         },
         {
-          "when": "If memory is bounded",
+          "when": "Provided memory stays bounded as workers are added",
           "intent": "Decompress in parallel too, and extract many files from an archive in parallel.",
           "check": "Parallel decompression gives the original checksum, extracting 5,000 files with four workers gives a tree identical to the one-worker result, and both times are printed."
         },
         {
-          "when": "Once parallel decoding works",
+          "when": "Following parallel decoding and extraction",
           "intent": "If one worker hits an error, stop the others promptly and report only the first error.",
           "check": "With a block made to fail by a test switch at block 50 of 400, the run exits non-zero within a second, prints exactly one error naming block 50, and leaves no output file."
         },
         {
-          "when": "If errors stop cleanly",
+          "when": "Finally, with an error stopping every worker cleanly",
           "intent": "Pack a folder in parallel while still producing the same archive bytes as the single-worker run.",
           "check": "Packing a 5,000-file tree with 1 and with 8 workers gives two archives with the same checksum."
-        }
-      ]
-    },
-    {
-      "theme": "Benchmarks and ratio reports",
-      "kind": "add",
-      "intent": "Build a benchmark command that runs every method and level over a standard set of generated inputs and writes a report.",
-      "fixtures": "A standard set of eight generated inputs of 10 MB each (text-like, source-code-like, table-like, repetitive, random, zeros, mixed, many small records), made from fixed seeds.",
-      "check": "The benchmark command exits 0 and writes a report with one row for every combination of method, level and input, and every row is marked as a verified round trip.",
-      "followups": [
-        {
-          "when": "If the opening check passes",
-          "intent": "Report ratio, compress speed, decompress speed and peak memory per input and level, as text and as comma-separated values.",
-          "check": "A text report and a comma-separated file both exist with the same number of rows, each row holding ratio, compress speed, decompress speed and peak memory."
-        },
-        {
-          "when": "If the report is written",
-          "intent": "Repeat timings, discard warm-up runs, and report the spread.",
-          "check": "The report states the number of repeats and discarded warm-up runs, and each timing has a spread column whose value is under 10 percent of its average."
-        },
-        {
-          "when": "Once timings are stable",
-          "intent": "Save results and compare against a saved earlier run, flagging any ratio or speed that got worse by more than 5 percent.",
-          "check": "Comparing against a saved run changed by hand to be 10 percent better on two rows flags exactly those two rows as worse by more than 5 percent, and exits non-zero."
-        },
-        {
-          "when": "If regressions are flagged",
-          "intent": "Use the timing breakdown to speed up the slowest stage by at least 20 percent, and show before and after.",
-          "check": "The breakdown names the slowest stage, and before and after timings for it on the same input show at least a 20 percent drop with ratios unchanged."
-        },
-        {
-          "when": "Once it is faster",
-          "intent": "Add an adviser that samples a given folder and recommends mode, level and chunk size with predicted size and time.",
-          "check": "For three generated folders the adviser prints a recommended mode, level and chunk size with predicted size and time, and a real run lands within 15 percent of both predictions."
-        },
-        {
-          "when": "If predictions are close",
-          "intent": "Add one end-to-end command that packs, damages, repairs, lists, extracts and compares a 20,000-file tree and prints a pass or fail summary.",
-          "check": "The end-to-end command on a generated 20,000-file tree prints a pass or fail line for each of pack, damage, repair, list, extract and compare, then an overall 'PASS' and exit 0."
         }
       ]
     }

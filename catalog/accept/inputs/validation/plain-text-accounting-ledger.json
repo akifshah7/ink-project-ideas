@@ -5,7 +5,7 @@
     "marker": "Cargo.toml",
     "build": "cargo build --offline",
     "test": "cargo test --offline",
-    "starter": "Start with a Cargo binary with src/main.rs that prints the project name and a local smoke check. Use only the Rust standard library, no outside crates."
+    "starter": "The folder starts as a Cargo binary with src/main.rs and one test. The program is called books, and its first smoke check reads a two-entry journal written inside the test and prints the entry count and a total of exactly 0.00. Use only the Rust standard library, no outside crates and no network access. The folder samples/ecb-rates/ already holds real data: the European Central Bank's daily euro reference exchange rates from 1999 on. Generated journals, statements, budgets and report output go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,18 +20,18 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated journal of 300 entries in three currencies, with 40 conversion entries each stating a rate.",
-      "expected": "The balance report shows a separate figure per currency for each account, every conversion entry balances at its stated rate, and each currency's totals match a test's own sums."
+      "fixtures": "samples/ecb-rates/: the real daily euro reference rate table from 1999 on, one row per working day and one column per currency, with its gaps left in. Plus a generated journal of 300 entries in euros and two other currencies from that table, with 40 conversion entries each stating a rate, for the exact checks.",
+      "expected": "The balance report shows a separate figure per currency for each account, every conversion entry balances at its stated rate, each currency's totals match a test's own sums, and the tool reports how many days and currencies it read from the real table, equal to a plain count of the table's rows and columns."
     },
     {
       "n": 4,
-      "fixtures": "A generated budget file with monthly amounts for 15 expense accounts over 12 months, and a matching journal of 500 entries with three accounts overspent.",
-      "expected": "The comparison lists budget and actual for each account and month, and the three overspent accounts show actual above budget."
+      "fixtures": "samples/ecb-rates/: the whole real daily rate table from 1999 on, turned into a price file. Plus a generated journal of 100,000 entries over ten years in four currencies, with the balance tree, one register and the valued balance report from the code as it stands kept in scratch/ for comparison.",
+      "expected": "The reply says where the time went, prints the time for reading and for each of the three reports before and after with the later figures clearly lower, and all three report files are byte-identical to the kept ones."
     },
     {
       "n": 5,
-      "fixtures": "A generated rules file with 6 recurring rules (rent, three subscriptions, a retainer invoice, a quarterly payment) and a one-year date range.",
-      "expected": "The tool creates the expected number of entries for the year (for example 12 for the monthly rent), each balanced and dated to its schedule."
+      "fixtures": "A generated budget file with monthly amounts for 15 expense accounts over 12 months and a matching journal of 500 entries with three accounts overspent, plus a generated rules file with 6 recurring rules (rent, three subscriptions, a retainer invoice, a quarterly payment) and a one-year date range.",
+      "expected": "The comparison lists budget and actual for each account and month with the three overspent accounts showing actual above budget, and the tool creates the expected number of recurring entries for the year (for example 12 for the monthly rent), each balanced and dated to its schedule."
     },
     {
       "n": 6,
@@ -40,23 +40,23 @@
     },
     {
       "n": 7,
-      "fixtures": "A generated journal of 300 entries with 12 month-end balance assertions on the bank account, one of them deliberately wrong by 45.00.",
-      "expected": "The tool exits with a failure code and names the wrong assertion by file and line, while the other 11 pass."
+      "fixtures": "samples/ecb-rates/: the real daily rate table from 1999 on with its weekends, holidays and empty cells, used to check every lookup. Plus a generated folder scratch/broken/ of at least 80 damaged files, about a dozen for each of the seven kinds of file, each made from a good file by one named kind of damage.",
+      "expected": "Every damaged file ends with a message naming the file and line and a non-zero exit, the journal is byte-for-byte unchanged after each, and the reply lists each fault found with the test added for it."
     },
     {
       "n": 8,
-      "fixtures": "A generated journal of 600 entries covering January to June, all balanced, with income and expense activity in every month.",
-      "expected": "Closing January succeeds and moves that month's income and expense totals into equity, and a later attempt to add or change a January entry through the tool is refused."
+      "fixtures": "A generated journal of 600 entries covering January to June, all balanced, with income and expense activity in every month and 6 month-end balance assertions on the bank account, one of them deliberately wrong by 45.00.",
+      "expected": "With the wrong assertion in place the tool exits with a failure code and names it by file and line while the other 5 pass; once it is corrected, closing January succeeds and moves that month's income and expense totals into equity, and a later attempt to add or change a January entry through the tool is refused."
     },
     {
       "n": 9,
-      "fixtures": "A generated two-year journal of 1,500 entries with income, expenses, assets and liabilities, three currencies and a price file.",
-      "expected": "For a chosen quarter the income statement's net figure equals the change in equity on the balance sheet, the balance sheet balances, and the cash flow total equals the change in bank balances."
+      "fixtures": "A generated folder scratch/before/ holding 40 saved sample jobs made with the code as it stands: for each, the starting journal files, the command run (format, rename, recurring, import, close, reopen, and every report so far) and the resulting files and printed output.",
+      "expected": "The whole test suite passes, the same 40 jobs give byte-identical files and printed output before and after the tidy-up, and a test asks for a rename as change records without applying them and sees exactly the lines the command prints as about to change."
     },
     {
       "n": 10,
-      "fixtures": "A generated closed year of 900 entries in two currencies with a price file, ready for archiving at year end.",
-      "expected": "The archive folder holds the year's journal and one file per report, a new-year journal starts with an opening balances entry, and the trail file lists the archive step."
+      "fixtures": "samples/ecb-rates/: the real daily rate table, used as the price file for valuing in euros. Plus a generated two-year journal of 1,500 entries with income, expenses, assets and liabilities in three currencies from that table, its first year closed and ready for archiving.",
+      "expected": "For a chosen quarter the income statement's net figure equals the change in equity on the balance sheet, the balance sheet balances, the cash flow total equals the change in bank balances, and one foreign balance on the sheet equals its amount valued at the closing day's real rate as worked separately in a test; the archive folder holds the year's journal and one file per report, the new-year journal starts with an opening balances entry, and the trail file lists the archive step."
     }
   ]
 }

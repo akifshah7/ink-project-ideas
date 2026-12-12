@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The starting folder is a CMake project that builds one C++ executable called `tilekit`, with a CTest smoke test. The smoke check makes a 4 by 3 map in memory, sets one tile, undoes it and prints `tilekit: 4x3 map, 1 layer, 12 cells, 1 edit undone ok`. Use only the C++ standard library, with no network access. Generated maps, tilesets, scripts and worlds go under `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -15,13 +15,13 @@
     },
     {
       "n": 2,
-      "fixtures": "A generated 100 by 80 map with ground, decoration and overhead layers, and a script file of 60 edit commands.",
-      "expected": "After the script runs, the tile counts per layer equal the expected counts worked out from the commands, and a pasted region equals its source cell for cell."
+      "fixtures": "A generated 120 by 90 map with ground, decoration and overhead layers, and a script file of 60 mixed edit commands (set, rectangle fill, flood fill, copy and paste).",
+      "expected": "After the script runs, the tile counts per layer equal the expected counts worked out from the commands and a pasted region equals its source cell for cell; after 60 undos the map checksum equals the starting checksum, after 60 redos it equals the edited checksum, and the history list prints 60 entries."
     },
     {
       "n": 3,
-      "fixtures": "A generated 120 by 90 three-layer map and a script of 50 mixed edits (set, rectangle fill, flood fill, paste).",
-      "expected": "After 50 undos the map checksum equals the starting checksum, after 50 redos it equals the edited checksum, and the history list prints 50 entries."
+      "fixtures": "A saved set of 40 scripts over three generated maps (every edit command, selections, stamps with flips and turns, resizes, layer changes, and long undo and redo runs), each with its printed output and the checksum of the saved map, recorded before the tidy-up.",
+      "expected": "The whole CTest suite passes, the 40 saved scripts give byte-identical output and map files before and after, and the organisation notes describe the single change path and list the commands that go through it."
     },
     {
       "n": 4,
@@ -30,13 +30,13 @@
     },
     {
       "n": 5,
-      "fixtures": "A generated 80 by 60 level with 120 objects (spawn points, doors, switches, enemies, trigger rectangles and polygons), each with a type and 2 to 5 properties.",
-      "expected": "The object list prints 120 objects with shape, type and properties, and it is unchanged after save and reload."
+      "fixtures": "A generated 80 by 60 level with solid walls and water and 120 objects (spawn points, doors, switches, enemies, trigger rectangles and polygons), each with a type and 2 to 5 properties, built with a known open path between two marked cells and one sealed room.",
+      "expected": "The object list prints 120 objects with shape, type and properties and is unchanged after save and reload; the walkability grid prints as text with solid and water cells blocked, a route is found between the two marked cells, and no route is reported into the sealed room."
     },
     {
       "n": 6,
-      "fixtures": "A generated 50 by 40 level with solid walls and water, built with a known open path between two marked cells and one sealed room.",
-      "expected": "The walkability grid prints as text with solid and water cells blocked, a route is found between the two marked cells, and no route is reported into the sealed room."
+      "fixtures": "A generated set of 80 awkward inputs with the expected outcome beside each: files with bad headers, wrong counts, ids out of range, stray bytes and cut-offs at twenty points; maps of 0 by 0, 1 by 1 and 1 by 100,000; scripts with commands at and beyond every edge, empty selections and stamps larger than the map; rules files with conflicts and loops; and objects with coordinates far outside the map or that are not numbers.",
+      "expected": "The reply lists each fault found with the test now covering it, all 80 awkward inputs give the expected message or result with no crash, the CTest suite passes in a build with the memory and undefined-behaviour checks on with nothing reported, and the normal build passes too."
     },
     {
       "n": 7,
@@ -45,18 +45,18 @@
     },
     {
       "n": 8,
+      "fixtures": "Generated worlds from fixed seeds: an 8,192 by 8,192 chunked world with terrain and 50,000 objects, and a 20,000 by 20,000 sparse world, plus a saved set of 25 scripts and queries whose printed output and map checksums were recorded before any change.",
+      "expected": "The reply holds a table of time and peak memory before and after for each timed operation, at least the three slowest are faster afterwards, and the 25 recorded outputs and map checksums are identical before and after."
+    },
+    {
+      "n": 9,
       "fixtures": "Ten seeds and three target sizes (60 by 40, 120 by 80, 200 by 200) for cave, room and decoration generators.",
       "expected": "Each generator writes a map for every seed and size, the same seed gives an identical checksum on a second run, and different seeds give different checksums."
     },
     {
-      "n": 9,
-      "fixtures": "A generated 128 by 96 map with 4 layers, 80 objects, edit history and editor notes, using 60 of 200 tiles in its tileset.",
-      "expected": "The export writes a level file, and reading it back gives layer cells and objects equal to the map's."
-    },
-    {
       "n": 10,
-      "fixtures": "Twelve generated levels of about 80 by 60 cells, four clean and eight each planted with 3 to 6 known faults (unknown tile id, missing spawn point, dangling reference, unreachable exit).",
-      "expected": "The report for each faulty level lists exactly its planted faults with positions, the clean levels report none, and the folder run prints one line per level."
+      "fixtures": "A generated 128 by 96 map with 4 layers, 80 objects, edit history and editor notes, using 60 of 200 tiles in its tileset, plus twelve generated levels of about 80 by 60 cells, four clean and eight each planted with 3 to 6 known faults (unknown tile id, missing spawn point, dangling reference, unreachable exit).",
+      "expected": "The export writes a level file and reading it back gives layer cells and objects equal to the map's; the report for each faulty level lists exactly its planted faults with positions, the clean levels report none, and the folder run prints one line per level."
     }
   ]
 }

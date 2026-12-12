@@ -5,12 +5,12 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C standard library."
+    "starter": "The folder starts as a CMake C executable called `sigtool` with a CTest smoke test; the smoke check builds one cycle of a sine wave in memory and prints its peak and average level in decibels. Use only the C standard library, with no outside packages and no network. `samples/mitdb/` already holds real two-channel heart signal recordings with their headers and beat annotations, staged before the first session; generated sound files and results go in `scratch/`, which is not kept in the repository."
   },
   "sessions": [
     {
       "n": 1,
-      "fixtures": "A generated one-second 1 kilohertz sine tone at 48,000 samples per second, 16 bits, one channel, 48,000 samples in all.",
+      "fixtures": "A generated one-second 1 kilohertz sine tone at 48,000 samples per second, 16 bits, one channel, 48,000 samples in all. Plus samples/mitdb/: ten real half-hour two-channel heart recordings, each a packed signal file with its text header file and beat annotation file, for the follow-up that reads them.",
       "expected": "The printed header shows 48,000 samples per second, 16 bits, one channel and 48,000 samples, and the read-back comparison reports zero mismatching samples."
     },
     {
@@ -20,17 +20,17 @@
     },
     {
       "n": 3,
-      "fixtures": "A generated one-second file with two tones, 1,000 hertz at -6 decibels and 3,300 hertz at -26 decibels, and a 4,096-sample block.",
-      "expected": "The peak list reports two peaks within one bin spacing of 1,000 and 3,300 hertz with levels 20 decibels apart within 0.5."
+      "fixtures": "A generated one-second file with two tones, 1,000 hertz at -6 decibels and 3,300 hertz at -26 decibels, analysed in a 4,096-sample block, and six window shapes at length 1,024, each analysed with a transform padded to 65,536 points. Plus samples/mitdb/: the real half-hour heart recordings with their published beat annotations and a plain-text listing of each annotation file, for the follow-up that checks a spectrum against the annotated heart rate.",
+      "expected": "The peak list reports two peaks within one bin spacing of 1,000 and 3,300 hertz with levels 20 decibels apart within 0.5, and a table prints main-lobe width in bins and highest side-lobe level per window, with the plain rectangle at 2 bins and -13.3 decibels within 0.1."
     },
     {
       "n": 4,
-      "fixtures": "A generated set of six window shapes at length 1,024, each analysed with a transform padded to 65,536 points.",
-      "expected": "A table prints main-lobe width in bins and highest side-lobe level per window, with the plain rectangle at 2 bins and -13.3 decibels within 0.1."
+      "fixtures": "A generated one-million-sample noise block and a generated hour-long eight-channel file at 48,000 samples per second, and samples/mitdb/: the staged real half-hour two-channel heart recordings. The spectrum tables for all of them are stored before any change.",
+      "expected": "The reply says where the time and memory went, prints before and after times with the after figures lower, the transform's round-trip error is the same figure both times, and every stored spectrum table is reproduced to the last printed digit."
     },
     {
       "n": 5,
-      "fixtures": "A generated ten-second white noise file at 48,000 samples per second and four finite-memory filters of 201 taps with cutoffs at 2,000 and 6,000 hertz.",
+      "fixtures": "A generated ten-second white noise file at 48,000 samples per second and four finite-memory filters of 201 taps with cutoffs at 2,000 and 6,000 hertz. Plus samples/mitdb/: the real heart recordings with their published beat annotations, for the follow-up that cleans them and finds the beats.",
       "expected": "For each of the four filters the measured passband ripple and stopband rejection are printed, with rejection above 40 decibels, and the filtered file's band levels show the stopband drop."
     },
     {
@@ -40,8 +40,8 @@
     },
     {
       "n": 7,
-      "fixtures": "A generated ten-second sweep from 100 to 10,000 hertz at 48,000 samples per second.",
-      "expected": "A table file of time, frequency and level is written, and the printed peak frequency track rises steadily and matches the sweep's known frequency at ten probe times within one bin."
+      "fixtures": "samples/mitdb/: the staged real heart recordings with their headers and annotation files, used whole and as the starting point for damage. Plus a generated folder of at least 100 damaged files, each made from a good sound file or a real recording by one known fault: cut off at a chosen byte, a header that disagrees with the data length, an odd byte count in the packed samples, a zero or huge sample rate, an annotation file ending mid-entry.",
+      "expected": "Every command finishes on every real recording with the header checksums still matching, each damaged file gives a non-zero exit and a message naming the fault with no output file left behind, and the reply lists each fault found with the name of its new test."
     },
     {
       "n": 8,
@@ -50,13 +50,13 @@
     },
     {
       "n": 9,
-      "fixtures": "A generated 12-line script that makes a tone, filters it, resamples it, measures distortion and saves the result.",
-      "expected": "One command runs the script, the output files exist, and the log has one line per step with its settings, result and time."
+      "fixtures": "A generated set of 40 saved command runs covering every command and sample format so far, each with its output files and printed results stored before the tidy-up; three of the runs use recordings from samples/mitdb/.",
+      "expected": "All 40 saved runs give byte-identical output files and printed results before and after, the full test suite passes, and the organisation notes list every step with its settings and what it takes in and gives out."
     },
     {
       "n": 10,
-      "fixtures": "A generated ten-second two-tone file with known levels, planted harmonics and a known noise floor.",
-      "expected": "The report file lists levels, the two spectrum peaks, distortion, noise and response figures matching the planted values, followed by every setting used."
+      "fixtures": "A generated 12-line script that makes a tone, filters it, resamples it, measures distortion and saves the result, plus a generated ten-second two-tone file with known levels, planted harmonics and a known noise floor.",
+      "expected": "One command runs the script, the output files exist and the log has one line per step with its settings, result and time, and the report file lists levels, the two spectrum peaks, distortion, noise and response figures matching the planted values, followed by every setting used."
     }
   ]
 }

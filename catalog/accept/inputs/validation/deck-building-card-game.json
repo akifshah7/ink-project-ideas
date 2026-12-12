@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The folder starts as a small Python project: a pyproject.toml, src/main.py and a tests folder run with unittest. The command is called decktool, and its first smoke check loads a three-card set written inside the test and prints the three card names with their costs. Use only the Python standard library, with no network access. Card sets live in sets/, and generated sample sets, move scripts, game logs and reports go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -30,33 +30,33 @@
     },
     {
       "n": 5,
+      "fixtures": "A generated folder scratch/before/ holding the turn printouts of 40 scripted games made with the code as it stands, covering every effect kind, every market effect and the expansion keyword, from seeds 1 to 40.",
+      "expected": "The whole test suite passes, the same 40 scripted games give byte-identical turn printouts before and after the tidy-up, and the reply shows a new made-up effect kind added in a test by registering one piece, with no change to the engine's main loop."
+    },
+    {
+      "n": 6,
       "fixtures": "A generated set of 12 trigger cards (four each for buy, damage and turn-start triggers) and 6 lasting cards that stay 2 to 4 turns, with a 10-turn move script.",
       "expected": "The turn log shows each trigger firing once on its event and each lasting card still in play for its stated number of turns, then leaving play on the right turn."
     },
     {
-      "n": 6,
-      "fixtures": "A generated batch of 100 game seeds for games between the random player and the simple-sense player on the 40-card sample set.",
-      "expected": "All 100 games finish without an illegal move, the win counts printed add up to 100, and the simple-sense player wins more than half."
-    },
-    {
       "n": 7,
-      "fixtures": "A generated run of 3,000 game seeds between the three profile players on the sample set, with two cards planted as too strong and too weak by changed costs.",
-      "expected": "The report lists cards under too strong, too weak and never bought, and the two planted cards appear under the right headings."
+      "fixtures": "A generated batch of 100 game seeds between the random player and the simple-sense player on the 40-card sample set, and a generated run of 3,000 game seeds on the same set with two cards planted as too strong and too weak by changed costs.",
+      "expected": "All 100 games finish without an illegal move, the win counts add up to 100 and the simple-sense player wins more than half; the 3,000-game report lists cards under too strong, too weak and never bought, with the two planted cards under the right headings."
     },
     {
       "n": 8,
-      "fixtures": "A generated expansion folder of 8 cards with one new card type and one new keyword, alongside the 40-card base set.",
-      "expected": "A game started with base only lists 40 cards, a game with base plus expansion lists 48 and includes the new type, and the base set files are unchanged."
+      "fixtures": "A generated run of 5,000 game seeds between the rush, economy and control profiles on the 40-card sample set, with the report file from the code as it stands kept in scratch/ for comparison.",
+      "expected": "The reply gives a breakdown of where the time went, games per second before and after with the later figure clearly higher, and the 5,000-game report file is byte-identical to the one kept from before."
     },
     {
       "n": 9,
-      "fixtures": "A generated set of 20 complete games between computer players, each saved as a log file with sets, seed, moves and choices.",
-      "expected": "Replaying each of the 20 logs reaches a final position whose printed state matches the one stored at the end of the original game, value for value."
+      "fixtures": "A generated set of 20 complete games between computer players, each saved as a log file, and a generated entrant list of 6 profile and deck pairings playing every pairing 20 times, 300 games in all, from seed 21.",
+      "expected": "Replaying each of the 20 logs reaches a final position that matches the stored one value for value; the standings text file has one row per entrant in order of wins, with wins and losses that sum to 300 games, and names a log file for every game."
     },
     {
       "n": 10,
-      "fixtures": "A generated entrant list of 6 profile and deck pairings playing every pairing 20 times, 300 games in all, from seed 21.",
-      "expected": "A standings text file is written with one row per entrant, wins and losses that sum to 300 games across the table, and rows in order of wins."
+      "fixtures": "A generated folder scratch/broken/ of at least 60 damaged files, a dozen for each kind of file the tool reads, each made from a good file by one named kind of damage.",
+      "expected": "Every one of the damaged files ends with a message naming the file and line and a non-zero exit, none ends in a crash report, and the reply lists each fault found with the test added for it."
     }
   ]
 }

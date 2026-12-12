@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The starting folder is a CMake C++ executable named lensdesign with one CTest smoke test: `lensdesign selfcheck` sends a single ray along the axis of a built-in one-element lens and prints the surface count and the ray's height at the image plane, which must be zero. Use only the C++ standard library, with no network access. Generated prescriptions, glass catalogues and timing data go in scratch/, which is not kept in the repository; the small saved designs that tests compare against live in tests/data/."
   },
   "sessions": [
     {
@@ -25,8 +25,8 @@
     },
     {
       "n": 4,
-      "fixtures": "A generated three-element lens of 6 surfaces with a stop, a 20 degree half field and 10 mm aperture, plus a single plano-convex lens of focal length 100 mm as a simple case.",
-      "expected": "A table prints five coefficients for each of the 6 surfaces and a total row, and each total equals the sum of its column within rounding; reversing the plano-convex lens changes the spherical figure by the expected factor of roughly four."
+      "fixtures": "A generated folder scratch/awkward/ of at least 40 awkward prescriptions, each with a one-line note of the expected outcome (a clean result, or a refusal naming the surface and the reason), plus the earlier samples as a control group.",
+      "expected": "Every one of the 40 awkward prescriptions gives either a clean result or a one-line message naming the surface and the reason, none prints NaN or inf or ends abnormally, the reply lists each fault found beside the test added for it, and the whole test suite passes."
     },
     {
       "n": 5,
@@ -35,8 +35,8 @@
     },
     {
       "n": 6,
-      "fixtures": "A generated three-element lens of 6 surfaces with surface 4 marked as the stop, clear diameters chosen so the corner field is clipped, and 5 field points from 0 to 25 degrees with 2,000 rays each.",
-      "expected": "For each field the output gives rays launched and rays passed; the on-axis field passes every ray inside the stop and the 25 degree field passes fewer, and no passed ray exceeds any clear radius in the per-surface height table."
+      "fixtures": "40 saved outputs in scratch/before/: 8 generated designs times 5 commands (trace, first-order numbers, aberration table, spot table, vignetting table), captured before the tidy-up starts.",
+      "expected": "The same 40 runs give byte-identical output after the tidy-up, the whole test suite passes, the notes on how the program is organised are brought up to date, and a short test shows one radius being changed and the spot measured again in a single call."
     },
     {
       "n": 7,
@@ -50,13 +50,13 @@
     },
     {
       "n": 9,
-      "fixtures": "A generated full design of 8 surfaces using 3 named glasses, a stop, 3 fields, 3 wavelengths, 4 free values and 5 limits, to be saved as a text file.",
-      "expected": "Saving, reopening and saving again gives two byte-identical files, and the focal length and spot RMS computed after reopening equal the originals to the last printed digit."
+      "fixtures": "A generated ten-surface lens with 3 fields, 3 wavelengths, 6 free values and a 50-entry tolerance file in scratch/speed/, the three timed jobs, and their result tables saved before the pass.",
+      "expected": "The reply gives a breakdown of where the time went in each of the three jobs, before and after times with each job faster, and the three result tables are byte-identical to the saved ones."
     },
     {
       "n": 10,
-      "fixtures": "The three-element sample design with its glass catalogue, 3 fields, 3 wavelengths and a 30-entry tolerance file, as input to the report command.",
-      "expected": "One command writes a text file that contains the five named sections in order, and the focal length and per-field spot RMS in the file match the values printed by the separate commands."
+      "fixtures": "A generated full design of 8 surfaces using 3 named glasses, a stop, 3 fields, 3 wavelengths, 4 free values and 5 limits, to be saved as a text file.",
+      "expected": "Saving, reopening and saving again gives two byte-identical files, and the focal length and spot RMS computed after reopening equal the originals to the last printed digit."
     }
   ]
 }

@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder for unittest. src/main.py is the entry point of the chartmaker command, and its first smoke check draws a 4 by 4 picture in memory and prints the project name, the picture size and the colour of one pixel. Use only the Python standard library, with no network access. samples/ already holds the real tables: country indicator series and a yearly temperature series. Generated tables and rendered pictures go in scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -15,23 +15,23 @@
     },
     {
       "n": 2,
-      "fixtures": "A generated list of 20 value ranges, such as 0 to 97, -3.2 to 14.8 and 0.001 to 0.009, each with a 600 by 400 drawing area.",
+      "fixtures": "A generated list of 20 value ranges, such as 0 to 97, -3.2 to 14.8 and 0.001 to 0.009, each with a 600 by 400 drawing area. Plus five generated time series with spans of 6 hours, 10 days, 8 months, 5 years and 40 years, each of 500 stamped rows.",
       "expected": "For every range the printed ticks are round numbers that cover the data, and each printed pixel position matches the straight-line mapping in a unit test."
     },
     {
       "n": 3,
-      "fixtures": "A generated table of 300 rows with an x column and three series: a rising trend, a wave and a noisy flat line.",
-      "expected": "The output prints 299 segments for each of the three series, and the saved picture contains pixels in each series colour."
+      "fixtures": "samples/world-bank/: yearly indicator tables (population, income per person, life expectancy) for about 30 countries, with the empty cells real tables have. samples/noaa-temperature/: the global yearly temperature series from 1880 on. Plus a generated table of 300 rows with three series and a generated table of twelve month-named groups with values between 5 and 95, for the exact checks.",
+      "expected": "On the generated tables the output prints 299 segments for each of the three series and twelve bar rectangles whose heights are proportional to the values within 1 pixel, with bottoms on the zero line. On the real tables the count of rows read from each file equals a plain line count of that file less its heading lines, and each country's printed segment count equals the number of neighbouring filled-year pairs worked out separately in a test."
     },
     {
       "n": 4,
-      "fixtures": "A generated table of twelve month-named groups with one value each between 5 and 95.",
-      "expected": "The output lists twelve pixel rectangles whose heights are proportional to the values within 1 pixel and whose bottoms all sit on the zero line."
+      "fixtures": "A generated list of 15 sample strings, such as tick numbers, two axis titles and a chart title, using letters, digits and signs.",
+      "expected": "The printed pixel width of each sample string equals the sum of its letter widths plus spacing, and the saved picture has text-colour pixels inside the expected title box."
     },
     {
       "n": 5,
-      "fixtures": "A generated list of 15 sample strings, such as tick numbers, two axis titles and a chart title, using letters, digits and signs.",
-      "expected": "The printed pixel width of each sample string equals the sum of its letter widths plus spacing, and the saved picture has text-colour pixels inside the expected title box."
+      "fixtures": "samples/world-bank/ and samples/noaa-temperature/: the real tables with their own empty cells and heading lines. Plus a generated folder in scratch/ of at least 25 damaged tables, each broken in one named way, with a list of the message each should give.",
+      "expected": "The output lists each fault found next to the test added for it; every damaged table gives a message naming the file and row with no crash; and the real tables still load with row counts equal to a plain line count of each file less its heading lines."
     },
     {
       "n": 6,
@@ -40,18 +40,18 @@
     },
     {
       "n": 7,
-      "fixtures": "Five generated time series with spans of 6 hours, 10 days, 8 months, 5 years and 40 years, each of 500 stamped rows.",
-      "expected": "For each span the printed ticks fall on whole hours, days, month starts or year starts as fits the span, with between 4 and 12 ticks each."
+      "fixtures": "A fixed set of 40 sample charts covering every chart kind and the panel layouts, rendered from generated tables with fixed contents and saved in scratch/ before the tidy-up starts.",
+      "expected": "The whole test suite passes, the 40 samples rendered after the tidy-up are byte-identical to those saved before, the output shows no colour or width value left inside the chart-drawing code, and the notes on how the program is organised describe the shared steps."
     },
     {
       "n": 8,
-      "fixtures": "One generated 200-row, three-series table to render under each theme.",
-      "expected": "The output prints the full settings for the light and dark themes, and the background pixel read from each rendered picture equals that theme's printed background colour."
+      "fixtures": "samples/world-bank/ and samples/noaa-temperature/: the real tables as the data behind six chart files, covering line, scatter, bar, stacked bar, histogram and box charts. Plus one generated 200-row, three-series table to render under each theme.",
+      "expected": "One command writes six PNG files that each read back at the size named in their chart file, and the output lists six charts rendered with zero errors. The background pixel read from a light and a dark render of the generated table equals that theme's printed background colour."
     },
     {
       "n": 9,
-      "fixtures": "Six generated chart files, covering line, scatter, bar, stacked bar, histogram and box charts, each with its own data table of 100 to 500 rows.",
-      "expected": "One command writes six PNG files that each read back at the size named in their chart file, and the output lists six charts rendered with zero errors."
+      "fixtures": "A generated folder in scratch/ of 300 chart files with tables from 100 to 200,000 rows, each rendered at 1600 by 1200, built from a fixed seed so every run sees the same input.",
+      "expected": "The output shows a time breakdown by part before and after, the total run time is lower after, and all 300 pictures read back pixel for pixel identical to the ones rendered before the changes."
     },
     {
       "n": 10,

@@ -5,7 +5,7 @@
     "marker": "pyproject.toml",
     "build": "python3 -m compileall -q src",
     "test": "python3 -m unittest discover -s tests",
-    "starter": "Start with a pyproject.toml, src/main.py, and a unittest folder that prints the project name and a local smoke check. Use only the Python standard library."
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder for unittest. The command is called gramgen, and its first smoke check loads a two-rule grammar held in the test and prints its rule and token counts. Use only the Python standard library, with no network access; the token pattern matcher is our own, and a generated parser must need nothing beyond the standard library either. Sample grammars live in grammars/; generated inputs, tables and parser files go under scratch/, which is not kept in the repository."
   },
   "sessions": [
     {
@@ -20,33 +20,33 @@
     },
     {
       "n": 3,
-      "fixtures": "The arithmetic grammar and a generated 6-rule textbook-style grammar whose item sets, moves and action table have been worked out by hand.",
-      "expected": "For the 6-rule grammar the tool reports the hand-worked number of states and its printed shift, reduce and goto table equals the expected table cell for cell."
-    },
-    {
-      "n": 4,
       "fixtures": "The nested data notation grammar and 30 generated inputs for it, 20 valid and 10 with one planted syntax mistake each.",
       "expected": "The generated parser is one source file that, copied alone into an empty folder, runs and accepts the 20 valid inputs and rejects the 10 bad ones."
     },
     {
-      "n": 5,
+      "n": 4,
       "fixtures": "Three generated conflicted grammars: if with optional else, arithmetic with no precedence, and one with two rules that can both be empty, having 1, 16 and 2 conflicts.",
       "expected": "For each conflict the report prints a state, a token, a short example input and two readings, and feeding each example to the step-trace parser reaches the reported state."
     },
     {
-      "n": 6,
-      "fixtures": "The no-precedence arithmetic grammar with added declarations for five operators on three levels (two left, two left, one right), plus 100 generated expressions with their expected trees.",
-      "expected": "The build reports zero conflicts left, and the parsed tree of each of the 100 expressions equals the expected tree, with the times sign binding tighter than plus and the power sign grouping to the right."
+      "n": 5,
+      "fixtures": "For the three sample grammars and six conflicted or teaching grammars: every listing, set table, state table, conflict report and generated parser file, saved before the tidy-up (about 70 files).",
+      "expected": "The whole test suite passes, all 70 saved outputs including the generated parser files are byte-identical before and after, the three constructions share one builder, and the notes describe the parts."
     },
     {
-      "n": 7,
+      "n": 6,
       "fixtures": "Twenty generated programs in the small programming language, each of about 100 lines with three to five planted syntax mistakes on known lines.",
       "expected": "For each program the generated parser reports, in one pass, one error on every planted line and finishes without stopping at the first."
     },
     {
-      "n": 8,
+      "n": 7,
       "fixtures": "The nested data notation grammar marked up with field names, dropped punctuation and flattened lists, and 25 generated inputs with expected trees.",
       "expected": "The trees for the 25 inputs equal the expected trees: one node per rule, named fields present, no punctuation nodes, and each list as one flat node with its items as direct children."
+    },
+    {
+      "n": 8,
+      "fixtures": "A seeded generator of 300 random grammars of 5 to 80 rules (some conflicted, some with empty rules, some with left-edge self-reference), up to 100 generated sentences for each, and 500 mangled copies of the sample grammar files.",
+      "expected": "The run prints the number of grammars and sentences checked and ends with zero disagreements between the parsers, every mangled grammar file gives a message with a line number and no crash trace, and the reply lists every fault found together with its new test."
     },
     {
       "n": 9,
@@ -55,8 +55,8 @@
     },
     {
       "n": 10,
-      "fixtures": "The small programming language grammar, grown to about 150 rules, and a generated set of 2,000 sentences of 50 to 500 tokens for timing.",
-      "expected": "The tuned build's table is smaller than the starting one and its parse of the 2,000 sentences is faster, with both pairs of figures printed and every sentence still accepted."
+      "fixtures": "The small programming language grammar, grown to about 150 rules, and a generated set of 2,000 sentences of 50 to 500 tokens for timing, with the tree of each sentence saved before the tuning.",
+      "expected": "The reply shows baseline and tuned figures side by side with a note of where the time went, the tuned table is smaller and the parse of the 2,000 sentences faster, every sentence is still accepted and its tree equals the saved one."
     }
   ]
 }

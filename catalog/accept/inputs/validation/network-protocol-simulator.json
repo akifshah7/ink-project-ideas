@@ -5,7 +5,7 @@
     "marker": "CMakeLists.txt",
     "build": "cmake -S . -B build && cmake --build build",
     "test": "ctest --test-dir build --output-on-failure",
-    "starter": "Start with a CMake C++ executable and a CTest smoke test that prints the project name and a local smoke check. Use only the C++ standard library."
+    "starter": "The starting folder holds a CMake project that builds one C++ executable, plus a CTest smoke test. The command is called linksim, and its first smoke check sends three numbered messages across a loss-free pretend link with a 50 ms delay and prints their arrival times on the virtual clock. Use only the C++ standard library, and never open a real socket or touch the network. Generated files, logs and traces go under scratch/, which is not kept in the repository; scenario scripts that belong to the test suite live in scenarios/."
   },
   "sessions": [
     {
@@ -15,38 +15,38 @@
     },
     {
       "n": 2,
-      "fixtures": "A generated set of 5,000 packets with payloads of 0 to 1,400 random bytes and all valid flag combinations, sent over a link that flips one to three bits in 2 percent of packets.",
-      "expected": "Every packet turned into bytes and back equals the original in a test, the header fields print with the expected values, and the log shows about 100 packets marked as having bits flipped."
-    },
-    {
-      "n": 3,
       "fixtures": "A generated 1 MB file of seeded random bytes and a link set to 10 percent loss, 20 ms delay and 1,000-byte packets.",
       "expected": "The transfer finishes and the checksum and length of the received file equal those of the original, with exactly one packet in flight at any time according to the log."
     },
     {
-      "n": 4,
-      "fixtures": "The same generated 1 MB file sent over a link with 5 percent loss and 30 ms delay, with a window of 16 packets, once for each of the two resend variants.",
-      "expected": "Both variants finish with a received file whose checksum equals the original, the log shows up to 16 packets unacknowledged at once, and the resend-only-lost variant reports fewer retransmissions than the resend-all variant."
+      "n": 3,
+      "fixtures": "Logs of 24 seeded runs saved before the tidy-up: stop-and-wait and both window variants, each at four loss rates and two seeds, with a checksum of every log.",
+      "expected": "The full test suite passes, all 24 runs give logs with the same checksums as before, the three delivery methods are now settings of one sender and one receiver, and the notes describe the parts."
     },
     {
-      "n": 5,
+      "n": 4,
       "fixtures": "A generated 2 MB transfer over a link whose delay varies at random between 40 and 60 ms with 2 percent loss, with every round-trip measurement logged.",
       "expected": "The log shows the smoothed round-trip estimate settling between 80 and 120 ms, the timeout always equal to the stated formula of average plus a multiple of the variation, and the file checksum matches."
     },
     {
-      "n": 6,
+      "n": 5,
       "fixtures": "A generated 5 MB transfer over a link of 2 megabits per second with 25 ms delay and a queue of 30 packets, with no random loss.",
       "expected": "The log shows the congestion window starting at one or two packets, doubling each round trip at first, later growing by about one packet per round trip, and falling after each queue drop, and the file matches."
     },
     {
-      "n": 7,
+      "n": 6,
       "fixtures": "A generated exchange of 200 kB in each direction between two endpoints over a clean 20 ms link, each side picking its starting sequence number from a seed.",
       "expected": "The log shows a three-step opening in which each side acknowledges the other's starting number, both checksums match after the transfer, and both sides print a final 'closed' state only after all data was acknowledged."
     },
     {
-      "n": 8,
+      "n": 7,
       "fixtures": "A generated fault script of six lines (drop the next 5 packets at 2.0 s, link down from 3 s to 4 s, corrupt packet 120, and three more) run against a 1 MB transfer.",
       "expected": "The log shows exactly five packets dropped starting at 2.0 s, no deliveries between 3 s and 4 s, packet 120 failing its checksum, and the transfer still finishing with a matching file."
+    },
+    {
+      "n": 8,
+      "fixtures": "5,000 generated seeded scenarios mixing all fault kinds over transfers of 10 kB to 2 MB, plus the hand-written scenario scripts from the fault-script work.",
+      "expected": "The run prints how many scenarios were checked against each always-true rule and ends with zero violations, the reply lists every fault found on the way, and each one has a saved scenario script that the test suite replays."
     },
     {
       "n": 9,
@@ -55,8 +55,8 @@
     },
     {
       "n": 10,
-      "fixtures": "A generated run of five flows for 60 s of virtual time producing about 200,000 packet events, recorded to one trace file.",
-      "expected": "The trace file exists and its event count equals the count the simulator printed at the end of the run, and a report built only from the file gives the same per-flow byte totals as the live run."
+      "fixtures": "A generated 200-flow scenario of 120 s of virtual time, a generated single-flow transfer of 1,000,000 packets, and trace checksums for both saved before the speed work.",
+      "expected": "The reply says where time and memory went and gives before and after figures for events per second, run time and peak memory, with events per second at least doubled, and the trace checksums of both scenarios equal the saved ones."
     }
   ]
 }

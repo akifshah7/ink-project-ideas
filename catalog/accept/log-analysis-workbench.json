@@ -5,49 +5,49 @@
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an operations engineer and when something breaks I end up digging through gigabytes of log files on a machine with no outside connection. The logs are a mess: several formats in one folder, timestamps in different styles and time zones, multi-line error dumps, and one request scattered over five services' files. I need a workbench with parsers for mixed formats, a query language, a time index so I can jump straight to the bad hour, field extraction rules, totals and histograms, joining across files by request id, grouping of similar lines, spotting unusual time windows, and saved investigations I can rerun and turn into a report.",
-  "persona": "Operations engineer who tries each feature on generated log folders that look like a real incident and reports the counts, timings and lines the tool printed.",
+  "persona": "Operations engineer who wants each feature tried both on generated log folders that look like a real incident and on the real request logs in samples/, and who wants to be told the counts, timings and lines the tool printed.",
   "stack": {
     "language": "Go",
     "marker": "go.mod",
     "build": "GOPROXY=off go build ./...",
     "test": "GOPROXY=off go test ./...",
-    "starter": "Start with a Go module and a main package that prints the project name and a local smoke check. Use only the Go standard library."
+    "starter": "The starting folder is a Go module with a main package whose command, logbench, prints its name and runs a first smoke check: it reads one built-in access-log style line and prints the time, status code and reply size it found. Use only the Go standard library, no outside modules and no network. The folder samples/ already holds real data: samples/nasa-http/ has a few hundred thousand request lines from a public 1995 access log. Generated log folders, indexes and temporary files go under scratch/, which is not kept in the repository."
   },
   "milestones": [
     {
       "theme": "Parse mixed log formats",
       "kind": "add",
-      "intent": "First build a generator that writes a realistic folder of logs from five made-up services in different formats: plain timestamped lines, key=value lines, one-record-per-line structured objects, and an access-log style. Then make the tool read them all into one common record shape with time, level, service and message.",
-      "fixtures": "A generated folder of 10 log files from five made-up services in four formats, 20,000 lines in total, with a side file giving the true time, level, service and message of each line.",
-      "check": "The read command reports 20,000 records in the common shape, and a test comparing time, level, service and message against the side file finds no differences.",
+      "intent": "First build a generator that writes a realistic folder of logs from five made-up services in different formats: plain timestamped lines, key=value lines, one-record-per-line structured objects, and an access-log style. Then make the tool read them all into one common record shape with time, level, service and message. The access-log reader must also cope with the real request logs in samples/nasa-http/, which nobody tidied up for us.",
+      "fixtures": "samples/nasa-http/: about 200,000 real request lines from the July 1995 file and about 200,000 from the August 1995 file, in access-log style. Plus a generated folder of 10 log files from five made-up services in four formats, 20,000 lines in total, with a side file giving the true time, level, service and message of each line, for the exact checks.",
+      "check": "The read command reports 20,000 records in the common shape for the generated folder, and a test comparing time, level, service and message against the side file finds no differences; on each real file the number of records plus the number of lines reported as unparsed equals the line count the system's own line-counting command gives.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the record counts add up on both folders",
           "intent": "Detect each file's format automatically from its first few hundred lines and print which format was chosen for each file and how sure the guess is.",
           "check": "The detect output prints one line per file with the chosen format and a confidence figure, and all 10 formats equal the generator's."
         },
         {
-          "when": "If formats are detected",
+          "when": "With formats detected",
           "intent": "Understand at least eight timestamp styles, including ones with no year, with fractions of a second, as seconds since 1970, and with time-zone offsets, and convert all to one time line.",
           "check": "A generated file per timestamp style, eight in all, converts to the same known moments on one time line, including the no-year, fraction, seconds-since-1970 and offset cases."
         },
         {
-          "when": "If some lines do not fit the format",
+          "when": "For lines that fit no format",
           "intent": "Keep them as unparsed records with file and line number, count them per file, and never drop them silently.",
           "check": "After planting 50 lines that fit no format, the output shows 50 unparsed records with file and line number, per-file counts that sum to 50, and a record total still equal to the line count."
         },
         {
-          "when": "If error dumps span several lines",
+          "when": "Where an error dump spans several lines",
           "intent": "Attach continuation lines such as indented stack lines to the record they belong to.",
           "check": "A generated error dump with 12 indented stack lines yields one record holding all 12 lines, and the record count does not rise by 12."
         },
         {
-          "when": "Once all four formats parse",
+          "when": "As soon as all four formats parse",
           "intent": "Read compressed files of the kind the standard library can open, and rotated sets in the right order.",
           "check": "A compressed copy and a rotated set of four files give the same records as the plain files, with the rotated records in time order."
         },
         {
-          "when": "If compressed and rotated files work",
+          "when": "Given compressed and rotated files that read correctly",
           "intent": "Write a parser for the structured one-object-per-line format by hand that copes with nesting, escapes and broken lines, and report records per second on a million lines.",
           "check": "The hand-written parser passes tests for nesting, escapes and broken lines, and prints a records-per-second figure for a generated file of a million lines."
         }
@@ -61,32 +61,32 @@
       "check": "The example query for level error, service payments and message containing timeout returns exactly 300 records, and queries using or, not and brackets return counts equal to those computed by the generator.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the example query returns exactly 300 records",
           "intent": "Add number comparisons, lists of allowed values, wildcard and pattern matching on text, and a test for whether a field exists.",
           "check": "Tests show number comparisons, value lists, wildcards, patterns and the field-exists test each return the count the generator computes."
         },
         {
-          "when": "If a query has a mistake",
+          "when": "When a query has a mistake in it",
           "intent": "Point at the exact position with a plain message and suggest the nearest field name when a field is unknown.",
           "check": "A query with a mistake prints the column of the problem with a plain message, and a misspelled field name prints a suggestion of the nearest real field."
         },
         {
-          "when": "If filters work",
+          "when": "With filters working",
           "intent": "Add output choices: which fields to show, sort by a field, first N or last N, and output as aligned columns, comma-separated values or one object per line.",
           "check": "Tests show the chosen fields appear in the chosen order, sorting and first N and last N work, and the three output forms each parse back to the same rows."
         },
         {
-          "when": "Once output formats work",
+          "when": "Now that the output forms parse back",
           "intent": "Add time filters in everyday forms, such as between two times, last 15 minutes before a given moment, and on a given day.",
           "check": "A between-two-times filter, a last-15-minutes-before filter and an on-a-day filter each return the count the generator computes for that range."
         },
         {
-          "when": "If a query over a million records is slow",
+          "when": "Should a query over a million records take more than a few seconds",
           "intent": "Check the cheapest conditions first, skip parsing fields the query does not need, and report before and after times.",
           "check": "A timing report on a million generated records shows a lower time after the change with the same result count."
         },
         {
-          "when": "If the query runs fast",
+          "when": "Next, with queries running fast",
           "intent": "Add a context option that shows N records before and after each hit from the same file, with overlapping ranges merged.",
           "check": "With context 2, each hit prints with two records before and after from the same file, and two hits three lines apart print as one merged block with no repeated line."
         }
@@ -100,112 +100,112 @@
       "check": "The index command writes an index file beside the log, and a ten-minute window query returns the same records with and without the index while the printed bytes read are far lower with it.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "Given the same records with and without the index",
           "intent": "Show the saving: time and bytes read for a ten-minute window in a file of two million lines, with and without the index.",
           "check": "A printed comparison for a two-million-line file shows time and bytes read for a ten-minute window with and without the index, both lower with it."
         },
         {
-          "when": "If the index speeds things up",
+          "when": "Now that the index speeds things up",
           "intent": "Notice when a log has grown or been replaced since indexing; index only the new tail when it grew, and rebuild when it was replaced.",
           "check": "After appending 10,000 lines the tool reports indexing only the tail, after replacing the file it reports a rebuild, and queries on both are correct."
         },
         {
-          "when": "If timestamps in a file are not perfectly in order",
+          "when": "For a file whose timestamps are not perfectly in order",
           "intent": "Still return correct results, and report how out of order the file is.",
           "check": "On a file with 2 percent of lines shuffled out of order, window queries equal a full scan and the tool prints an out-of-order measure above zero."
         },
         {
-          "when": "If an index file is damaged or from an older version",
+          "when": "Whenever an index file is damaged or from an older version",
           "intent": "Detect it, fall back to scanning with a warning, and offer to rebuild.",
           "check": "A damaged index or one with an old version number triggers a warning, the query still returns the full-scan result, and the rebuild offer is printed."
         },
         {
-          "when": "Once indexes stay fresh",
+          "when": "As soon as indexes stay fresh",
           "intent": "Add small per-block summaries, such as which levels and services appear, so blocks that cannot match a filter are skipped; report blocks skipped.",
           "check": "A query for a level that appears in few blocks prints a count of blocks skipped above zero and the same records as a scan."
         },
         {
-          "when": "If block skipping works",
+          "when": "With block skipping working",
           "intent": "Index a whole folder using several processor cores and print an overview: time span per file, record counts and gaps where no file has data.",
           "check": "The folder overview after a multi-core index run lists time span and record count per file and reports the planted two-hour gap."
         }
       ]
     },
     {
-      "theme": "Field extraction rules",
-      "kind": "add",
-      "intent": "Most of the useful data is buried inside the message text. Let me write extraction rules that pull named fields out of messages, such as duration, user id and status code, and keep the rules in a file.",
-      "fixtures": "A generated log of 10,000 lines whose messages carry a duration, a user id and a status code in three different wordings, with the true values in a side file, plus a rule file of three rules.",
-      "check": "Applying the rule file gives records whose duration, user id and status code fields equal the side file on all 10,000 lines, and a query can filter on the new fields.",
+      "theme": "Fault hunt on real and broken logs",
+      "kind": "reliability",
+      "intent": "Before building on top of this, go looking for faults yourself and fix what you find. Start with the real logs in samples/nasa-http/: account for every single line, look at each kind of line that ends up unparsed and decide whether the reader should have coped. Check every query result against a second, slow and obvious way of getting the same answer that uses no index and none of the shortcuts. Then try broken input: files cut off mid-line, damaged compressed files, a rotated set with a member missing, an index write interrupted halfway. Each fault gets a test that would have caught it. Tell me what you found.",
+      "fixtures": "samples/nasa-http/: the real July and August 1995 request lines, used whole. Plus a generated folder of broken inputs: empty files, a file cut off mid-line, one line of 100 megabytes, stray non-text bytes, a compressed file cut short, a rotated set missing its second member; and a harness that can stop the index command after any chosen write.",
+      "check": "The reply lists each fault found with its cause; every fix has a test that fails on the old code; on the real files every line is a record or a listed unparsed line and the unparsed lines are grouped by reason with counts; 200 seeded random queries over the real and generated logs return the same records by the slow method and by the indexed one; and no broken input causes a crash or a silently dropped line.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Support two rule styles: a simple template with named holes, and a full pattern with named groups, and say which rule matched each record on request.",
-          "check": "A template rule and a named-group pattern rule extract the same fields from the same lines, and the which-rule option prints the matching rule's name per record."
+          "when": "After every real line is accounted for",
+          "intent": "Count requests per status code and per day in the real logs two ways, with the tool and with a short separate test program that only splits each line on spaces and quotes, and chase down every difference.",
+          "check": "For both real files the per-status and per-day counts from the tool equal those of the separate program, and the reply explains each difference that had to be resolved and which side was wrong."
         },
         {
-          "when": "If fields are extracted",
-          "intent": "Give fields kinds: whole number, decimal, duration with units, byte size with units, time. Convert them so 250ms and 1.2s compare correctly.",
-          "check": "Tests show 250ms sorts below 1.2s, byte sizes with different units compare correctly, and whole number, decimal and time fields compare as their kinds."
+          "when": "Next, for timestamps",
+          "intent": "Go through the edges of time handling: a file with no year that runs over New Year, the last second of a month, a leap day, offsets of plus and minus many hours, a daylight-saving change, a fraction of a second with nine digits. The real logs carry an offset on every line; make sure window queries respect it.",
+          "check": "A test for each edge converts to the known moment, and a ten-minute window query on the real July lines returns the same count whether the window is given in the logs' own offset or in the time line the tool converts to."
         },
         {
-          "when": "If a rule file has a mistake",
-          "intent": "Report the rule name and line and carry on with the other rules.",
-          "check": "A rule file with one broken rule prints that rule's name and line, and the other rules still extract their fields."
+          "when": "Whenever an index write is cut short",
+          "intent": "Stop the index command at every write point for a new index, a tail update and a rebuild, and make sure the next query either uses a complete index or falls back to scanning with a warning, never a half-written one.",
+          "check": "For each stop point the following window query returns the full-scan result, no index file is left under its final name unless it passes its own check, and a rerun of the index command completes."
         },
         {
-          "when": "Once kinds convert",
-          "intent": "Add a test command: given a rule file and sample lines with expected fields, show which pass and which fail.",
-          "check": "The rule test command on 20 sample lines with expected fields prints 18 passes and 2 failures for the two planted wrong expectations, with expected and found values."
+          "when": "Where the query language meets odd text",
+          "intent": "Feed the query reader a few thousand damaged and random queries, and messages containing quotes, backslashes, bracket characters and non-English letters, and make sure each query gives a result or a message with a column, and that contains-tests match the same lines a plain text search does.",
+          "check": "A seeded run of 5,000 damaged queries ends each one with a result or a positioned message and no crash, and 50 contains-queries on the real lines return the same line counts as the system's own text-search command."
         },
         {
-          "when": "If several rules match one line",
-          "intent": "Apply a clear priority order and let a rule be limited to one service or one file name.",
-          "check": "When two rules match a line the higher-priority one wins in a test, and a rule limited to one service or file name does not fire elsewhere."
+          "when": "Should memory or time blow up on a single bad file",
+          "intent": "Make sure one hostile file cannot take the run down: a single line of 100 megabytes, a file of only newlines, a compressed file that expands to gigabytes of zeros. Set stated limits and report the file and line where one is hit.",
+          "check": "Each hostile file finishes with peak memory under the stated limit and a message naming the file and position where a limit applied, and the other files in the same folder are still read in full."
         },
         {
-          "when": "If the rule test command works",
-          "intent": "Suggest rules automatically: look at a few thousand messages, find the parts that vary, and propose templates with sensible field kinds for me to accept or rename.",
-          "check": "On 5,000 generated messages of 15 known shapes, the suggest command proposes templates that cover the 15 shapes with field kinds matching the generator's."
+          "when": "Before moving on, assuming the hunt has gone quiet",
+          "intent": "Keep the two-way comparison as a permanent test target: a fresh seed each run builds a small log folder and random queries, compares the indexed and the slow answers, prints the seed and saves any failing case.",
+          "check": "The target runs for ten seconds and prints its seed and case count, a planted fault in block skipping is caught and saved, and the saved case runs under the normal test command."
         }
       ]
     },
     {
-      "theme": "Aggregations and histograms",
+      "theme": "Field extraction rules, totals and histograms",
       "kind": "add",
-      "intent": "I need totals, not just lines: count, sum, average, minimum, maximum and percentiles of a field, grouped by one or more other fields.",
-      "fixtures": "A generated set of 200,000 request records with service, status code and duration fields, plus a small file of the exact totals per service worked out by the generator.",
-      "check": "Count, sum, average, minimum, maximum and the 50th, 95th and 99th percentiles of duration grouped by service equal the generator's totals, and grouping by service and status gives counts that sum to 200,000.",
+      "intent": "Most of the useful data is buried inside the message text. Let me write extraction rules that pull named fields out of messages, such as duration, user id and status code, and keep the rules in a file. Then give me totals, not just lines: count, sum, average, minimum, maximum and percentiles of a field, grouped by one or more other fields. Try both on the real logs in samples/nasa-http/ as well, pulling out the status code and the reply size.",
+      "fixtures": "samples/nasa-http/: the real July and August 1995 request lines, for rules that extract method, path, status code and reply size. Plus a generated log of 10,000 lines whose messages carry a duration, a user id and a status code in three different wordings with the true values in a side file and a rule file of three rules, and a generated set of 200,000 request records with service, status code and duration fields and the exact totals per service worked out by the generator.",
+      "check": "Applying the rule file gives duration, user id and status code fields equal to the side file on all 10,000 lines; count, sum, average, minimum, maximum and the 50th, 95th and 99th percentiles of duration grouped by service equal the generator's totals; and on the real July lines the count per status code and the sum of reply sizes equal the figures a short separate test program gets by splitting each line on spaces.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Add grouping by time bucket, such as per minute or per five minutes, including empty buckets, and print a text histogram with bars scaled to the terminal width.",
-          "check": "Per-minute grouping prints one row per minute including zero rows for a planted empty stretch, and the text bars have lengths in proportion to the counts and never pass the given width."
+          "when": "After the extracted fields match the side file",
+          "intent": "Support two rule styles: a simple template with named holes, and a full pattern with named groups, and say which rule matched each record on request. Give fields kinds: whole number, decimal, duration with units, byte size with units, time. Convert them so 250ms and 1.2s compare correctly.",
+          "check": "A template rule and a named-group pattern rule extract the same fields from the same lines, and the which-rule option prints the matching rule's name per record. Tests show 250ms sorts below 1.2s, byte sizes with different units compare correctly, and whole number, decimal and time fields compare as their kinds."
         },
         {
-          "when": "If grouped results print",
-          "intent": "Add top N groups by any measure, a filter on the computed results, and distinct counts.",
-          "check": "Top 5 by average duration lists the five highest groups in order, a filter on computed results drops groups below the limit, and distinct counts equal the generator's."
+          "when": "When a rule file has a mistake in it, or two rules match one line",
+          "intent": "Report the broken rule's name and line and carry on with the other rules. Where several rules match one line, apply a clear priority order, and let a rule be limited to one service or one file name.",
+          "check": "A rule file with one broken rule prints that rule's name and line, and the other rules still extract their fields. When two rules match a line the higher-priority one wins in a test, and a rule limited to one service or file name does not fire elsewhere."
         },
         {
-          "when": "If percentiles need every value in memory",
-          "intent": "Add an approximate method with bounded memory and report its error against the exact answer on a million values.",
-          "check": "A printed report on a million values gives the approximate and exact percentiles, the error between them and a memory figure that stays under the stated bound."
+          "when": "With field kinds converting properly",
+          "intent": "Add a test command: given a rule file and sample lines with expected fields, show which pass and which fail. Suggest rules automatically: look at a few thousand messages, find the parts that vary, and propose templates with sensible field kinds for me to accept or rename.",
+          "check": "The rule test command on 20 sample lines with expected fields prints 18 passes and 2 failures for the two planted wrong expectations, with expected and found values. On 5,000 generated messages of 15 known shapes, the suggest command proposes templates that cover the 15 shapes with field kinds matching the generator's."
         },
         {
-          "when": "Once time buckets work",
-          "intent": "Add a two-way table, for example service down the side and status code across the top, with row and column totals.",
-          "check": "The service by status table has row and column totals that each sum to the grand total of 200,000."
+          "when": "Now that grouped totals print",
+          "intent": "Add grouping by time bucket, such as per minute or per five minutes, including empty buckets, and print a text histogram with bars scaled to the terminal width. Add top N groups by any measure, a filter on the computed results, and distinct counts.",
+          "check": "Per-minute grouping prints one row per minute including zero rows for a planted empty stretch, and the text bars have lengths in proportion to the counts and never pass the given width. Top 5 by average duration lists the five highest groups in order, a filter on computed results drops groups below the limit, and distinct counts equal the generator's."
         },
         {
-          "when": "If there are millions of distinct groups",
-          "intent": "Keep memory bounded by spilling to temporary files and merging, and prove it with a generated high-variety field.",
-          "check": "Grouping on a generated field with five million distinct values finishes with correct spot-checked counts, peak memory under the stated limit and temporary files removed."
+          "when": "Should percentiles or grouping need everything in memory",
+          "intent": "Add an approximate percentile method with bounded memory and report its error against the exact answer on a million values. Where there are millions of distinct groups, keep memory bounded by spilling to temporary files and merging, and prove it with a generated high-variety field.",
+          "check": "A printed report on a million values gives the approximate and exact percentiles, the error between them and a memory figure that stays under the stated bound. Grouping on a generated field with five million distinct values finishes with correct spot-checked counts, peak memory under the stated limit and temporary files removed."
         },
         {
-          "when": "If the heavy grouping completes",
-          "intent": "Add rates and ratios, such as errors as a share of all requests per minute, and a comparison of two time windows side by side with the change.",
-          "check": "The error share per minute equals errors divided by requests for spot-checked minutes, and the two-window comparison prints both values and the change for each group."
+          "when": "As soon as time buckets work",
+          "intent": "Add a two-way table, for example service down the side and status code across the top, with row and column totals. Add rates and ratios, such as errors as a share of all requests per minute, and a comparison of two time windows side by side with the change.",
+          "check": "The service by status table has row and column totals that each sum to the grand total of 200,000. The error share per minute equals errors divided by requests for spot-checked minutes, and the two-window comparison prints both values and the change for each group."
         }
       ]
     },
@@ -217,188 +217,188 @@
       "check": "For 20 sampled request ids, the lookup prints every record listed in the side file across all files in time order, and no others.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the sampled lookups match the side file",
           "intent": "Build a request-level view: one row per request id with start, end, total duration, services touched and whether any error occurred.",
           "check": "The request view has 20,000 rows, and start, end, duration, services touched and error flag match the side file for 100 sampled rows."
         },
         {
-          "when": "If the request view works",
+          "when": "With the request view in place",
           "intent": "Print a text timeline for one request showing each service's span, indented by who called whom when a parent id is present.",
           "check": "The text timeline for a request with parent ids prints one line per service span, with each called service indented one level under its caller."
         },
         {
-          "when": "If clocks differ between services",
+          "when": "Where clocks differ between services",
           "intent": "Estimate each service's clock offset from call and response pairs, report it and correct the ordering.",
           "check": "With a known clock shift of 800 milliseconds planted on one service, the reported offset is within 50 milliseconds of it and corrected timelines show calls before responses."
         },
         {
-          "when": "Once timelines look right",
+          "when": "As soon as timelines read right",
           "intent": "Query on requests: for example requests slower than two seconds that passed through payments and ended in an error.",
           "check": "A request query for slower than two seconds, through payments and ending in an error returns the count the generator computes."
         },
         {
-          "when": "If some requests are missing records from one service",
+          "when": "For requests that are missing records from one service",
           "intent": "Mark them incomplete, count them, and list which service's lines are most often missing.",
           "check": "After removing one service's lines for 500 requests, the tool marks 500 requests incomplete and names that service as most often missing."
         },
         {
-          "when": "If joining ten million records is slow or runs out of memory",
+          "when": "Should joining ten million records be slow or run out of memory",
           "intent": "Use an on-disk id index, and report time and peak memory.",
           "check": "A printed report for a ten-million-record join gives time and peak memory, with memory under the stated limit and lookups equal to the in-memory method on a sample."
         }
       ]
     },
     {
-      "theme": "Pattern clustering of similar lines",
-      "kind": "add",
-      "intent": "Out of two million lines, I want to know there are really only a few hundred kinds of message. Group lines that differ only in their variable parts and show each group as a template with a count.",
-      "fixtures": "A generated log of 200,000 lines made from 150 known message templates with random numbers, ids and paths filled in, with each line's template number in a side file.",
-      "check": "The cluster command prints a list of templates with counts that sum to 200,000, the number of templates is within a few of 150, and lines from one known template land in one group in a sampled check.",
+      "theme": "One reading path for every command",
+      "kind": "refactor",
+      "intent": "The next things I want, grouping similar lines and spotting unusual windows, both need to read records the way filters, totals and the request join already do, and I gather each of those has grown its own loop over files with its own handling of compressed files, the index, the extraction rules and unparsed lines. Tidy that before adding more. There should be one reading path that hands out records, with fields worked out only when asked for, and every command should be a stage fed by it. No result may change.",
+      "fixtures": "samples/nasa-http/: the real request lines, plus the generated five-service folder, the 200,000-record totals set and the 20,000-request join folder; 60 saved command runs across them (filters, time windows, context output, extraction, totals, histograms, two-way tables, request lookups and timelines) with full output stored before the tidy-up.",
+      "check": "The whole test suite passes; the 60 saved command runs give byte-identical output before and after; times for a filter, a window query and a grouped count on a million records are no worse than before by more than a stated small margin; and the notes on how the program is organised describe the reading path and show where a new command plugs in.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Show for each template its count, first and last time seen, services, and three sample lines.",
-          "check": "Each template row shows count, first and last time seen, services and three sample lines that fit the template."
+          "when": "With the saved runs still byte-identical",
+          "intent": "Record queries and request queries each have their own condition evaluator. Make one evaluator that works on anything with named fields, used for records, requests and the filter on computed totals.",
+          "check": "The three kinds of query call one evaluator, their saved outputs are byte-identical, and the reply states how much duplicate code went."
         },
         {
-          "when": "If templates are found",
-          "intent": "Let me tune how eager the grouping is, and show how the number of groups changes across settings.",
-          "check": "A printed table shows the number of groups at five settings of the eagerness option, changing steadily in one direction."
+          "when": "Next, for the three output forms",
+          "intent": "Aligned columns, comma-separated values and one object per line are written out separately by several commands. Put all output through one writer so every command that produces rows gets all three forms and the same quoting rules.",
+          "check": "Every row-producing command accepts the three forms, the saved outputs are unchanged, and a test parses each form back to the same rows for each command."
         },
         {
-          "when": "If numbers, ids and addresses split groups that should be one",
-          "intent": "Recognise common variable kinds first, such as numbers, hex ids, paths, addresses and quoted text, and mask them.",
-          "check": "With masking on, lines that differ only in numbers, hex ids, paths, addresses or quoted text fall in one group, and the group count moves closer to 150."
+          "when": "Where field kinds are converted in more than one place",
+          "intent": "Durations, byte sizes, times and numbers are converted by the extraction rules, by the query language and by the totals code, each in its own way. Give kinds one home with one set of conversion and comparison rules.",
+          "check": "The field-kind tests pass against the single implementation, 250ms still sorts below 1.2s in queries, totals and sorting alike, and no saved output changes."
         },
         {
-          "when": "Once grouping is stable",
-          "intent": "Save the template list to a file and classify new logs against it, reporting lines that match no known template.",
-          "check": "Classifying a new generated log against the saved template file reports the 200 lines from five planted unseen templates as unmatched."
+          "when": "Should the sample generator be tangled into the tool itself",
+          "intent": "Move the log generator and its side-file writers into their own part with a small description file per scenario, so tests and later sessions build incident folders by naming a scenario rather than copying generator code.",
+          "check": "Every existing generated fixture is rebuilt from a scenario description and is byte-identical to the one the old generator wrote with the same seed."
         },
         {
-          "when": "If the saved templates reopen",
-          "intent": "Compare two time windows: templates that are new, gone, or changed in rate by more than a threshold.",
-          "check": "The window comparison lists the planted new template, the planted vanished one, and the one whose rate changed by more than the threshold."
+          "when": "Once commands are stages on the one path",
+          "intent": "Make errors and warnings travel the same way: one reporting route that carries file, line and reason, counts warnings per kind, and prints a short summary at the end of each run on the error stream.",
+          "check": "Standard output of the saved runs is byte-identical, the error stream of a run over the broken-input folder ends with a per-kind warning summary whose counts match the individual warnings, and no command prints warnings by another route."
         },
         {
-          "when": "If clustering two million lines is slow",
-          "intent": "Make it a single pass with bounded memory and report lines per second.",
-          "check": "A printed figure gives lines per second for two million lines, peak memory stays under the stated bound, and the template list matches the earlier method on the same input."
+          "when": "Before the next feature, provided nothing printed has moved",
+          "intent": "Lay the module out in packages by job (formats, time, index, rules, query, totals, join, output, commands) with dependencies pointing one way, and bring the notes up to date with a paragraph per package.",
+          "check": "The build and tests pass, a test confirms the lower packages import none of the command package, and the notes list each package with what it holds."
         }
       ]
     },
     {
-      "theme": "Anomaly windows",
+      "theme": "Similar-line grouping and unusual time windows",
       "kind": "add",
-      "intent": "Find the time windows where something unusual happened, without me saying what to look for: a jump in error rate, a drop in traffic, a burst of a rare message.",
-      "fixtures": "A generated log covering 48 hours at a steady rate, with one 20-minute stretch where the error rate jumps tenfold.",
-      "check": "The anomaly command reports a window that overlaps the planted 20-minute stretch, names it as an error-rate jump, and reports no window in the quiet first 24 hours.",
+      "intent": "Two ways of seeing the wood for the trees. Out of two million lines, I want to know there are really only a few hundred kinds of message: group lines that differ only in their variable parts and show each group as a template with a count. And find the time windows where something unusual happened, without me saying what to look for: a jump in error rate, a drop in traffic, a burst of a rare message. Try the window finder on the real logs in samples/nasa-http/ too.",
+      "fixtures": "samples/nasa-http/: the real July and August 1995 request lines, for traffic drops and silences in real data. Plus a generated log of 200,000 lines made from 150 known message templates with random numbers, ids and paths filled in and each line's template number in a side file, and a generated log covering 48 hours at a steady rate with one 20-minute stretch where the error rate jumps tenfold.",
+      "check": "The cluster command prints templates with counts that sum to 200,000 and a template count within a few of 150; the anomaly command reports a window overlapping the planted 20-minute stretch, names it as an error-rate jump and reports nothing in the quiet first 24 hours; and on the real lines the longest silence it reports starts and ends at the same two timestamps as the largest gap between consecutive lines found by a short separate test program.",
       "followups": [
         {
-          "when": "If the opening check passes",
-          "intent": "Generate an incident log with three planted problems at known times and show the tool finds all three and how close the reported start times are.",
-          "check": "On a generated incident log with three planted problems, the output lists three windows and prints each reported start time beside the planted one, all within a few minutes."
+          "when": "After the template counts sum to the line count",
+          "intent": "Show for each template its count, first and last time seen, services, and three sample lines. Let me tune how eager the grouping is, and show how the number of groups changes across settings.",
+          "check": "Each template row shows count, first and last time seen, services and three sample lines that fit the template. A printed table shows the number of groups at five settings of the eagerness option, changing steadily in one direction."
         },
         {
-          "when": "If planted problems are found",
-          "intent": "For each window, explain what changed: which service, level, template or field value accounts for most of the difference from normal.",
-          "check": "Each window's explanation names the service, level, template or field value that the generator planted as the cause."
+          "when": "Where numbers, ids and addresses split groups that should be one",
+          "intent": "Recognise common variable kinds first, such as numbers, hex ids, paths, addresses and quoted text, and mask them. Save the template list to a file and classify new logs against it, reporting lines that match no known template.",
+          "check": "With masking on, lines that differ only in numbers, hex ids, paths, addresses or quoted text fall in one group, and the group count moves closer to 150. Classifying a new generated log against the saved template file reports the 200 lines from five planted unseen templates as unmatched."
         },
         {
-          "when": "If normal daily rhythm triggers false alarms",
-          "intent": "Learn the usual pattern by hour of day and day of week from a baseline period and compare against that.",
-          "check": "On a log with a daily rhythm and a baseline week, the windows flagged at the normal daily peak drop to zero while the planted problem is still found."
+          "when": "With saved templates reopening",
+          "intent": "Compare two time windows: templates that are new, gone, or changed in rate by more than a threshold. Then make clustering a single pass with bounded memory and report lines per second on two million lines.",
+          "check": "The window comparison lists the planted new template, the planted vanished one, and the one whose rate changed by more than the threshold. A printed figure gives lines per second for two million lines, peak memory stays under the stated bound, and the template list matches the earlier method on the same input."
         },
         {
-          "when": "Once explanations are given",
-          "intent": "Detect slow drifts and sudden silences too, such as a service that stops logging entirely.",
-          "check": "A planted slow drift and a service that stops logging for an hour are both reported, with the silence naming the service and its start time."
+          "when": "Given the planted stretch found and the quiet day left alone",
+          "intent": "Generate an incident log with three planted problems at known times and show the tool finds all three and how close the reported start times are. For each window, explain what changed: which service, level, template or field value accounts for most of the difference from normal.",
+          "check": "On a generated incident log with three planted problems, the output lists three windows and prints each reported start time beside the planted one, all within a few minutes. Each window's explanation names the service, level, template or field value that the generator planted as the cause."
         },
         {
-          "when": "If several windows are reported",
-          "intent": "Rank them by seriousness, merge neighbours, and let me set sensitivity; report how many are flagged at three settings.",
-          "check": "Windows print in descending seriousness with neighbours merged, and the counts flagged at three sensitivity settings rise with sensitivity."
+          "when": "Should a normal daily rhythm set off false alarms",
+          "intent": "Learn the usual pattern by hour of day and day of week from a baseline period and compare against that. Detect slow drifts and sudden silences too, such as a service that stops logging entirely.",
+          "check": "On a log with a daily rhythm and a baseline week, the windows flagged at the normal daily peak drop to zero while the planted problem is still found. A planted slow drift and a service that stops logging for an hour are both reported, with the silence naming the service and its start time."
         },
         {
-          "when": "If ranking works",
-          "intent": "Also check number fields, such as a rising 95th-percentile duration, and report the moment it left its normal band.",
-          "check": "For a planted rise in the 95th-percentile duration, the report gives the moment it left its normal band within a few minutes of the planted time."
+          "when": "Whenever several windows are reported",
+          "intent": "Rank them by seriousness, merge neighbours, and let me set sensitivity; report how many are flagged at three settings. Also check number fields, such as a rising 95th-percentile duration, and report the moment it left its normal band.",
+          "check": "Windows print in descending seriousness with neighbours merged, and the counts flagged at three sensitivity settings rise with sensitivity. For a planted rise in the 95th-percentile duration, the report gives the moment it left its normal band within a few minutes of the planted time."
         }
       ]
     },
     {
-      "theme": "Saved investigations and reruns",
+      "theme": "Saved investigations, reruns and reports",
       "kind": "add",
-      "intent": "An investigation is a series of queries with my notes. Let me save one to a file: the log folder, rule files, each query with a title and a note, and then rerun the whole thing in one command.",
+      "intent": "An investigation is a series of queries with my notes. Let me save one to a file: the log folder, rule files, each query with a title and a note, and then rerun the whole thing in one command and turn it into a report I can hand on.",
       "fixtures": "A generated log folder of 100,000 lines with one rule file, plus a list of five queries with titles and notes.",
       "check": "The save command writes one investigation file holding the folder, rule file and five titled steps with notes, and the rerun command prints all five results equal to running the queries one at a time.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After a rerun equals the five separate queries",
           "intent": "Store a short summary of each step's result when saving, and on rerun show which steps now give a different result.",
           "check": "After adding lines that change two steps' results, the rerun marks exactly those two steps as changed and the other three as the same."
         },
         {
-          "when": "Once the saved file reopens and reruns",
-          "intent": "Add variables, such as the incident start time or a service name, so the same investigation can be rerun against another incident with different values.",
-          "check": "Rerunning with a different start time and service name given as variables returns the counts the generator computes for the second incident."
+          "when": "Now that the saved file reopens and reruns",
+          "intent": "Add variables, such as the incident start time or a service name, so the same investigation can be rerun against another incident with different values. Let a step use the result of an earlier step, for example the request ids found in step 2 feeding the filter in step 4.",
+          "check": "Rerunning with a different start time and service name given as variables returns the counts the generator computes for the second incident. A step that filters on request ids from an earlier step returns only records with those ids, as a count check against the earlier step confirms."
         },
         {
-          "when": "If variables work",
-          "intent": "Let a step use the result of an earlier step, for example the request ids found in step 2 feeding the filter in step 4.",
-          "check": "A step that filters on request ids from an earlier step returns only records with those ids, as a count check against the earlier step confirms."
-        },
-        {
-          "when": "If a step fails on rerun because a file or field is missing",
+          "when": "When a step fails on rerun because a file or field is missing",
           "intent": "Report that step clearly and continue with the steps that do not depend on it.",
           "check": "With one file removed, the rerun reports the failing step and the steps depending on it as skipped, and still prints results for the rest."
         },
         {
-          "when": "If steps can chain",
+          "when": "With steps able to chain",
           "intent": "Cache step results keyed by query and file state so unchanged steps return instantly, with a command to show and clear the cache.",
           "check": "A second rerun reports all steps served from the cache in far less time, the show command lists the entries, and after clear the next run computes them again."
         },
         {
-          "when": "If caching works",
+          "when": "Next, for handing an investigation on",
+          "intent": "Turn a saved investigation into a plain-text or markdown report file: titles, notes, result tables, histograms and the anomaly summary.",
+          "check": "The report file holds each step's title, note and result table, a text histogram and the anomaly summary, and its table numbers equal the rerun output."
+        },
+        {
+          "when": "As soon as the report file is written",
           "intent": "Add a small library of ready-made investigations, such as an error-spike triage and a slow-request breakdown, and run each on the generated incident.",
           "check": "Each ready-made investigation runs on the generated incident and prints results for every step, with the error-spike triage naming the planted service."
         }
       ]
     },
     {
-      "theme": "Gigabyte-scale speed and reports",
-      "kind": "add",
-      "intent": "Generate a five gigabyte log set and make the common operations fast on it: filter, time window, grouped count and request lookup. Tell me the time and peak memory for each.",
-      "fixtures": "A generated log set of five gigabytes across 20 files from five services, covering seven days.",
-      "check": "A printed table gives time and peak memory for a filter, a time window, a grouped count and a request lookup on the five gigabyte set, and each result equals the count the generator recorded.",
+      "theme": "Gigabyte-scale speed pass",
+      "kind": "optimise",
+      "intent": "Now make it fast at the size I really face. Generate a five gigabyte log set, with the real request lines from samples/nasa-http/ as part of the mix, and measure the common operations on it: filter, time window, grouped count, request lookup, clustering and the window finder. Tell me the time and peak memory for each and where they go, then bring the worst ones down. Every result must stay the same.",
+      "fixtures": "samples/nasa-http/: the real July and August 1995 request lines, included unchanged as one service's files. Plus a generated log set of five gigabytes across 20 files from five services covering seven days, with the counts the generator recorded for each measured operation.",
+      "check": "A table gives time and peak memory before and after for a filter, a time window, a grouped count, a request lookup, clustering and the window finder on the five gigabyte set; the reply says where time and memory went for the worst three; those three are measurably better; and each result equals the count the generator recorded, with the real files' per-status counts unchanged.",
       "followups": [
         {
-          "when": "If the opening check passes",
+          "when": "After the first before-and-after table",
           "intent": "Split big files at safe line boundaries and process parts on all cores, keeping output order the same as a single-core run.",
           "check": "A multi-core run gives output byte-identical to the single-core run in less time, and no line is split or lost at part boundaries as the record count shows."
         },
         {
-          "when": "If parallel scanning works",
-          "intent": "Find the three slowest spots with measurements and fix them, reporting each before and after.",
-          "check": "A report lists three slow spots, each with a before and after measurement and the after figure lower."
-        },
-        {
-          "when": "If memory grows with file size",
+          "when": "Where memory grows with file size",
           "intent": "Make every operation stream with a stated memory ceiling, and add a test that fails if the ceiling is passed.",
           "check": "The memory test runs each operation on a one gigabyte and a five gigabyte set, shows peak memory under the stated ceiling for both, and fails when the ceiling is set below real use."
         },
         {
-          "when": "Once speed and memory are under control",
-          "intent": "Turn a saved investigation into a plain-text or markdown report file: titles, notes, result tables, histograms and the anomaly summary.",
-          "check": "The report file holds each step's title, note and result table, a text histogram and the anomaly summary, and its table numbers equal the rerun output."
+          "when": "Next, inside the readers",
+          "intent": "Measure records per second for each of the four formats on their own and speed up the slowest reader: no copying of each line, time conversion without building text, fields the query does not ask for left untouched.",
+          "check": "Records per second per format is printed before and after, the slowest format's figure is higher after, and the record checks against the generator's side file still find no differences."
         },
         {
-          "when": "If a run is interrupted",
+          "when": "Should the request lookup still read far more than it needs",
+          "intent": "Give the request join its own on-disk id index beside the time index so one lookup touches only the blocks holding that id, and report bytes read per lookup.",
+          "check": "Bytes read and time for 100 sampled request lookups on the five gigabyte set are printed before and after, both lower after, with the same records returned."
+        },
+        {
+          "when": "In case a long run is stopped partway",
           "intent": "Clean up temporary files and leave indexes and caches consistent, and show progress for long runs as percentage and time remaining on the error stream.",
           "check": "After a run is killed partway no temporary files remain, the indexes and caches pass their checks, and the error stream of a long run holds lines with percentage and time remaining."
         },
         {
-          "when": "If the report file is written",
+          "when": "Before calling it done, given results that still match",
           "intent": "Add a benchmark command that runs a fixed set of ten queries and saves timings, and a compare command that flags any that got slower than a saved earlier run.",
           "check": "The benchmark command saves ten timings, and the compare command flags the one query made slower on purpose against a saved earlier run."
         }
