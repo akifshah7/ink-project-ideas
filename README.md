@@ -5,6 +5,7 @@ Browse the Ink project plans and the Greenfield collection. For the Ink plans, t
 - [50 long-horizon project ideas](large-projects/README.md) — media-player-scale products with **10 milestones per project and 10 proposed turns per milestone**. Each milestone opens with a user need. Every proposed turn includes a hands-on check, and turns two and seven offer repair branches.
 - [10 four-turn project plans](#choose-a-project) — smaller projects with an open-ended starter, three possible follow-ups, and a hands-on check after every prompt.
 - [50 Greenfield project ideas](greenfield-ideas/README.md) — offline software project plans from KothiyalAkshat99.
+- [70 new project ideas](new-ideas/README.md) — non-web, product-sized outlines with 10 milestone titles each. Not yet turned into cards or roadmaps.
 
 The [accepted pipeline shortlist](catalog/accept/README.md) contains 200 ten-session projects with inputs for both runners. The [catalog](catalog/README.md) also includes a local viewer for reviewing ideas.
 
