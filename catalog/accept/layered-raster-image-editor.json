@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "layered-raster-image-editor",
+  "title": "Layered raster image editor",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a photo retoucher and I need an image editor I can drive entirely from written scripts, so that the same edit can be repeated on hundreds of pictures and checked by numbers. The hard part is that every step must be exact and reversible: layers must mix by the right arithmetic, soft selection edges must not leave fringes, filters must behave at the borders, and an edit undone must restore the picture to the last bit. It needs readers and writers for plain image files, a script language, layers with opacity and blend modes, selections and masks, filters and tone adjustments, a saved document format with full undo history, retouching tools such as cloning and healing, fast work on very large pictures, and batch runs with measured reports.",
+  "persona": "Photo retoucher who tries each change by running edit scripts on generated test pictures and reports the pixel counts, histograms and checksums the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, glaze, prints its name and runs a first smoke check: it makes a 4 by 4 picture in memory, paints the top half white over black and prints 8 white pixels and 8 black pixels. Use only the Rust standard library, no outside crates and no network. Generated test pictures, edit scripts, saved documents and reports all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Image files and the edit script",
+      "kind": "add",
+      "intent": "I want to start by getting pictures in and out and telling the program what to do in a script. Read and write plain pixel-map image files in grey and colour, in both the text and the binary layout, at 8 and 16 bits per channel, and design a small script language with one command per line: load, crop, resize, flip, rotate by quarter turns, and save. Print the size, the histogram and a checksum of any picture.",
+      "fixtures": "Generated test pictures from fixed seeds: a 256 by 256 grey ramp, a 640 by 480 colour chart of 24 flat patches, a checkerboard of 8-pixel squares, and a 100 by 60 picture where every pixel's value encodes its own position.",
+      "check": "Each picture written and read back in each layout and bit depth has the same checksum, the ramp's histogram has 256 pixels at every level, flipping twice or rotating four times restores the checksum, and the position-coded picture after a crop prints the expected corner values.",
+      "followups": [
+        {
+          "when": "After every layout reads back the same",
+          "intent": "Add resizing with three methods: nearest pixel, straight-line blending between neighbours, and a smoother method using a wider neighbourhood, and when shrinking average over the area covered so fine patterns do not turn into false ones.",
+          "check": "Shrinking the checkerboard by 8 with area averaging gives a flat mid-grey with every pixel within 1 level, nearest-pixel gives pure black or white, and doubling then halving the ramp returns it within 1 level."
+        },
+        {
+          "when": "With the three resize methods",
+          "intent": "Add rotation by any angle and straightening, with a choice of what fills the corners and an option to grow the canvas to fit, and print the new size.",
+          "check": "Rotating the chart by 30 degrees with the canvas grown prints the size from the formula within one pixel, rotating by 30 and back by 30 leaves the centre patch values within 2 levels, and 90 degrees by this route equals the quarter-turn command exactly."
+        },
+        {
+          "when": "When a script has a mistake in it",
+          "intent": "Check the whole script before running any of it: unknown commands, wrong numbers of values, a crop outside the picture, a save before any load. Report each with its line number and run nothing.",
+          "check": "A generated script with 6 planted mistakes prints 6 messages with the right line numbers, and no output file is written."
+        },
+        {
+          "when": "Should scripts need repeating with different values",
+          "intent": "Add named values, simple sums, and settings passed on the command line, so one script can serve many pictures and sizes.",
+          "check": "One script run with a width setting of 100 and then 200 writes pictures of those widths, a sum such as half the width works inside a crop, and an undefined name is reported with its line."
+        },
+        {
+          "when": "Now that scripts take settings",
+          "intent": "Treat colour properly from the start: convert stored values to linear light for any arithmetic such as resizing and back for saving, with a flag to turn it off so I can compare.",
+          "check": "Shrinking a fine black and white stripe pattern prints a stored mid value near 188 with linear-light arithmetic and near 128 with the flag off."
+        },
+        {
+          "when": "Given correct arithmetic",
+          "intent": "Add measuring commands for scripts: the average, lowest, highest and spread of each channel over a region, the count of pixels matching a colour within a tolerance, and a compare of two pictures.",
+          "check": "On the colour chart each patch's printed average equals its generated colour exactly with zero spread, and comparing a picture with itself prints zero differing pixels."
+        }
+      ]
+    },
+    {
+      "theme": "Layers, opacity and blend modes",
+      "kind": "add",
+      "intent": "Real retouching is done in layers. Let a script hold a stack of layers, each with its own pixels, opacity, position and a per-pixel transparency channel, and mix them down to one picture. I need the usual ways of mixing a layer with what is under it: normal, multiply, screen, overlay, darken, lighten, difference, add and soft light, each defined by its arithmetic.",
+      "fixtures": "Generated layers: two 256 by 256 pictures forming every pair of grey values from 0 to 255, a half-transparent red square, and a table of expected results for each blend mode on 20 chosen value pairs worked out from the written formulas.",
+      "check": "For each of the 9 blend modes the mixed result at the 20 chosen pairs equals the table within 1 level, multiply with white and screen with black each leave the lower layer unchanged across all 65,536 pairs, and a layer at zero opacity changes no pixel.",
+      "followups": [
+        {
+          "when": "After the nine modes match their tables",
+          "intent": "Get transparency right at edges: mix partly transparent pixels of a layer over partly transparent pixels beneath without dark or light fringes, and keep the result's own transparency correct.",
+          "check": "A half-transparent red layer over a half-transparent blue one prints the colour and three-quarter coverage worked out in a test, and a soft-edged white disc over white shows no pixel darker than white."
+        },
+        {
+          "when": "With clean edges",
+          "intent": "Add layer commands to the script: new, duplicate, delete, rename, reorder, move, hide, merge down and flatten, and a listing of the stack.",
+          "check": "After a script of 12 layer commands the listing prints the expected names in order with their opacities and modes, and merge down of two normal layers gives the same picture as leaving them separate."
+        },
+        {
+          "when": "Once layers can be managed",
+          "intent": "Add groups of layers that are mixed among themselves first and then placed as one, with their own opacity and mode, and a pass-through choice where the group is only a folder.",
+          "check": "Two overlapping half-opaque layers in a half-opaque group print the overlap value worked out in a test, different from the same layers ungrouped, and pass-through equals ungrouped exactly."
+        },
+        {
+          "when": "Should a layer be smaller than the canvas or hang off its edge",
+          "intent": "Let layers have their own size and offset, keep pixels that fall outside the canvas so that moving back recovers them, and mix only the visible part.",
+          "check": "A layer moved 50 pixels off the canvas and back gives the same checksum as before the move, and the listing prints its bounds."
+        },
+        {
+          "when": "Now that layers keep their own bounds",
+          "intent": "Add hue, saturation, colour and brightness modes, which take some parts from the upper layer and the rest from the lower, with a clear definition of each part.",
+          "check": "A grey ramp under a flat red layer in colour mode keeps each pixel's brightness within 2 levels while taking red's hue, and in brightness mode over the chart each patch keeps its hue."
+        },
+        {
+          "when": "Given the full set of modes",
+          "intent": "Add a per-layer option to lock transparency so painting only changes pixels already present, and a clip-to-layer-below option so a layer shows only where the one beneath has pixels.",
+          "check": "A red fill on a locked layer holding a disc changes exactly the disc's pixels, and a clipped gradient layer above the disc has zero coverage outside it."
+        }
+      ]
+    },
+    {
+      "theme": "Selections and layer masks",
+      "kind": "add",
+      "intent": "I rarely edit a whole picture. Add selections that limit where any edit applies: rectangles, ellipses, polygons from a list of points, by colour similarity from a starting pixel, and by colour range across the whole picture. A selection is a grey map, so edges can be soft. Layers also need masks that hide parts of them without deleting anything.",
+      "fixtures": "A generated 400 by 400 picture of 5 flat coloured regions with known pixel counts including a ring and two touching blobs, the colour chart, and a soft-edged white disc of radius 80.",
+      "check": "The rectangle and polygon selections print pixel counts equal to their areas, selecting by similarity from a pixel in the ring selects exactly the ring's known count, selecting by colour range picks up both same-coloured blobs, and a fill through a selection changes only selected pixels.",
+      "followups": [
+        {
+          "when": "After selections count the right pixels",
+          "intent": "Combine selections: add to, take away from and overlap with the current one, invert it, and print its pixel total and bounding box after each step.",
+          "check": "A rectangle plus an overlapping ellipse, then minus a small square, prints the total worked out in a test within the edge pixels, and inverting twice restores the same map."
+        },
+        {
+          "when": "With selections combining",
+          "intent": "Soften, grow, shrink and smooth a selection by a number of pixels, and make a border selection of a given width around its edge.",
+          "check": "Growing a 100 by 100 square by 5 prints a total near 110 by 110 less the rounded corners, growing then shrinking a disc returns within 1 percent of its total, and a softened edge has values strictly between none and full across the stated width."
+        },
+        {
+          "when": "When an edit is applied through a soft selection",
+          "intent": "Apply every edit in proportion to the selection value, so a half-selected pixel gets half the change, for fills, tone changes and filters alike.",
+          "check": "Filling white through the soft disc onto black prints pixel values equal to the selection map within 1 level, and no pixel outside the map's reach changes."
+        },
+        {
+          "when": "Should similarity selection leak through thin gaps",
+          "intent": "Add a tolerance, a choice between touching and anywhere in the picture, and a choice of whether diagonal neighbours count, and print how the count changes with each.",
+          "check": "On the two blobs touching at a diagonal, the count with diagonals is the sum of both and without is one blob's, and raising the tolerance from 0 to 40 on a generated shaded region raises the count in steps printed in a table."
+        },
+        {
+          "when": "Now that selections are dependable",
+          "intent": "Add layer masks: make one from the current selection, paint into it, turn it off and on, invert it, apply it for good, and turn a mask back into a selection.",
+          "check": "A layer with a disc mask mixes down showing only the disc, turning the mask off restores the full layer, and mask to selection to mask gives an identical map."
+        },
+        {
+          "when": "Given masks on layers",
+          "intent": "Save and load selections by name inside a script, and store them as grey picture files so they can be checked and reused.",
+          "check": "A selection saved, cleared and loaded prints the same total, and the saved grey file read back as a picture has a matching checksum."
+        }
+      ]
+    },
+    {
+      "theme": "Filters and tone adjustments",
+      "kind": "add",
+      "intent": "Now the edits themselves. Add tone adjustments, brightness and contrast, levels with black, white and mid points, curves through a list of points, and colour balance, and neighbourhood filters: a soft bell-shaped blur of any radius, box blur, sharpening by subtracting a blurred copy, a median filter for speckles, and edge finding. All of them must work through a selection and on a single layer.",
+      "fixtures": "The grey ramp, the chart, a generated picture of a single white pixel on black, a sharp black and white step edge, and a flat grey picture with 2 percent of pixels turned into seeded black or white speckles.",
+      "check": "The blur of the single white pixel sums to the original total within 0.1 percent with a measured spread equal to the radius asked for within 3 percent, the median filter restores at least 99 percent of the speckled pixels to grey, levels on the ramp map the chosen black and white points to 0 and 255, and a curve through the diagonal changes nothing.",
+      "followups": [
+        {
+          "when": "After the blur keeps the total and has the right spread",
+          "intent": "Decide what filters do at the borders and offer the choices: repeat the edge pixel, mirror, wrap around, or treat outside as transparent. A flat picture must stay flat under the default.",
+          "check": "A flat grey picture blurred at radius 20 with the default has every pixel unchanged, and the step edge near a border prints different values under each of the 4 choices as worked out in a test."
+        },
+        {
+          "when": "With borders settled",
+          "intent": "Add adjustment layers: an adjustment that sits in the stack and changes everything under it without altering any layer's pixels, with its own mask and opacity.",
+          "check": "A levels adjustment layer above two picture layers gives the same mixed result as applying levels to the flattened pair, and deleting it restores the earlier checksum."
+        },
+        {
+          "when": "Where sharpening makes halos",
+          "intent": "Give sharpening an amount, a radius and a threshold below which small differences are left alone, and measure the overshoot on the step edge.",
+          "check": "On the step edge the output prints the overshoot above white and below black for 3 amounts rising in order, and with a threshold of 10 a ramp with steps of 1 level is unchanged."
+        },
+        {
+          "when": "Should tone changes show banding at 8 bits",
+          "intent": "Do the arithmetic at higher precision inside and only round when saving, with an option to add a tiny seeded noise before rounding, and count the distinct levels in a gentle ramp before and after a strong curve.",
+          "check": "A curve followed by its inverse returns the 16-bit ramp within 2 of 65,535 levels, and the count of empty histogram levels after a strong curve on an 8-bit picture is printed with and without the noise."
+        },
+        {
+          "when": "Now that the arithmetic is precise",
+          "intent": "Add automatic corrections: stretch the tones so a chosen small fraction of pixels clip at each end, remove a colour cast by making the average neutral, and equalise the histogram.",
+          "check": "A generated low-contrast chart with a blue cast prints its darkest and brightest patches at 0 and 255 after the stretch, the grey patches within 3 levels of neutral after the cast removal, and a flatter histogram after equalising."
+        },
+        {
+          "when": "Given the standard filters",
+          "intent": "Let me write my own filter as a grid of weights in the script, with a divisor and offset, and include emboss and a directional motion blur as examples.",
+          "check": "A custom 3 by 3 grid of all ones with divisor 9 equals the box blur exactly, and the motion blur of the single white pixel prints a line of the asked length and angle whose values sum to the original."
+        }
+      ]
+    },
+    {
+      "theme": "Pixel handling and edits brought together",
+      "kind": "refactor",
+      "intent": "Each feature so far handles pixels its own way: the file readers, the layer mixer, selections and every filter each have their own loops over rows, their own idea of bit depth and channels, and their own copy of the code that applies a change through a selection. Next I want undo history, and that needs every edit to go through one door. Tidy it so there is one picture buffer type and one way of applying an edit to a layer through a selection and mask, which every tool uses. Nothing may change in the results: save the outputs of a fixed set of scripts first, then show the whole test suite passes and the same scripts write byte for byte the same pictures. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A fixed set of 60 edit scripts saved in scratch/ with their output pictures and printed measurements before the tidy-up starts, covering file layouts, resizing, every blend mode, selections, masks, every filter and every tone adjustment.",
+      "check": "The whole test suite passes, the pictures and printed measurements of the 60 scripts are byte-identical before and after, and the output shows one buffer type and one edit-applying routine used by every tool.",
+      "followups": [
+        {
+          "when": "Given identical pictures after the first pass",
+          "intent": "Conversion between stored values and linear light happens in several places with small differences. Put it in one part with one table, and make each tool say plainly which kind of values it works in.",
+          "check": "The output shows one conversion routine, each tool's working values are listed, and the 60 saved scripts are byte-identical."
+        },
+        {
+          "when": "With one conversion routine",
+          "intent": "The neighbourhood filters each fetch nearby pixels and handle borders themselves. Give them one shared way to read a neighbourhood with the border choice applied, so a new filter is only its arithmetic.",
+          "check": "The output shows every filter using the shared neighbourhood reader, and the border tests from the filter session give the same values."
+        },
+        {
+          "when": "Where the script reader runs commands as it reads them",
+          "intent": "Separate reading and checking a script from running it, so that a script becomes a plain list of steps that can be stored, printed and replayed. The error messages must stay the same.",
+          "check": "A new command prints the step list of any script, the 6 planted mistakes give the same messages as before, and the 60 saved scripts are byte-identical."
+        },
+        {
+          "when": "Now that steps are plain data",
+          "intent": "Prove the tidy-up by adding a new adjustment, a threshold that turns pixels black or white around a level, using only the shared parts, and tell me how many lines it took.",
+          "check": "Threshold at 128 on the ramp prints 128 black and 128 white columns, it works through a soft selection and as an adjustment layer without extra code, and the line count is printed."
+        },
+        {
+          "when": "Before moving on, provided the saved scripts still match",
+          "intent": "Blend modes are written out several times, once for layers, once for groups, once for fills. Keep one table of them that everything uses.",
+          "check": "The output shows one table of blend modes with 13 entries, and the 65,536-pair checks from the layers session pass unchanged."
+        },
+        {
+          "when": "Following the blend table",
+          "intent": "Remove code that is no longer used and helpers that do the same job twice, and move the repeated picture-building in the tests into shared helpers without dropping a test.",
+          "check": "The output lists the removed routines with line counts, the printed test count is no lower than before, and the 60 saved scripts are byte-identical."
+        }
+      ]
+    },
+    {
+      "theme": "Saved documents and undo history",
+      "kind": "add",
+      "intent": "I need to stop work and pick it up later without losing anything. Design a document file that holds the whole state: every layer with its pixels, mask, mode and opacity, groups, saved selections, and the full list of edits made. Add undo and redo across the whole history, to any step, and show that going back restores the picture exactly.",
+      "fixtures": "A generated document of 8 layers at 1,000 by 800 built by a script of 40 edits, with the checksum of the mixed picture recorded after every edit by a separate plain run of the first n steps.",
+      "check": "Saving and reopening the document gives the same mixed checksum and the same layer listing, undoing to any of the 40 steps gives the checksum recorded for that step, and redoing to the end returns the final checksum.",
+      "followups": [
+        {
+          "when": "After every step restores its recorded checksum",
+          "intent": "Keep history from eating memory: store only the region each edit changed, not a full copy of every layer, and print how much the history holds.",
+          "check": "The output prints the history size for the 40 edits before and after, the size after is a small fraction of 40 full copies, and all 40 undo checksums still match."
+        },
+        {
+          "when": "With compact history",
+          "intent": "Add named snapshots I can return to, and a history listing that shows each step with its command, the layer it touched and the size of the change.",
+          "check": "The listing prints 40 numbered steps with commands and layers, returning to a snapshot taken at step 15 gives that step's checksum, and steps after it are kept until a new edit is made."
+        },
+        {
+          "when": "When a new edit is made after undoing",
+          "intent": "Decide what happens to the undone steps and make it clear: by default they are dropped with a count printed, with an option to keep them as a side branch I can switch to.",
+          "check": "Undoing 5 steps and making a new edit prints that 5 steps were dropped, and with the option on, switching to the side branch and redoing reaches the old final checksum."
+        },
+        {
+          "when": "Should the document file grow very large",
+          "intent": "Pack the pixel data with a simple lossless scheme of your own that suits flat and smooth regions, and print the file size before and after and the time to save and open.",
+          "check": "The document's file size is printed packed and unpacked with the packed one smaller, a document of flat-colour layers shrinks by at least 10 times, and reopening gives identical checksums."
+        },
+        {
+          "when": "Now that documents are compact",
+          "intent": "Let the history be replayed onto a different picture: export the edit list from a document as a script and run it on another picture of the same size.",
+          "check": "The exported script run on the original starting picture gives the document's final checksum, and run on a second generated picture finishes with the same layer listing."
+        },
+        {
+          "when": "Given replayable history",
+          "intent": "Add a difference command for two documents: which layers were added, removed, moved or changed, and for changed layers the bounding box and count of differing pixels.",
+          "check": "For a generated pair differing by one added layer, one moved layer and a 50 by 50 painted patch, the command prints those 3 entries with the patch's box and a count of at most 2,500."
+        }
+      ]
+    },
+    {
+      "theme": "Broken files, scripts and saves survived",
+      "kind": "reliability",
+      "intent": "Clients send me every kind of broken file, and a lost document is a lost day, so go looking for faults yourself in everything built so far and fix what you find, each with a test that would have caught it. Start with the picture and document readers: every way a file can be cut short, mislabelled, padded, given a size that does not match its data, a maximum value of zero, or stuffed with nonsense. Each must give a clear message saying what and where, never a crash and never a picture quietly built from rubbish. Tell me what you found.",
+      "fixtures": "A generated folder in scratch/ of at least 200 broken files from a fixed seed: 120 picture files across the layouts and bit depths and 80 document files, each damaged in one named way with the message expected.",
+      "check": "Every broken file gives a message naming the problem and the byte or line with no crash, the output lists each fault found next to the test added for it, and the clean pictures and documents still load with the same checksums.",
+      "followups": [
+        {
+          "when": "After the readers hold up",
+          "intent": "Make sure a document save that is interrupted can never cost me the previous version: write under a temporary name and swap it in when complete, and prove it by stopping the save at many points in a test.",
+          "check": "A test stops the save at 10 different points, each time the old document is complete and opens with its old checksum, and no half-written file is left under the final name."
+        },
+        {
+          "when": "Next, for the arithmetic",
+          "intent": "Check every blend mode, tone adjustment and filter against a second, plainly written slow version of the same formula on thousands of seeded random pictures, including the extreme values 0 and full at both bit depths.",
+          "check": "Across 2,000 seeded pictures the fast and slow versions agree within 1 level everywhere, no result is outside the valid range or not a number, and each disagreement found before the fixes is a named test."
+        },
+        {
+          "when": "Whenever sizes are extreme",
+          "intent": "Try pictures of 1 by 1, 1 by 10,000 and 10,000 by 1, a blur radius larger than the picture, a crop of zero size, a selection of nothing, a resize to zero, and a layer wholly off the canvas. Each must return a valid result or a clear message.",
+          "check": "A test runs every command on 50 such cases, each returns a valid picture or a clear message within a stated time, and none crashes."
+        },
+        {
+          "when": "With extremes covered",
+          "intent": "Run long random edit scripts from seed numbers and after every step undo everything and redo everything. Any seed where the picture is not restored exactly is a fault to fix and keep as a test.",
+          "check": "For 300 seeded scripts of 50 random edits each, full undo returns the starting checksum and full redo returns the final one, and the seeds that failed before the fixes are kept as tests."
+        },
+        {
+          "when": "In case a script names a huge size by mistake",
+          "intent": "Work out the memory an edit would need before starting it and refuse with a clear message if it is over a limit I can set, without having touched the document.",
+          "check": "A resize to 500,000 by 500,000 is refused with a message stating the memory needed and the limit, and the document's checksum is unchanged."
+        },
+        {
+          "when": "Having covered files, saves and arithmetic",
+          "intent": "Add a document self-check that can run after any edit: every layer's bounds match its data, every mask matches its layer, group nesting is sound and the history can be walked end to end. Run it after every step in the random-script test.",
+          "check": "The self-check passes after every step of the 300 seeded scripts, and a deliberately broken mask size planted in a test is caught and named."
+        }
+      ]
+    },
+    {
+      "theme": "Retouching tools from scripted strokes",
+      "kind": "add",
+      "intent": "This is my daily work. Add brush strokes described in a script as a list of points with a size, hardness, opacity and spacing, and build the retouching tools on them: paint, erase, clone from another part of the picture with an offset, heal by copying texture while matching the surrounding tone, dodge and burn, and smudge. Every stroke goes through selections, masks and history like any other edit.",
+      "fixtures": "A generated portrait-like test picture of smooth shaded regions with seeded fine texture and 30 planted dark blemishes of radius 4 at recorded positions, plus a flat grey picture for measuring single strokes.",
+      "check": "A single hard dab of diameter 20 covers the pixel count of the disc within 2 percent, a soft dab's values fall smoothly from centre to edge, cloning a marked patch reproduces it exactly at the offset, and healing the 30 blemishes brings the average difference from the blemish-free version inside those spots under 3 levels.",
+      "followups": [
+        {
+          "when": "After dabs and cloning measure correctly",
+          "intent": "Make a stroke even along its length: space dabs by distance and not by the points given, so a stroke described with 3 points and one with 300 along the same line look the same, and avoid build-up where dabs overlap within one stroke.",
+          "check": "The same line drawn with 3 and with 300 points gives pictures differing by at most 1 level, and a half-opaque stroke never exceeds half opacity where its own dabs overlap."
+        },
+        {
+          "when": "With even strokes",
+          "intent": "Smooth strokes through their points as a curve, and let size and opacity vary along the stroke from a pressure value at each point.",
+          "check": "A stroke through 5 points in a zigzag has no corner sharper than a stated angle in its dab path, and a stroke with pressure rising from 0 to 1 has a measured width that grows steadily from start to end."
+        },
+        {
+          "when": "Where healed spots look flat",
+          "intent": "Improve healing so that it keeps the fine texture of the source while matching the tone of the surroundings at the edge, and measure both.",
+          "check": "Inside the 30 healed spots the measured fine-texture strength is within 20 percent of the neighbouring skin's, and the tone at each spot's rim differs from just outside by under 2 levels."
+        },
+        {
+          "when": "Should blemishes need finding as well as fixing",
+          "intent": "Add a spot finder that lists small dark or light marks that differ from their surroundings, with position and size, and a command to heal everything it lists inside a selection.",
+          "check": "The finder lists at least 28 of the 30 planted blemishes within 2 pixels of their recorded positions with no more than 3 false ones, and the heal-all command fixes those it listed."
+        },
+        {
+          "when": "Now that spots can be found",
+          "intent": "Add dodge and burn that lighten or darken with a choice of affecting shadows, midtones or highlights most, and a smudge that drags colour along the stroke.",
+          "check": "Dodging the ramp with the midtone choice changes mid values most with the ends changed least as printed in a table, and a smudge across the step edge moves the edge by a measured amount in the stroke direction."
+        },
+        {
+          "when": "Given the full tool set",
+          "intent": "Add frequency separation as a command: split a layer into a smooth tone layer and a fine texture layer that mix back to the original exactly, so each can be retouched alone.",
+          "check": "The two layers mixed back equal the original with zero differing pixels at 16 bits, and blurring only the tone layer leaves the measured texture strength unchanged within 2 percent."
+        }
+      ]
+    },
+    {
+      "theme": "Tiled, threaded work on huge pictures",
+      "kind": "optimise",
+      "intent": "My camera files are 100 megapixels and documents have dozens of layers, so measure before I rely on this. Generate a 12,000 by 8,000 document of 20 layers and time opening, mixing down, a blur of radius 50, a levels change, a long clone stroke, undo and saving, with peak memory. Tell me where the time and memory go, improve the worst, and report before and after numbers with the resulting pictures unchanged.",
+      "fixtures": "A generated 12,000 by 8,000 document of 20 layers with masks and mixed blend modes, a script of 25 timed edits, and the checksums of every result saved in scratch/ before any change.",
+      "check": "The output prints the time for each of the 25 edits and peak memory before and after with a breakdown by part, the worst figures are lower after, and every result checksum equals the saved one.",
+      "followups": [
+        {
+          "when": "After the worst edit is faster",
+          "intent": "Look at the large blur. If its cost grows with the square of the radius, do it as two passes, across and then down, and then find a method whose time hardly depends on radius. Report the time at radius 5, 50 and 200.",
+          "check": "The output prints blur times at the three radii before and after, the time at 200 after is within a small multiple of the time at 5, and the result differs from the saved one by at most 1 level."
+        },
+        {
+          "when": "Next, for memory",
+          "intent": "Hold layers as tiles so that empty and flat areas cost almost nothing and only touched tiles are copied for history, and print the memory per layer.",
+          "check": "The output prints peak memory before and after, a layer holding one small painted patch costs under 1 percent of a full layer, and every checksum is unchanged."
+        },
+        {
+          "when": "Should mixing down redo the whole picture after a small edit",
+          "intent": "Keep the mixed result and redo only the tiles under the changed region, and time a small brush dab followed by a mix-down.",
+          "check": "The output prints mix-down time after a 20-pixel dab before and after, the time after is at least 20 times lower, and the mixed checksum equals a full fresh mix."
+        },
+        {
+          "when": "With one core busy and the others idle",
+          "intent": "Run filters, tone changes and mixing on several threads using only what the language provides, with exactly the same result whatever the thread count.",
+          "check": "The output prints the times with 1, 2, 4 and 8 threads, times fall as threads rise, and the checksums are identical for every count."
+        },
+        {
+          "when": "Where opening and saving dominate",
+          "intent": "Time reading and writing the document by part, speed up the packing or the file access whichever costs more, and open a document without loading the pixels of hidden layers until they are needed.",
+          "check": "The output prints open and save times before and after with both lower, opening with 15 of 20 layers hidden is faster still, and a reopened document has identical checksums."
+        },
+        {
+          "when": "Provided the checksums still match",
+          "intent": "Add a timing command that runs this script of 25 edits on any document and prints the figures, and save today's figures to a file for later sessions to compare against.",
+          "check": "The timing command prints 25 edit times with peak memory for a named document, and a test reads the saved figures file back."
+        }
+      ]
+    },
+    {
+      "theme": "Recorded actions and batch runs",
+      "kind": "add",
+      "intent": "Finally I need to put a whole shoot through the same treatment. Let me record a named series of edits as an action with settings, apply it to every picture in a folder with rules for naming the results, and get a report with one row per picture: size, what was done, time taken, before and after measurements, and any warning. A failed picture must not stop the run.",
+      "fixtures": "A generated folder of 300 test pictures of mixed sizes and bit depths from a fixed seed, of which 6 are deliberately damaged files and 10 have a planted colour cast of known strength.",
+      "check": "The batch run writes 294 results and a report of 300 rows with 6 marked failed and their messages, the 10 cast pictures print neutral greys within 3 levels after the action, and running the batch twice gives byte-identical results.",
+      "followups": [
+        {
+          "when": "After the report has all three hundred rows",
+          "intent": "Add conditions and choices to actions: do a step only if the picture is wider than tall, or only if a measured value is past a limit, and resize to fit inside a box without changing shape.",
+          "check": "An action with a wider-than-tall condition prints the step applied to exactly the landscape pictures by count, and every result fits inside the stated box with its shape kept within one pixel."
+        },
+        {
+          "when": "With conditions in actions",
+          "intent": "Make the batch resumable and frugal: skip pictures whose result is already up to date by a stored check value, and run several pictures at once on separate threads.",
+          "check": "A second run with nothing changed reports 0 redone, a run stopped partway in a test and restarted finishes the rest only, and the results with 1 and 4 threads are byte-identical."
+        },
+        {
+          "when": "When pictures from one shoot should match each other",
+          "intent": "Add a match command that adjusts each picture's tones so that a named reference patch or the overall average and spread match a chosen reference picture.",
+          "check": "For 20 generated pictures of the same chart at different exposures, the grey patch after matching is within 3 levels of the reference in every one, and the report prints the correction applied to each."
+        },
+        {
+          "when": "Should the results need proofing together",
+          "intent": "Build a contact sheet: small versions of every result laid out in a grid on one or more pages, with a number under each drawn from built-in dot-pattern digits, and a text index.",
+          "check": "For 294 results at 6 by 7 per page the command writes 7 sheet files, the index lists 294 numbered entries, and each cell's average colour is within 3 levels of its picture's."
+        },
+        {
+          "when": "Now that sheets and reports exist",
+          "intent": "Add a quality check to the report: clipped highlights and shadows as a percentage, a sharpness figure, a noise figure in flat areas, and a warning when any is past a limit I set.",
+          "check": "Generated pictures with planted clipping, blur and noise are each flagged with the right warning, the sharpness figure falls as the planted blur rises, and the clean pictures raise no warning."
+        },
+        {
+          "when": "Given a full batch with checks",
+          "intent": "Let an action produce several outputs per picture, such as a full-size master, a half-size proof and a small square crop centred on the brightest region, each with its own naming rule.",
+          "check": "The batch writes 882 files for 294 pictures with names following the three rules, each proof is half the master's size within a pixel, and every square crop's centre is within 5 pixels of the brightest region's recorded position."
+        }
+      ]
+    }
+  ]
+}

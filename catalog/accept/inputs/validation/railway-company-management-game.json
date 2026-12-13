@@ -1,0 +1,62 @@
+{
+  "idea": "railway-company-management-game",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, railco, prints its name and runs a first smoke check: it makes a 16 by 16 map from seed 1, lays a straight track of 5 tiles between two towns and prints track length 5, the cost charged, and the company's cash before and after. Use only the Rust standard library, no outside crates and no network. Generated maps, saved games, command scripts and printed reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Seeded maps of 64 by 64 and 128 by 128 tiles with about 12 and 40 towns; a hand-made 8 by 8 map with known terrain where the cheapest route between two corners is worked out in a comment; and a command script that builds six pieces of track.",
+      "expected": "The same seed prints the same map twice, every town sits on buildable land, the cheapest route on the hand-made map has the worked-out cost, the script's six builds are charged the sum of their tile costs, and building on sea or through a town centre the wrong way is refused with a reason."
+    },
+    {
+      "n": 2,
+      "fixtures": "A hand-made line of 40 tiles with a passing loop in the middle and two trains running in opposite directions; three locomotive types with different speed, pulling power and price; and a script that runs 60 days.",
+      "expected": "Over 60 days the log shows each train's arrivals at the stations in the order listed, the two trains pass at the loop with one waiting, no two trains ever occupy the same tile on any day, and a train's journey time on the flat matches distance over speed."
+    },
+    {
+      "n": 3,
+      "fixtures": "A seeded 128 by 128 map with 60 industries of ten kinds, a hand-made chain of one coal mine, one iron mine, one steelworks and one factory with known output rates, and a script running one train on each link for a year.",
+      "expected": "On the hand-made chain the year's tonnes produced equal tonnes carried plus tonnes still waiting plus tonnes spoiled, the steelworks makes steel only in months when both inputs arrived, and each delivery's payment matches the printed price rule for its distance and days in transit."
+    },
+    {
+      "n": 4,
+      "fixtures": "A scripted 5-year single-company game with builds, purchases, two loans and a repayment; a hand-worked first year of accounts for a tiny company; and a scripted game that is driven into bankruptcy on purpose.",
+      "expected": "The hand-worked year's income statement and balance sheet match line by line, in every month of the 5-year game assets equal debts plus the owners' stake, cash at the end equals cash at the start plus every logged receipt minus every logged payment, and the doomed company is declared bankrupt in the expected month."
+    },
+    {
+      "n": 5,
+      "fixtures": "Twelve command scripts from earlier sessions (building, train orders, the cargo chain year, the 5-year finance game, the bankruptcy, a 10-year game on the 128 by 128 map), each with its stored full log, final accounts and final map print.",
+      "expected": "The whole test suite passes; all twelve scripts give byte-identical logs, accounts and maps before and after; days per second on the 10-year game is within a stated small margin; and the notes on how the program is organised list the steps of a day in order and describe the action type."
+    },
+    {
+      "n": 6,
+      "fixtures": "Ten seeded 128 by 128 maps, each run for 30 years with four computer-run companies and no human; and a do-nothing company and a build-at-random company for comparison.",
+      "expected": "Across the ten maps at least 30 of the 40 computer-run companies are still solvent and profitable in year 30, every one finishes ahead of the do-nothing and build-at-random companies on company value, every action they took passes the same check as a human action, and the same seed gives the same 30-year history twice."
+    },
+    {
+      "n": 7,
+      "fixtures": "Fifty seeded maps run for 100 years with six rivals and daily checks (no two trains on a tile, cargo balance zero, accounts balanced, no orphaned track or trains); a set of malformed scripts and saves (cut short, wrong version, absurd numbers, unknown commands, references to things that do not exist); and a plain recount tool that rebuilds cash and cargo totals from the event log alone.",
+      "expected": "The reply lists each fault with its cause; every fix has a named test that fails on the old code; the 50 century-long games finish with zero check failures; the recount equals the accounts and cargo ledger for every company in every game; and every malformed input is refused with a clear message."
+    },
+    {
+      "n": 8,
+      "fixtures": "A hand-made 80-tile double-track main line with signals every 8 tiles and six trains; the same line unsignalled for comparison; and a seeded 20-year game with events switched on.",
+      "expected": "On the signalled line six trains run with no two in one block and carry at least twice the yearly tonnage of the unsignalled line, a breakdown is logged with its delay and repair cost, the events in the 20-year game are the same on two runs of the seed, and each event's effect appears in the accounts."
+    },
+    {
+      "n": 9,
+      "fixtures": "Six scenario files with different goals and maps; for each, a winning command script and a losing one; and a deliberately faulty scenario file.",
+      "expected": "Each winning script ends with the goal declared met in the expected year and the right medal, each losing script ends with it declared missed and the reason, the score table lists both runs with seed, scenario and score, and the faulty scenario is refused with the line at fault."
+    },
+    {
+      "n": 10,
+      "fixtures": "A seeded 512 by 512 map with 300 towns and 500 industries and eight rivals, run for 100 years; a 128 by 128 thirty-year game with the stored log and final accounts from the present code; timings from an optimised build.",
+      "expected": "A table gives days simulated per second, time for the 100-year game, peak memory, and save and load time and size before and after; the reply says where the time went; each is clearly better; and the thirty-year game's log and accounts are byte-identical to the stored ones."
+    }
+  ]
+}

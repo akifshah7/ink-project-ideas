@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "hotel-booking-and-rate-manager",
+  "title": "Hotel booking and rate manager",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a small hotel manager and I need one program at the front desk that knows which rooms are free on which nights, takes and changes reservations, prices them from my rate plans, and closes each day with a night audit I can rely on. The hard part is that a room must never be sold twice by accident yet I still want to oversell a little on purpose within limits I set, prices depend on season, day of week, length of stay and who is asking, and every charge on a guest's bill has to trace back to a rule. It needs room inventory, reservations with changes and cancellations, rate plans and restrictions, overbooking limits and a waitlist, group blocks with release dates, deposits and penalties, check-in and folios, the night audit, and occupancy, revenue and booking-pace reports with a forecast.",
+  "persona": "Hotel manager who tries each change on a generated month of bookings for a 40-room house, thinks in arrivals, nights and bills, and reports what the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, frontdesk, prints its name and runs a first smoke check: it books room 101 for two nights at 80.00 a night in a throwaway hotel and prints the confirmation number, the two night dates and the total 160.00. Use only the Rust standard library, no outside crates and no network. Hotel data folders, generated booking streams, audit packs and report files all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Rooms, nights and reservations",
+      "kind": "add",
+      "intent": "I want to set up my hotel's rooms by type, such as single, double, twin and suite, and take reservations for a room type over a range of nights. The program must know for any night how many of each type are free, refuse a booking when there is no room, and keep everything in a data folder that is still correct after the program is closed and opened again. A guest stays the nights from arrival up to but not including departure.",
+      "fixtures": "A generated hotel of 40 rooms in four types and a seeded stream of 3,000 booking requests over a 90-day span, of which a known number must be refused because the generator built them to exceed a type's count on some night; plus a hand-worked week of ten bookings with the free count per type per night written out.",
+      "check": "The hand-worked week's availability table matches night by night; after the 3,000 requests the number refused equals the generator's known count; for every night and type, rooms sold never exceed rooms of that type; and closing and reopening the data folder prints the same availability table and the same reservation list.",
+      "followups": [
+        {
+          "when": "After the refused count matches the generator's",
+          "intent": "Make the data folder safe: write each accepted booking to a journal file with a check value before confirming it, and rebuild the state from the journal on opening, stopping cleanly at a half-written last entry.",
+          "check": "After cutting the last 9 bytes off the journal, opening prints the number of entries replayed and bytes dropped, every earlier reservation is present, and availability equals a replay of the surviving entries."
+        },
+        {
+          "when": "With bookings surviving a restart",
+          "intent": "Assign actual rooms. A reservation is for a type until a room number is given, either by me or by an assign command that fits arrivals into rooms so that guests do not have to move mid-stay and gaps of single nights are kept few.",
+          "check": "On a generated fortnight where a fit is known to exist, the assign command gives every reservation one room for its whole stay with no room holding two guests on any night, and prints the count of one-night gaps left."
+        },
+        {
+          "when": "Should a room be out of use for repairs",
+          "intent": "Let me take a room out of order for a range of dates with a reason. It must drop out of availability, anyone assigned to it must be listed for moving, and it must come back on the stated date.",
+          "check": "Taking a double out of order for five nights lowers the double count on exactly those nights, the two reservations assigned to it are listed as needing a room, and a booking that would now exceed the reduced count is refused."
+        },
+        {
+          "when": "Where guests come back",
+          "intent": "Keep guest records apart from reservations: name, contact details, preferences and stay history, with a search that copes with spelling variants, and a merge for the same person entered twice.",
+          "check": "A search for a misspelt surname among 5,000 generated guests returns the intended guest in the first five, merging two records moves all reservations to the kept one, and the stay history lists nights and room types."
+        },
+        {
+          "when": "Now that rooms are assigned",
+          "intent": "Print the working lists for a day: arrivals, departures, in-house guests and free rooms by type, plus a room grid for a fortnight as text with one row per room and one column per night.",
+          "check": "For a chosen date in the generated stream, arrivals plus stay-overs equals in-house, the grid has 40 rows and 14 columns, and the count of occupied grid cells equals room nights sold in that fortnight."
+        },
+        {
+          "when": "For requests that make no sense",
+          "intent": "Check every booking request before it touches inventory: departure not after arrival, dates in the past, more guests than the type sleeps, a stay beyond the booking horizon, an unknown room type. Each needs a clear message.",
+          "check": "A file of twelve bad requests gives twelve messages naming the request and the problem, availability is unchanged afterwards, and the journal gains no entries."
+        }
+      ]
+    },
+    {
+      "theme": "Rate plans and stay pricing",
+      "kind": "add",
+      "intent": "Now pricing. I keep several rate plans: a standard rate that varies by season and by day of the week, a non-refundable plan at a discount, a bed and breakfast plan, a corporate rate fixed for named companies. Each has a price per room type per night, extras for more guests and for children, and discounts for longer stays. Work out the price of any stay night by night, add city tax and service charge by my rules, and show the working.",
+      "fixtures": "A generated rate book with four plans, three seasons, weekday and weekend prices for four room types, extra-guest charges and a seven-night discount; a tax rule file with a per-person nightly city tax capped at seven nights and a percentage service charge; and fifteen hand-worked stay quotes.",
+      "check": "All fifteen hand-worked quotes match to the cent for each night's rate, extras, discount, tax and total; a stay that crosses a season change prices each night at its own season; every quote's total equals the sum of its printed lines; and a quote for a date with no rate loaded is refused naming the date and plan.",
+      "followups": [
+        {
+          "when": "After the fifteen quotes match",
+          "intent": "Let plans be derived from one another: bed and breakfast is standard plus a per-person amount, non-refundable is standard less 12 percent, so changing the standard rate moves the others. State the rounding at each step.",
+          "check": "Raising the standard double by 10.00 changes the three derived plans' quotes by hand-worked amounts, a plan derived from itself through a loop is refused naming the plans, and derived prices are rounded once by the stated rule."
+        },
+        {
+          "when": "With derived plans",
+          "intent": "Add restrictions to plans and dates: minimum and maximum stay, closed to arrival, closed to departure, book at least so many days ahead, valid for booking only within a window. A quote should say which restriction blocked it.",
+          "check": "Ten hand-built requests each blocked by a different restriction print the restriction and the date it applies to, relaxing that one restriction lets each through, and a stay touching a closed-to-arrival night as a middle night is allowed."
+        },
+        {
+          "when": "Should two offers apply at once",
+          "intent": "Add promotions: a stay-three-pay-two offer, an early booking discount, a promotional code, and rules for which can combine. When several could apply, give the guest the best legal combination and list what was considered.",
+          "check": "Six hand-worked stays with overlapping offers price at the worked best combination, the quote lists each offer as applied or passed over with a reason, and an expired code is refused with its expiry date."
+        },
+        {
+          "when": "Where the price has already been promised",
+          "intent": "Store the nightly prices on the reservation when it is made, so later changes to the rate book do not alter what a guest was quoted, and add a command to reprice a reservation on purpose and show the difference.",
+          "check": "After a rate rise, an existing reservation still shows its original nightly prices, the reprice command prints old, new and difference per night, and new bookings take the new rates."
+        },
+        {
+          "when": "Once quotes are stored",
+          "intent": "Offer a best-available search: for given dates and guests, list every room type and plan that is bookable with its total, cheapest first, and say for the ones left out whether it was availability or a restriction.",
+          "check": "For a hand-built date range the search lists exactly the bookable type and plan pairs in price order with totals equal to individual quotes, and each excluded pair has a reason line."
+        },
+        {
+          "when": "Given rates that change through the year",
+          "intent": "Load rates from a rate sheet file with date ranges and day-of-week columns, check it for overlaps and gaps, and print a rate calendar for a month per plan and type so I can read what is loaded.",
+          "check": "A sheet with an overlapping range and a gap is refused naming both, a clean sheet loads, and the printed calendar for a month has one price per night equal to a quote for a one-night stay on that date."
+        }
+      ]
+    },
+    {
+      "theme": "Overbooking limits and the waitlist",
+      "kind": "add",
+      "intent": "Guests cancel and fail to turn up, so on busy nights I sell a few more rooms than I have, within limits I set by room type and date. I need those limits enforced exactly, a waitlist for requests I cannot take, and when I am oversold on the day, a clear plan for who gets upgraded or moved elsewhere. I also want to hold back a few rooms from sale on chosen dates.",
+      "fixtures": "The 40-room hotel with overbooking limits of two doubles and one twin on weekends and none otherwise, a seeded stream of 4,000 requests and 600 cancellations over 120 days, and a hand-worked busy weekend with the sold, limit and waitlist figures written out.",
+      "check": "For every night and type in the stream, rooms sold never exceed rooms plus that night's limit; the hand-worked weekend matches in sold counts and waitlist order; a cancellation on a full night offers the room to the first waitlisted request that fits; and nights held back from sale never sell below the held count.",
+      "followups": [
+        {
+          "when": "After limits hold on every night",
+          "intent": "Count availability across the whole hotel as well as by type: a limit on total rooms oversold, and the rule that a free suite can cover an oversold double. Show both views for any night.",
+          "check": "On a night with doubles oversold by two and two suites free, the house view prints zero oversold, a third oversell is allowed only if the house limit permits as a hand-worked case shows, and the two views reconcile in a printed line."
+        },
+        {
+          "when": "With a house view",
+          "intent": "Plan the oversold day: when arrivals exceed rooms, propose upgrades into free higher types by a stated order, and if the house is truly full, pick who to relocate by rules such as one-night stays first and never a returning guest, with a relocation cost line.",
+          "check": "A hand-built oversold evening prints the worked upgrade list and the worked relocation choice, every arrival ends with a room or a relocation record, and the cost line equals the rule's figure."
+        },
+        {
+          "when": "Should the waitlist offer a room to someone who no longer wants it",
+          "intent": "Give waitlist entries an expiry and a priority, record each offer made and its answer, and let an entry be for flexible dates or any of several room types.",
+          "check": "An expired entry is skipped with a logged reason, a flexible-date entry is offered the first span that opens within its range, and the offer log shows each offer with its outcome."
+        },
+        {
+          "when": "Where I do not know what limit to set",
+          "intent": "Suggest overbooking limits from history: from the cancellation and no-show rates by day of week and how far ahead bookings were made, work out the limit that would have kept walked guests under a target, and show what it would have earned.",
+          "check": "On a generated two-year history with a known no-show rate built in, the measured rate is within a point of the built-in one, and the suggested limit replayed over the history prints walked guests at or under the target with the extra nights sold."
+        },
+        {
+          "when": "Now that limits can be suggested",
+          "intent": "Add stop-sell and close-out controls by date, type and plan, such as closing the discount plan when occupancy passes 80 percent, applied automatically from a rule table and logged.",
+          "check": "Replaying the stream with an 80 percent rule shows the discount plan refused on every night at or above the threshold and accepted below, with a log line each time a plan opened or closed."
+        },
+        {
+          "when": "For rooms that join together",
+          "intent": "Model connecting rooms and rooms that can be sold as either of two types, so a family request for two connecting rooms is only confirmed when a connecting pair is free for the whole stay.",
+          "check": "A request for connecting rooms is confirmed only while a pair is free on every night, selling one room of the last pair turns the next such request away, and a flexible room counts once in the house total."
+        }
+      ]
+    },
+    {
+      "theme": "Availability from a single nightly ledger",
+      "kind": "refactor",
+      "intent": "I am told availability is now worked out in several places, each with its own idea of out-of-order rooms, held rooms, overbooking limits and assigned rooms: the booking check, the search, the working lists and the waitlist all count for themselves. Changes, groups and the night audit are next and will all move inventory. Tidy this so there is one ledger of room nights that everything asks and everything updates through, and one journal of events behind it. No answer the program gives may change.",
+      "fixtures": "Six saved data folders from earlier sessions including the oversold weekend and the out-of-order case, the stored output of every list, grid, search and quote command for each, and the 4,000-request stream with its stored journal checksum and accept, refuse and waitlist counts.",
+      "check": "The whole test suite passes; every stored command output for the six folders is byte-identical before and after; replaying the 4,000-request stream gives the same accept, refuse and waitlist counts and the same journal checksum; and the notes on how the program is organised describe the ledger, the journal and how a new kind of inventory change is added.",
+      "followups": [
+        {
+          "when": "With the six folders giving identical output",
+          "intent": "Make every change to inventory a typed event, such as booked, cancelled, assigned, out of order and held, and have the ledger built only by applying events, so that the state at any past moment can be rebuilt by replaying the journal up to it.",
+          "check": "A command rebuilds availability as of any journal position, the state as of the end equals the live state, a search finds no code changing room counts outside the event applier, and stored outputs are unchanged."
+        },
+        {
+          "when": "Where pricing reaches into inventory",
+          "intent": "Separate pricing from availability completely. A quote should need only the rate book, the rules and the stay, and the best-available search should combine the two through a narrow seam.",
+          "check": "The pricing module builds and its tests pass with the inventory module absent from its imports, the fifteen hand-worked quotes still match, and search output is byte-identical."
+        },
+        {
+          "when": "Next, the dates",
+          "intent": "Stay ranges, night counting, day-of-week lookups and season lookups are handled by hand in many places. Put them behind one stay-dates type that cannot be built with departure on or before arrival.",
+          "check": "A search finds night-count arithmetic in one module only, invalid ranges are impossible to construct as a test shows, and the reply lists the date helpers that were merged."
+        },
+        {
+          "when": "Should every command print its own tables",
+          "intent": "Give lists, grids and quotes one table printer with shared column alignment, money formatting and paging, and a machine-readable form of each for other tools.",
+          "check": "All listing commands use one printer as a search confirms, the text output is byte-identical to the stored copies, and the machine-readable form of each list holds the same rows as its text form."
+        },
+        {
+          "when": "Once events drive the ledger",
+          "intent": "Rewrite the long setup in the tests using a small builder that makes a hotel and a few bookings from short text, and add ledger tests that apply random event sequences and compare with a plain count from scratch.",
+          "check": "At least twenty tests use the builder, a randomised test of 100,000 events reports zero differences between the ledger and a from-scratch count for a printed seed, and the test count is the same or higher."
+        },
+        {
+          "when": "Before changes and groups go in",
+          "intent": "Lay the code out in modules by job, rooms, guests, ledger and journal, rates and rules, reservations, lists and commands, remove dead code, and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, the notes list each module with what it owns, and the six saved folders still produce byte-identical output."
+        }
+      ]
+    },
+    {
+      "theme": "Changes, cancellations, deposits and penalties",
+      "kind": "add",
+      "intent": "Reservations do not stay as they were made. Guests change dates, change room type, add a night, shorten a stay or cancel, and each plan has its own rules about what that costs. Add changes that check availability and reprice properly, cancellation policies with free periods and penalties, deposits taken at booking and refunded or kept by the policy, and a full history of what happened to each reservation.",
+      "fixtures": "The 40-room hotel with 800 live reservations, a seeded stream of 500 changes and 200 cancellations at varying distances from arrival, policy tables for the four plans, and twelve hand-worked cases with the penalty, refund and new price written out.",
+      "check": "The twelve hand-worked cases match to the cent in penalty, refund and new total; a change that needs a night with no availability is refused and leaves the original reservation intact; after the stream, the ledger equals a from-scratch count of the surviving reservations; and each reservation's history lists every change with before and after values.",
+      "followups": [
+        {
+          "when": "After penalties and refunds match the worked cases",
+          "intent": "Decide how a change is priced and make it a per-plan rule: kept nights hold their original price and new nights take today's rate, or the whole stay reprices. Show both on a quote before I confirm a change.",
+          "check": "A date change on a hand-worked reservation prints both pricings with the worked totals, the plan's rule picks one, and confirming stores exactly the nightly prices shown."
+        },
+        {
+          "when": "With changes priced",
+          "intent": "Make a change all or nothing: extending a stay must take the extra nights and release nothing until the whole change is known to fit, and an interruption mid-change must not leave the guest with half a booking.",
+          "check": "A test that stops the program between the journal entries of a change reopens to either the old reservation or the new one, never a mixture, and the ledger matches a from-scratch count in both cases."
+        },
+        {
+          "when": "Should a deposit be due and not arrive",
+          "intent": "Track deposits: an amount and due date set by the plan, a list of overdue deposits, automatic release of unpaid reservations after a grace period with the room going back on sale and to the waitlist.",
+          "check": "On a generated set with 30 unpaid deposits, the overdue list shows them on the due date, the release run cancels exactly those past grace, their room nights return to availability, and waitlisted requests are offered them."
+        },
+        {
+          "when": "Where the guest shortens a stay after arriving",
+          "intent": "Handle early departure and extension for guests in the house: an early departure fee by policy, and an extension that depends on tonight's availability and may need a room move.",
+          "check": "An early departure charges the policy fee from a hand-worked case and frees the remaining nights, an extension on a full night is refused, and one needing a move lists the new room from the stated night."
+        },
+        {
+          "when": "Now that every change has a history",
+          "intent": "Write confirmation letters as text files for a new booking, a change and a cancellation, with nightly prices, taxes, the deposit and the cancellation terms in words taken from the policy table.",
+          "check": "A confirmation's nightly lines sum to its total, the cancellation deadline printed equals the policy's date for that stay, and a test fails if a letter shows an amount that differs from the stored reservation."
+        },
+        {
+          "when": "For bookings that come from agents",
+          "intent": "Record the source of each booking, direct, agent or company, with commission rates per agent, and compute commission due on stayed nights only, excluding cancelled and no-show nights unless a penalty was charged.",
+          "check": "The commission report for a month matches a hand-worked agent with stays, a cancellation and a penalty, totals by source sum to all revenue, and an unknown agent code is refused at booking."
+        }
+      ]
+    },
+    {
+      "theme": "Group blocks and allotments",
+      "kind": "add",
+      "intent": "I take wedding parties, tour groups and conferences. For those I set aside a block of rooms over some nights at an agreed rate, the organiser's guests book into the block over the following weeks, and whatever is not taken by the cut-off date goes back on general sale. I need blocks that hold inventory correctly, pick-up tracked against the block, rooming lists, and one bill for the organiser if they are paying.",
+      "fixtures": "The 40-room hotel with three generated groups: a wedding of 15 rooms over two nights, a tour of 12 rooms for one night repeating weekly for six weeks, and a conference of 25 rooms over three nights with a different count each night; a seeded stream of pick-ups and general bookings; and a hand-worked pick-up table.",
+      "check": "While a block is held, general availability on those nights is reduced by the unpicked rooms; a booking into the block does not reduce general availability again; on the cut-off date the unpicked rooms return to general sale; the pick-up report matches the hand-worked table night by night; and total rooms sold plus held never exceed the limits.",
+      "followups": [
+        {
+          "when": "After blocks release on their cut-off dates",
+          "intent": "Load a rooming list file from the organiser, names, arrival, departure and sharing arrangements, create the reservations in the block from it, and report names that do not fit the block's dates or exceed its count.",
+          "check": "A rooming list of 30 names with four seeded problems creates 26 reservations in the block and lists the four with reasons, sharers end up in one room, and pick-up rises by the rooms created."
+        },
+        {
+          "when": "With rooming lists loading",
+          "intent": "Add group contract terms: attrition, where the organiser may drop a percentage of rooms without charge and pays for shortfall beyond it, staged release dates, and a deposit schedule.",
+          "check": "A group that picks up 70 percent against 20 percent allowed attrition is charged for the worked shortfall of room nights at the contract rate, staged releases free the stated counts on the stated dates, and the deposit schedule lists due dates and amounts."
+        },
+        {
+          "when": "Should the group want nights either side",
+          "intent": "Let block guests extend before or after the block dates at a shoulder rate if general availability allows, and keep those nights outside the block's count.",
+          "check": "A guest extending one night past the block takes one general room night at the shoulder rate, the block's pick-up is unchanged, and the extension is refused on a night with no general availability."
+        },
+        {
+          "when": "Where the organiser pays for some things and guests for others",
+          "intent": "Set up billing instructions for a group: room and breakfast to a master bill, extras to each guest, or everything to the guest, with the split applied automatically to each charge.",
+          "check": "Charges posted for a group guest land on the master or the guest's bill by the instruction, the master bill's room total equals block nights picked up times the contract rate, and changing the instruction affects only later charges."
+        },
+        {
+          "when": "Now that groups bill correctly",
+          "intent": "Judge a group request before I accept it: compare what the group would pay with what those rooms would probably earn on general sale, using history for those dates, and print the displacement.",
+          "check": "For a hand-built history the displacement report prints expected general revenue lost, group revenue gained and the difference matching worked figures, and marks nights where the group pushes the house past its limit."
+        },
+        {
+          "when": "For the weekly tour series",
+          "intent": "Handle a series as one contract with many dates: allotments that renew each week, a release period counted in days before each arrival, and a series report of pick-up and wash across all dates.",
+          "check": "The six-week series holds 12 rooms on each of its nights, each date releases independently at its own cut-off, and the series report totals equal the sum over the six dates."
+        }
+      ]
+    },
+    {
+      "theme": "Stopping double sales and lost bookings",
+      "kind": "reliability",
+      "intent": "Before I let guests' bills depend on this, go looking for ways it can sell a room it does not have, lose a booking or fall over, and fix what you find, each with a test that would have caught it. Compare the ledger against an independent count worked out the slow way. Then try interrupted writes, damaged data folders, two desks working at once, and every awkward request you can think of. Tell me what you found.",
+      "fixtures": "A seeded stream of 200,000 mixed events, bookings, changes, cancellations, block pick-ups, releases, out-of-order spans and assignments, over a two-year span; an independent checker written separately that recounts every night from the surviving reservations and blocks; 60 damaged data folders; and a harness that kills the program at random moments.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; after the 200,000 events the ledger and the independent checker agree on every night and type and no room holds two guests on any night; 100 random kills each reopen to a state the checker accepts with no confirmed booking missing; and each damaged folder gives a message naming the file with no crash.",
+      "followups": [
+        {
+          "when": "After the ledger and the slow count agree",
+          "intent": "Try two desks at once: several processes or threads booking the last room on the same night at the same moment. Exactly one may win, and the loser must get a clean refusal, with a lock on the data folder that recovers if a desk dies holding it.",
+          "check": "A test with eight simultaneous attempts at the last room for 1,000 rounds reports exactly one success per round, the checker passes afterwards, and a stale lock left by a killed process is detected and cleared with a message."
+        },
+        {
+          "when": "Next, dates at their edges",
+          "intent": "Go through the calendar traps: stays over a year end, the 29th of February, a one-night stay on the last night of the booking horizon, a block cut-off that falls on its own arrival date, a season that ends the night a stay starts.",
+          "check": "A table-driven test of at least 30 date cases passes against hand-worked availability and prices, and each case that failed on the way is listed in the reply with its fix."
+        },
+        {
+          "when": "Where money could go astray",
+          "intent": "Recompute every stored quote, penalty, refund and commission in the stream with a second calculator written separately from the first, and investigate every difference of even one cent.",
+          "check": "The second calculator agrees on all stored amounts across the stream, a test that alters one stored nightly price makes the comparison name the reservation and night, and any difference found on the way is listed with its cause."
+        },
+        {
+          "when": "In case files are filled with nonsense",
+          "intent": "Feed the loaders broken rate sheets, rooming lists, policy tables and request files: wrong column counts, text in number fields, enormous values, names thousands of characters long, empty files. Every one should be refused clearly with nothing half-loaded.",
+          "check": "A set of 80 broken input files gives 80 messages naming file and line, the data folder's checksum is unchanged after each, and none takes longer than a stated time limit."
+        },
+        {
+          "when": "Whenever the journal grows very long",
+          "intent": "Check that a data folder with years of history still opens quickly and correctly: add checkpoints of the state so opening replays only recent entries, and prove a checkpoint can never disagree with a full replay.",
+          "check": "Opening the 200,000-event folder from a checkpoint gives a ledger identical to a full replay, a damaged checkpoint is detected and ignored in favour of a full replay with a message, and both opening times are printed."
+        },
+        {
+          "when": "Assuming the hunt has gone quiet",
+          "intent": "Run a long randomised trial: 300 generated hotels of varying size with random event streams, kills, concurrent desks and reopenings, each checked by the independent count and the second calculator.",
+          "check": "The trial prints 300 seeds with zero disagreements and zero lost confirmed bookings, and rerunning one printed seed repeats the same events and the same kill point."
+        }
+      ]
+    },
+    {
+      "theme": "Stays, guest bills and the night audit",
+      "kind": "add",
+      "intent": "Now the day itself. Check guests in and out, keep a bill for each stay where room charges, taxes, extras from the bar and restaurant, and payments are posted, and run a night audit that closes the business day: post tonight's room charges, mark no-shows and apply their penalties, roll the date forward, and produce the audit figures. Once a day is closed it must not change, and the day's figures must tie to the bills.",
+      "fixtures": "The 40-room hotel on a generated week with 25 to 38 rooms occupied each night, 400 extra charges and 300 payments, 9 no-shows and 4 early departures; and a hand-worked audit for the first two days with every total written out.",
+      "check": "The first two days' audit reports match the hand-worked totals; for each day, room revenue posted equals the sum of stored nightly prices of in-house reservations; every bill's balance equals charges minus payments; the day's revenue by department equals the sum of postings dated that day; and posting to a closed day is refused.",
+      "followups": [
+        {
+          "when": "After two days of audit tie to the worked figures",
+          "intent": "Deal with corrections after the fact: a charge posted to the wrong room, a rate dispute, a refund. Nothing is ever edited; a correction is a new posting dated today that refers to the original, and the audit shows adjustments separately.",
+          "check": "Transferring a charge leaves the original with a matching reversal and a new posting on the right bill, both bills' balances match a hand-worked case, and the audit's adjustments line equals the sum of today's corrections."
+        },
+        {
+          "when": "With corrections as postings",
+          "intent": "Split and route charges on a bill: two guests sharing who each pay half, a company that pays room only, a second bill for extras. Print each bill as a text invoice with tax shown by rate.",
+          "check": "A split stay produces invoices whose totals sum to the stay's charges, the odd cent goes to the first by the stated rule, the tax summary by rate equals tax on the lines, and each invoice has its own number in sequence with no gaps."
+        },
+        {
+          "when": "Should the audit be interrupted partway",
+          "intent": "Make the night audit safe to stop and restart: it must never post a night's room charge twice or skip a room, and after a restart it carries on from where it stopped.",
+          "check": "A harness kills the audit at 50 random points and restarts it, and each time the closed day has exactly one room charge per in-house room and the same audit report as an uninterrupted run."
+        },
+        {
+          "when": "Where payments need balancing",
+          "intent": "Add cashier shifts: each payment belongs to a shift and a payment method, a shift is closed with a counted cash figure, and the audit lists any difference between counted and recorded by cashier.",
+          "check": "A shift with recorded cash of a hand-worked amount and a count 5.00 short prints the difference under that cashier, payment totals by method sum to all payments of the day, and an open shift blocks the audit with a message."
+        },
+        {
+          "when": "Now that days close properly",
+          "intent": "Keep a guest ledger and a company ledger: balances owed by guests in the house, and unpaid invoices sent to companies and agents, with ageing by 30, 60 and 90 days and statements.",
+          "check": "The in-house balance total equals the sum of open bills, a company statement lists its unpaid invoices with ages from a hand-worked case, and yesterday's ledger plus today's charges minus payments equals today's ledger."
+        },
+        {
+          "when": "For the housekeeper each morning",
+          "intent": "Track room status: clean, dirty, inspected, with departures and stay-overs setting it automatically after audit, a housekeeping list by floor with a work load in minutes, and check-in refused into a dirty room.",
+          "check": "After audit every occupied room is dirty and every departure is marked for a full clean, the list's minutes match the stated rule per room kind, and checking a guest into a room not yet clean is refused naming the status."
+        }
+      ]
+    },
+    {
+      "theme": "Occupancy, revenue and booking pace reports",
+      "kind": "add",
+      "intent": "I need to see how the hotel is doing and where it is heading. Give me occupancy, average rate per sold room and revenue per available room by day, week and month; the same split by room type, rate plan and booking source; how bookings for a future month are building up compared with the same point last year; and a forecast of occupancy for the next 90 days. Every figure must tie back to the audited days.",
+      "fixtures": "A generated two-year history of the 40-room hotel with seasonal demand, weekly patterns, groups and a built-in no-show rate, closed by nightly audits; a hand-built fortnight for which every report figure is worked out by hand; and the following 90 days with bookings on the books.",
+      "check": "On the hand-built fortnight every report matches the worked figures; for any month, rooms sold in the report equals the count of room charges in the audits and room revenue equals their sum; splits by type, plan and source each sum to the whole; and out-of-order rooms are left out of rooms available in the way the report header states.",
+      "followups": [
+        {
+          "when": "After the monthly figures tie to the audits",
+          "intent": "Build the pace report: for a future month, rooms and revenue on the books today, what was on the books at the same number of days out last year, and how last year finished. It needs the journal's history, not just today's state.",
+          "check": "For a hand-built pair of months the pace table matches worked figures at 60, 30 and 14 days out, the same-point-last-year figure equals a journal replay to that date, and the final column equals last year's audited total."
+        },
+        {
+          "when": "With pace against last year",
+          "intent": "Forecast occupancy for each of the next 90 nights from what is on the books plus the pick-up that history says is still to come for that day of week and season, less expected cancellations and no-shows. Give a range as well as a figure.",
+          "check": "Run as of a date 90 days before the end of the generated history, the forecast's average error over the 90 nights against what really happened is printed and is under a stated figure, and at least 80 percent of actual nights fall inside the range."
+        },
+        {
+          "when": "Should the forecast be judged against something simple",
+          "intent": "Test the forecast honestly: run it as of 24 past dates, compare with what happened, and set it beside a plain same-night-last-year guess. If the plain guess is as good, say so and improve the forecast.",
+          "check": "A table of 24 back-tests prints mean error for the forecast and for the plain guess, with the forecast better on average, and the reply states where it was worse and why."
+        },
+        {
+          "when": "Where length of stay matters",
+          "intent": "Report stay patterns: arrivals and departures by day of week, length-of-stay spread, lead time between booking and arrival, cancellations by lead time, and the nights most often left as one-night gaps.",
+          "check": "The stay-pattern tables for the hand-built fortnight match worked counts, lead-time bands sum to all bookings, and the measured no-show rate over two years is within a point of the generator's built-in rate."
+        },
+        {
+          "when": "Now that history is being read heavily",
+          "intent": "Give the manager a daily one-page report: yesterday against the same day last year and against forecast, month to date, the next 14 nights' outlook, and any night where sold exceeds the overbooking limit or a group is behind on pick-up.",
+          "check": "Every figure on the page equals the corresponding detailed report as a test confirms, the warnings list exactly the hand-seeded over-limit night and lagging group, and the page fits 60 lines."
+        },
+        {
+          "when": "For deciding next season's prices",
+          "intent": "Add a what-if for rates: replay a past season with a different rate sheet or an occupancy-based pricing rule, with a stated assumption for how demand responds to price, and compare revenue with what really happened.",
+          "check": "Replaying with the original sheet and no demand response reproduces the audited revenue exactly, a 10 percent higher sheet with a stated response prints rooms and revenue differences by month, and the assumption is printed in the header."
+        }
+      ]
+    },
+    {
+      "theme": "Quick answers over years of history",
+      "kind": "optimise",
+      "intent": "My brother wants to use this for his 400-room hotel, and I want ten years of history kept. Measure it at that scale: opening the data folder, a best-available search, taking a booking, the night audit, a monthly report and the pace report, with peak memory, and tell me where the time goes. Then make the slow ones quick. Every answer and every file must come out the same as before.",
+      "fixtures": "A generated 400-room hotel with ten years of history, about 3,000,000 reservations, 40,000,000 postings and 600 groups, plus the 40-room two-year hotel; stored outputs of 200 searches, 12 monthly reports, a pace report and an audit, and the journal checksum after 10,000 further bookings, all taken before any change; timings come from an optimised build.",
+      "check": "A table gives time and peak memory before and after for the six operations at both sizes; the reply states where the time went in each; opening, search and booking on the large hotel are each at least ten times faster and the monthly report at least five; and all stored outputs and the journal checksum are identical.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Opening is likely dominated by replaying ten years of journal. Keep old closed years in a compact settled form that is read only when a report needs it, so opening for today's work touches only what is live.",
+          "check": "Opening time and bytes read are printed before and after, both far lower, a report on a year eight years back still gives byte-identical output, and the independent checker passes on the reopened ledger."
+        },
+        {
+          "when": "Where a search prices every plan for every night",
+          "intent": "Measure how many rate lookups and restriction checks one best-available search does and cut them: look up a night's rate once per plan, skip plans closed for the dates before pricing, and keep per-night availability in a form that answers a range in one step.",
+          "check": "Rate lookups per search is printed before and after and falls by at least a factor of five, 99th percentile search time falls, and the 200 stored search outputs are identical."
+        },
+        {
+          "when": "Should reports scan every posting each time",
+          "intent": "Keep daily totals written by the night audit, by department, type, plan and source, so monthly and yearly reports add up days instead of reading tens of millions of postings, and prove the totals can never drift from the postings.",
+          "check": "Monthly report time is printed before and after, a verify command recomputes daily totals from postings with zero differences over ten years, and the 12 stored reports are identical."
+        },
+        {
+          "when": "Next, the pace report",
+          "intent": "Rebuilding what was on the books on a past date by replaying the journal is slow. Keep a dated record of booking and cancellation counts per stay night so pace is a lookup, with the same figures as the replay.",
+          "check": "Pace report time is printed before and after and is at least twenty times shorter, and its figures equal a journal replay for 50 randomly chosen as-of dates."
+        },
+        {
+          "when": "With reads faster",
+          "intent": "Look at the night audit and at disk use: posting 400 room charges and closing the day should take well under a second, and the data folder should not carry the same facts three times.",
+          "check": "Audit time for one night on the large hotel and data folder size are printed before and after, both lower, the interrupted-audit harness still passes, and the audit report is byte-identical."
+        },
+        {
+          "when": "Before calling it done",
+          "intent": "Check the small hotel did not pay for the big one's gains, and that odd shapes hold up: a hotel with one room type, one with 60 rate plans, and a year that is 90 percent group business.",
+          "check": "A table gives the six operations for the 40-room hotel and the three shapes before and after this session, none slower beyond a stated margin, and each shape's stored outputs are identical."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "tournament-and-league-organiser",
+  "title": "Tournament and league organiser",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a club tournament director and I need one command-line program that runs my events from the entry list to the final archive. The hard part is that pairings must be fair and provably follow the rules, with nobody meeting the same opponent twice, byes shared out properly and ties split the same way every time, even when players withdraw or results are corrected mid-event. It needs a player register, knockout brackets with seeding and byes, round-robin leagues, Swiss pairings, a full set of tie-breaks, a rating system updated from results, schedules that fit matches into venues and time slots without clashes, and a results archive with season reports that can be searched and checked.",
+  "persona": "Club tournament director who tries each change on generated entry lists and whole seeded events of several sizes and reports what the commands printed and what the saved event files contained.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, tourney, prints its name and runs a first smoke check: it seeds four made-up players into a knockout and prints the two semi-final pairings as 1 v 4 and 2 v 3. Use only the Rust standard library, no outside crates and no network. Generated entry lists, event files, schedules and archives all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Player register and knockout brackets",
+      "kind": "add",
+      "intent": "I want to start with the simplest event I run. Read an entry list of players with a name, club and seed number from a text file, keep an event file on disk, and draw a single-elimination bracket in which the top seeds are kept apart as long as possible and byes go to the highest seeds when the field is not a power of two. Let me enter results match by match and print the bracket as text after each one.",
+      "fixtures": "A generated entry list of 32 players and another of 23 players, each with made-up names, 6 clubs and seeds 1 to n, plus a generated results script in which the lower seed number always wins.",
+      "check": "For 32 players the first round prints seed 1 against seed 32 and seed 2 against seed 31 in opposite halves, for 23 players exactly 9 byes go to seeds 1 to 9, and after the results script the printed final is seed 1 against seed 2 with seed 1 as champion.",
+      "followups": [
+        {
+          "when": "After the bracket prints correctly for both field sizes",
+          "intent": "Add a draw option that keeps players from the same club apart in the first round where the seeding allows it, and print how many same-club first-round matches there were with and without it.",
+          "check": "On the 32-player list the output prints the count of same-club first-round matches before and after, the after count is lower or zero, and seeds 1 and 2 are still in opposite halves."
+        },
+        {
+          "when": "With results going in match by match",
+          "intent": "Let me record a walkover or a retirement as a result, with the reason kept in the event file, and show it in the printed bracket with a mark that differs from a played match.",
+          "check": "After entering one walkover and one retirement, the printed bracket marks both, the winner advances in each case, and the event file read back holds the two reasons."
+        },
+        {
+          "when": "Should a result be entered for a match whose players are not yet known",
+          "intent": "Refuse it with a message naming the match and the two earlier matches it is waiting on, and leave the event file untouched.",
+          "check": "Entering a semi-final result before its quarter-finals prints a message naming the semi-final and both feeder matches, and the event file is byte-identical to before."
+        },
+        {
+          "when": "Once early results can be refused",
+          "intent": "Let me correct a result already entered. If the loser had gone on to play later matches by mistake, list every later match that is undone by the correction and ask for confirmation through a flag before changing anything.",
+          "check": "Correcting a first-round result without the flag prints the 2 later matches that would be undone and changes nothing, and with the flag those matches are cleared and the other player now stands in the second round."
+        },
+        {
+          "when": "Now that corrections work",
+          "intent": "Add a double-elimination draw where a player is out only after two losses, with a losers side fed from the main side, and print both sides and the final.",
+          "check": "For 16 players with the lower seed number always winning, the output prints 30 or 31 matches in total, seed 1 wins without a loss, and every other player has exactly two losses or finished second with one or two."
+        },
+        {
+          "when": "Given both draw types",
+          "intent": "Add a third-place match and full placings: print the final order of every player, with those knocked out in the same round sharing a place range.",
+          "check": "For the 32-player single-elimination event the placings print places 1 to 4 singly and then ranges 5 to 8, 9 to 16 and 17 to 32 with the right number of players in each."
+        }
+      ]
+    },
+    {
+      "theme": "Round-robin leagues and standings",
+      "kind": "add",
+      "intent": "Most of my season is leagues. Make an all-play-all schedule for any number of players or teams, with a rest round for one of them when the number is odd, and a standings table built from entered results with points for a win, draw and loss that I can set. Balance who is listed first so that nobody has many more home games than away games.",
+      "fixtures": "Generated leagues of 8, 9 and 14 teams with made-up names, and a generated set of seeded scores for every match of the 8-team league whose table has been worked out separately by a slow tally inside the generator.",
+      "check": "The 8-team schedule has 7 rounds of 4 matches with every pair meeting exactly once, the 9-team schedule has 9 rounds with each team resting once, no team's home and away counts differ by more than 1, and the standings for the scored league match the generator's table row for row.",
+      "followups": [
+        {
+          "when": "After every pair meets exactly once",
+          "intent": "Add a double round-robin in which the second half repeats the first with home and away swapped, and print each team's home and away counts.",
+          "check": "The 14-team double league prints 26 rounds, every pair meets twice with the home side swapped, and every team has 13 home and 13 away matches."
+        },
+        {
+          "when": "With the table matching the slow tally",
+          "intent": "Add scored columns to the standings: played, won, drawn, lost, scored for, scored against and difference, and order ties on points by difference and then by scored for.",
+          "check": "The printed table for the 8-team league has all the columns, each row's won, drawn and lost add up to played, and two teams level on points are ordered by difference."
+        },
+        {
+          "when": "When a team withdraws partway through the league",
+          "intent": "Give me two policies to choose from: strike out all of its results, or keep the played ones and award the rest to the opponents. Print the table under each.",
+          "check": "With one team withdrawn after 3 rounds, the first policy prints a table in which no other team has a result against it, and the second prints awarded wins for its 4 remaining opponents."
+        },
+        {
+          "when": "Should a schedule have a team playing away three rounds running",
+          "intent": "Report the longest run of home or away matches for each team and rework the schedule so no run is longer than two, saying when that cannot be done.",
+          "check": "The output prints the longest run per team before and after for the 8 and 14-team leagues, no run after is over 2 except where the output names the unavoidable cases, and every pair still meets once."
+        },
+        {
+          "when": "Now that tables and schedules hold up",
+          "intent": "Split a big entry into groups of a chosen size, sharing the seeds out evenly across the groups in a snake order, run each group as its own league, and print every group's table.",
+          "check": "24 seeded players into 6 groups of 4 puts seeds 1 to 6 in different groups and seeds 7 to 12 in reverse order, and each group prints a table of 4 rows after its 6 matches."
+        },
+        {
+          "when": "Following the group stage",
+          "intent": "Feed the top two of each group into a knockout using the bracket code from the first session, so that group winners meet runners-up from other groups first.",
+          "check": "From 6 groups the knockout prints 12 qualifiers with 4 byes, no first-round match pairs two players from the same group, and the event file holds both stages."
+        }
+      ]
+    },
+    {
+      "theme": "Swiss pairings round by round",
+      "kind": "add",
+      "intent": "For big open events I pair by score. Each round, pair players with the same or nearly the same score, never pair two players who have already met, give the bye to the lowest-placed player who has not had one, and keep each player's count of first-named and second-named games balanced. Print the pairings for the round and the standings after it.",
+      "fixtures": "A generated open event of 64 rated players and another of 37, with a seeded result generator in which the higher-rated player wins 70 percent of the time, draws 15 percent and loses 15 percent.",
+      "check": "Over 7 rounds of the 64-player event no pair meets twice and every pairing joins players within one point of each other in at least 90 percent of matches; in the 37-player event exactly one bye is given per round and no player receives two.",
+      "followups": [
+        {
+          "when": "After seven rounds with no repeat pairing",
+          "intent": "Within each score group, pair the top half against the bottom half in rating order, and when a group has an odd number drop one player down to the next group, choosing the one that keeps the most pairings legal.",
+          "check": "In round 1 of the 64-player event player 1 meets player 33 and player 32 meets player 64, and the output of each later round lists who was moved down a group and why."
+        },
+        {
+          "when": "With the top half meeting the bottom half",
+          "intent": "Track first-named and second-named games for every player, never give anyone the same side three times running, and print the largest imbalance after each round.",
+          "check": "After 7 rounds the printed table shows no player with three of the same side in a row, and no player's two counts differ by more than 2 except where a bye is noted."
+        },
+        {
+          "when": "When the simple pass leaves two players who have already met",
+          "intent": "Search further instead of giving up: undo earlier pairings in that round and try again until a legal set is found, and report clearly when no legal pairing of the whole field exists.",
+          "check": "A built case of 6 players where the simple pass fails in round 4 gets a legal pairing, and a built case of 4 players in round 4 prints that no legal pairing exists and names the reason."
+        },
+        {
+          "when": "Should a player ask for a round off",
+          "intent": "Let me mark a requested half-point bye before a round is paired, limit how many each player may take and in which rounds, and leave that player out of the pairing.",
+          "check": "A player marked for round 3 is not paired, gets half a point, a second request beyond the limit of 1 is refused with a message, and the forced bye that round still goes to the lowest eligible player."
+        },
+        {
+          "when": "Now that byes and requests are handled",
+          "intent": "Allow late entries and withdrawals between rounds: a late entrant starts on zero or on half points for the missed rounds as I choose, and a withdrawn player is simply not paired again.",
+          "check": "Adding 2 players before round 3 and withdrawing 3 leaves 63 paired or on a bye, the late entrants show the chosen starting score, and the withdrawn players keep their earlier results in the standings."
+        },
+        {
+          "when": "Given a complete event on file",
+          "intent": "Add a pairing explanation command: for any round and player, print the score group, who else was available, and which rule decided the opponent.",
+          "check": "The explanation for a named player in round 5 prints the score group size, the opponents ruled out as already met, and the rule that picked the opponent, and it agrees with the stored pairing."
+        }
+      ]
+    },
+    {
+      "theme": "Pairings and result entry made trustworthy",
+      "kind": "reliability",
+      "intent": "Before I trust this with a real weekend, go looking for faults yourself in everything built so far and fix what you find, each with a test that would have caught it. Start with the pairing rules: write an independent checker that takes any finished event file and confirms no pair met twice, nobody had two byes, every bye went to an eligible player and bracket winners advanced correctly, then run thousands of seeded events of odd sizes through it. Tell me what you found.",
+      "fixtures": "2,000 generated events from fixed seeds: knockouts of 2 to 130 players, leagues of 2 to 30, group stages and Swiss events of 5 to 200 players over 3 to 11 rounds, with random withdrawals, late entries and requested byes.",
+      "check": "The independent checker passes every one of the 2,000 events, the output lists each fault found with the seed that showed it and the test added for it, and the events from the earlier sessions print the same pairings as before unless a listed fault explains the change.",
+      "followups": [
+        {
+          "when": "After the checker passes all two thousand events",
+          "intent": "Turn to the entry list reader. Go through every way the file can be malformed: missing columns, a seed that is not a number, two players with the same seed, the same player twice, an empty file, stray blank lines, very long names and odd characters. Each must give a message with the line number, never a crash and never a half-built event.",
+          "check": "A generated folder of 60 broken entry lists each gives a message naming the line and the problem, no event file is written for any of them, and a clean list still loads with the same player count."
+        },
+        {
+          "when": "Next, for result entry",
+          "intent": "Try every wrong result you can think of: a match number that does not exist, a result for a bye, a score that is impossible under the event's scoring, the same result entered twice, a result for a withdrawn player. Decide what each should do and make it consistent.",
+          "check": "A test enters 40 kinds of wrong result, each prints a clear message and leaves the event file byte-identical, and entering the same correct result twice is reported as already recorded."
+        },
+        {
+          "when": "Whenever a save could be cut off halfway",
+          "intent": "Make sure a half-written event file can never replace a good one: write under a temporary name and swap it in when complete. Prove it by stopping the save at several points in a test.",
+          "check": "A test stops the save at 6 different points, each time the previous event file is still complete and loads, and no partial file is left under the final name."
+        },
+        {
+          "when": "With saves made safe",
+          "intent": "Check the smallest and strangest fields: one player, two players, a Swiss event with more rounds than there are opponents, a league of two, a group stage where the groups cannot be equal, a knockout where everyone but one withdraws.",
+          "check": "A test runs 30 such events, each ends with a valid result or a clear message saying why it cannot run, and none crashes or loops for more than a stated second."
+        },
+        {
+          "when": "In case the pairings depend on the order of lines in the entry file",
+          "intent": "Shuffle the entry list of each test event and pair again. The pairings must depend only on seeds, ratings and results, and two runs on the same input must write the same bytes.",
+          "check": "For 200 seeded events the pairings after shuffling the entry list are identical, and two runs on the same input write byte-identical event files."
+        },
+        {
+          "when": "Having covered rules, files and odd fields",
+          "intent": "Check the league tables against a second way of working them out: recount every table directly from the list of results, ignoring the running totals, for all the generated leagues including those with withdrawals under both policies.",
+          "check": "For 500 seeded leagues the table from running totals and the direct recount agree in every column, and each case that differed before the fixes is a named test."
+        }
+      ]
+    },
+    {
+      "theme": "Tie-breaks for every format",
+      "kind": "add",
+      "intent": "Players argue about ties more than anything else, so I need the full set and I need them to be explainable. Add tie-breaks I can list in order for an event: the result between the tied players, the sum of opponents' scores, that sum with the lowest one or two dropped, the sum of the scores of opponents beaten plus half those drawn with, number of wins, and finally a drawing of lots from the event seed. Print the standings with a column for each one in use.",
+      "fixtures": "A hand-worked Swiss event of 8 players over 3 rounds whose tie-break values are written out in a test, plus the generated 64-player event over 7 rounds and the 8-team league from earlier.",
+      "check": "The 8-player event prints every tie-break column equal to the hand-worked values, and in the 64-player standings every group of players level on points is in the order the listed tie-breaks give, with the deciding column marked.",
+      "followups": [
+        {
+          "when": "After the hand-worked values match",
+          "intent": "Decide how byes, walkovers and unplayed games count toward the opponent-score sums, offer the two usual choices, treat the missing opponent as scoring the player's own total or as a draw each round, and print which is in force.",
+          "check": "For a player with one bye the output prints the opponent-score sum under each choice, the two figures differ by the amount worked out by hand in a test, and the standings header names the choice."
+        },
+        {
+          "when": "With unplayed games settled",
+          "intent": "Make the result between tied players work for three or more players level on points: use it only when they have all played each other, by building a small table among just those players, and otherwise pass to the next tie-break.",
+          "check": "A built case of three tied players who all met orders them by their small table, and a built case where one pair never met prints that the rule did not apply and the next one decided."
+        },
+        {
+          "when": "Where two players are still level after every listed rule",
+          "intent": "Offer shared places as an alternative to lots, with any prize fund for the shared places split evenly, and print the amounts.",
+          "check": "With 3 players sharing places 2 to 4 and prizes of 300, 200 and 100, each is printed with 200, and the total paid out equals the fund."
+        },
+        {
+          "when": "Now that shared places and prizes exist",
+          "intent": "Add category prizes: best junior, best in each rating band, best from each club, with a rule that a player takes only the larger prize when eligible for two.",
+          "check": "The 64-player event prints one winner per category from the generated ages and ratings, no player is listed for two prizes, and the test checks one case where the second prize passes down to the next player."
+        },
+        {
+          "when": "Given a full list of rules in use",
+          "intent": "Add an explanation command for any two players: print their points and each tie-break in order until one separates them, with the numbers behind it, such as which opponents' scores were added.",
+          "check": "For two named players level on points the command prints the opponents and scores that make up each sum and stops at the first rule that separates them, matching the standings order."
+        },
+        {
+          "when": "Provided the league table uses the same rules",
+          "intent": "Let leagues list tie-breaks too, including difference, scored for and the result between the tied teams, and confirm the old league output is what you get when the old order is listed.",
+          "check": "The 8-team league with the old order listed prints the same table as before, and with the result between tied teams listed first one built pair of teams swaps places."
+        }
+      ]
+    },
+    {
+      "theme": "Swiss pairing for 5,000 players, quicker",
+      "kind": "optimise",
+      "intent": "A regional federation wants to use this for a 5,000-player open, so measure before I promise anything. Generate a Swiss event of 5,000 players over 11 rounds and time each round's pairing, the standings with all tie-breaks, and loading and saving the event file, with peak memory. Tell me where the time goes, speed up the worst, and report before and after numbers with the pairings and standings unchanged.",
+      "fixtures": "A generated Swiss event of 5,000 rated players with seeded results for 11 rounds, saved in scratch/ with its pairings and standings from before any change, plus the earlier small events to confirm nothing else moved.",
+      "check": "The output prints pairing time per round, standings time, load and save time and peak memory before and after with a breakdown by part, the worst figures are lower after, and the pairings and standings of the 5,000-player event are byte-identical to the saved ones.",
+      "followups": [
+        {
+          "when": "After the slowest part is faster",
+          "intent": "Look at the check for whether two players have already met. Say how it is stored, time it on its own in the late rounds, and make it a quick lookup if it is still a search through each player's history.",
+          "check": "The output prints the time spent on already-met checks in round 11 before and after, the figure after is lower, and the round 11 pairings are unchanged."
+        },
+        {
+          "when": "Next, for the tie-break columns",
+          "intent": "Time each tie-break separately on the 5,000-player standings, find the one that recomputes the most, and work it out once per player per round instead of once per comparison.",
+          "check": "The output prints the time per tie-break before and after, the slowest is at least several times faster, and every column of the standings is identical."
+        },
+        {
+          "when": "Should the further search for a legal pairing blow up in the bottom score groups",
+          "intent": "Build the worst case on purpose, a late round where the bottom groups have mostly met each other, measure how many attempts the search makes, and bound it with a smarter order of tries.",
+          "check": "On the built worst case of 400 players the output prints the number of attempts before and after, the pairing after is found in under a stated second, and the independent checker passes it."
+        },
+        {
+          "when": "With pairing quick at every round",
+          "intent": "Measure loading and saving the event file as it grows to 27,500 results, and speed up the slower of reading and writing without changing a byte of the file.",
+          "check": "The output prints load and save times for the full event before and after, the slower one is faster after, and the saved file is byte-identical."
+        },
+        {
+          "when": "Where entering one result rewrites the whole event",
+          "intent": "Time entering the 2,500 results of one round one at a time, say what is redone on each entry, and cut the repeated work while keeping the safe save.",
+          "check": "The output prints the time to enter 2,500 results before and after, the time after is lower, and the interrupted-save test from the hardening session still passes."
+        },
+        {
+          "when": "Provided the pairings still match",
+          "intent": "Add a timing command that prints these figures for any event file, and save today's figures to a file so that later sessions can be compared against them.",
+          "check": "The timing command prints pairing, standings, load and save times with peak memory for a named event, and a test reads the saved figures file back."
+        }
+      ]
+    },
+    {
+      "theme": "Ratings updated from results",
+      "kind": "add",
+      "intent": "I keep a club rating list and update it after every event. Give each player a rating number, work out the expected score of each game from the difference between the two ratings, and move each rating up or down by a factor times the gap between the actual and expected score. New players need a provisional rating from their first games, and I want a printed list of changes per event.",
+      "fixtures": "A hand-worked case of 4 players and 6 games with the new ratings written out in a test, and a generated season of 200 players with hidden true strengths playing 6,000 seeded games drawn from those strengths.",
+      "check": "The hand-worked case prints the expected ratings to one decimal, the sum of rating changes in a closed pool with equal factors is zero within rounding, and after the generated season the order of ratings agrees with the order of hidden strengths for at least 85 percent of player pairs.",
+      "followups": [
+        {
+          "when": "After the hand-worked ratings come out right",
+          "intent": "Use a larger factor for players with few rated games and a smaller one for established and very highly rated players, with the bands set in a settings file.",
+          "check": "A player with 5 games and one with 200 games, given the same result against the same opponent, print different changes in the ratio of their factors, and the bands are read from the settings file."
+        },
+        {
+          "when": "With factors in bands",
+          "intent": "Give an unrated player a first rating from a performance figure over their first 9 games, the average opponent rating adjusted by the percentage scored, and until then show them as provisional.",
+          "check": "A new player who scores 6 from 9 against opponents averaging 1500 is printed with a first rating above 1500 equal to the hand-worked figure, and is marked provisional before the ninth game."
+        },
+        {
+          "when": "Once new players are rated",
+          "intent": "Print a performance rating for every player in an event and compare it with the rating they came in with, listing the five biggest over-performers.",
+          "check": "The event report lists every player's performance figure, the top five differences are printed in order, and a player who scored exactly the expected total shows a performance equal to their rating within 5 points."
+        },
+        {
+          "when": "Should the generated season show ratings drifting upward overall",
+          "intent": "Measure the average rating of established players at the start and end, say what causes any drift, and add a correction I can switch on.",
+          "check": "The output prints the average rating at the start and end of the season with and without the correction, and with it the average moves by less than 5 points."
+        },
+        {
+          "when": "Now that ratings are stable",
+          "intent": "Let Swiss seeding and knockout seeding take ratings from the rating list instead of the entry file, and record in the event which list date was used.",
+          "check": "An event created with the rating list seeds players in rating order, the event file names the list date, and re-rating the list afterwards does not change the stored seeding."
+        },
+        {
+          "when": "Given a season of events on the list",
+          "intent": "Check that ratings mean something: group all games by rating difference and print the predicted against the actual score in each band.",
+          "check": "The output prints at least 8 bands of rating difference with predicted and actual scores, and in every band with over 200 games the two are within 5 percentage points."
+        }
+      ]
+    },
+    {
+      "theme": "Schedules across venues and time slots",
+      "kind": "add",
+      "intent": "Pairings are only half the job: matches need a court or table and a time. Describe venues with their playing areas and opening hours in a text file, give each match a length, and fit a whole round or a whole league season into slots so that no player is in two places at once, no area is double booked, and players get a minimum rest between matches. Print the schedule by venue and by player.",
+      "fixtures": "A generated set of 3 venues with 4, 2 and 6 playing areas and differing hours, the 14-team double league of 182 matches to spread over 13 weekends, and a one-day 32-player knockout of 31 matches of 40 minutes each.",
+      "check": "The league schedule places all 182 matches with no area used twice at once and no team twice on one day, the knockout day places 31 matches with at least 20 minutes rest for every player and each match after both of its feeders, and a separate checker in the tests confirms both.",
+      "followups": [
+        {
+          "when": "After both schedules pass the separate checker",
+          "intent": "Let players and teams list times they cannot play, and venues list closed days, and schedule around them, reporting any match that cannot be placed and why.",
+          "check": "With 10 generated unavailable dates every placed match respects them, and one built impossible case prints the match and the clashing constraints by name."
+        },
+        {
+          "when": "With unavailable times respected",
+          "intent": "Make the schedule fair as well as legal: spread early and late slots and the less popular venue evenly, and print each team's count of early, late and per-venue matches.",
+          "check": "The printed counts for the 14-team league show no team with more than 2 above the average for early slots, late slots or any venue, and the schedule still passes the checker."
+        },
+        {
+          "when": "When a venue is lost on the day",
+          "intent": "Reschedule only what is affected: move that venue's remaining matches into free slots elsewhere with as few changes to other matches as possible, and print what moved.",
+          "check": "Closing the 2-area venue from midday moves only its afternoon matches plus at most a stated few others, the output lists each move with old and new slot, and the result passes the checker."
+        },
+        {
+          "when": "Should matches overrun their planned length",
+          "intent": "Let me enter actual finish times during the day and push later matches back as needed, keeping the rest rule, and print the new expected finish of the day.",
+          "check": "After a 25-minute overrun in a quarter-final the dependent semi-final starts at least 20 minutes after the real finish, unaffected areas keep their times, and the new end of day is printed."
+        },
+        {
+          "when": "Now that the day can slip and recover",
+          "intent": "Write the schedule out as files I can hand around: one text sheet per venue per day in time order, one per team or player, and a comma-separated file of every match.",
+          "check": "The venue sheets together list all 182 league matches exactly once, each team sheet lists 26, and the comma-separated file has 182 rows plus a header."
+        },
+        {
+          "when": "Given printed sheets for everyone",
+          "intent": "Assign officials too: each match needs a referee from a generated list who is not from either club and is not double booked, with the workload shared evenly.",
+          "check": "Every league match has a referee from a third club, no referee has two matches at once, and the printed workloads of 12 referees differ by at most 2."
+        }
+      ]
+    },
+    {
+      "theme": "Knockouts, leagues and Swiss on shared foundations",
+      "kind": "refactor",
+      "intent": "Knockouts, leagues, groups and Swiss events each grew their own idea of a match, a round, a result and a standings row, and the tie-breaks, ratings and scheduler each reach into all four in their own way. Next I want an archive and season reports that treat every event alike, and I would like adding a new format to be a small job. Tidy it so there is one description of an event, its rounds, matches and results that every format produces and everything else reads. Nothing may change in what the program does: save the outputs of a fixed set of runs first, then show the whole test suite passes and the same runs give byte for byte the same output. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A fixed set of 50 runs saved in scratch/ before the tidy-up starts: brackets, league tables, Swiss pairings and standings with tie-breaks, rating updates and venue schedules on the generated events, with every printed report and event file kept.",
+      "check": "The whole test suite passes, the printed reports and event files of the 50 runs are byte-identical before and after, and the output shows the four formats producing one shared event description that tie-breaks, ratings and the scheduler all read.",
+      "followups": [
+        {
+          "when": "Given identical output after the first pass",
+          "intent": "Standings are built in three places with slightly different code. Bring them into one part that takes the shared results and an ordered list of rules, so that leagues, groups and Swiss events all use it.",
+          "check": "The output shows one standings routine used by all three formats, and every table over the 50 saved runs is identical to before."
+        },
+        {
+          "when": "With one standings routine",
+          "intent": "Each format has its own way of handling withdrawals, byes and walkovers. Describe those once as kinds of result in the shared model so that the formats no longer special-case them.",
+          "check": "The output lists the result kinds in one place, the special cases removed from each format are named, and the 50 saved runs are byte-identical."
+        },
+        {
+          "when": "Where reading and writing the event file is spread across the formats",
+          "intent": "Put the file layout in one part with one place that reports a bad line, and keep old event files loading exactly as they did.",
+          "check": "Every event file from the saved runs loads and saves byte-identically, and the 60 broken entry lists from the hardening session give the same messages."
+        },
+        {
+          "when": "Now that the model is shared",
+          "intent": "Prove a new format is a small job by adding a ladder, where players challenge those a few places above and swap on a win, using only the shared pieces. Tell me how many lines it took.",
+          "check": "A ladder of 20 players with 30 seeded challenges prints the final order matching a hand-worked first 5 challenges in a test, the line count of the new format is printed, and no existing file's output changed."
+        },
+        {
+          "when": "Before moving on, provided the saved runs still match",
+          "intent": "The command options have grown by copying. Read the common ones, event file, round, output form and seed, in one place. The printed help must not change.",
+          "check": "The printed help text and the output of every command over the saved runs are identical before and after."
+        },
+        {
+          "when": "Following the options tidy",
+          "intent": "Hunt for code that is no longer used and helpers that do the same job twice, remove them, and tell me how many lines went and from where.",
+          "check": "The output lists the removed routines with line counts, the test suite passes with a test count no lower than before, and the 50 saved runs are byte-identical."
+        }
+      ]
+    },
+    {
+      "theme": "Results archive and season reports",
+      "kind": "add",
+      "intent": "At the end of each event I want it filed away for good and searchable. Keep an archive folder of finished events, with an index, and answer questions across it: a player's full record, the results between any two players, the roll of champions, and a season table that awards points for placings across a series of events. Each archived event carries a check value so I can prove it has not been altered.",
+      "fixtures": "A generated archive of 40 events over 3 seasons from fixed seeds, covering all formats with 600 players and about 25,000 results, with each player's totals tallied separately inside the generator.",
+      "check": "A player's printed record matches the generator's totals for games, wins, draws and losses, the results between two named players list every meeting with dates, the season table adds up to the placings points, and the verify command reports all 40 events intact.",
+      "followups": [
+        {
+          "when": "After player records match the generator's totals",
+          "intent": "Handle the same person entered under slightly different spellings or after a change of club: let me merge two player records with a note, keep the history of the merge, and undo it if I was wrong.",
+          "check": "Merging two records gives a combined total equal to the sum of the two, the note and date are stored, and undoing the merge restores both records exactly."
+        },
+        {
+          "when": "With merges in place",
+          "intent": "Add records and streaks across the archive: longest unbeaten run, most titles, biggest upset by rating difference, and most games in a season.",
+          "check": "The output prints each record with the player and events involved, and the longest unbeaten run equals the figure found by a slow scan in a test."
+        },
+        {
+          "when": "When an archived event has been changed on disk",
+          "intent": "Make verify catch it: report which event and which part differs from its check value, and refuse to include a damaged event in reports unless I say so.",
+          "check": "After changing one result in one archived file by hand in a test, verify names that event, the season report leaves it out with a warning, and a flag includes it."
+        },
+        {
+          "when": "Should a result be corrected after the event was archived",
+          "intent": "Allow a recorded correction with a reason and date, recompute everything that depends on it, including the tie-breaks, ratings from that event onward and the season table, and list what changed.",
+          "check": "Correcting one result prints the changed standings rows, the rating changes for later events and the new season table, and the archive keeps both the original and the correction."
+        },
+        {
+          "when": "Now that the archive can be corrected and verified",
+          "intent": "Write a season yearbook as text and comma-separated files: every event's final standings, the champions, the rating list at the start and end, and the biggest climbers.",
+          "check": "The yearbook for one season lists every event of that season with its winner, the rating list has one row per active player, and the climbers are in order of rating gain."
+        },
+        {
+          "when": "Given three seasons in the archive",
+          "intent": "Let me rebuild the whole rating list from the archive alone, in date order, and show it equals the list kept as the events were played.",
+          "check": "Rebuilding from the 40 archived events gives a rating list identical to the running one for all 600 players, and the output prints the count compared and the count that differed as zero."
+        }
+      ]
+    }
+  ]
+}

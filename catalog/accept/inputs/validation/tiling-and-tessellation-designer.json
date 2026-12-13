@@ -1,0 +1,62 @@
+{
+  "idea": "tiling-and-tessellation-designer",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, tessera, prints its name and runs a first smoke check: it lays a 3 by 3 patch of unit squares in memory and prints 9 tiles, 16 corners and 24 edges. Use only the Rust standard library, no outside crates and no network. Generated rule files, coordinate files, images and cut lists all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Rule files for the 11 tilings with every corner alike, each to be laid over a 20 by 20 unit region with edge length 1, with the expected tiles per unit area for each worked out from the polygon areas in a test.",
+      "expected": "All 11 tilings are produced, every interior corner has the polygons its rule names in the right order, the tile count per unit area in the interior matches the worked figure within 1 percent, and the coordinate file read back gives the same counts."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated lopsided motif of 3 polygons with no symmetry of its own, to be repeated under each of the 17 groups over a 12 by 12 region, with the number of motif copies per repeating unit for each group listed in a test.",
+      "expected": "Each group produces the listed number of copies per unit, between 1 and 12, with no two copies overlapping, and the detector run on each of the 17 generated patterns names the group it was made with."
+    },
+    {
+      "n": 3,
+      "fixtures": "Generated coordinate files for all 11 corner-rule tilings, their duals, all 17 groups, 7 strips and rosettes, each at 3 sizes up to 100 by 100 units, plain and rotated by 17.3 degrees and shifted 100,000 units from the origin.",
+      "expected": "The independent checker reports zero overlaps, zero gaps and zero mismatched edges for every file, the output lists each fault found with the file that showed it and the test added for it, and the counts from the earlier sessions are unchanged unless a listed fault explains the difference."
+    },
+    {
+      "n": 4,
+      "fixtures": "Rule files for the three built-in substitution tilings, each to be grown for 1 to 8 rounds from a single starting tile, with the tile counts per round given by the rule's own arithmetic in a test.",
+      "expected": "The L-shaped tiling has 4 to the power n tiles after n rounds, the rhomb tiling's counts follow its two-term rule exactly with the ratio of fat to thin approaching 1.618 within 0.001 by round 8, and every grown patch passes the gap and overlap checker."
+    },
+    {
+      "n": 5,
+      "fixtures": "A square tiling whose top edge is reshaped by a generated zigzag of 6 points, a hexagon tiling with 3 edges reshaped, and a quarter-turn group whose tile has edges paired by rotation about a corner.",
+      "expected": "Each reshaped tiling passes the gap and overlap checker, every reshaped tile has the same area as the plain polygon within rounding, the square example's bottom edge is the top edge shifted down, and in the quarter-turn example the paired edge is the turned copy."
+    },
+    {
+      "n": 6,
+      "fixtures": "A fixed set of 70 runs saved in scratch/ before the tidy-up starts: every corner-rule tiling and dual, all 17 groups with detection reports, the three substitution tilings at 3 sizes and the reshaped examples, with every coordinate file and printed report kept.",
+      "expected": "The whole test suite passes, the coordinate files and reports of the 70 runs are byte-identical before and after, and the output shows every generator producing the one patch description that neighbour queries, the checker and the detector all read."
+    },
+    {
+      "n": 7,
+      "fixtures": "Patches of the square, triangle and hexagon tilings of about 400 tiles each, the round 6 rhomb patch, and one mixed-polygon tiling, with the fewest colours each needs stated in a test: 2, 2, 3, and at most 4 for the others.",
+      "expected": "The squares and triangles are coloured with 2 colours, the hexagons with 3, the rhomb patch and the mixed tiling with at most 4, an independent check finds no shared edge with equal colours, and the per-colour counts sum to the tile count."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated hexagon patch of 1,000,000 tiles, a mixed-polygon patch of 1,000,000, and the L-shaped substitution tiling at 10 rounds with 1,048,576 tiles, with checksums of the coordinate files saved in scratch/ before any change.",
+      "expected": "The output prints the time for each stage and peak memory for the three patches before and after with a breakdown, the worst figures are lower after, and the three coordinate files have the saved checksums."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated L-shaped room of 6.0 by 4.5 metres with a 2.0 by 1.5 notch and a square pillar of 0.4, tiled with 0.30 metre squares, with 0.20 metre hexagons and with the rhomb tiling, each with a 3 millimetre gap.",
+      "expected": "For the squares the whole-tile count plus the area of all cut pieces plus the gap area equals the room's floor area within 0.1 percent, every cut piece lies inside its original tile and inside the room, and the list gives each piece's corner coordinates and the length of each cut."
+    },
+    {
+      "n": 10,
+      "fixtures": "Coloured patches of the square, hexagon, one group pattern and the rhomb tiling, a palette file of 6 colours, and a generated folder of 12 design files to make sheets from.",
+      "expected": "In the exported square patch the pixel count of each colour matches that colour's tile area times the scale squared within 1 percent, the one-unit image tiled 3 by 3 equals a direct export of a 3 by 3 region pixel for pixel, and the sheet command writes 4 files for each of the 12 designs."
+    }
+  ]
+}

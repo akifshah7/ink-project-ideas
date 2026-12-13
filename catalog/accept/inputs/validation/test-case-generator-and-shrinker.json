@@ -1,0 +1,62 @@
+{
+  "idea": "test-case-generator-and-shrinker",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, shrinkit, prints its name and runs a first smoke check: from seed 1 it draws whole numbers between 0 and 1,000 until one breaks the rule that every number is below 500, then steps it down and prints smallest failing input: 500. Use only the Rust standard library, no outside crates and no network. Shape files, generated cases, saved failures and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Twelve shape files written during the session, from a single number range up to a record holding a list of records; 100,000 values generated from each at seeds 1 to 5; and a hand-checked list of the first five values for one small shape and seed, fixed in a test.",
+      "expected": "Every one of the generated values is valid for its shape when read back by an independent validator; the same seed gives a byte-identical output file twice and a different seed a different one; and the first five values of the small shape equal the list fixed in the test."
+    },
+    {
+      "n": 2,
+      "fixtures": "Eight built-in subject functions with one planted mistake each (a sort that drops a repeated element, an absolute value wrong at the lowest number, a text trim that eats one inner space, a midpoint that overflows, and four more), each with a note in the test of what inputs trigger it; and eight true properties about correct functions.",
+      "expected": "Each of the eight planted mistakes is found within 10,000 cases at seeds 1 to 20 and the failing value printed does break the property when re-evaluated by hand in the test; the eight true properties pass 100,000 cases each; and the printed replay line reruns to the same failing value."
+    },
+    {
+      "n": 3,
+      "fixtures": "The eight planted mistakes from the previous session, each with its known smallest failing input written in the test (for example a two-element list of equal numbers for the sort mistake); and five properties with a numeric threshold where the smallest failing value is the threshold itself.",
+      "expected": "For every planted mistake, at seeds 1 to 50, the shrunk input equals the known smallest one or one of a listed set of equally small ones; the threshold properties shrink to exactly the threshold; and the report prints shrink steps and property runs, both under stated limits."
+    },
+    {
+      "n": 4,
+      "fixtures": "Six shape files: an arithmetic expression tree, a nested document of maps and lists, a sorted list of unique numbers, a record whose list length equals a count field, a date-like triple with valid day ranges per month, and a graph as a node count with an edge list; with 100,000 values from each and a planted mistake per shape with a known smallest failing value.",
+      "expected": "All 600,000 generated values pass an independent validator for their constraints; the deepest tree generated stays under the stated depth limit; and for each of the six planted mistakes the shrunk value is valid for its shape and equals the known smallest one at 20 seeds."
+    },
+    {
+      "n": 5,
+      "fixtures": "Stored reports, result files and step logs for 120 saved runs (every planted mistake at several seeds, passing runs, give-ups and flaky cases) and the generated value files for the eighteen shapes at five seeds, all with checksums taken before the rework.",
+      "expected": "The whole test suite passes; generated value files for all eighteen shapes are byte-identical; every saved run reports the same failing case and the same shrunk input; a search finds no per-shape shrinking code left; and the notes on how the program is organised explain recorded choices and how shrinking uses them."
+    },
+    {
+      "n": 6,
+      "fixtures": "Six small subject programs built by the project itself as extra binaries, each with a planted mistake and a known smallest failing input: a line sorter, a bracket matcher, a number-list summer that overflows, a text wrapper, a parser that hangs on one nesting pattern and one that aborts on an empty field; plus a correct reference version of each.",
+      "expected": "Each planted mistake is found and shrunk to its known smallest input at 20 seeds; the hanging program is caught by the time limit and its shrunk input still hangs; comparing each faulty program against its reference reports the same inputs; and the correct references pass 20,000 cases each."
+    },
+    {
+      "n": 7,
+      "fixtures": "A mutation set of 5,000 damaged shape and property files made from the existing ones by seeded edits; subject programs that hang, fork, close their input early, print invalid text and exit at random; shapes at the extremes (empty ranges, the widest number range, depth-one recursion, lists of a million elements); and a brute-force search that enumerates all small inputs to find the true smallest failing one for 12 planted mistakes.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; all 5,000 damaged files give a message with a position and no panic; every shrunk result over 1,000 seeded failures still fails on a confirm run and is valid for its shape; and the shrunk inputs for the 12 planted mistakes are no larger than the brute-force smallest by the ordering."
+    },
+    {
+      "n": 8,
+      "fixtures": "Four stateful subject programs built by the project with planted mistakes and known smallest failing sequences: a bounded queue that loses an item when it wraps, a cache that returns a removed key after it is refilled, a counter store that forgets a reset after an undo, and a stack whose peek on empty returns stale data; each driven over its input in batch mode.",
+      "expected": "Each planted mistake is found within 5,000 sequences at 20 seeds and shrunk to its known smallest sequence, of at most six commands; the correct versions pass 20,000 sequences each; and the report prints the sequence with the model's and the program's answer at the step where they part."
+    },
+    {
+      "n": 9,
+      "fixtures": "Ten shapes with labelled properties, among them one whose generator rarely produces the interesting case; a store built up over 40 runs with 25 distinct failures; and a subject function that fails only when a computed score passes a threshold that random draws reach about once in a million cases.",
+      "expected": "Each run prints a table of label percentages that add up correctly; a coverage requirement that is not met fails the run with the measured and required shares; a second run replays all 25 stored failures first and reports each as still failing or fixed; and guided search finds the one-in-a-million failure within 20,000 cases at 10 seeds."
+    },
+    {
+      "n": 10,
+      "fixtures": "A benchmark of 12 properties: four cheap ones on flat shapes, four on trees of about 200 nodes, two stateful and two against outside programs in batch mode, each at 5 seeds; 60 stored failures with their shrink step logs; and all result files stored with checksums before any change. Timings come from an optimised build.",
+      "expected": "A table gives cases per second, property runs per shrink and time per shrink before and after for the 12 benchmarks; the reply says where the time went; the cheap flat properties pass a million cases a second on one thread; and every result file and shrunk input equals the stored one."
+    }
+  ]
+}

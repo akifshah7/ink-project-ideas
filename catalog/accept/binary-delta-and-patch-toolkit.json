@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "binary-delta-and-patch-toolkit",
+  "title": "Binary delta and patch toolkit",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a release engineer and I need a toolkit that works out a compact difference between two versions of a large binary file and applies it on the other side to rebuild the new version exactly. The hard part is doing both well at once: finding matching stretches in gigabyte files that have had data inserted, moved and rewritten without using gigabytes of memory, and never leaving a half-patched or wrongly patched file behind, whatever the patch file contains or whenever the power goes. It needs a patch format with copy and insert steps, fast and thorough matchers, check values on source and result, safe and in-place applying that can resume, compression of its own, joining of patch chains and choice of the cheapest upgrade route, whole directory trees with renames, and inspection tools.",
+  "persona": "Release engineer who makes patches between generated versions of large files and folder trees, applies them elsewhere, and reports the sizes, timings and check values the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, deltakit, prints its name and runs a first smoke check: it compares two built-in 16-byte buffers that differ in one byte, builds the steps copy 7, insert 1, copy 8, applies them and prints steps=3 inserted=1 rebuilt=identical. Use only the Rust standard library, no outside crates and no network. Generated file versions, patches, rebuilt files and timing tables go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Patch format with copy and insert steps",
+      "kind": "add",
+      "intent": "I want the two basic commands: one that takes an old file and a new file and writes a patch, and one that takes the old file and the patch and writes the new file. The patch should be a list of steps, copy this many bytes from that place in the old file, or insert these new bytes, found by hashing blocks of the old file and looking for them in the new one. Rebuilding must give back the new file exactly.",
+      "fixtures": "A generator that writes a seeded old file and derives a new one by a recorded list of edits (inserts, deletions, overwrites and moved blocks): 30 pairs from 64 kilobytes to 50 megabytes with 5 to 500 edits each, the generator knowing how many new bytes it introduced; and a hand-worked 40-byte pair with its expected steps written in a test.",
+      "check": "All 30 rebuilt files are byte-identical to their new versions; each patch is smaller than its new file and no more than a stated multiple of the new bytes the generator introduced; the hand-worked pair yields the expected steps; and a list command prints each patch's steps with offsets and lengths.",
+      "followups": [
+        {
+          "when": "After all 30 rebuilt files match byte for byte",
+          "intent": "Write the patch format down in the notes and give the file a magic value, a format version, the lengths of the old and new files, and a step count, with numbers stored in a variable-length form so small values take one byte.",
+          "check": "The list command prints every header field for a patch, a file with a wrong magic value or unknown version is refused by name, and the same patch written with fixed-width numbers in a test is measurably larger."
+        },
+        {
+          "when": "With the format written down",
+          "intent": "Find matches at any offset, not just on block edges: slide a rolling hash over the new file one byte at a time, confirm each candidate by comparing bytes, and extend a match forwards and backwards as far as it goes.",
+          "check": "A pair where 3 bytes are inserted at the very start of a 10-megabyte file gives a patch of under 200 bytes, and a test shows a planted hash collision between different blocks is rejected by the byte comparison."
+        },
+        {
+          "when": "Should the block size be a blind guess",
+          "intent": "Measure patch size and time against block sizes from 16 bytes to 4 kilobytes on five pairs, print the table, and choose the default from it, with the size settable on the command line.",
+          "check": "The table shows patch size rising and time falling as blocks grow on all five pairs, the default is stated with its row, and every setting rebuilds identical files."
+        },
+        {
+          "when": "Once a default block size is chosen",
+          "intent": "Tidy the step list before writing: merge adjacent copies that continue one another, fold a tiny copy between two inserts into the insert when that is smaller, and never write a zero-length step.",
+          "check": "Step counts before and after tidying are printed for the 30 pairs, the patch never grows, a test of a 2-byte copy between inserts shows it folded, and rebuilt files are unchanged."
+        },
+        {
+          "when": "Where the two files are the same or one is empty",
+          "intent": "Handle the edge pairs properly: identical files give a patch of one copy, an empty old file gives one insert, an empty new file gives no steps, and both empty works too.",
+          "check": "Four tests cover the four pairs with the expected step lists, each rebuilds correctly, and the identical-file patch for a 50-megabyte file is under 40 bytes."
+        },
+        {
+          "when": "For data that repeats heavily",
+          "intent": "Long runs of zeros or one repeated block make every block hash the same. Keep the matcher quick and the patch small there by capping how many candidates are kept per hash and by adding a run step that repeats a byte or pattern.",
+          "check": "A 20-megabyte pair made mostly of zero runs and one repeated 64-byte pattern is diffed within a stated time, its patch uses run steps as the list shows, and it rebuilds exactly."
+        }
+      ]
+    },
+    {
+      "theme": "Thorough matching with a suffix index",
+      "kind": "add",
+      "intent": "Block hashing misses short matches and matches that have small changes sprinkled through them, which is what compiled programs look like after a rebuild. Add a second, more thorough matcher that builds a sorted index of every position in the old file, finds the longest match for each position of the new file, and can carry on through a few differing bytes when most of the stretch still agrees. I want to choose the matcher by name and see what each costs and saves.",
+      "fixtures": "Twenty generated pairs that imitate rebuilt programs: tables of 4-byte addresses that all shift by a constant after an insertion, scattered one-byte changes every 50 to 500 bytes, and reordered sections, from 1 to 20 megabytes; and a hand-checked index of a 12-byte text in a test.",
+      "check": "Every pair rebuilds byte-identical with both matchers; the thorough matcher's patches are smaller than the block matcher's on at least 18 of the 20 pairs, as a printed table shows with times; and the sorted index for the 12-byte text equals the hand-checked order.",
+      "followups": [
+        {
+          "when": "After the thorough matcher wins on size",
+          "intent": "Build the sorted index in a way that does not degrade on repetitive data, and verify it: every neighbouring pair of positions must be in true order. Report build time and memory per input byte.",
+          "check": "The index verifier passes on all 20 old files and on a 20-megabyte file of one repeated pattern, build time for the latter is within a stated factor of ordinary data, and memory per input byte is printed."
+        },
+        {
+          "when": "With the index verified",
+          "intent": "Store near-matches as a copy plus a list of byte differences added on top, so a stretch where only scattered bytes changed costs a few bytes per change. Decide by a score when a near-match stops being worth following.",
+          "check": "For a pair with one changed byte every 200 bytes the patch is under 3 percent of the file size, against over 20 percent with exact matches only, and it rebuilds identically."
+        },
+        {
+          "when": "Should shifted address tables defeat the matcher",
+          "intent": "When a table of numbers has all moved by the same amount, the byte differences form a regular pattern. Detect such stretches and encode them as add this constant to each 4-byte or 8-byte value, in either byte order.",
+          "check": "A pair whose 100,000-entry address table shifted by one constant produces a patch stretch of a few dozen bytes for the table, the list command shows the add-constant step, and the rebuild matches."
+        },
+        {
+          "when": "Now that near-matches are cheap",
+          "intent": "Choose among overlapping candidate matches by total patch cost instead of greedily taking the longest at each point, using the real encoded size of each step as the cost.",
+          "check": "Patch sizes for the 20 pairs are printed for greedy and cost-based selection, cost-based is never larger and is smaller on at least half, with identical rebuilt files."
+        },
+        {
+          "when": "Where the old file is too big to index whole",
+          "intent": "Split the work: index the old file in windows, use the block matcher first to line up roughly which window each part of the new file belongs to, then run the thorough matcher inside. Keep memory under a stated cap.",
+          "check": "A 400-megabyte pair is diffed with peak memory under the stated cap as printed, the patch is within a stated 15 percent of the size the whole-file method gives on a 50-megabyte cut of the same data, and it rebuilds exactly."
+        },
+        {
+          "when": "Given two matchers and several options",
+          "intent": "Add an automatic mode that samples the pair, estimates which matcher and settings will pay off within a time budget I give, and reports what it chose and why.",
+          "check": "On five pairs of different character the automatic mode's patch is within 10 percent of the best manual setting's size while staying inside the time budget, and its printed reason names the sample measurement."
+        }
+      ]
+    },
+    {
+      "theme": "Check values and safe applying",
+      "kind": "add",
+      "intent": "Applying a patch to the wrong file, or half applying it, is how releases get broken. Put check values of the old and new files into the patch, written with a hash you implement yourself; refuse to apply when the old file is not the one the patch was made from; verify the result before it replaces anything; and write in such a way that the target is either the complete new file or untouched.",
+      "fixtures": "Ten generated pairs with patches; for each, three wrong bases (one byte changed, truncated by a kilobyte, a different version); and published-style test vectors for the hash worked out by hand for the empty input and two short inputs.",
+      "check": "Applying to the right base succeeds and prints matching check values; all 30 wrong bases are refused before any output is written, naming expected and found values; the hash reproduces the three hand-worked vectors; and a test that stops the writer halfway leaves no file under the target name.",
+      "followups": [
+        {
+          "when": "After wrong bases are refused before any writing",
+          "intent": "Add a verify command that checks a patch on its own, its header, every step within bounds of the old and new lengths, and its own trailing check value, and optionally checks it against a given old file without writing anything.",
+          "check": "Verify passes on all ten patches, reports the first bad step for a patch with one length altered, and with an old file given prints that the result would match without creating any file."
+        },
+        {
+          "when": "With patches verifiable on their own",
+          "intent": "Check as you go for long applies: split the new file into sections of a megabyte, each with its own check value in the patch, so damage is reported at the first bad section and not after writing everything.",
+          "check": "A patch with one inserted byte flipped stops the apply at the section containing it, naming the section number and offset, within a small printed fraction of the full apply time."
+        },
+        {
+          "when": "Should a release need rolling back",
+          "intent": "Make a reverse patch at the same time as the forward one when asked, sharing the matching work, so new can be turned back into old. The pair should cost clearly less than twice one diff.",
+          "check": "For the ten pairs, applying forward then reverse returns the original old file byte for byte, and the printed time to make both together is under 1.5 times the time for the forward patch alone."
+        },
+        {
+          "when": "Once reverse patches exist",
+          "intent": "Carry file details the release needs: the intended file name, size, and the execute permission flag, restored on apply, with an option to ignore them. Keep machine-specific details such as times out of the patch so it is repeatable.",
+          "check": "A patched file gets the recorded permission flag in a test, and making the same patch twice at different times yields byte-identical patch files."
+        },
+        {
+          "when": "Where the base is already the new version",
+          "intent": "Detect by check value that the target already equals the new file and report success without work, and that it matches neither old nor new and say so distinctly. Give each outcome its own exit status.",
+          "check": "Applying the same patch twice in a row succeeds both times with the second printing already up to date, and the three outcomes return three documented exit statuses."
+        },
+        {
+          "when": "For streams that cannot be read twice",
+          "intent": "Let the patch be read from standard input and the new file be written to standard output, reading the patch strictly front to back, with the final check value still enforced by a non-zero exit when it fails.",
+          "check": "Piping a patch through standard input and the result through standard output gives a byte-identical new file, and a damaged patch in the same arrangement ends with a non-zero exit and a message."
+        }
+      ]
+    },
+    {
+      "theme": "Hostile patches and interrupted applies",
+      "kind": "reliability",
+      "intent": "Patches arrive from outside and machines lose power, so I want you to go looking for every way the toolkit can be made to crash, hang, eat memory, write outside what it should or produce a wrong file without noticing. Damage patches in every way, interrupt applies at every point, push sizes to the extremes, and compare rebuilt files with an independent applier. Fix what you find, with a test for each that would have caught it, and tell me what turned up.",
+      "fixtures": "A mutation tool producing 50,000 damaged variants of 20 valid patches from seeds (flipped bits, cut tails, swapped steps, lengths set to enormous values, repeated sections); a harness that kills the apply at 200 seeded points; pairs at the extremes (one-byte files, a 3-gigabyte sparse pair, a patch of a million tiny steps); and a second applier of under 200 lines written without sharing code.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; all 50,000 damaged patches end with a clear refusal or a result whose check value is confirmed, with zero panics, none using more than a stated memory or time; all 200 interrupted applies leave the target as the whole old or whole new file; and the second applier agrees byte for byte on 500 seeded pairs.",
+      "followups": [
+        {
+          "when": "After the 50,000 damaged patches end cleanly",
+          "intent": "Go through the format field by field and build one lying patch for each: a copy that reads past the end of the old file, an insert longer than the data present, a new length that does not match the steps, a step count of four thousand million, an add-constant step with a width of zero.",
+          "check": "A table-driven test with at least 30 lying patches gets a specific message for each naming the step and field, memory use stays flat for the enormous counts, and the reply states which got through before."
+        },
+        {
+          "when": "Next, for patches that expand without end",
+          "intent": "A small patch could claim a new file of thousands of gigabytes through run steps. Add limits on output size and on expansion ratio that can be raised on purpose, and check free space before starting.",
+          "check": "A 60-byte patch claiming a 4,000-gigabyte result is refused with the claimed size and the limit before any writing, and raising the limit explicitly on a legitimate large run step works."
+        },
+        {
+          "when": "Where power is lost between steps",
+          "intent": "Examine the replace-the-target sequence on its own: temporary name, flush of the data, rename, flush of the folder. Use a fault layer around file operations to stop at each point and to make each operation fail.",
+          "check": "For each of the named stop points and each injected failure the target is afterwards the complete old or complete new file by check value, stray temporaries are cleaned on the next run, and the error names the failed operation."
+        },
+        {
+          "when": "Should the differ itself go wrong on odd data",
+          "intent": "Aim at the diff side: files of one repeated byte, files where every block hash collides by construction, alternating patterns that make matches overlap, sizes exactly at window and block edges, plus and minus one.",
+          "check": "For each case a patch is produced within a stated time and rebuilds exactly, 2,000 seeded random pairs of sizes around the edges all round-trip, and anything that failed before is listed with its test."
+        },
+        {
+          "when": "With both sides hardened",
+          "intent": "Check that sizes and offsets above 4 gigabytes are handled without truncation anywhere, using sparse generated files so little real disk is needed, including a copy step that crosses the 4-gigabyte line.",
+          "check": "A sparse 5-gigabyte pair diffs and rebuilds with matching check values, the step list shows offsets above 4 gigabytes, and a search finds no narrowing conversion of offsets left unchecked."
+        },
+        {
+          "when": "Before going on, given a quiet hunt",
+          "intent": "Probe the command line and the file system edges: old and new being the same path, output onto the input, a target that is a folder, unreadable files, a full disk partway through, and names with spaces and odd characters.",
+          "check": "Each case has a test ending in a clear message and no data loss, writing the output onto the old file is refused unless in-place mode is asked for, and a simulated full disk leaves the old target intact."
+        }
+      ]
+    },
+    {
+      "theme": "Compression written for patches",
+      "kind": "add",
+      "intent": "The inserted bytes and the step list are still stored raw. Add compression of your own making: gather the step kinds, the lengths, the offsets and the inserted data into separate streams, since each has its own regularities, and squeeze each with a repeated-sequence stage followed by a coder that gives frequent values shorter codes. The format must still be readable front to back for streaming.",
+      "fixtures": "The 50 patches from the first two sessions; ten pairs with highly compressible new data (text, zero-filled tables) and five with already random new data; and hand-worked small examples for the coder with their expected bit patterns.",
+      "check": "Every compressed patch rebuilds its new file exactly; total size over the 50 patches falls by a stated share, printed per stream; random inserted data grows by no more than a few bytes because it is stored raw when compression does not help; and the coder reproduces the hand-worked bit patterns.",
+      "followups": [
+        {
+          "when": "After the per-stream sizes are printed",
+          "intent": "Model the streams better: store copy offsets as the difference from where the previous copy ended, since matches mostly run in order, and code lengths in ranges with extra bits.",
+          "check": "The offset stream shrinks by a printed share on the rebuilt-program pairs, the total never grows on any of the 50 patches, and all rebuild exactly."
+        },
+        {
+          "when": "With offsets stored as differences",
+          "intent": "Replace the fixed code tables with an adaptive arithmetic-style coder that learns frequencies as it goes, with a few contexts such as the previous step kind, and compare size and speed against the table coder.",
+          "check": "A table gives patch size and apply time for both coders over the 50 patches, the adaptive coder is smaller in total, both rebuild exactly, and a known input encodes to a stored byte sequence so the format stays fixed."
+        },
+        {
+          "when": "Should inserted data resemble the old file loosely",
+          "intent": "Let the repeated-sequence stage for inserted data look back into the old file as well as into earlier inserted data, so content that just missed being a match is still cheap.",
+          "check": "On pairs with scattered small changes the inserted-data stream shrinks further by a printed share, and applying still reads the old file only where the steps say."
+        },
+        {
+          "when": "Once the old file serves as a dictionary",
+          "intent": "Offer compression levels from fast to thorough with a default, and print for each level the patch size, time to make and time to apply on five pairs.",
+          "check": "The table shows size falling and make time rising with level, apply time staying roughly flat, the default is named with its row, and all levels rebuild identical files."
+        },
+        {
+          "when": "Where an older reader meets a newer patch",
+          "intent": "Record in the header which features a patch uses, and have the applier refuse cleanly when it meets one it does not know. Keep reading uncompressed patches from the first sessions.",
+          "check": "The stored uncompressed patches still apply, a patch with an unknown feature flag set is refused naming the flag, and the list command prints the features in use."
+        },
+        {
+          "when": "For patches that must be split across files",
+          "intent": "Allow a patch to be written as numbered parts of a maximum size and applied from the parts in order, each part carrying its own check value and its place in the set.",
+          "check": "A 30-megabyte patch split into 4-megabyte parts applies to the identical result, a missing or swapped part is reported by number before any output is written, and the parts joined in order equal the single-file patch."
+        }
+      ]
+    },
+    {
+      "theme": "Gigabyte files in bounded memory",
+      "kind": "optimise",
+      "intent": "Our real files are one to four gigabytes, so now measure and speed up at that size. For a 2-gigabyte generated pair tell me the time and peak memory to make a patch with each matcher and to apply it, and where the time goes among reading, indexing, matching, compressing and writing. Then make the slow parts faster and bring memory under a cap I can set. Patches must rebuild the same files and should not get bigger.",
+      "fixtures": "Seeded generated pairs of 2 gigabytes and 200 megabytes with about 2 percent changed content in 5,000 edits, and a rebuilt-program style pair of 500 megabytes; the patch sizes and new-file check values recorded before any change; timings from an optimised build with the disk cache state noted.",
+      "check": "A table gives make time, apply time and peak memory before and after for the three pairs and both matchers; the reply says where the time and memory went; make time for the 2-gigabyte pair is measurably lower and peak memory is under the stated cap; rebuilt files have the recorded check values; and no patch is more than 1 percent larger than before.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Look at the rolling hash loop, since it touches every byte: measure megabytes per second through it alone, remove bounds checks and repeated work from the inner loop, and skip ahead over long confirmed matches instead of hashing through them.",
+          "check": "Megabytes per second through the hashing stage are printed before and after, higher after, bytes hashed drop on the 2 percent pair, and the patch bytes are identical to before."
+        },
+        {
+          "when": "Where the block table costs memory",
+          "intent": "Measure bytes of table per megabyte of old file, then pack entries tightly, store short fingerprints with offsets, and size the table from the file length with a cap that widens the block when memory is short.",
+          "check": "Table memory per megabyte is printed before and after and is lower, a run with a 256-megabyte cap on the 2-gigabyte pair completes under it, and the rebuilt file matches."
+        },
+        {
+          "when": "Next, for all the cores",
+          "intent": "Split the new file into stretches matched on separate threads against the shared index and stitch the step lists at the joins, extending matches across them so the result is as good as a single pass.",
+          "check": "Make time on one thread and all cores is printed, lower for the latter, the patch size is within 0.1 percent of the single-thread size, and the output is the same whatever the thread count for a fixed setting."
+        },
+        {
+          "when": "Should index building dominate the thorough matcher",
+          "intent": "Profile the sorted-index build on the 500-megabyte pair and speed it up, by a better sorting method or by sorting windows in parallel, keeping the verifier passing.",
+          "check": "Index build time is printed before and after and is lower by a stated factor, the verifier passes on every window, and the thorough matcher's patch for the pair is byte-identical."
+        },
+        {
+          "when": "With making faster",
+          "intent": "Applying should be limited by the disk. Measure apply throughput, read the old file in the order the copies need with read-ahead of nearby copies grouped together, and write through a large buffer.",
+          "check": "Apply megabytes per second are printed before and after for the three pairs, higher after, and peak memory during apply stays under a stated small figure independent of file size."
+        },
+        {
+          "when": "Before leaving speed, provided check values still match",
+          "intent": "Make sure nothing got worse elsewhere: rerun the 50 small and mid-size pairs from the early sessions for size and time, and fix any that became slower or larger than a stated margin.",
+          "check": "A table of the 50 pairs shows no patch larger and no time slower than before beyond the stated margin, and all rebuild exactly."
+        }
+      ]
+    },
+    {
+      "theme": "Chains of patches and upgrade routes",
+      "kind": "add",
+      "intent": "Users are several releases behind. I need to combine a patch from version 1 to 2 and one from 2 to 3 into a single patch from 1 to 3 without having version 2 or 3 at hand, apply a list of patches in one go, and, given a folder of patches between many versions, find the cheapest route from the version someone has to the one they want.",
+      "fixtures": "A generated history of 12 versions of a 30-megabyte file with 1 to 3 percent change between neighbours, the 11 neighbour patches, 6 direct skip patches between chosen versions, and a hand-worked three-version example of 60 bytes with its expected combined steps.",
+      "check": "The combined patch for every pair of versions reachable through the chain rebuilds the later version exactly when applied to the earlier one; the hand-worked example gives the expected combined steps; applying the 11 patches as a list gives version 12; and the route command prints the path with the smallest total patch size, equal to the answer of an exhaustive search over the small graph.",
+      "followups": [
+        {
+          "when": "After combined patches rebuild every later version",
+          "intent": "Keep combined patches small: where the second patch inserts bytes that the first patch had copied from the original, turn them back into copies from the original, and merge steps across the join.",
+          "check": "The combined 1-to-12 patch is no more than a stated 20 percent larger than a direct diff of versions 1 and 12, and smaller than the 11 patches added together, with sizes printed."
+        },
+        {
+          "when": "With combined patches kept small",
+          "intent": "Apply a list of patches without writing each middle version to disk in full: stream one into the next where the format allows, and report peak disk and memory used against the plain one-after-another way.",
+          "check": "Applying the 11 patches as a stream gives version 12 with matching check value, and printed peak extra disk use is about one file instead of eleven."
+        },
+        {
+          "when": "Should a chain have a broken link",
+          "intent": "Check a chain before using it: each patch's old check value must equal the previous patch's new check value. Name the first break, and say whether another route in the folder avoids it.",
+          "check": "With patch 6-to-7 replaced by a wrong one the chain check names that link without applying anything, and the route command finds the detour through the skip patch 5-to-8."
+        },
+        {
+          "when": "Once routes avoid broken links",
+          "intent": "Cost routes by more than size: let me weigh patch size against apply time, cap the number of hops, and prefer a full copy of the new file when the patches together are bigger than it.",
+          "check": "Three weightings on the 12-version graph print three routes with their costs, a two-hop cap changes the chosen route, and for a pair with very large patches the tool says a full copy is cheaper."
+        },
+        {
+          "when": "Where a release needs its patch set planned",
+          "intent": "Add a planning command: given the sizes of all versions and a budget of how many patches to publish, propose which pairs to make so that the worst route from any old version to the newest is as cheap as possible.",
+          "check": "For 12 versions and a budget of 20 patches the plan's worst route cost is printed and is no worse than that of three other candidate sets listed beside it, and a 6-version case matches an exhaustive search."
+        },
+        {
+          "when": "For going backwards along a chain",
+          "intent": "Combine reverse patches the same way and let routes use them, so a downgrade from 12 to 9 can go back through reverse links or forward from an older base, whichever is cheaper.",
+          "check": "A downgrade from version 12 to 9 by the chosen route yields version 9 byte for byte, and the route printed uses reverse patches where they exist and says so."
+        }
+      ]
+    },
+    {
+      "theme": "Whole directory trees with renames",
+      "kind": "add",
+      "intent": "A release is a folder of thousands of files, not one file. Add a tree mode: compare two folder trees and write one bundle that holds per-file patches for files that changed, whole contents for new files, deletions, and renames and moves detected by content so a moved file costs almost nothing. Applying the bundle to the old tree must give the new tree exactly, files, folders, permissions and all.",
+      "fixtures": "A generated tree of 8,000 files in 600 folders totalling 1.5 gigabytes and a new version with 400 files changed, 150 added, 120 removed, 200 renamed or moved (60 of them also edited), 10 folders removed and 15 permission changes, all recorded by the generator.",
+      "check": "The rebuilt tree equals the new tree by a file-by-file comparison of paths, contents and permission flags with zero differences; the bundle's summary counts of changed, added, removed and renamed files equal the generator's record; and the bundle is under a stated small share of the size of the added and changed files' full contents.",
+      "followups": [
+        {
+          "when": "After the rebuilt tree shows zero differences",
+          "intent": "Detect renames of edited files too: when a new path has no old counterpart, look for the removed or other old file whose content is most similar by sampled block hashes and diff against that.",
+          "check": "All 60 renamed-and-edited files are diffed against their true originals as the bundle listing shows against the generator's record, and the bundle shrinks by a printed amount compared with storing them whole."
+        },
+        {
+          "when": "With similar files paired up",
+          "intent": "Verify the old tree before touching it: every file the bundle depends on must have the recorded check value. Report all mismatches together, and separately any extra files the bundle does not know about.",
+          "check": "With three files altered and two extra files added to the old tree, apply stops before writing, lists exactly those three as mismatched and those two as unknown, and an option decides whether unknown files block the apply."
+        },
+        {
+          "when": "Should the apply stop halfway through the tree",
+          "intent": "Make tree apply all-or-nothing as far as a file system allows: build the new tree in a staging folder beside the old one and switch them at the end, and offer a second mode that updates in place with a journal so an interrupted run can be finished or undone.",
+          "check": "Killing the staged apply at 50 seeded points leaves the old tree intact each time, and killing the journalled apply at 50 points then resuming yields the new tree, while undo yields the old tree, each by full comparison."
+        },
+        {
+          "when": "Once interrupted tree applies recover",
+          "intent": "Handle the awkward tree changes: a file that becomes a folder and the reverse, two files that swap names, a rename that differs only in letter case, a chain of renames a to b to c, empty folders, and symbolic links stored as links.",
+          "check": "A generated tree pair containing each of these cases applies to an exact match in both staged and journalled modes, and each case exists as its own small test."
+        },
+        {
+          "when": "Where thousands of small files dominate",
+          "intent": "Small files compress badly one at a time. Pack the bundle's contents into one stream ordered so similar files are neighbours, with an index for listing, and compare bundle size against the per-file layout.",
+          "check": "The packed bundle is smaller than the per-file one by a printed share on the 8,000-file tree, the list command still prints every entry from the index, and the rebuilt tree is identical."
+        },
+        {
+          "when": "For trees too big to diff on one core",
+          "intent": "Diff files on several threads with a memory budget shared between them, big files taking turns, while keeping the bundle byte-identical whatever the thread count.",
+          "check": "Bundle creation time is printed for one thread and all cores, lower for the latter, peak memory stays under the budget, and the bundles from both runs have the same check value."
+        }
+      ]
+    },
+    {
+      "theme": "All patch formats through layered readers",
+      "kind": "refactor",
+      "intent": "The patch format has grown by accretion: plain steps, sections with check values, compressed streams, split parts, combined patches and tree bundles each read and write the bytes with their own code, and feature flags are tested all over the place. Changing one field means editing six places. Rework this into layers, a container of typed sections at the bottom, the streams above it, steps above that, and file and tree patches on top, so a new feature is one new section type. Nothing the tools write or accept may change by a byte.",
+      "fixtures": "A stored set of 150 patches and bundles covering every format feature and every earlier format version, with their check values, list outputs and rebuilt-file check values; the 80 lying and damaged patches kept from the hardening session with their expected messages; and the timing table from the speed session.",
+      "check": "The whole test suite passes; recreating each of the 150 patches and bundles from its inputs gives byte-identical files; every stored one still lists and applies to the same result; all 80 bad patches give the same messages; make and apply times on the 2-gigabyte pair stay within a stated 5 percent; and the notes on how the program is organised describe each layer.",
+      "followups": [
+        {
+          "when": "With all 150 stored files reproduced byte for byte",
+          "intent": "Prove the new shape by adding a small feature through it: an optional comment section carrying free text such as a release name, shown by the list command and ignored by old-style reading.",
+          "check": "The comment appears in the list output, a patch without one is byte-identical to before, and the reply shows the feature needed one section type and no change in the step or stream layers."
+        },
+        {
+          "when": "Next, for the limits and checks",
+          "intent": "Bounds checks, size limits and expansion limits are repeated in each reader. Put all reading behind one checked cursor that knows the limits, so no layer can forget one.",
+          "check": "A search finds raw indexing of patch bytes only inside the cursor, the 80 bad patches give the same messages, and the mutation run of 50,000 damaged patches still records zero panics."
+        },
+        {
+          "when": "Where make and apply duplicate each other",
+          "intent": "The single-file applier, the streaming applier, the chain applier and the tree applier each interpret steps on their own. Give them one step interpreter working on a source and a sink.",
+          "check": "All four appliers run through the one interpreter, the second independent applier still agrees on 500 seeded pairs, and the reply states how many lines of near-duplicate code went."
+        },
+        {
+          "when": "Should the matchers share less than they could",
+          "intent": "Both matchers and the similar-file search carry their own rolling hash and candidate handling. Give them a common matcher interface that yields candidate matches and one shared selection and tidying stage.",
+          "check": "Patch files from both matchers are byte-identical to the stored ones, the selection stage exists once in a search, and a test plugs in a trivial matcher that yields no matches and still gets a valid all-insert patch."
+        },
+        {
+          "when": "Once matchers share a stage",
+          "intent": "Settings have spread across commands: block size, level, memory cap, thread count, limits. Gather them into one checked settings value with one printed form, and have every command accept the same names.",
+          "check": "Every command accepts the same option names, a nonsense value gives one clear message from one place, and stored outputs made with default settings are unchanged."
+        },
+        {
+          "when": "Before the last tools go in, assuming nothing written has moved",
+          "intent": "Arrange the crate by layer, move the pair generators and tree generators that tests share into one support module, and bring the format specification and organisation notes up to date with each other.",
+          "check": "The build and tests pass with no warnings, the test count is the same or higher, and a test checks that every section type in the code is described in the specification."
+        }
+      ]
+    },
+    {
+      "theme": "In-place updates, resume and inspection",
+      "kind": "add",
+      "intent": "The last piece is for devices with little spare room. Apply a patch in place, turning the old file into the new one inside the same file with only a small working area, which means ordering the steps so nothing is overwritten before it has been read. It must survive being interrupted at any moment and carry on afterwards. I also want inspection commands that explain a patch without applying it.",
+      "fixtures": "Twenty generated pairs of 10 to 200 megabytes including ones with blocks moved forwards and backwards and swapped; a harness that kills the in-place apply at 300 seeded points per pair on five of them; and a hand-worked case of two swapped 4-byte blocks with its expected step order.",
+      "check": "In-place apply turns each old file into its new version with matching check value using extra disk under a stated small share of the file size; after each of the 1,500 kills, rerunning the command completes to the correct new file; and the hand-worked swap is resolved in the expected order using the working area.",
+      "followups": [
+        {
+          "when": "After 1,500 interrupted in-place applies all complete",
+          "intent": "Make the differ aware of in-place use: order copies so that reads come before overwrites, break cycles by turning the cheapest copy into stored data, and report how many bytes that cost compared with an ordinary patch.",
+          "check": "For the 20 pairs the in-place patch is larger than the ordinary one by a printed amount, under 2 percent on pairs without swaps, and a test with a three-way rotation of blocks shows one cycle broken."
+        },
+        {
+          "when": "With cycles broken cheaply",
+          "intent": "Keep the journal small and safe: record progress after each completed step group with a check value, flush in the right order, and on restart tell apart a clean file, a part-done file and a file that matches neither.",
+          "check": "The journal stays under a stated few kilobytes for a 200-megabyte file, a damaged journal is detected and reported instead of trusted, and a restart on a finished file prints already up to date."
+        },
+        {
+          "when": "Should the new file be longer or shorter than the old",
+          "intent": "Handle growth and shrinkage in place: extend the file first when it grows, truncate last when it shrinks, and survive an interruption around either moment.",
+          "check": "Pairs growing by 30 percent and shrinking by 30 percent apply in place correctly, including when killed just before and just after the length change in a test."
+        },
+        {
+          "when": "Once length changes are safe",
+          "intent": "Add an explain command: for a patch, print how much of the new file comes from copies, near-matches, runs and inserted data, the largest inserted stretches with their offsets, and a coarse map of which parts of the old file were reused.",
+          "check": "For a generated pair the printed shares add up to the new length, the largest inserted stretches line up with the generator's recorded insert edits, and the reuse map marks the deleted region as unused."
+        },
+        {
+          "when": "Where two patches for the same pair differ",
+          "intent": "Add a compare command for two patches that should build the same file: confirm they do without the old file where possible, and show which stream accounts for the size difference.",
+          "check": "Comparing the block-matcher and thorough-matcher patches of one pair reports the same new check value and a per-stream size table, and two patches for different targets are reported as such."
+        },
+        {
+          "when": "Given every piece in place",
+          "intent": "Add a release drill command: generate a seeded tree history of five versions, build all neighbour and skip bundles, verify them, upgrade a copy from the first to the last by the cheapest route with an interruption on the way, and compare the result.",
+          "check": "The drill on 20 seeds prints sizes and times per stage, the route taken, the point of interruption, and zero differing files at the end for every seed."
+        }
+      ]
+    }
+  ]
+}

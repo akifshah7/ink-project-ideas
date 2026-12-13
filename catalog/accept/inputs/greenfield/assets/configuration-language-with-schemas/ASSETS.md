@@ -1,0 +1,17 @@
+# configuration-language-with-schemas fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | A seeded generator that writes configuration files together with the plain data they must evaluate to, computed independently in Rust: 300 files of 20 to 2,000 fields with nesting up to 8 deep and references between fields; and a hand-written 25-line file with its expected output in a test. |
+| 2 | A mistake-planting generator that takes 200 well-typed generated files and inserts 1,500 recorded type errors of ten kinds (wrong basic type, missing field, extra field, wrong element in a list, null where not optional, a literal outside the allowed set, and others) with file, line and column; and the same 200 files unplanted. |
+| 3 | Generated files with expected output computed independently: 150 files that build service tables of 10 to 5,000 entries through functions and comprehensions; a hand-written file with twelve small functions and their expected results; and a test list of 60 built-in function cases worked by hand. |
+| 4 | A generated project of 400 files in 40 folders: shared type and function libraries, 3 environments and 120 services, each service's final data computed independently by the generator from the layers; a hand-worked three-layer example of 30 fields; and three planted import rings. |
+| 5 | Twenty schemas of 10 to 80 fields; 500 generated valid records and 2,000 planted constraint violations of twelve kinds with the path and rule recorded; 300 plain data files to validate from outside the language, a third of them invalid at recorded paths; and a small pattern-matching test list of 80 cases worked by hand. |
+| 6 | A mutation set of 40,000 files made from valid ones by seeded deletion, duplication and swapping of tokens and bytes; 50,000 small generated programs for comparing evaluators; extreme inputs (nesting 100,000 deep, a 200-megabyte list literal, a million-field record, a 10,000-file import chain, a string of 50 megabytes); and a second evaluator of a few hundred lines written plainly, eager and without caching, sharing only the parser. |
+| 7 | The 360 evaluated results of the generated project plus 200 generated data values chosen to be awkward (empty records and lists, text that looks like numbers or booleans, keys with dots and spaces, multi-line text, deep nesting); and ten entry files declaring 3 to 12 parameters each with a table of supplied values and expected outputs. |
+| 8 | The stored outputs of the 360 project results in all four forms, the full text of 4,000 stored error and warning messages from the planted-mistake sets, the show-type and help outputs, and the mutation set's verdicts, all with checksums taken before the rework. |
+| 9 | A seeded generated project of 20,000 source files producing 10,000 outputs, with shared libraries imported by most files and a few very large records; the checksums of all 10,000 outputs and of the message list for a planted-error variant stored before any change; timings from an optimised build. |
+| 10 | The generated project with the generator's record of the origin of every output value (defining file and line, layers overridden, defaulted or computed); a second version of the project with 200 recorded edits whose effect on outputs the generator works out; and 500 source files with scrambled spacing and comments for the formatter. |

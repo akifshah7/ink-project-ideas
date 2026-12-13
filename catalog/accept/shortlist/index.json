@@ -1,5 +1,5 @@
 {
-  "idea_count": 256,
+  "idea_count": 306,
   "ideas": [
     {
       "rank": 2,
@@ -2303,6 +2303,456 @@
       "area": "Creative tools",
       "id": "grid-puzzle-studio",
       "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 271,
+      "title": "Memory allocator and collector laboratory",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "memory-allocator-and-collector-laboratory",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 272,
+      "title": "Object file linker and loader",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "object-file-linker-and-loader",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 273,
+      "title": "Replicated log consensus simulator",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "replicated-log-consensus-simulator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 274,
+      "title": "Test case generator and shrinker",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "test-case-generator-and-shrinker",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 275,
+      "title": "Binary delta and patch toolkit",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "binary-delta-and-patch-toolkit",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 276,
+      "title": "Deduplicating backup vault",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "deduplicating-backup-vault",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 277,
+      "title": "Source code formatter and style checker",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "source-code-formatter-and-style-checker",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 278,
+      "title": "Configuration language with schemas",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "configuration-language-with-schemas",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 279,
+      "title": "Scripted text editor core",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "scripted-text-editor-core",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 280,
+      "title": "Columnar analytics engine",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "columnar-analytics-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 281,
+      "title": "Packet capture analyser",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "packet-capture-analyser",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 282,
+      "title": "Lock manager and transaction scheduler",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "lock-manager-and-transaction-scheduler",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 283,
+      "title": "Differential equation solver suite",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "differential-equation-solver-suite",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 284,
+      "title": "Sparse linear algebra library",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "sparse-linear-algebra-library",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 285,
+      "title": "Big number arithmetic library",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "big-number-arithmetic-library",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 286,
+      "title": "Chemical kinetics simulator",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "chemical-kinetics-simulator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 287,
+      "title": "Population genetics simulator",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "population-genetics-simulator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 288,
+      "title": "Earthquake location and catalogue tool",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "earthquake-location-and-catalogue-tool",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 289,
+      "title": "Weather record quality controller",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "weather-record-quality-controller",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 290,
+      "title": "Bayesian network inference engine",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "bayesian-network-inference-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 291,
+      "title": "Delivery route optimiser",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "delivery-route-optimiser",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 292,
+      "title": "Pipe network hydraulics solver",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "pipe-network-hydraulics-solver",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 293,
+      "title": "Text corpus statistics and language model toolkit",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "text-corpus-statistics-and-language-model-toolkit",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 294,
+      "title": "Game theory solver",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "game-theory-solver",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 295,
+      "title": "Trick-taking card game engine",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "trick-taking-card-game-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 296,
+      "title": "Railway company management game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "railway-company-management-game",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 297,
+      "title": "Sports league season simulator",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "sports-league-season-simulator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 298,
+      "title": "Colony survival simulation game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "colony-survival-simulation-game",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 299,
+      "title": "Robot programming puzzle game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "robot-programming-puzzle-game",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 300,
+      "title": "Election campaign strategy game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "election-campaign-strategy-game",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 301,
+      "title": "Ecosystem evolution sandbox",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "ecosystem-evolution-sandbox",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 302,
+      "title": "Procedural world and map generator",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "procedural-world-and-map-generator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 303,
+      "title": "Payroll calculation engine",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "payroll-calculation-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 304,
+      "title": "Hotel booking and rate manager",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "hotel-booking-and-rate-manager",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 305,
+      "title": "Fleet maintenance tracker",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "fleet-maintenance-tracker",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 306,
+      "title": "Insurance claims adjudication engine",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "insurance-claims-adjudication-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 307,
+      "title": "Loan servicing system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "loan-servicing-system",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 308,
+      "title": "Laboratory sample tracking system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "laboratory-sample-tracking-system",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 309,
+      "title": "Production planning system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "production-planning-system",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 310,
+      "title": "Energy meter billing engine",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "energy-meter-billing-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 311,
+      "title": "Tournament and league organiser",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "tournament-and-league-organiser",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 312,
+      "title": "Vector illustration engine",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "vector-illustration-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 313,
+      "title": "Layered raster image editor",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "layered-raster-image-editor",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 314,
+      "title": "Modular sound synthesiser",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "modular-sound-synthesiser",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 315,
+      "title": "Tiling and tessellation designer",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "tiling-and-tessellation-designer",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 316,
+      "title": "Text typesetting and pagination engine",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "text-typesetting-and-pagination-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 317,
+      "title": "Music harmony analyser",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "music-harmony-analyser",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 318,
+      "title": "Colour management toolkit",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "colour-management-toolkit",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 319,
+      "title": "Plant growth and branching modeller",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "plant-growth-and-branching-modeller",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 320,
+      "title": "Floor plan designer and area analyser",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "floor-plan-designer-and-area-analyser",
+      "marker": "Cargo.toml",
       "source": "Long-horizon plan"
     }
   ]

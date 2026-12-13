@@ -1,0 +1,62 @@
+{
+  "idea": "tournament-and-league-organiser",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, tourney, prints its name and runs a first smoke check: it seeds four made-up players into a knockout and prints the two semi-final pairings as 1 v 4 and 2 v 3. Use only the Rust standard library, no outside crates and no network. Generated entry lists, event files, schedules and archives all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated entry list of 32 players and another of 23 players, each with made-up names, 6 clubs and seeds 1 to n, plus a generated results script in which the lower seed number always wins.",
+      "expected": "For 32 players the first round prints seed 1 against seed 32 and seed 2 against seed 31 in opposite halves, for 23 players exactly 9 byes go to seeds 1 to 9, and after the results script the printed final is seed 1 against seed 2 with seed 1 as champion."
+    },
+    {
+      "n": 2,
+      "fixtures": "Generated leagues of 8, 9 and 14 teams with made-up names, and a generated set of seeded scores for every match of the 8-team league whose table has been worked out separately by a slow tally inside the generator.",
+      "expected": "The 8-team schedule has 7 rounds of 4 matches with every pair meeting exactly once, the 9-team schedule has 9 rounds with each team resting once, no team's home and away counts differ by more than 1, and the standings for the scored league match the generator's table row for row."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated open event of 64 rated players and another of 37, with a seeded result generator in which the higher-rated player wins 70 percent of the time, draws 15 percent and loses 15 percent.",
+      "expected": "Over 7 rounds of the 64-player event no pair meets twice and every pairing joins players within one point of each other in at least 90 percent of matches; in the 37-player event exactly one bye is given per round and no player receives two."
+    },
+    {
+      "n": 4,
+      "fixtures": "2,000 generated events from fixed seeds: knockouts of 2 to 130 players, leagues of 2 to 30, group stages and Swiss events of 5 to 200 players over 3 to 11 rounds, with random withdrawals, late entries and requested byes.",
+      "expected": "The independent checker passes every one of the 2,000 events, the output lists each fault found with the seed that showed it and the test added for it, and the events from the earlier sessions print the same pairings as before unless a listed fault explains the change."
+    },
+    {
+      "n": 5,
+      "fixtures": "A hand-worked Swiss event of 8 players over 3 rounds whose tie-break values are written out in a test, plus the generated 64-player event over 7 rounds and the 8-team league from earlier.",
+      "expected": "The 8-player event prints every tie-break column equal to the hand-worked values, and in the 64-player standings every group of players level on points is in the order the listed tie-breaks give, with the deciding column marked."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated Swiss event of 5,000 rated players with seeded results for 11 rounds, saved in scratch/ with its pairings and standings from before any change, plus the earlier small events to confirm nothing else moved.",
+      "expected": "The output prints pairing time per round, standings time, load and save time and peak memory before and after with a breakdown by part, the worst figures are lower after, and the pairings and standings of the 5,000-player event are byte-identical to the saved ones."
+    },
+    {
+      "n": 7,
+      "fixtures": "A hand-worked case of 4 players and 6 games with the new ratings written out in a test, and a generated season of 200 players with hidden true strengths playing 6,000 seeded games drawn from those strengths.",
+      "expected": "The hand-worked case prints the expected ratings to one decimal, the sum of rating changes in a closed pool with equal factors is zero within rounding, and after the generated season the order of ratings agrees with the order of hidden strengths for at least 85 percent of player pairs."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated set of 3 venues with 4, 2 and 6 playing areas and differing hours, the 14-team double league of 182 matches to spread over 13 weekends, and a one-day 32-player knockout of 31 matches of 40 minutes each.",
+      "expected": "The league schedule places all 182 matches with no area used twice at once and no team twice on one day, the knockout day places 31 matches with at least 20 minutes rest for every player and each match after both of its feeders, and a separate checker in the tests confirms both."
+    },
+    {
+      "n": 9,
+      "fixtures": "A fixed set of 50 runs saved in scratch/ before the tidy-up starts: brackets, league tables, Swiss pairings and standings with tie-breaks, rating updates and venue schedules on the generated events, with every printed report and event file kept.",
+      "expected": "The whole test suite passes, the printed reports and event files of the 50 runs are byte-identical before and after, and the output shows the four formats producing one shared event description that tie-breaks, ratings and the scheduler all read."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated archive of 40 events over 3 seasons from fixed seeds, covering all formats with 600 players and about 25,000 results, with each player's totals tallied separately inside the generator.",
+      "expected": "A player's printed record matches the generator's totals for games, wins, draws and losses, the results between two named players list every meeting with dates, the season table adds up to the placings points, and the verify command reports all 40 events intact."
+    }
+  ]
+}

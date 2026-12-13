@@ -1,0 +1,62 @@
+{
+  "idea": "plant-growth-and-branching-modeller",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, sprout, prints its name and runs a first smoke check: it applies the built-in rules A becomes AB and B becomes A to the start A for five steps and prints the string lengths 1, 2, 3, 5, 8, 13. Use only the Rust standard library, no outside crates and no network. Generated rule files, grown structures, measurement tables and images all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Six generated rule files with string lengths known from arithmetic: the two-symbol one from the smoke check, a doubling rule, a branching rule with brackets whose length after n steps follows a formula in a test, and three larger sets of 5 to 12 rules.",
+      "expected": "The two-symbol set prints lengths following the sum of the previous two for 20 steps, the doubling rule prints 2 to the power n, the bracket rule matches its formula at steps 1 to 10 with every opening bracket having its closing one, and the first 3 steps of each set print the exact strings written in the tests."
+    },
+    {
+      "n": 2,
+      "fixtures": "Generated rule files for a straight stem, a simple two-way fork repeated 8 times, a bush with three-way forks at 25.7 degrees, and a known snowflake-like curve whose total length and extent follow formulas in a test.",
+      "expected": "The two-way fork after 8 steps prints 255 forks or the count from its formula and 256 tips, the straight stem of 10 pieces prints height 10 and width 0, the curve's total length matches its formula to 6 decimals, and every piece but the first has exactly one parent."
+    },
+    {
+      "n": 3,
+      "fixtures": "Generated rule files where a stem symbol's length grows by a factor of 1.1 each step, a bud waits until age 3 to branch, a compound leaf whose leaflets grow at different rates, and a hand-worked case of 4 steps written out in a test with every number.",
+      "expected": "The hand-worked case prints the exact string with numbers at each of its 4 steps, the stem's length after 10 steps prints 2.5937 within 0.0001, the delayed bud produces no branch before step 3 and one at step 3, and the structure's measured lengths equal the numbers carried in the string."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated three-way branching rule set with numbers on its symbols that reaches about 12 million symbols and 3.5 million stem pieces at step 13, with the symbol counts, structure counts and a checksum of the structure file saved in scratch/ before any change.",
+      "expected": "The output prints time for each stage and peak memory before and after with a breakdown, the worst figures are lower after, and the symbol counts, piece counts and structure file checksum equal the saved ones."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated rule file where a bud branches left, right or not at all with chances of 40, 40 and 20 percent, one with angles drawn around 30 degrees with a spread of 5, and a signal-passing set where a marker moves along a stem of 20 pieces only when its neighbour ahead is empty.",
+      "expected": "The same seed gives an identical structure twice and 100 different seeds give at least 99 different structures, over 100,000 bud decisions the three choices occur within 0.5 points of 40, 40 and 20, measured angles average 30 within 0.1 with a spread of 5 within 0.2, and the marker reaches the end in exactly 20 steps."
+    },
+    {
+      "n": 6,
+      "fixtures": "4,000 generated rule files from fixed seeds with 1 to 15 rules each, random numbers, conditions, chances and neighbour requirements, each grown for up to 30 steps under a limit of 5 million symbols and 5 seconds.",
+      "expected": "Every one of the 4,000 runs ends with a result or a clear message naming the limit reached and the step, none crashes or exceeds the limits by more than a stated margin, the output lists each fault found with its seed and the test added for it, and the rule files from earlier sessions give unchanged counts."
+    },
+    {
+      "n": 7,
+      "fixtures": "Generated rule files for a stem with 100 leaves at a turn of 137.5 degrees, a stem with opposite pairs each pair at right angles to the last, a three-dimensional tree with a roll of 120 degrees between three-way forks, and a small fork with tip thickness 1 for hand-checking stem areas.",
+      "expected": "The measured turn between successive leaves averages 137.5 within 0.01, in the opposite arrangement each pair is at 90 degrees to the one below, the pen's three axes remain at right angles to each other within 0.000001 after 100,000 turns, and at every fork the parent's area equals the sum of the children's within 0.001."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated rule files for a weeping form with downward bending, an upright form, a bushy plant to prune into a sphere of radius 5 and a box, and a tree grown beside a wall at a set distance with light coming from one side.",
+      "expected": "With upward bending the measured average angle of branch tips from vertical is smaller than without and with downward bending larger, as printed, after pruning to the sphere no stem piece lies outside radius 5, no stem piece passes through the wall, and with light from one side the centre of mass of the leaves shifts toward the light by a printed distance."
+    },
+    {
+      "n": 9,
+      "fixtures": "The three-dimensional tree, the weeping form, the 100-leaf stem and a single tapered stem of known size, each to be drawn from the front, the side and above at 1,000 by 1,000 pixels.",
+      "expected": "The single stem of length 10 tapering from thickness 2 to 1 drawn at 50 pixels per unit covers the trapezoid's pixel count within 1 percent, the view from above of the 100-leaf stem has its ink centred on the stem within 2 pixels, the front and side views have the same ink height, and two runs give identical checksums."
+    },
+    {
+      "n": 10,
+      "fixtures": "A fixed set of 70 runs saved in scratch/ before the tidy-up starts: every rule file from the earlier sessions grown at set steps and seeds, with structure files, measurement sheets and drawings from three directions all kept.",
+      "expected": "The whole test suite passes, the structure files, sheets and images of the 70 runs are byte-identical before and after, and the output shows one rule description and one symbol table used by the reader, the grower and the builder."
+    }
+  ]
+}

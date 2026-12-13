@@ -1,0 +1,62 @@
+{
+  "idea": "fleet-maintenance-tracker",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, garage, prints its name and runs a first smoke check: it registers van V-1 at 10,000 km with an oil service every 15,000 km and prints that the next service is due at 25,000 km with 15,000 km to go. Use only the Rust standard library, no outside crates and no network. Fleet data folders, generated reading files, job sheets and report tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated fleet of 600 vehicles across four depots with two years of readings, about 250,000 in all, into which the generator has seeded 400 known bad readings: digits swapped, a reading lower than the one before, a jump of 100,000 km in a day; plus six hand-worked vehicles with their current distance and daily average written out.",
+      "expected": "Loading the readings flags at least 95 percent of the 400 seeded bad ones and no more than 1 percent of the good ones, the six hand-worked vehicles match in current distance and daily average, a reading for an unknown fleet number is refused with its line, and closing and reopening the data folder prints the same register."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 600-vehicle fleet with a schedule file of nine service kinds across five vehicle types, a generated record of when each service was last done, and twelve hand-worked vehicles with the due date, due distance and status of each of their services written out.",
+      "expected": "The twelve hand-worked vehicles match on every service's status and due point; a service due by both distance and time shows whichever comes first with the other alongside; the due list's overdue, due-soon and not-due counts sum to all vehicle-service pairs; and a service with no record of ever being done is due from the date into service."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated fleet of 60,000 vehicles over 40 depots with five years of readings, about 90,000,000 in all, a day's file of 120,000 new readings, and stored copies of the full due list, three depot due lists and the review queue taken before any change; the 600-vehicle fleet for comparison; timings come from an optimised build.",
+      "expected": "A table gives time and peak memory before and after for opening the data folder, loading the day's readings, the full due list and a depot due list at both sizes; the reply states where the time went; the full due list at 60,000 vehicles is at least ten times faster; and the stored due lists and review queue are byte-identical."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 600-vehicle fleet with a generated three months of workshop activity: 1,400 work orders with 4,200 tasks and 9,000 labour entries by 14 mechanics at three labour rates; and eight hand-worked work orders with labour hours, labour cost and the resulting next-due points written out.",
+      "expected": "The eight hand-worked orders match in labour hours and cost to the cent and in the next-due points after completion; completing an order that included an oil service removes that service from the due list and sets its next due point; an order cannot be completed with a task still open; and the job sheet lists every task with its standard time."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated parts list of 3,000 part numbers across four depot stores with opening stock, 5,000 receipts at varying prices, 14,000 issues to the 1,400 work orders, 300 returns and two stock counts with seeded differences; and a hand-worked part with ten movements and its stock value after each.",
+      "expected": "The hand-worked part's quantity, average cost and value match after each of the ten movements to the cent; for every part and store, opening stock plus receipts minus issues plus returns plus count adjustments equals stock on hand; each work order's parts cost equals the sum of its issue lines; and an issue of more than is on the shelf is refused."
+    },
+    {
+      "n": 6,
+      "fixtures": "A seeded two-year stream for 2,000 vehicles of 400,000 readings, 12,000 work orders, 90,000 stock movements, meter swaps, reopened orders and schedule changes; an independent checker written separately that recomputes every due point, stock level and order cost from the raw records; 70 damaged data folders; and 90 malformed input files.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the program and the independent checker agree on every due point, every stock quantity and value, and every order cost; 100 random kills during loads and completions each reopen to a state the checker accepts; and every damaged folder and malformed file gives a message naming the file and place with no crash."
+    },
+    {
+      "n": 7,
+      "fixtures": "A depot of 150 vehicles with 3 bays and 6 mechanics on two shifts, a generated four weeks of due work totalling about 900 standard hours, a file of days each vehicle is needed on the road, and a hand-built small case of 6 jobs, 1 bay and 2 mechanics where the best plan is known; plus a generated year of downtime records.",
+      "expected": "On the hand-built case the plan matches the known best finishing order with no job late; in the four-week plan no bay or mechanic is double-booked, no job is planned on a day its vehicle is needed unless flagged, no job is planned past its overdue point unless listed as a clash; and availability for the generated year matches a hand-worked month."
+    },
+    {
+      "n": 8,
+      "fixtures": "Eight saved data folders from earlier sessions covering meter swaps, reopened orders, both costing methods, outside work and the planned month, with the stored output of every list and report command for each, and the 2,000-vehicle stream from the fault hunt with its independent checker.",
+      "expected": "The whole test suite passes; every stored command output for the eight folders is byte-identical before and after; the independent checker still agrees on the 2,000-vehicle stream; the full due list at 60,000 vehicles is within a stated small margin of its earlier time; and the notes on how the program is organised describe the vehicle history and where a new kind of entry goes."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated five-year history for the 600-vehicle fleet with purchase prices, resale value tables by age and distance, fuel records and all workshop costs, built so that maintenance cost per kilometre rises with age at a known rate; and four hand-worked vehicles with every report figure written out.",
+      "expected": "The four hand-worked vehicles match in cost by category, cost per kilometre and cost per day to the cent; fleet totals by category equal the sum of work order, tyre and fuel records for the period; type, depot and age-band tables each sum to the fleet total; and the measured rise of cost per kilometre with age is within 5 percent of the generator's built-in rate."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 600-vehicle fleet with a generated quarter of 40,000 daily check sheets holding 1,800 reported defects at three severities, certificate and inspection records with 45 expiring inside the next 60 days, warranty terms on vehicles and on 2,000 fitted parts, and three recall notices each covering a range of chassis numbers.",
+      "expected": "The expiry report lists exactly the 45 with days remaining; a vehicle with an open dangerous defect or an expired certificate shows as not fit to go out with the reason, and one with only minor defects shows as fit; each recall lists exactly the vehicles in its chassis range; and the missing-check report names the vehicles and days where the generator left a sheet out."
+    }
+  ]
+}

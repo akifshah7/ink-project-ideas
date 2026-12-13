@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "game-theory-solver",
+  "title": "Game theory solver",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am an economics lecturer and I need a command-line tool that solves the games I set in class and in exams, and shows its working so students can follow. The hard part is exactness and completeness: answers must come out as fractions, not rounded decimals, every equilibrium has to be found and not just one, and awkward games with ties must not be quietly mishandled. It needs a file format for matrix and tree games, removal of dominated strategies, pure and mixed equilibria, a linear programming solver for zero-sum games, backward induction and games with hidden information, repeated games with strategy tournaments and population dynamics, auctions with simulated bidders, games with many players and coalitions, a generator of exercises with known answers, and step-by-step written solutions.",
+  "persona": "Economics lecturer who tries each change on generated games with answers known in advance and reports the equilibria, payoffs and worked steps the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, payoff, prints its name and runs a first smoke check: it builds the two-player matching-coins game, in which one player wins on a match and the other on a mismatch, and prints mixed equilibrium 1/2 1/2 with value 0. Use only the Rust standard library, no outside crates and no network. Generated game files, exercise sets, solutions and tournament tables all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Matrix games, dominance and pure equilibria",
+      "kind": "add",
+      "intent": "I want to write a two-player game as a table of payoffs in a text file, with named strategies, and have the tool remove dominated strategies step by step, find each player's best replies, and list every equilibrium in pure strategies. Payoffs are whole numbers or fractions and must stay exact.",
+      "fixtures": "Eight classroom games written by hand with their answers in comments (a dilemma, a coordination game, a chicken game, matching coins and four others); and a seeded generator of 500 games from 2 by 2 to 8 by 8 that plants a chosen number of pure equilibria and dominated strategies and records them.",
+      "check": "The eight classroom games give the answers in their comments, all 500 generated games report exactly the planted pure equilibria, the dominated strategies removed match the generator's record, and payoffs such as 7/3 print as fractions.",
+      "followups": [
+        {
+          "when": "After the planted equilibria are all found",
+          "intent": "Print the working: at each round of elimination say which strategy is removed, which one dominates it and whether strictly or weakly, and show the smaller table that remains.",
+          "check": "For a 4 by 4 game needing three rounds the output shows three numbered steps each naming the removed and the dominating strategy, ending in the generator's recorded reduced game."
+        },
+        {
+          "when": "With each elimination step shown",
+          "intent": "Handle the trap in weak dominance, where the order of removal can change what is left: report when the order matters and list the different end results.",
+          "check": "A hand-written game whose result depends on order prints both end tables with the orders that lead to them, and strict-only elimination gives a single result."
+        },
+        {
+          "when": "Where a strategy is beaten only by a mixture",
+          "intent": "Detect strategies that no single strategy dominates but a mix of two or more does, and show the mixing weights that do it.",
+          "check": "A 3 by 2 game written so the middle row is dominated only by a half-and-half mix of the others reports that row as dominated with weights 1/2 and 1/2."
+        },
+        {
+          "when": "When a game file has a mistake",
+          "intent": "Give the line and the reason for a ragged table, a repeated strategy name, a payoff that is not a number or a zero denominator, and refuse to solve.",
+          "check": "Four broken game files each produce a message with the line number and fault and a non-zero exit, with no solution printed."
+        },
+        {
+          "when": "Once malformed files are refused",
+          "intent": "Classify each game: zero-sum or not, symmetric or not, whether it is a dilemma, a coordination game or a contest of nerve in the 2 by 2 case, and which outcomes cannot be improved for one player without hurting the other.",
+          "check": "The eight classroom games are each labelled with the type in their comments, and the list of unimprovable outcomes matches a brute-force comparison in a test."
+        },
+        {
+          "when": "Given games sorted into types",
+          "intent": "Add security levels: each player's best guaranteed payoff in pure strategies, and whether the game has a saddle point, with the reasoning printed.",
+          "check": "For 100 generated zero-sum games the saddle point is reported exactly when the two security levels are equal, matching the generator's record."
+        }
+      ]
+    },
+    {
+      "theme": "Mixed equilibria for two players",
+      "kind": "add",
+      "intent": "Most interesting games have no equilibrium in pure strategies. Find the mixed ones: for zero-sum games give the value and best mixtures by linear programming, and for general two-player games find every equilibrium by going through the possible sets of strategies in use. Everything in exact fractions.",
+      "fixtures": "Hand-worked 2 by 2 and 3 by 3 games with mixed answers in comments; a generator of 300 zero-sum games up to 10 by 10 built so the value and one best mixture are known; and 200 general games up to 5 by 5 with a planted fully mixed equilibrium.",
+      "check": "The hand-worked answers match as fractions, all 300 zero-sum games give the known value exactly, every planted equilibrium appears among those found, and each reported equilibrium passes a separate check that no player can gain by switching to any pure strategy.",
+      "followups": [
+        {
+          "when": "After every reported equilibrium passes the no-gain check",
+          "intent": "Write the linear programming solver so it cannot cycle on ties, and print the tableau after each pivot when I ask for the working.",
+          "check": "A zero-sum game built to cause ties at every pivot ends with the right value, and the working shows each tableau with the entering and leaving variable named."
+        },
+        {
+          "when": "With pivots shown",
+          "intent": "For 2 by n and n by 2 zero-sum games, produce the graphical method as text: the lines, where they cross, and which crossing gives the value, as I would draw it on the board.",
+          "check": "For a 2 by 4 game the output lists four lines, the crossing points on the lower envelope with exact coordinates, and the highest of them, equal to the value from the linear program."
+        },
+        {
+          "when": "Where a game has a whole range of equilibria",
+          "intent": "Report the range properly, as the end points of a segment or the corners of a region, and say clearly that every mixture between them is also an equilibrium.",
+          "check": "A hand-written game with a line of equilibria prints two end points and the word segment, and three sampled points between them pass the no-gain check."
+        },
+        {
+          "when": "Should the search over strategy sets be slow at 8 by 8",
+          "intent": "Add a second way of finding equilibria that follows a path of pivots from a starting label, reaching one equilibrium quickly, and by varying the start often several.",
+          "check": "On 100 generated 8 by 8 games the path method returns an equilibrium that passes the no-gain check every time, and each is among those found by the full search."
+        },
+        {
+          "when": "Now that two methods agree",
+          "intent": "For each equilibrium print both players' expected payoffs, mark which equilibria are better for both than others, and which use dominated strategies.",
+          "check": "In the coordination classroom game the three equilibria are listed with payoffs, and the one better for both is marked as such."
+        },
+        {
+          "when": "For a pair of mixtures I supply",
+          "intent": "Add a check command: say whether my proposed mixtures are an equilibrium, and if not, name the player and the pure strategy that would gain and by how much.",
+          "check": "A true equilibrium is confirmed, and a slightly altered one is rejected naming a profitable switch with the exact gain as a fraction."
+        }
+      ]
+    },
+    {
+      "theme": "Exact fractions and game tables made uniform",
+      "kind": "refactor",
+      "intent": "From what you have told me, exact fractions were bolted on: some routines use them, some convert to decimals and back, the linear program has its own fraction code, and tables are passed around as bare nested lists with strategy names kept separately. Tree games and repeated games are next and will lean on all of this, so tidy it now. I want one number type used everywhere and one description of a game that carries its names with it. No answer or printed step may change.",
+      "fixtures": "The eight classroom games, the 500 pure-strategy games, the 300 zero-sum and 200 general games, each with its stored full output including worked steps, tableaux and equilibrium lists.",
+      "check": "The whole test suite passes; all stored outputs are reproduced byte for byte; a search finds no decimal arithmetic in any solving routine; time to solve the 200 general games is within a stated small margin; and the notes on how the program is organised describe the number type and the game model.",
+      "followups": [
+        {
+          "when": "With every stored output reproduced",
+          "intent": "Make the number type safe for big cases: whole numbers of any size underneath, so a 10 by 10 game with awkward payoffs cannot overflow, with fractions always in lowest terms.",
+          "check": "A 10 by 10 zero-sum game with five-digit prime payoffs gives a value whose numerator and denominator have more than 20 digits, and the no-gain check passes exactly."
+        },
+        {
+          "when": "Next, for the solving routines",
+          "intent": "Elimination, the strategy-set search, the linear program and the path method each solve small systems of equations in their own way. Give them one shared exact equation solver.",
+          "check": "One equation solver is used by all four by search, outputs are unchanged, and the reply states how many lines of duplicated code went."
+        },
+        {
+          "when": "Where the worked steps are built by print statements inside the solvers",
+          "intent": "Separate the working from the solving: solvers record steps as data, and one writer turns steps into text, so the same steps can later be printed briefly or in full.",
+          "check": "Solvers contain no printing by search, brief and full modes exist for all four methods, and full mode reproduces the stored text exactly."
+        },
+        {
+          "when": "Should reading game files be tangled with checking them",
+          "intent": "Split reading into parsing the text, then checking the game, with every problem reported with its line, and let games also be built directly in tests without files.",
+          "check": "The four broken files give the same messages as before, and at least ten tests now build games in memory."
+        },
+        {
+          "when": "Once reading is split",
+          "intent": "Give the tool one error type that separates file mistakes, games outside what a method can handle, and internal limits, with consistent wording and exit statuses.",
+          "check": "A test triggers each kind and matches the stored messages and statuses, with no error built from loose text elsewhere."
+        },
+        {
+          "when": "Before tree games go in, provided no printed step has moved",
+          "intent": "Lay the crate out by job, numbers, game model, file reading, dominance, equilibria, linear programming, step writer, generators, commands, and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, the test count is the same or higher, and the notes list each module with a line on what it owns."
+        }
+      ]
+    },
+    {
+      "theme": "Tree games and backward induction",
+      "kind": "add",
+      "intent": "Now games played in turns. Let me describe a game tree in a text file, who moves where, what moves they have, chance moves with probabilities, and payoffs at the ends, and solve it by working backwards from the ends. Show the chosen move at every decision point and the path that play follows.",
+      "fixtures": "Five classroom trees by hand with answers in comments (an entry game, an ultimatum game with four offers, a centipede of six steps, a take-away game, and one with a chance move); and a generator of 300 random trees of up to 2,000 nodes with distinct payoffs so the backward solution is unique and recorded.",
+      "check": "The five classroom trees give the answers in their comments, all 300 generated trees match the recorded solution at every decision point, the expected payoff at the chance tree's root is the exact fraction, and the path of play is printed from root to end.",
+      "followups": [
+        {
+          "when": "After all 300 trees match at every decision point",
+          "intent": "Print the working backwards in order, deepest decisions first, stating at each node the payoffs of each move and which is chosen, in a form a student could copy.",
+          "check": "The six-step centipede prints six numbered steps from last decision to first, each with the compared payoffs and the choice."
+        },
+        {
+          "when": "When a player is indifferent between two moves",
+          "intent": "Do not pick one silently: report every solution that ties allow, and say how many there are.",
+          "check": "A hand-written tree with two ties prints 4 solutions, and a generated tree with no ties prints exactly 1."
+        },
+        {
+          "when": "With ties handled",
+          "intent": "Turn a tree into its table form, listing each player's complete plans, and find the equilibria of the table that the backward solution rules out as resting on empty threats.",
+          "check": "For the entry game the table has the expected plans, two pure equilibria are found, and one is marked as relying on a threat that would not be carried out."
+        },
+        {
+          "when": "Where a tree is drawn rather than read",
+          "intent": "Print the tree as indented text with the chosen moves marked, and write a plain image file of it with node and branch counts I can check.",
+          "check": "The text tree marks one move per decision node, and the image's reported node and branch counts equal those in the game file."
+        },
+        {
+          "when": "Should a game be too deep to write out by hand",
+          "intent": "Let trees be described by rules in the file, such as a pile of counters from which players alternately take one to three, and expand them, merging positions that are the same.",
+          "check": "A take-away game with 30 counters is solved with the winning first move stated, the number of distinct positions is printed as 31 or close to it, and the answer matches the known rule for such games."
+        },
+        {
+          "when": "For bargaining over several rounds",
+          "intent": "Add alternating-offer bargaining with a shrinking prize over a set number of rounds, solved backwards, with the split at each round shown.",
+          "check": "For three rounds with given shrink rates the first offer matches a hand-worked fraction, and with many rounds the split approaches the long-run formula's value, printed alongside."
+        }
+      ]
+    },
+    {
+      "theme": "Hidden information and beliefs",
+      "kind": "add",
+      "intent": "In many games a player does not know exactly what has happened: cards are hidden, or moves are made at the same time. Let the tree group nodes a player cannot tell apart, solve such games with strategies that say what to do in each group, and include games where one side has a private type, such as signalling games, with the beliefs that support each equilibrium.",
+      "fixtures": "Hand-worked cases with answers in comments: a simultaneous-move game written as a tree, a tiny bluffing card game with two cards and one bet, and a signalling game with two types and two messages; plus a generator of 100 small hidden-information trees whose table form is solved separately for comparison.",
+      "check": "The bluffing game gives the hand-worked bluffing and calling frequencies as fractions and its value, the signalling game lists its separating and pooling equilibria with beliefs, and for all 100 generated trees the equilibria found on the tree match those of the table form.",
+      "followups": [
+        {
+          "when": "After tree and table solutions match",
+          "intent": "Check that trees make sense: reject files where nodes grouped together have different moves available, and report whether each player always remembers their own past moves.",
+          "check": "A file grouping nodes with different moves is refused with the group named, and a hand-written forgetful-player tree is reported as such."
+        },
+        {
+          "when": "With badly formed trees refused",
+          "intent": "Solve two-player zero-sum hidden-information trees directly from the tree by a linear program over sequences of moves, without building the huge table.",
+          "check": "For a bluffing game with 6 cards and two bets the direct method's value equals the table method's on a smaller version and its program size is printed as far smaller than the table."
+        },
+        {
+          "when": "Where an equilibrium rests on odd beliefs",
+          "intent": "For each equilibrium of a signalling game, print the beliefs after every message including unused ones, and say whether the beliefs pass a reasonableness test that discards unbelievable threats.",
+          "check": "In a hand-worked signalling game with two pooling equilibria, one is marked as failing the reasonableness test with the reason stated."
+        },
+        {
+          "when": "Should there be more than one sub-game",
+          "intent": "Find every sub-game of a tree, solve each, and report the equilibria of the whole game that are also equilibria in every sub-game.",
+          "check": "A tree with two sub-games lists both, and the count of whole-game equilibria that survive is lower than the count in the table form, with each rejected one explained."
+        },
+        {
+          "when": "Now that sub-games are found",
+          "intent": "Add games where types are drawn by chance and players know only their own, written compactly as a table per type combination, and find the equilibria in type-by-type strategies.",
+          "check": "A two-type entry game gives the hand-worked strategy for each type, and each type's expected payoff from switching is shown to be no higher."
+        },
+        {
+          "when": "Given equilibria by type",
+          "intent": "Let players make small mistakes: compute what happens when every move is played by accident with a tiny chance, and report which equilibria survive as the chance shrinks.",
+          "check": "For a classroom game with one fragile and one robust equilibrium, the robust one is reported as surviving and the fragile one as not, with the sequence of mistake sizes printed."
+        }
+      ]
+    },
+    {
+      "theme": "Awkward games that give wrong answers",
+      "kind": "reliability",
+      "intent": "If this gives one wrong answer in front of a class I will stop trusting it, so go looking for where it could. Build games that are awkward on purpose, with ties, repeated rows, zero payoffs and equilibria on the edge, check each method against another method that should agree, and go through every way a game file can be malformed. Fix what you find, with a test for each that would have caught it, and tell me what turned up.",
+      "fixtures": "A generator of awkward games: all payoffs equal, duplicated rows and columns, a 1 by 1 game, 1 by n games, games where every cell is an equilibrium, games with a continuum of equilibria, trees of one node, trees with zero-probability chance moves, and trees 5,000 moves deep; plus 1,000 seeded random games small enough to solve by brute force over a fine grid.",
+      "check": "The reply lists each fault with its cause; every fix has a named test that fails on the old code; the strategy-set search, the path method and the linear program agree wherever more than one applies across the 1,000 games; and every awkward game ends in a checked answer or a clear message.",
+      "followups": [
+        {
+          "when": "After the methods agree on the 1,000 games",
+          "intent": "Look hard at degenerate games, where the usual assumption of unique answers fails and the search can miss equilibria or report the same one many times. Make the output complete and free of repeats.",
+          "check": "On 50 hand-chosen degenerate games the set of reported corner equilibria equals one produced by a separate exhaustive method in the tests, with no duplicates."
+        },
+        {
+          "when": "Where numbers grow very large",
+          "intent": "Push the exact arithmetic: payoffs with twelve-digit numerators, long chains of pivots, and chance moves with probabilities like 1/997, and look for overflow, slowness or fractions not in lowest terms.",
+          "check": "A sweep of 200 large-number games finishes with every answer passing the exact no-gain check, and the largest number of digits seen is printed."
+        },
+        {
+          "when": "For every way a file can be malformed",
+          "intent": "Feed cut-off files, probabilities that do not sum to one, payoffs for the wrong number of players, cycles in a tree, unknown node names and empty files. Each must give line and reason.",
+          "check": "A table-driven test of at least 35 malformed files ends each with a message naming the line and a non-zero exit, with no panic text."
+        },
+        {
+          "when": "Should deep trees exhaust the stack",
+          "intent": "Make every tree routine work on trees 100,000 moves deep and a million nodes wide, without deep recursion, and set clear limits where a table form would be impossibly big.",
+          "check": "A 100,000-deep chain tree is solved, and asking for the table form of a tree with billions of plans is refused with the count stated."
+        },
+        {
+          "when": "With the solvers hardened",
+          "intent": "Check the worked steps themselves: write a small checker that reads the printed working and verifies each step follows, each elimination is justified and each pivot is correct, and run it over all saved outputs.",
+          "check": "The step checker passes every saved working, and a deliberately altered step in a test copy is caught with its step number."
+        },
+        {
+          "when": "Before moving on, assuming the hunt has gone quiet",
+          "intent": "Run a long randomised comparison: random games and trees from seeds, solved by every applicable method, with the seed printed for any disagreement.",
+          "check": "A run of 5,000 seeds prints zero disagreements, and re-running one seed reproduces identical output."
+        }
+      ]
+    },
+    {
+      "theme": "Repeated games, tournaments and population dynamics",
+      "kind": "add",
+      "intent": "My favourite lectures are on cooperation. Let a base game be played over and over, with strategies written as small machines that react to what the other side did, such as copying the last move or punishing forever. Run round-robin tournaments, work out exact long-run payoffs with discounting, and show how a population of strategies shifts over generations.",
+      "fixtures": "The dilemma game with a strategy file of 12 named machines; hand-worked discounted payoffs for four pairings; and a generator of random machines with up to 6 states.",
+      "check": "The four hand-worked discounted payoffs match as fractions, a 200-round tournament prints a ranked table whose pairwise scores match a slow move-by-move replay, and a population run from equal shares prints each strategy's share per generation, summing to one.",
+      "followups": [
+        {
+          "when": "After tournament scores match the replay",
+          "intent": "Add noise: each move is flipped by accident with a small chance, from a seed, and show how the ranking changes. Unforgiving strategies should suffer.",
+          "check": "With 5 percent noise and a fixed seed the table repeats exactly, and the punish-forever strategy's rank is lower than without noise, with both tables printed."
+        },
+        {
+          "when": "With noise in play",
+          "intent": "Work out exactly, not by playing rounds, the long-run average payoff of any two machines, by finding the cycle their joint state falls into, with and without noise.",
+          "check": "The exact average for 20 machine pairs equals the simulated average over a million rounds to three figures, and without noise it is an exact fraction."
+        },
+        {
+          "when": "Where cooperation depends on patience",
+          "intent": "For a punishing strategy pair, work out the smallest discount factor at which cooperating is an equilibrium, show the one-shot deviation comparison, and do it for any base game.",
+          "check": "For the classroom dilemma the threshold equals the hand-worked fraction, and just below it the tool names the profitable deviation and its gain."
+        },
+        {
+          "when": "Should a newcomer be able to invade",
+          "intent": "Test each strategy for stability against invasion by each other strategy in small numbers, and list which populations can resist all the rest.",
+          "check": "A 12 by 12 invasion table is printed, always-defect is reported as resisting invasion by always-cooperate, and the result matches a direct population run started at 99 to 1."
+        },
+        {
+          "when": "Now that invasion is tested",
+          "intent": "Add other update rules for the population, copying the best neighbour on a grid and random pairing with mutation, and report whether shares settle, cycle or one strategy takes over.",
+          "check": "A three-strategy cyclic game is reported as cycling with its period estimated, and a grid run from a fixed seed prints the same final counts twice."
+        },
+        {
+          "when": "Given a zoo of machines",
+          "intent": "Search for good machines: evolve machines of up to 6 states against the 12 named ones and report the best found, written out state by state.",
+          "check": "The best evolved machine scores at least as much as the best named strategy in the tournament, and its printed state table reproduces its score when loaded back."
+        }
+      ]
+    },
+    {
+      "theme": "Auctions with simulated bidders",
+      "kind": "add",
+      "intent": "Add auctions. I want first-price and second-price sealed bids, rising and falling open auctions, and the all-pay kind, with bidders whose values are drawn at random. Give the equilibrium bidding rule where one is known, simulate many auctions to measure the seller's revenue and how often the keenest bidder wins, and let me test what happens when bidders bid differently.",
+      "fixtures": "Settings for 2 to 10 bidders with values drawn evenly between 0 and 100 from a seed, the hand-derived equilibrium bid rules and expected revenues for those settings, and 200,000 simulated auctions per setting.",
+      "check": "For each format and bidder count the simulated average revenue is within half a percent of the hand-derived expectation, the four standard formats give the same average revenue within that margin, and bidding one's true value is shown never to lose against any alternative in the second-price format.",
+      "followups": [
+        {
+          "when": "After the four formats give equal revenue",
+          "intent": "Add a reserve price: show how revenue changes as it rises, find the best reserve by search, and compare it with the hand-derived best.",
+          "check": "A table prints revenue for ten reserve prices with a peak, and the best found is within 1 of the hand-derived value of 50 for the even 0 to 100 case."
+        },
+        {
+          "when": "With reserves working",
+          "intent": "Find the equilibrium bid rule numerically when I change the value distribution, by repeatedly letting each bidder best-reply to the others, and check it against the formula in the even case.",
+          "check": "In the even case the numerically found rule is within 1 percent of the formula at 20 value points, and for a skewed distribution no sampled deviation gains more than a printed small amount."
+        },
+        {
+          "when": "Where bidders dislike risk",
+          "intent": "Give bidders a risk attitude and show that first-price revenue then exceeds second-price revenue, breaking the equality.",
+          "check": "With risk-averse bidders the table shows first-price revenue above second-price by a printed margin beyond simulation error, and with neutral bidders the gap is within error."
+        },
+        {
+          "when": "Should the prize be worth the same to everyone",
+          "intent": "Add common-value auctions where each bidder sees a noisy signal of one true value, and show the trap: naive bidders who bid their signal lose money on average when they win.",
+          "check": "Over 100,000 auctions the naive winner's average profit is negative and printed, and bidders who shade by the derived amount have average profit at or above zero."
+        },
+        {
+          "when": "Now that the winner's trap is shown",
+          "intent": "Sell several identical items: uniform-price and pay-your-bid rules with bidders wanting up to two units, and report revenue and how often items go to those who value them most.",
+          "check": "For 5 bidders and 3 items both rules print revenue and an efficiency percentage, and a hand-worked example with listed bids gives the expected winners and payments."
+        },
+        {
+          "when": "For bidders who collude",
+          "intent": "Let a ring of bidders agree that only their keenest member bids seriously, and measure the seller's loss and the ring's gain in each format.",
+          "check": "With a ring of 3 among 6 bidders the seller's average revenue falls by a printed amount in the second-price format, and the ring's total gain is positive."
+        }
+      ]
+    },
+    {
+      "theme": "Research-sized games solved in reasonable time",
+      "kind": "optimise",
+      "intent": "A colleague wants to use this for research-sized games and it crawls. Measure three cases first: a 300 by 300 zero-sum game, all equilibria of a 13 by 13 general game, and backward induction on a tree of five million nodes. Tell me where the time and memory go in each, then speed them up. Exact answers must stay exact and identical.",
+      "fixtures": "Seeded generated games of those three sizes, plus the stored exact answers from the present code on smaller versions (100 by 100, 10 by 10 and 500,000 nodes); timings from an optimised build.",
+      "check": "A table gives time and peak memory for the three cases before and after; the reply says where the time went in each; the after figures are clearly better; and the answers on the smaller versions are identical to the stored ones, fraction for fraction.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Most time in the linear program goes on arithmetic with huge fractions. Work with whole numbers and a common denominator through the pivots, and report the size of the numbers before and after.",
+          "check": "Time for the 300 by 300 game and the average digit count per entry are printed before and after, both lower after, with the same exact value."
+        },
+        {
+          "when": "Where the big-number arithmetic itself is slow",
+          "intent": "Speed up multiplication, division and greatest-common-divisor on large whole numbers, with a fast path for values that fit in one machine word.",
+          "check": "A benchmark of a million mixed operations is faster by a printed factor, and a test of 100,000 random operations agrees with the earlier slow code."
+        },
+        {
+          "when": "Next, for the search over strategy sets",
+          "intent": "Prune it: skip sets ruled out by dominance, check the cheaper conditions first, and avoid re-solving equations shared between neighbouring sets.",
+          "check": "Sets examined and time for the 13 by 13 game are printed before and after, both far lower after, and the equilibria on the 10 by 10 version are identical."
+        },
+        {
+          "when": "Should the search still be the bottleneck",
+          "intent": "Spread it over processor cores with standard threads, with the list of equilibria coming out in the same order whatever the thread count.",
+          "check": "Time is printed for 1, 4 and 8 threads, lower with more, and the output is byte-identical across them."
+        },
+        {
+          "when": "With matrix games quick",
+          "intent": "Lay the five-million-node tree out compactly in flat arrays and solve it in one backward sweep, and for rule-described games recognise repeated positions with a lookup table.",
+          "check": "Time and bytes per node are printed before and after for the big tree, both lower, and the 500,000-node answer matches the stored one."
+        },
+        {
+          "when": "Before leaving the subject, given identical exact answers",
+          "intent": "Check that small classroom games did not get slower from the heavier machinery, and that tournaments and auction simulations gained too: time the 12-machine tournament and 200,000 auctions.",
+          "check": "A table shows the eight classroom games, the tournament and the auction run before and after this session, none slower beyond a stated margin, all outputs unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Many players, coalitions and exercise sets",
+      "kind": "add",
+      "intent": "Finish with what I need for the second half of the course and for setting work. Games with three or more players, cooperative games where groups form and share a prize, voting power, and a generator that produces exercise sheets with full solutions, graded by difficulty, so every student can have a different paper.",
+      "fixtures": "Hand-worked cases with answers in comments: a three-player game with two pure equilibria, a three-player prize-sharing game with its fair shares, and a weighted vote of four parties; and a request for an exercise sheet of 12 questions at three difficulty levels from seed 2026.",
+      "check": "The three-player game's pure equilibria match, the fair shares equal the hand-worked fractions and sum to the whole prize, the voting power figures match, and the exercise sheet and its solution sheet are written with 12 questions whose answers the solver confirms.",
+      "followups": [
+        {
+          "when": "After the fair shares sum to the prize",
+          "intent": "Add the set of divisions no group would walk away from: say whether it is empty, list its corner points, and check whether the fair shares lie inside it.",
+          "check": "A hand-worked three-player game lists the expected corner points, a game with an empty set is reported as such, and the inside-or-not answer matches the hand-worked one."
+        },
+        {
+          "when": "With stable divisions listed",
+          "intent": "Handle larger cooperative games: with 20 players the fair shares cannot be found by listing every ordering, so estimate them by sampling orderings with an error figure, and compute exactly when the game has a simple structure.",
+          "check": "For a 20-player weighted vote the sampled shares are within the printed error of an exact method for that structure, and they sum to one."
+        },
+        {
+          "when": "Where three or more players mix",
+          "intent": "Find mixed equilibria of three-player games numerically and then confirm each exactly where possible, and say when an answer is only approximate.",
+          "check": "For a hand-worked three-player game the mixed equilibrium is found to six figures and marked approximate or exact, and no player gains more than a printed tiny amount by switching."
+        },
+        {
+          "when": "Should the exercise sheet repeat itself",
+          "intent": "Make the generator aim for variety and a named difficulty: number of steps of elimination needed, whether fractions are friendly, whether there is a trap such as a weakly dominated equilibrium. Tag each question with what it tests.",
+          "check": "A sheet of 30 questions has no two with the same table up to relabelling, each is tagged, and the hard ones need more solver steps than the easy ones on average, with both averages printed."
+        },
+        {
+          "when": "Now that sheets are varied",
+          "intent": "Add marking: read a student's answer file, say which parts are right, give part marks for correct working that ends in a slip, and report class totals.",
+          "check": "For 40 generated answer files with planted slips the marks match the planted scheme, and a correct mixed equilibrium written as decimals to three places is accepted."
+        },
+        {
+          "when": "To round off the course material",
+          "intent": "Produce a full set: 100 different papers of 8 questions each across matrix games, trees, repeated games and auctions, with solutions, and verify every answer by a second method before writing.",
+          "check": "200 files are written, the run prints that every answer was confirmed by a second method, and the time taken is stated."
+        }
+      ]
+    }
+  ]
+}

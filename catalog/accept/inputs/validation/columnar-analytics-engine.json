@@ -1,0 +1,62 @@
+{
+  "idea": "columnar-analytics-engine",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, colq, prints its name and runs a first smoke check: it writes the five numbers 3, 1, 4, 1, 5 as one column file in a throwaway folder, reads it back and prints rows=5 sum=14 min=1 max=5. Use only the Rust standard library, no outside crates and no network. Generated input files, table folders, query results and timing tables go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator of delimited files that also writes, for each numeric column, the count, null count, sum, minimum and maximum it produced: a 2,000,000-row file with 12 columns of every type and 3 percent nulls, and a hand-written 10-row file with quoted fields, embedded delimiters and empty values.",
+      "expected": "The totals command prints count, null count, sum, minimum and maximum for every numeric column equal to the generator's figures; exporting the table back to delimited text gives a file whose rows equal the input's row for row; the 10-row file loads with the hand-checked values; and the table folder holds 12 column files plus the description."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated sales-like table of 5,000,000 rows with 15 columns; 60 queries written during the session, each with its expected result computed by a deliberately plain reference evaluator that reads the original delimited file row by row; and a hand-worked 20-row table with eight queries answered by hand.",
+      "expected": "All 60 queries return exactly the reference evaluator's rows, compared after sorting where the query gives no order; the eight hand-worked answers match; a query mentioning 3 of 15 columns reads only those 3 column files as a printed read count shows; and a query with a mistake is reported with the position of the mistake."
+    },
+    {
+      "n": 3,
+      "fixtures": "Generated columns built to suit each encoding and to defeat it: a sorted timestamp column, a status column with 6 distinct values, a nearly constant column, random 64-bit numbers, long text sharing prefixes, and the full sales-like table; 10,000,000 rows each; plus hand-worked encodings of eight short sequences.",
+      "expected": "Every column decodes to exactly its original values; the table's total size falls to a stated fraction of the unencoded size, printed per column with the encodings chosen; the random column grows by under 1 percent; the eight hand-worked sequences encode to the expected bytes; and all 110 earlier queries return unchanged results."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded generated table of 500,000,000 rows and 10 columns sorted by its timestamp column, a 50,000,000-row cut of it, and 20 benchmark queries with results recorded on the smaller table by the reference evaluator and on the large one before any change; timings from an optimised build with the disk cache state noted.",
+      "expected": "A table gives time, rows per second and peak memory before and after for the 20 queries at both sizes; the reply says where the time went for the slowest five; a simple filtered sum over the large table passes a stated rows-per-second target on all cores; a narrow time-range query reads a small printed share of blocks; and every result equals the recorded one."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated star-shaped data set with known answers: an orders table of 50,000,000 rows and tables of 1,000,000 customers, 100,000 products and 3,650 dates, with some orders pointing at customers that do not exist and some customers without orders, counts recorded by the generator; 40 join queries with results from the reference evaluator on a 500,000-row cut; and a hand-worked pair of 8-row tables.",
+      "expected": "All 40 queries equal the reference on the cut and give the generator's recorded counts on the full set, including the numbers of unmatched rows on each side; the hand-worked joins of every kind match; nulls in a join column never match each other; and the printed read counts show only needed columns of each table were read."
+    },
+    {
+      "n": 6,
+      "fixtures": "The star-shaped data set with statistics gathered; 50 queries whose best plan shape is noted by hand for a dozen of them; a set of 200 generated queries for comparing optimised and unoptimised plans; and columns with skewed distributions where the generator knows true value frequencies.",
+      "expected": "For all 250 queries the optimised plan returns exactly the same rows as the plan taken literally from the query text; explain prints each step with estimated and actual rows and time; the dozen hand-noted queries get the noted plan shape; and total time over the 50 queries is lower with the optimiser on, as a table shows."
+    },
+    {
+      "n": 7,
+      "fixtures": "A random query generator covering filters, expressions, grouping, ordering, joins and sub-queries, run 100,000 times over 30 small generated tables with awkward contents (empty tables, one row, all nulls, extremes of every type, duplicate keys, text with every kind of special character) against the reference evaluator, with a shrinker for failing queries; a block generator aimed at encoding edges; and a damage tool for table folders.",
+      "expected": "The reply lists each fault found with a shrunk query or input and its cause; every fix has a named test that fails on the old code; all 100,000 random queries agree with the reference in rows, nulls and errors, with the optimiser on and off and at 1 and 8 threads; every encoding round-trips 1,000,000 edge-biased blocks; and every damaged table gives a message naming the file and block, never a silently different answer."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated history of 60 daily batches of 1,000,000 rows each plus 25 delete operations by condition, with the generator recording the exact row count and three totals after every step; a harness that kills the process at 200 seeded points during appends, deletes and compaction; and readers running queries during writes.",
+      "expected": "After every one of the 85 steps the row count and three totals equal the generator's record; querying any earlier version by number gives that version's recorded figures; after each of the 200 kills the table is at exactly the version before or after the interrupted step; and readers running throughout never see a mixture of two versions."
+    },
+    {
+      "n": 9,
+      "fixtures": "The recorded results of 400 queries across the benchmark, join, planner and versioned-table sets, the stored explain plans without timings for 50 of them, the 100,000-query random comparison, and the timing table from the speed session.",
+      "expected": "The whole test suite passes; all 400 recorded results are reproduced exactly; the 50 stored plans are byte-identical; the random comparison still agrees with the reference; benchmark times stay within a stated 5 percent; a search finds expression evaluation in one module; and the notes on how the program is organised describe the batch format and the operator interface."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated table of 300,000,000 rows with a key of 150,000,000 distinct values, run under a memory budget of 1 gigabyte; a 2,000,000-row cut with reference results for 40 sort, group, join and window queries; hand-worked window results on a 15-row table; and columns with known exact distinct counts and percentiles.",
+      "expected": "Under the 1-gigabyte budget a full sort, a 150,000,000-group count and a join of two large tables all complete with tracked memory under the budget and temporary files removed afterwards; their results have the checksums of an unbudgeted run on a machine-sized cut; the 40 queries equal the reference; the hand-worked windows match; and approximate answers fall within their stated error of the known exact values."
+    }
+  ]
+}

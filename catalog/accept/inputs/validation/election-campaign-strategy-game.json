@@ -1,0 +1,62 @@
+{
+  "idea": "election-campaign-strategy-game",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, hustings, prints its name and runs a first smoke check: it builds a three-region country from seed 1 with two parties named Rose and Thistle, holds an election with no campaigning and prints each region's votes for both parties and a turnout figure, with the votes summing to the voters who turned out. Use only the Rust standard library, no outside crates and no network. Generated countries, saved campaigns, command scripts and debrief reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded country of 12 regions, 8 voter groups, 6 issues and 4 parties; a hand-worked village of three voter groups and two parties with the vote shares worked out in a comment; and 50 further seeds for checking the generator.",
+      "expected": "The hand-worked village gives the worked-out shares, in the seeded country each region's votes sum to its turnout and turnout never exceeds its electorate, the same seed prints the same country and result twice, and across the 50 seeds no party wins every region and none wins zero votes."
+    },
+    {
+      "n": 2,
+      "fixtures": "The seeded 12-region country with 60 seats shared by population; a command script for one party over twelve weeks with the other three idle; the same country with all four idle; and a hand-worked single action on the three-group village.",
+      "expected": "The hand-worked action shifts the village's shares by the worked-out amount, the campaigning party gains votes and seats against the all-idle run, no action is accepted that the budget cannot pay for, money spent plus money left equals the starting budget plus funds raised, and seats awarded sum to 60."
+    },
+    {
+      "n": 3,
+      "fixtures": "The seeded country with the true support known inside the game; 2,000 simulated national polls of 1,000 voters; and paid regional polls at samples of 200, 500 and 2,000.",
+      "expected": "Across the 2,000 polls the stated 95 percent margin contains the true figure between 93 and 97 percent of the time, the spread of results shrinks with sample size as theory says within a printed tolerance, a paid poll is charged to the budget and seen only by the party that bought it, and each poll prints its sample size and margin."
+    },
+    {
+      "n": 4,
+      "fixtures": "The seeded 12-region country, six scripted strategies (all adverts, all rallies, marginals only, base only, even spread, idle), a batch of 10,000 campaign seeds, and stored week-by-week results for seeds 1 to 20 from the present code; timings from an optimised build.",
+      "expected": "A table gives campaigns per second, time for the 10,000, time for one turn's forecast and peak memory before and after; the reply says where the time went; each is clearly better; and the week-by-week results for seeds 1 to 20 are byte-identical to the stored ones."
+    },
+    {
+      "n": 5,
+      "fixtures": "Twenty seeded countries; the six scripted strategies as sparring partners; and three computer styles (a marginal-seat targeter, a base mobiliser and an issue campaigner) at three difficulty levels.",
+      "expected": "Across the 20 countries each computer style at the middle level beats the even-spread script in at least 60 percent of 2,000 campaigns and the idle script in at least 90 percent, a test confirms the computer parties are handed only the information a human party gets, their spending never exceeds budget or caps, and the same seed gives the same campaign twice."
+    },
+    {
+      "n": 6,
+      "fixtures": "Stored outputs from 40 seeded campaigns (weekly sheets, polls, accounts, diaries, election night and final results), the stored 6 by 6 balance table from 2,000 campaigns, and the stored four-way style table.",
+      "expected": "The whole test suite passes; all stored outputs are reproduced byte for byte; campaigns per second is within a stated small margin; and the notes on how the program is organised list the stages of a week and describe the action file and the settings."
+    },
+    {
+      "n": 7,
+      "fixtures": "An events file of 40 possible events with conditions and effects; a seeded campaign with events on; constructed cases for a scandal handled three ways (deny, apologise, distract); and a debate with scripted choices for four leaders.",
+      "expected": "The same seed produces the same events in the same weeks twice, a factory-closure event raises the weight of the jobs issue in the affected region as the before-and-after profile shows, the three scandal responses lead to three different printed poll paths with denial worst when the scandal is true, and the debate prints a verdict with shifts by voter group."
+    },
+    {
+      "n": 8,
+      "fixtures": "Hand-worked counts for each system on small examples with the full working in comments, including a ranked-ballot count needing three transfers and a list allocation where the two divisor rules disagree; the seeded country split into 60 districts; and 500 seeded final-week vote sets.",
+      "expected": "Every hand-worked count matches step for step, seats sum to the house size under every system, the two divisor rules give different seats on the constructed example and each matches its working, a party under the threshold gets no list seats, and a comparison table shows the same votes giving different seat totals under each system."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generator of awkward vote sets (exact ties for a last seat, a party with zero votes, one party with every vote, a district with one voter, all ballots exhausted in a ranked count, a party exactly on the threshold); 100,000 random vote sets; a plain second counter for every system kept in the tests; 2,000 seeded campaigns with weekly checks (votes sum to turnout, accounts balance, caps respected, views free of hidden facts); and malformed files of every kind.",
+      "expected": "The reply lists each fault with its cause; every fix has a named test that fails on the old code; both counters agree on all 100,000 vote sets under every system; the 2,000 campaigns finish with zero check failures; and every malformed file is refused with a clear message and the game state unchanged."
+    },
+    {
+      "n": 10,
+      "fixtures": "A class game of five pupil parties and one computer party over twelve weeks with scripted order files, one late file and one faulty file; six scenario files each with a stated teaching point (a two-party marginal fight, a crowded field under list rules, a scandal week, a badly drawn map, a low-turnout election, a hung parliament); and the stored true opinion history of the class game.",
+      "expected": "The class game plays all twelve weeks from the order files, the late file is handled by the stated rule and the faulty one refused with a message returned to that pupil only, each private sheet contains only that party's view, each scenario loads and plays to a result, and the debrief names the three biggest causes of the result with figures that match the stored history."
+    }
+  ]
+}

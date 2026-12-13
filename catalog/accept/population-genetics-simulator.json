@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "population-genetics-simulator",
+  "title": "Population genetics simulator",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am an evolutionary biologist and I need a simulator that carries whole populations forward generation by generation, so I can ask what patterns of genetic variation a given history would leave behind. The hard part is that every outcome is random, so correctness can only be judged by running thousands of replicates and comparing their averages with what theory predicts, and a realistic run means hundreds of thousands of individuals with long genomes over tens of thousands of generations. It needs scenario files, random mating with drift, mutation, selection with dominance, recombination along a genome, several populations linked by migration, size changes, splits and mixing over time, a full set of summary statistics, recorded ancestry with family trees of sampled genomes, and replicate runs checked against theory.",
+  "persona": "Evolutionary biologist who tries each change on seeded replicate runs with textbook expectations and reports what the commands printed, means, sampling errors and run times included.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, driftsim, prints its name and runs a first smoke check: from seed 1 it follows one variant at starting frequency 0.5 in a population of 100 diploid individuals until it is lost or fixed and prints the outcome, the generation it happened in and the word verified, the same every time for that seed. Use only the Rust standard library, no outside crates and no network; random numbers come from a generator written in the project. Generated scenario files, replicate outputs and statistics tables all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "One site under random drift",
+      "kind": "add",
+      "intent": "Begin with the simplest model, done exactly. A population of fixed size, each generation formed by drawing parents at random from the last, and one site with two variants. I want a scenario file that gives the population size, the starting frequency, the number of generations and the number of replicates, and output of the variant's frequency over time for each replicate, all repeatable from a seed.",
+      "fixtures": "Scenario files written by a generate command for populations of 50, 500 and 5,000 diploid individuals with starting frequencies 0.1, 0.5 and 0.9, each with 10,000 seeded replicates.",
+      "check": "Across the 10,000 replicates the share in which the variant ends up fixed equals its starting frequency within the printed sampling error for all nine cases, the mean frequency stays at its starting value in every generation, and rerunning with the same seed gives identical output files.",
+      "followups": [
+        {
+          "when": "After fixation shares match the starting frequencies",
+          "intent": "Check the rate of drift as well as its end point: the expected share of individuals carrying two different variants should fall by a factor of 1 minus 1 over twice the population size each generation.",
+          "check": "For the population of 500 the measured share over 200 generations, averaged over replicates, follows the predicted decay curve within sampling error at every tenth generation."
+        },
+        {
+          "when": "With the decay rate confirmed",
+          "intent": "Report the time to fixation or loss: its mean and distribution for each starting frequency, compared with the standard diffusion formula.",
+          "check": "The mean time to absorption from frequency 0.5 in the population of 500 is within 3 per cent of the formula's value of about 1,386 generations, and a histogram file of times is written."
+        },
+        {
+          "when": "Once absorption times agree",
+          "intent": "The random number generator carries everything. Write it with care, test it for evenness and for independence between successive draws, add exact binomial sampling that is fast for both small and large counts, and derive independent streams for replicates.",
+          "check": "Binomial draws for ten parameter pairs have means and variances within sampling error of the exact values over a million draws each, and two replicates never share a stream in a test of 100,000 stream starts."
+        },
+        {
+          "when": "Should a scenario file contain a mistake",
+          "intent": "Give a message with the line and what was expected: an unknown setting, a frequency outside 0 to 1, a size of zero, a missing required value, a number that is not a number.",
+          "check": "Fifteen scenario files with one mistake each are refused with the right line and reason, and nothing is written to the output folder for a refused file."
+        },
+        {
+          "when": "Next, for other ways a generation can be formed",
+          "intent": "Add separate sexes with an unequal sex ratio, and a chosen share of self-fertilisation, and report the effective population size measured from the rate of drift against the formula for each.",
+          "check": "With 10 males and 90 females the effective size measured from the decay is within 5 per cent of 36, and with half selfing it matches the formula's reduction."
+        },
+        {
+          "when": "Given replicate runs",
+          "intent": "Run replicates across several threads with results independent of thread count, show progress as counts in the summary, and write one summary row per replicate plus an overall table.",
+          "check": "The summary files for 10,000 replicates are byte-identical with one thread and eight, and the overall table's means equal the means of the per-replicate rows."
+        }
+      ]
+    },
+    {
+      "theme": "Mutation and selection",
+      "kind": "add",
+      "intent": "Now the forces that change frequencies on purpose. Add mutation between the two variants at given rates in each direction, and selection: each genotype has a fitness, with a selection strength and a dominance setting, and parents are drawn in proportion to fitness. I want to see the theory hold: how often a favoured new variant takes over, and where frequencies settle when mutation and selection pull against each other.",
+      "fixtures": "Scenario files for a new favoured variant starting as a single copy with selection strengths 0.01, 0.02 and 0.05 in a population of 5,000, at 100,000 replicates each; for a harmful variant held in by mutation, both partly dominant and fully recessive; and for two-way mutation with no selection.",
+      "check": "The share of replicates in which the favoured variant takes over is within sampling error of the diffusion formula, close to twice the selection strength, for all three strengths; the harmful variant's long-run mean frequency matches mutation rate over selection against carriers for the partly dominant case and the square-root law for the recessive case within 5 per cent; and two-way mutation settles at the ratio of the rates.",
+      "followups": [
+        {
+          "when": "After take-over shares match the formula",
+          "intent": "Add the case where the mixed genotype is fittest and the case where it is least fit, and show the first holds both variants at a predictable frequency while the second drives one out depending on where it starts.",
+          "check": "With fitnesses 0.9, 1 and 0.8 the long-run mean frequency is within 0.01 of the predicted two thirds, and with the mixed type least fit the outcome flips at the predicted threshold starting frequency."
+        },
+        {
+          "when": "With balancing and disruptive cases",
+          "intent": "Report how long a take-over lasts for a favoured variant, conditional on success, against the logarithmic formula, and write the average frequency path of successful sweeps.",
+          "check": "The mean sweep time for strength 0.05 in a population of 5,000 is within 10 per cent of the formula, and the averaged path file rises through one half near the midpoint."
+        },
+        {
+          "when": "Where selection changes with circumstances",
+          "intent": "Let fitness depend on the variant's own frequency, or switch between two regimes every so many generations, as scenario settings.",
+          "check": "With an advantage when rare the frequency settles near the point where the two fitnesses are equal, and under alternating regimes the frequency path oscillates with the stated period."
+        },
+        {
+          "when": "Should selection act on survival instead of mating",
+          "intent": "Split the life cycle into birth, survival and reproduction stages so selection can act at either, and show the two give the same frequency change when they should.",
+          "check": "For matched settings the mean frequency paths under survival selection and under reproductive selection agree within sampling error over 200 generations."
+        },
+        {
+          "when": "Next, for more than two variants",
+          "intent": "Allow any number of variants at the site with a mutation table between them and a fitness for every pair, and check the three-variant case against the deterministic recursion.",
+          "check": "In a population of 100,000 the three frequencies follow the deterministic recursion within 0.005 over 500 generations, and the mutation table's rows are validated to be proper rates."
+        },
+        {
+          "when": "Given a deterministic recursion to compare with",
+          "intent": "Add a command that iterates the infinite-population equations for the same scenario file with no randomness, as a reference curve beside any simulation.",
+          "check": "For every scenario so far the replicate-mean path of the largest population lies within sampling error of the reference curve where theory says it should."
+        }
+      ]
+    },
+    {
+      "theme": "Genomes, many sites and recombination",
+      "kind": "add",
+      "intent": "One site is a toy. Give each individual two copies of a genome with many sites along it, let new mutations arise anywhere at a rate per site, and let the two copies in a parent be shuffled together by crossing over at a rate per position when a child is made. Mutations at different sites then travel together or get separated, and I want that to behave as theory says.",
+      "fixtures": "A scenario with 1,000 individuals and a genome of 100,000 sites run for 10,000 generations with no selection, at mutation and crossover rates giving an expected diversity of 0.004 per site; and a two-site scenario started with a known association between the sites at crossover rates 0.001, 0.01 and 0.1.",
+      "check": "After the warm-up the average number of differences between two sampled genome copies is within 5 per cent of 400 across 200 replicates, the association between the two sites decays by a factor of 1 minus the crossover rate per generation within sampling error for all three rates, and every child genome is a mosaic of its two parental copies with switch points at the recorded crossovers.",
+      "followups": [
+        {
+          "when": "After diversity and decay match theory",
+          "intent": "Store genomes sensibly: each mutation once in a shared table, each genome copy as a sorted list of the mutations it carries, with mutations that everyone or no one carries cleaned out periodically.",
+          "check": "Memory for the 1,000-individual scenario is printed and stays flat after the warm-up, the count of live mutations hovers near the theoretical expectation, and removed fixed mutations are tallied separately."
+        },
+        {
+          "when": "With mutations stored once",
+          "intent": "Let the crossover rate vary along the genome from a map in the scenario, with hot spots and cold regions, and allow several separate chromosomes that assort independently.",
+          "check": "With a hot spot holding half of all crossovers in 1 per cent of the genome the recorded switch points fall there half the time within sampling error, and sites on different chromosomes show association decaying by half each generation."
+        },
+        {
+          "when": "Where mutations differ in effect",
+          "intent": "Give each new mutation a selection effect drawn from a stated distribution, neutral, harmful or favoured in set shares, with fitness multiplied across sites, and allow different regions to have different mixes.",
+          "check": "With harmful mutations in coding-like regions the diversity there falls below that of neutral regions by a printed amount, and the mean number of harmful mutations per genome matches mutation rate over effect size."
+        },
+        {
+          "when": "Should a favoured mutation sweep through",
+          "intent": "Plant a favoured mutation at a chosen site and generation and measure the dip in diversity around it after it takes over, against distance.",
+          "check": "Averaged over 200 replicates, diversity next to the swept site is near zero and recovers with distance over the range the ratio of selection strength to crossover rate predicts."
+        },
+        {
+          "when": "Next, for getting data out",
+          "intent": "Sample a chosen number of individuals at chosen generations and write their genomes as a plain table of sites by genome copies, with positions, plus a compact binary form that reads back identically.",
+          "check": "A sample of 50 individuals writes 100 genome columns, the table and binary forms read back to identical data, and the number of variable sites in the sample is within range of the theoretical expectation."
+        },
+        {
+          "when": "Given long warm-up runs",
+          "intent": "Save the full state of a population to a file and resume from it exactly, so a warm-up is paid for once and reused across scenarios.",
+          "check": "A run of 10,000 generations equals, byte for byte in its final sample, a run saved at 6,000 and resumed, and a state file with a flipped byte is refused."
+        }
+      ]
+    },
+    {
+      "theme": "Summary statistics from samples",
+      "kind": "add",
+      "intent": "What I compare with field data is a handful of numbers computed from a sample of genomes. Add a statistics command that takes a sample file and reports diversity in its usual two forms, the count of variable sites, the spread of variant frequencies, the standard test that compares the two diversity measures, the share of mixed-genotype individuals, and how association between pairs of sites falls with distance, overall and in windows along the genome.",
+      "fixtures": "Sample files from 500 replicates of the neutral 1,000-individual scenario with 50 individuals sampled each, a hand-written sample of 6 genome copies over 10 sites with every statistic worked out on paper, and samples from the sweep scenario.",
+      "check": "Every statistic for the hand-written sample equals the paper value, across the 500 neutral replicates both diversity measures average within 3 per cent of the expected 0.004 per site and the comparison test averages near zero, and the frequency spread follows the one-over-count law within sampling error.",
+      "followups": [
+        {
+          "when": "After the neutral averages match expectation",
+          "intent": "Show the statistics detecting departures: on the sweep samples the comparison test should go clearly negative near the swept site, and windows should show where.",
+          "check": "In windows of 5,000 sites the comparison test averaged over sweep replicates is below minus 1 in the window containing the swept site and near zero far from it."
+        },
+        {
+          "when": "With windows along the genome",
+          "intent": "Add statistics built on runs of identical sequence: the number of distinct genome types in a window, the share of pairs that are identical, and the length over which a variant's background stays unbroken.",
+          "check": "On the hand-written sample these equal the paper values, and around a recent sweep the unbroken length for the favoured variant is several times that of the other variant."
+        },
+        {
+          "when": "Where data are imperfect",
+          "intent": "Handle missing values in sample files, samples of unequal size, and genotypes where the two copies of an individual cannot be told apart, with each statistic saying what it did about them.",
+          "check": "With 10 per cent of entries removed at random the diversity estimates stay within 2 per cent of the full-data values, and unphased input still yields the statistics that do not need phase while the others are marked not available."
+        },
+        {
+          "when": "Should I need a range and not just a value",
+          "intent": "Give each statistic an uncertainty by resampling blocks of the genome, and report the spread across replicates alongside.",
+          "check": "The block-resampled range of diversity for one replicate covers the true expected value in about 95 per cent of the 500 replicates, as a printed coverage figure shows."
+        },
+        {
+          "when": "Next, for association between sites",
+          "intent": "Compute the squared-correlation measure for all pairs within a distance limit efficiently, and summarise it as a decay curve against distance in bins.",
+          "check": "The mean value at each distance bin falls with distance and matches the approximate formula of one over one plus four times population size times crossover rate times distance within 15 per cent at mid-range."
+        },
+        {
+          "when": "Given every statistic on a sample",
+          "intent": "Compute the same statistics directly inside the simulator at chosen generations on the whole population, so I can watch them through time without writing samples.",
+          "check": "For a sample equal to the whole population the in-simulator values equal the statistics command's output to the last printed digit."
+        }
+      ]
+    },
+    {
+      "theme": "Checking the simulator against theory at every joint",
+      "kind": "reliability",
+      "intent": "A simulator like this can be wrong in ways that only show as a few per cent in an average. Before more is built on it, go hunting for such faults yourself and fix what you find. Compare each process against exact theory in small populations where every probability can be worked out, look at awkward settings and broken input files, and check that saved states and samples survive interruption. Tell me what you found, with a test that would have caught each.",
+      "fixtures": "Exact transition probabilities for populations of 2 to 10 individuals worked out by a separate matrix calculation in the tests, covering drift, mutation, selection and two-site recombination; a set of 60 awkward scenario files (zero rates, rates of one, a population of one, a genome of one site, a sample larger than the population) with the expected outcome of each; and seeded long runs for cross-checks.",
+      "check": "The reply lists each fault found with its cause and fix, each fix has a named test that fails on the old code, the simulated one-generation frequency distributions match the exact matrices by a goodness-of-fit figure under a stated limit for every small case, and all 60 awkward scenarios end as written with no panic.",
+      "followups": [
+        {
+          "when": "After one-generation distributions match the exact matrices",
+          "intent": "Check long-run behaviour against the same matrices: the distribution of the variant's count after 50 generations and the exact fixation probabilities, for populations of up to 10, with a million replicates each.",
+          "check": "Simulated fixation probabilities for 40 small parameter sets are within sampling error of the exact values, and any departure found is listed with its cause and fix."
+        },
+        {
+          "when": "Next, for crossing over",
+          "intent": "Hunt in recombination: crossovers at the very first and last position, two at the same position, none at all, rates so high that nearly every gap switches, and the independence of chromosomes.",
+          "check": "A table-driven test covers each edge with the expected mosaic, and the count of crossovers per child over a million children has the mean and variance the rate predicts."
+        },
+        {
+          "when": "Where bookkeeping of mutations could slip",
+          "intent": "Audit the shared mutation table: no genome refers to a removed mutation, sorted order always holds, a second mutation at an occupied site follows the stated rule, and counts of carriers add up.",
+          "check": "An audit that can run every generation reports zero violations over a 20,000-generation run, and four tests that corrupt the table on purpose each trip the matching audit rule."
+        },
+        {
+          "when": "Should fitness values be extreme",
+          "intent": "Try fitness of zero for some genotypes, everyone with zero fitness, fitness products that underflow across thousands of harmful mutations, and enormous advantages.",
+          "check": "Lethal genotypes never appear among parents, a population with no viable parent stops with a clear message and the generation, and products across 5,000 sites stay correct by working with logarithms."
+        },
+        {
+          "when": "Given saved states and sample files",
+          "intent": "Make sure an interrupted save can never leave a state file that loads as if whole, and that sample files cut short or altered are refused by the statistics command.",
+          "check": "A save interrupted at ten points never leaves a loadable partial file, and twenty damaged sample files are each refused with a reason and a position."
+        },
+        {
+          "when": "Before going on, assuming the hunt has gone quiet",
+          "intent": "Check the statistics against an independent route: recompute each one from the plain table by a deliberately simple slow method and compare on 200 random samples with missing data.",
+          "check": "Fast and slow statistics agree to ten digits on all 200 samples, and any disagreement found is listed with its cause and fix."
+        }
+      ]
+    },
+    {
+      "theme": "Several populations and migration",
+      "kind": "add",
+      "intent": "Real species are spread over places. Let a scenario hold several populations, each with its own size, with a table of migration rates between them each generation. I want to sample from each population and measure how different they have become, and see that the difference settles where theory says for a given amount of migration.",
+      "fixtures": "Scenarios with 10 populations of 200 individuals exchanging migrants equally at rates giving 0.25, 1 and 4 migrants per generation; a line of 20 populations where only neighbours exchange migrants; and two populations with one-way migration.",
+      "check": "The differentiation statistic averaged over sites and 200 replicates is within 10 per cent of one over one plus four times the number of migrants, adjusted for the number of populations, for all three rates; in the line of populations differentiation rises with distance between pairs; and migrant counts per generation average to the table's rates.",
+      "followups": [
+        {
+          "when": "After differentiation matches the migration formula",
+          "intent": "Add the statistics for structure: differentiation overall and for every pair, shared and private variants per population, and a table of pairwise genetic distances.",
+          "check": "On a hand-written two-population sample the statistics equal paper values, and the pairwise table for the line of 20 is symmetric with zero diagonal."
+        },
+        {
+          "when": "With pairwise distances",
+          "intent": "Build a tree of populations from the distance table by a standard joining method and write it in bracket notation, and summarise the sample by its main axes of variation.",
+          "check": "For populations simulated with a known branching history the recovered tree has the true branching order in at least 95 of 100 replicates, and the first axis of variation separates the two deepest groups."
+        },
+        {
+          "when": "Where selection differs between places",
+          "intent": "Let a mutation's effect depend on the population it is in, and show a variant favoured in one place and harmful in another held at different frequencies against migration.",
+          "check": "With opposing selection of 0.05 and migration of 0.005 the variant's mean frequencies in the two places differ by the amount the balance formula predicts within 0.03."
+        },
+        {
+          "when": "Should populations sit on a map",
+          "intent": "Generate migration tables from a layout, a ring, a grid or a line, with migration falling off with distance, and report differentiation against distance as a fitted slope.",
+          "check": "On an 8 by 8 grid the fitted slope of differentiation against the logarithm of distance is positive with a printed range excluding zero, and the generated table's rows sum to the stated total rate."
+        },
+        {
+          "when": "Next, for uneven sexes in movement",
+          "intent": "Let migration rates differ for males and females and track a maternally inherited marker alongside the main genome, to see the two tell different stories.",
+          "check": "With only males migrating the maternal marker's differentiation approaches its no-migration value while the main genome's stays near the migration formula."
+        },
+        {
+          "when": "Given structured populations",
+          "intent": "Assign sampled individuals to their most likely population of origin from variant frequencies, and count how many recent migrants are correctly spotted.",
+          "check": "At low migration more than 95 per cent of individuals are assigned to their true population, and planted first-generation migrants are flagged with a printed hit rate above 90 per cent."
+        }
+      ]
+    },
+    {
+      "theme": "Big populations and long genomes made practical",
+      "kind": "optimise",
+      "intent": "The scenarios I care about have a hundred thousand individuals and genomes of ten million sites over tens of thousands of generations, and I gather a run of that size is far from practical at present. Measure a generation at that scale, tell me where the time and the memory go, and bring the cost down until such a run finishes overnight at worst. A seeded run must give the same samples as before, or where the random order has to change, statistics that agree within sampling error with that stated clearly.",
+      "fixtures": "A scenario of 100,000 individuals with a 10,000,000-site genome, mixed neutral and harmful mutations and five populations, measured over 200 generations after a short warm-up; and stored sample files and statistics from a 5,000-individual version run for 2,000 generations before any change. Timings come from an optimised build.",
+      "check": "A table gives time per generation, peak memory and the share of time in parent choice, crossing over, mutation, fitness and clean-up before and after, the reply says where the time went, time per generation is measurably lower, and the 5,000-individual run reproduces its stored samples byte for byte or its statistics within sampling error as stated.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Building a child genome by merging two long sorted lists copies nearly everything. Share unchanged stretches between parent and child so only the pieces around crossovers and new mutations are new.",
+          "check": "Bytes copied per child and time in crossing over are printed before and after, both far lower after, with the stored samples reproduced."
+        },
+        {
+          "when": "Where fitness is worked out from scratch",
+          "intent": "Each individual's fitness is recomputed from all its mutations every generation. Carry it forward from the parents and adjust for what changed.",
+          "check": "Time in fitness falls by a printed factor, and an audit comparing carried and recomputed fitness for every individual at ten generations finds differences only at rounding level."
+        },
+        {
+          "when": "Next, for choosing parents",
+          "intent": "Drawing parents in proportion to fitness should take constant time per draw however many individuals there are. Replace the search with a table method built once per generation.",
+          "check": "Draws per second are printed before and after at 100,000 individuals, and the distribution of offspring numbers per parent matches the expected one by a goodness-of-fit figure."
+        },
+        {
+          "when": "Should one generation be made on several threads",
+          "intent": "Create children in parallel with each child's randomness fixed by its own index, so the result does not depend on the number of threads.",
+          "check": "A table gives generations per second at one, two, four and eight threads, rising with threads, and the final samples are byte-identical at every count."
+        },
+        {
+          "when": "With generations made in parallel",
+          "intent": "Bring peak memory down: clean out lost and fixed mutations on a schedule tuned by measurement, and pack mutation records tightly.",
+          "check": "Peak memory at 100,000 individuals is printed before and after, lower after, and the live mutation count over time is unchanged."
+        },
+        {
+          "when": "Before leaving speed, given matching results",
+          "intent": "Speed up the statistics on big samples, where the pairwise association step dominates, by packing genome copies into bits and counting with word operations.",
+          "check": "Statistics on a sample of 1,000 genome copies over 200,000 variable sites run in a printed time several times shorter, with values equal to the slow reference to ten digits."
+        }
+      ]
+    },
+    {
+      "theme": "Histories with size changes, splits and mixing",
+      "kind": "add",
+      "intent": "Populations have histories. Let a scenario describe events through time: a size that crashes and recovers, steady growth, one population splitting into two, two merging or one receiving a pulse of migrants, and rates that change at set generations. Each should leave its known mark on the statistics, and I want the scenario to read like a timeline.",
+      "fixtures": "Scenario timelines for a crash from 10,000 to 100 individuals for 50 generations and back, tenfold growth over 500 generations, a split 2,000 generations ago with no later contact, and a pulse in which one population receives 20 per cent of its genomes from another 100 generations ago.",
+      "check": "After the crash, diversity drops by the factor the summed drift predicts within 5 per cent; under growth the frequency spread shows the expected excess of rare variants and the comparison test is clearly negative; differentiation after the split matches the time-over-size formula within 10 per cent; and the estimated mixing share from sampled frequencies is within 0.03 of 0.20.",
+      "followups": [
+        {
+          "when": "After each history leaves its expected mark",
+          "intent": "Check a timeline before running it: events in the past of a population that does not yet exist, sizes of zero, rates to a merged-away population, overlapping changes, and print the timeline back as a readable schedule.",
+          "check": "Twelve faulty timelines are each refused with the event and reason, and the printed schedule of a sound one lists every event in order with the populations alive at each."
+        },
+        {
+          "when": "With timelines checked",
+          "intent": "Scale a scenario down: divide sizes and times and multiply rates by a factor so a huge scenario runs fast with nearly the same statistics, and report how far results drift as the factor grows.",
+          "check": "At scaling factors 2, 5 and 10 the diversity and differentiation statistics stay within a printed few per cent of the unscaled run, and run time falls roughly with the square of the factor."
+        },
+        {
+          "when": "Where mixing happened recently",
+          "intent": "Record for each stretch of a sampled genome which source population it came from, and report the lengths of those stretches against the theory for time since mixing.",
+          "check": "The mean stretch length 100 generations after the pulse is within 10 per cent of the reciprocal formula, and the stretches of each genome copy tile it without gaps or overlaps."
+        },
+        {
+          "when": "Should sampling happen at several times",
+          "intent": "Let samples be taken at many generations, including from the past of the final population, and write a time series of every statistic.",
+          "check": "The time series through the crash shows diversity falling during it and the comparison test turning positive just after, and each sampled generation's file has the requested number of individuals."
+        },
+        {
+          "when": "Next, for estimating a history from data",
+          "intent": "Given observed statistics, search over a scenario's free settings by simulating and comparing, and report the settings that match best with a range for each.",
+          "check": "From statistics generated with a crash size of 100 the search returns a range that contains 100, using a printed number of simulations run on several threads."
+        },
+        {
+          "when": "Given a library of histories",
+          "intent": "Ship a set of named template scenarios, steady, crash, growth, split, split with contact, pulse, each with its expected statistics written beside it, and a command that runs them all and compares.",
+          "check": "The command runs the six templates at reduced size and prints pass for each statistic within its stated band, with zero failures."
+        }
+      ]
+    },
+    {
+      "theme": "Recorded ancestry and trees of sampled genomes",
+      "kind": "add",
+      "intent": "Simulating every neutral mutation forward is wasteful when what matters is who descends from whom. Record the ancestry as the simulation runs, which stretch of which parent copy each child copy came from, thin it down to the ancestors of a sample, and from it produce the family tree of the sample at each position along the genome. Neutral mutations can then be scattered on the trees afterwards.",
+      "fixtures": "The neutral 1,000-individual scenario with 20 sampled genome copies, 500 replicates; a two-copy sample for exact comparison; and the split and crash timelines.",
+      "check": "The mean time back to the common ancestor of two sampled copies is within 3 per cent of twice the population size across replicates, for 20 copies the mean height of the tree is within 3 per cent of four times the size times one minus one over 20, diversity from mutations scattered afterwards matches the forward-simulated value within sampling error, and each position along the genome has exactly one tree.",
+      "followups": [
+        {
+          "when": "After tree heights match theory",
+          "intent": "Thin the record as the run goes, dropping every ancestor that no living individual descends from, so memory stays bounded over long runs.",
+          "check": "Record size over a 20,000-generation run is printed and levels off, and the trees from a run thinned every 100 generations equal those from one thinned only at the end."
+        },
+        {
+          "when": "With the record kept small",
+          "intent": "Write the trees along the genome to a file as a list of intervals each with its tree in bracket notation and branch lengths in generations, and report how many distinct trees there are.",
+          "check": "The intervals cover the genome exactly once, the count of distinct trees rises with the crossover rate as the standard formula predicts within 10 per cent, and each tree has 20 leaves."
+        },
+        {
+          "when": "Where the run is too short for all lineages to meet",
+          "intent": "Finish the trees backwards in time: for stretches that still have several roots at the start of the forward run, complete their ancestry with a backward random-joining process under the starting population's settings.",
+          "check": "A forward run of only 200 generations completed backwards gives diversity within sampling error of the full 10,000-generation warm-up, in a printed small fraction of the time."
+        },
+        {
+          "when": "Should selected sites be present",
+          "intent": "Keep simulating selected mutations forward while leaving neutral ones to the trees, and confirm the combined result matches the all-forward simulation.",
+          "check": "In the sweep scenario the dip in neutral diversity around the swept site computed from trees matches the all-forward result within sampling error at every distance bin."
+        },
+        {
+          "when": "Next, for statistics straight from trees",
+          "intent": "Compute diversity, the frequency spread and differentiation directly from branch lengths without scattering mutations, which removes one layer of noise.",
+          "check": "Branch-based diversity has the same mean as the mutation-based value and a printed smaller variance across 500 replicates."
+        },
+        {
+          "when": "Given trees for samples from several populations",
+          "intent": "Report from the trees when lineages from different populations first join, as a distribution, and compare with the split time in the timeline.",
+          "check": "For the split 2,000 generations ago no cross-population pair joins more recently than 2,000 generations, and the mean joining time exceeds it by about twice the ancestral size."
+        }
+      ]
+    },
+    {
+      "theme": "Interchangeable stages in the generation loop",
+      "kind": "refactor",
+      "intent": "I will keep extending this for years, with new mating systems, new kinds of selection and new things to record, and from your accounts the generation loop has become one long routine with a branch for every feature: sexes, selfing, survival and reproductive selection, migration, timeline events, ancestry recording and sampling are all threaded through it, and the scenario reader knows about each of them by name. Reshape it so a generation is an ordered list of small stages, each owning its own settings, and a new stage can be added without editing the loop. Seeded runs must give exactly the same output as before.",
+      "fixtures": "Eighty saved seeded runs covering every feature and template scenario at reduced size, with stored sample files, statistics tables, tree files and state files taken before the reshaping.",
+      "check": "The whole test suite passes, all eighty saved runs reproduce their sample, statistics and tree files byte for byte, saved state files from before still load and continue identically, time per generation at 100,000 individuals is within a stated small margin, and the notes on how the program is organised describe the stage interface and the order of a generation.",
+      "followups": [
+        {
+          "when": "With all eighty runs reproduced",
+          "intent": "Let each stage declare its own scenario settings with types, ranges and defaults, so the reader checks them from those declarations and the help text is generated from them.",
+          "check": "A search finds no stage-specific setting named in the reader, the fifteen bad-scenario messages are unchanged, and the printed help lists every setting with its range."
+        },
+        {
+          "when": "Next, for the use of random numbers",
+          "intent": "Give each stage its own named random stream derived from the seed, so adding or removing a stage does not shift the draws of the others. Where this would change saved outputs, keep a compatibility mode that reproduces the old order.",
+          "check": "In compatibility mode the eighty runs are byte-identical, and in the new mode switching sampling on or off leaves the frequency paths of a run unchanged."
+        },
+        {
+          "when": "Where statistics exist in two copies",
+          "intent": "The statistics command and the in-simulator statistics are separate code. Make them one library used by both, working from samples, whole populations or trees through one view of the data.",
+          "check": "One implementation of each statistic remains as a search shows, the hand-written sample still gives the paper values, and the reply states how many duplicated lines went."
+        },
+        {
+          "when": "Once stages are separate pieces",
+          "intent": "Prove the design by adding two new stages as single files: overlapping generations where a share of adults survive to the next round, and mating that prefers partners carrying the same variant at a chosen site.",
+          "check": "Neither addition edits the generation loop, the effective size under overlapping generations matches its formula within 5 per cent, and like-with-like mating raises the share of matching pairs by the predicted amount."
+        },
+        {
+          "when": "Should output formats be tied to particular commands",
+          "intent": "Put every writer and reader of samples, states, trees and tables behind one small set of format modules with version numbers in the files, and a convert command between them.",
+          "check": "Old-version files from the saved runs still read, converting a sample to binary and back is byte-identical, and a file with an unknown version is refused with that number."
+        },
+        {
+          "when": "Before calling it settled, provided no output has moved",
+          "intent": "Lay the code out in modules by job, random numbers, scenario reading, genomes and mutations, stages, timelines, ancestry, statistics, formats and commands, and bring the notes and the template scenarios' descriptions up to date.",
+          "check": "The build and tests pass with no warnings, the test count is the same or higher, the six templates still pass their bands, and the notes list each module and each stage with a line on what it owns."
+        }
+      ]
+    }
+  ]
+}

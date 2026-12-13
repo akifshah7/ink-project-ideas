@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "deduplicating-backup-vault",
+  "title": "Deduplicating backup vault",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a system administrator and I need a backup tool that takes snapshots of folders into a vault where every piece of data is stored once, however many files, snapshots or machines it appears in. The hard part is trust: a vault holding years of snapshots must give back every byte exactly, must survive a backup or clean-up being cut off at any moment, and must be able to tell me what is damaged and save the rest when a disk goes bad. It needs a content-addressed store with a hash written here, chunking at content-defined boundaries, snapshots with file details and fast unchanged-file skipping, pack files with an index and compression, restore of whole trees or single paths, verify, retention rules with prune, repair with recovery data, copying between vaults, and locks for shared use.",
+  "persona": "System administrator who snapshots generated folder trees over simulated weeks of edits, damages vault files on purpose, and reports the sizes, counts and verify lines the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, bvault, prints its name and runs a first smoke check: it stores the same 4,096-byte block three times in a throwaway vault, reads it back and prints blocks=3 stored=1 saved=8192 readback=identical. Use only the Rust standard library, no outside crates and no network. Generated folder trees, vaults, restored trees and timing tables go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Content-addressed store, snapshot and restore",
+      "kind": "add",
+      "intent": "I want the core loop working end to end: a vault folder that stores blocks of data under the hash of their contents, a backup command that walks a folder, cuts each file into fixed-size blocks, stores the ones the vault does not have and records a snapshot listing every file with its blocks, and a restore command that rebuilds the folder from a snapshot. The hash should be a strong 256-bit one that you write yourself.",
+      "fixtures": "A seeded generated tree of 3,000 files in 200 folders totalling 400 megabytes, with 30 percent of files being exact copies of others and several files sharing long identical stretches at block-aligned offsets; and the hash's standard test vectors for the empty input, a three-letter input and a million repeated letters, written into a test.",
+      "check": "The restored tree equals the original by a file-by-file comparison of paths and contents with zero differences; the hash reproduces the three test vectors; the vault's stored bytes are clearly lower than the tree's total, with the saving printed; and a second backup of the unchanged tree stores zero new blocks.",
+      "followups": [
+        {
+          "when": "After the restored tree shows zero differences",
+          "intent": "Lay the vault out deliberately and write it down in the notes: a settings file with a format version, block files fanned out into sub-folders by the start of their hash, and snapshots as their own stored objects that the vault can list by time and name.",
+          "check": "A list command prints both snapshots with time, source path, file count and size, the notes describe the layout, and opening a vault whose format version is higher than the tool knows is refused by name."
+        },
+        {
+          "when": "With the layout written down",
+          "intent": "Write every vault file safely: to a temporary name first, flushed, then renamed, so a block file is either absent or complete, and a file that already exists with the same hash is never rewritten.",
+          "check": "A test that stops the writer mid-block leaves no file under a hash name, a rerun stores the block properly, and the modification time of an existing block file is unchanged by a second backup."
+        },
+        {
+          "when": "Should the source tree hold more than plain files",
+          "intent": "Record and restore the details of each entry: permission flags, modification time, empty folders, symbolic links kept as links and not followed, and hard-linked files restored as links to one another.",
+          "check": "A generated tree with 50 symbolic links, 20 hard-link groups, 15 empty folders and mixed permissions restores with every one of those details equal in a metadata comparison, and a link pointing outside the tree is stored as a link."
+        },
+        {
+          "when": "Once file details survive the round trip",
+          "intent": "Store the file list of a large folder as a tree of stored objects, one per folder, so that an unchanged folder costs one reference in the next snapshot instead of its whole listing again.",
+          "check": "After changing one file in a 200-folder tree, the second snapshot adds new listing objects only for the folders on the path to that file, as a printed count of new objects shows."
+        },
+        {
+          "when": "Where a file is being changed while it is read",
+          "intent": "Notice a file whose size or time changed between starting and finishing reading it, retry it a set number of times, and if it keeps changing record it with a warning in the snapshot's report.",
+          "check": "A test that appends to a file during the backup shows a retry in the output and a stored version that equals one consistent state of the file, and a file changed on every attempt is listed under warnings."
+        },
+        {
+          "when": "For files that cannot be read",
+          "intent": "Carry on past unreadable files and folders, list each with its reason at the end, mark the snapshot as partial, and exit with a status that tells a partial backup from a complete one and from a failed one.",
+          "check": "With two files made unreadable the backup finishes, lists exactly those two, the snapshot is flagged partial in the list command, and the three outcomes give three documented exit statuses."
+        }
+      ]
+    },
+    {
+      "theme": "Chunk boundaries chosen by content",
+      "kind": "add",
+      "intent": "Fixed blocks fall apart as soon as one byte is inserted near the start of a file: everything after it shifts and nothing matches any more. Cut files into chunks at places decided by the content itself, using a rolling hash over a sliding window, with a minimum, an average and a maximum chunk size, so the same data produces the same chunks wherever it sits.",
+      "fixtures": "Ten generated files of 50 megabytes each with a second version made by seeded edits (a few bytes inserted at the start, 20 scattered insertions and deletions, a block moved), where the generator records how many bytes are truly new; and a hand-checked rolling hash over a 20-byte window in a test.",
+      "check": "For every edited version the new bytes stored are within a stated small multiple of the bytes the generator recorded as new, against nearly the whole file with fixed blocks, shown in one table; every chunk lies between the minimum and maximum size; the rolling hash equals the hand-checked values; and both versions restore exactly.",
+      "followups": [
+        {
+          "when": "After shifted data is found again",
+          "intent": "Print the chunk size distribution for a run, the minimum, the maximum, the mean and a small histogram, and tune the boundary rule so sizes cluster near the average instead of spreading widely.",
+          "check": "The distribution for 500 megabytes of generated data shows a mean within 10 percent of the target and a printed spread measure lower after tuning than before, with the dedup figures no worse."
+        },
+        {
+          "when": "With sizes clustering near the target",
+          "intent": "Measure what chunk size costs and saves: run the same edit set at average sizes from 4 kilobytes to 4 megabytes and print stored bytes, number of chunks and the size of the listings, then pick the default.",
+          "check": "The table shows stored new bytes rising and chunk count falling as the average grows, the chosen default is stated with its row, and a vault remembers its own setting so later backups keep using it."
+        },
+        {
+          "when": "Should long runs of identical bytes never hit a boundary",
+          "intent": "Deal with data the rolling hash cannot split, such as a gigabyte of zeros: the maximum size must cut it, the pieces must all be the same chunk, and sparse files should be read and restored without filling the disk.",
+          "check": "A 1-gigabyte file of zeros backs up as one stored chunk referenced many times, restores to the right length and content, and the restored file's disk usage stays small where the file system supports holes."
+        },
+        {
+          "when": "Now that boundaries are stable",
+          "intent": "Make the boundary rule depend on a value chosen at random when the vault is created, so chunk sizes do not reveal what known files are inside, while two backups into the same vault still cut identically.",
+          "check": "Two vaults with different values cut the same file at different places, the same vault cuts it identically on two runs, and the dedup table for the ten edited files is as good as before."
+        },
+        {
+          "when": "Where files are too small to be worth cutting",
+          "intent": "Treat tiny files sensibly: a file under the minimum is one chunk, empty files take no chunk at all, and many identical small files across the tree are stored once.",
+          "check": "A tree of 100,000 files of 0 to 2 kilobytes with 60 percent duplicates backs up to a printed count of unique chunks equal to the generator's count of distinct non-empty contents, and restores exactly."
+        },
+        {
+          "when": "For a rough answer before backing up",
+          "intent": "Add an estimate command that scans a folder without writing to the vault and reports how much new data a backup would add, by chunking and looking hashes up only.",
+          "check": "The estimate for an edited tree is equal to the bytes the following real backup reports as newly stored, and the vault's file count is unchanged by the estimate."
+        }
+      ]
+    },
+    {
+      "theme": "Snapshot history, comparison and partial restore",
+      "kind": "add",
+      "intent": "Backups run every day, so repeated snapshots must be quick and the history must be useful. Skip rereading files whose size and time have not changed since the previous snapshot, let me list and compare snapshots to see what was added, changed and removed, and restore a single file or folder from any snapshot, to its old place or somewhere else.",
+      "fixtures": "A generated tree of 20,000 files and 1 gigabyte, put through 14 simulated days in which the generator edits, adds, removes and renames a recorded set of files each day; 14 snapshots, one per day; and the generator's record of each day's changes.",
+      "check": "Each daily snapshot after the first reads only the files the generator changed that day, as its printed counts of files read and skipped show; comparing any two neighbouring snapshots lists exactly the recorded added, changed and removed paths; and restoring one folder from day 5 gives that folder as it was on day 5 by full comparison.",
+      "followups": [
+        {
+          "when": "After daily runs read only what changed",
+          "intent": "Guard the shortcut: a file changed without its size or time changing would be missed. Add an option that rereads everything, and a cheaper one that rereads a random share each run so silent changes are caught over time.",
+          "check": "A file altered with size and time preserved is missed by the default run, caught by the full reread, and caught by the sampling mode within a printed expected number of runs in a seeded test."
+        },
+        {
+          "when": "With the shortcut guarded",
+          "intent": "Add include and exclude rules: patterns for paths and names, a size ceiling, a marker file that excludes the folder containing it, and a rules file. The snapshot should record which rules were in force.",
+          "check": "With five rules the snapshot holds exactly the set of paths an independent filter in the tests computes for the generated tree, excluded folders are not even walked as the read counts show, and the rules print with the snapshot's details."
+        },
+        {
+          "when": "Should I need one file's history",
+          "intent": "Add a history command for a path: every snapshot in which it exists, with size, time and whether its content changed since the snapshot before, and a way to write out any one of those versions.",
+          "check": "For a file the generator edited on days 3, 7 and 11 the history shows it in all 14 snapshots with changes marked on exactly those days, and extracting the day-7 version matches the generator's saved copy."
+        },
+        {
+          "when": "Once a path's history can be followed",
+          "intent": "Make restore careful about what is already there: refuse to overwrite by default, offer overwrite, skip-existing and only-if-different modes, and a dry run that lists what would be written. Only-if-different should not rewrite files that already match.",
+          "check": "Restoring day 14 over a copy of day 13 in only-if-different mode writes just the files the generator changed on day 14, the dry run lists the same set and writes nothing, and the default refuses with a count of clashes."
+        },
+        {
+          "when": "Where the comparison should go deeper",
+          "intent": "Let the compare command detect renames and moves by content, show size changes per folder, and compare a snapshot against the live folder as well as against another snapshot.",
+          "check": "The 300 renames the generator made over two weeks appear as renames and not as remove plus add, per-folder size changes sum to the total change, and comparing day 14 with the live tree reports no difference."
+        },
+        {
+          "when": "For snapshots of several sources in one vault",
+          "intent": "Tag snapshots with a host name, a source path and free labels, use the previous snapshot of the same host and source as the base for skipping, and filter the list and other commands by tag.",
+          "check": "Three sources backed up into one vault each skip against their own previous snapshot, the list filtered by label shows only matching snapshots, and the shared chunks between sources are stored once in the printed totals."
+        }
+      ]
+    },
+    {
+      "theme": "Pack files, index and compression",
+      "kind": "add",
+      "intent": "A file per chunk means millions of tiny files, which is slow and wasteful. Group chunks into pack files of a few dozen megabytes, each with its own table of contents, keep an index that says which pack and offset holds each chunk, and compress chunks before storing them with a compressor you write. The index must be rebuildable from the packs alone.",
+      "fixtures": "The 14-day vault converted from loose chunk files, a generated tree of 200 megabytes of compressible text-like and table-like data, one of 100 megabytes of random data, and hand-worked small inputs for the compressor with their expected output bytes.",
+      "check": "The vault's file count falls from hundreds of thousands to a few hundred; all 14 snapshots restore with zero differences; the text-like tree takes a stated fraction of its raw size while the random one grows by under 1 percent; the compressor reproduces the hand-worked outputs; and deleting the index and rebuilding it from the packs gives an index with identical contents.",
+      "followups": [
+        {
+          "when": "After the rebuilt index equals the original",
+          "intent": "Give each pack a header, a check value per chunk and a table of contents at the end with its own check value, and write packs so an unfinished one is never mistaken for a complete one. Add a command that lists a pack's contents.",
+          "check": "The pack listing prints each chunk's hash, offset, stored and original length, a pack cut off before its table of contents is ignored and reported as incomplete, and a flipped byte fails that chunk's check."
+        },
+        {
+          "when": "With packs self-describing",
+          "intent": "Improve the compressor in two steps, a repeated-sequence stage with a larger window and lazy matching, then a coding stage that gives frequent symbols shorter codes, and offer levels. Skip compression early for data that will not shrink.",
+          "check": "A table gives ratio and megabytes per second for each level on text-like, table-like and random data, the higher levels are smaller and slower, random data is detected within its first kilobytes, and every level round-trips 10,000 seeded buffers exactly."
+        },
+        {
+          "when": "Should the index outgrow memory",
+          "intent": "Keep the index compact and fast: sorted by hash in several files that are merged now and then, looked up without loading everything, with a small in-memory filter so most lookups for chunks that are not there need no disk read.",
+          "check": "With 20 million generated index entries a lookup of present and absent hashes prints its mean time and disk reads, absent lookups mostly need zero reads, and resident memory stays under a stated figure."
+        },
+        {
+          "when": "Once lookups are quick",
+          "intent": "Keep small objects that are read together, snapshot records and folder listings, in separate packs from file data, so listing and comparing snapshots does not wade through data packs.",
+          "check": "Listing the files of a snapshot reads only listing packs as a printed count of packs opened shows, and its time on the 14-day vault is a small fraction of the time before the split."
+        },
+        {
+          "when": "Where a restore jumps all over the vault",
+          "intent": "Order restore work by pack and offset instead of file by file, read each needed pack once front to back, and write chunks to their places in the output files as they arrive.",
+          "check": "Restoring day 14 opens each needed pack once as the printed counts show, the restore time is lower than the file-by-file order, and the restored tree has zero differences."
+        },
+        {
+          "when": "For vaults made in the earlier layout",
+          "intent": "Keep reading vaults that still hold loose chunk files, and add a convert command that moves them into packs safely and can be interrupted and rerun.",
+          "check": "A copy of the first session's vault restores unchanged before conversion, converts with an interruption halfway and a rerun, and afterwards restores identically with no loose chunk files left."
+        }
+      ]
+    },
+    {
+      "theme": "Verify command and attempts to break the vault",
+      "kind": "reliability",
+      "intent": "Before I rely on this I want you to try to break it and fix what breaks. Add a verify command that checks a vault thoroughly, every chunk against its hash, every listing and snapshot against the chunks it names, the index against the packs, and then go hunting: backups killed at every stage, vault files damaged in every way, awkward file names and trees, and restores compared with an independent reading of the vault. Give each fix a test that would have caught it and tell me what you found.",
+      "fixtures": "A harness that kills backup at 300 seeded points and checks the vault afterwards; a damage tool that flips bytes in, truncates, empties, deletes and duplicates each kind of vault file; a generated tree of awkward entries (names with spaces, newlines and non-text bytes, 250-character names, 60-level nesting, a 6-gigabyte sparse file, 200,000 empty files); and a separate plain reader of under 300 lines that extracts a snapshot without sharing code with restore.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; after each of the 300 kills verify reports the vault sound, every earlier snapshot restores exactly and a rerun completes the backup; every kind of damage is reported by verify naming the file and what depends on it, never restored as wrong data; the awkward tree round-trips; and the plain reader's output equals restore's for 20 snapshots.",
+      "followups": [
+        {
+          "when": "After 300 killed backups leave a sound vault",
+          "intent": "Give verify levels: a quick structural pass that reads only indexes, listings and pack tables, a full pass that rehashes every chunk, and a sampling pass that rehashes a random share and can cover the whole vault over several runs.",
+          "check": "The quick pass finishes in a small printed fraction of the full pass and still catches a missing pack, the full pass catches a single flipped bit in any chunk, and seven sampling runs of a seventh each cover every pack exactly once."
+        },
+        {
+          "when": "Next, for damage to each kind of file",
+          "intent": "Make the damage report useful: for every bad or missing chunk, say which snapshots and which file paths are affected and which are untouched, so I know what I have actually lost.",
+          "check": "With one data pack deleted, verify lists the affected paths per snapshot equal to a list the test derives independently from the index, and restoring an unaffected folder still succeeds."
+        },
+        {
+          "when": "Where restore meets bad data",
+          "intent": "Restore must never write wrong bytes silently: check each chunk as it is read, stop by default naming the file and offset, and offer a keep-going mode that restores everything recoverable and lists the damaged files.",
+          "check": "With a bit flipped in one chunk the default restore stops naming the file and offset, keep-going mode restores all other files exactly and lists that one, and no restored file anywhere differs from its original without being listed."
+        },
+        {
+          "when": "Should the walk of a tree go wrong on odd entries",
+          "intent": "Look for trouble in what a tree can contain: a folder that vanishes mid-walk, a link loop, special files such as pipes, a file replaced by a folder between runs, a path longer than the system allows on restore.",
+          "check": "Each case has a test in which the backup or restore finishes with the entry recorded, skipped with a reason, or reported, none hangs or panics, and the link loop is stored as links without being followed."
+        },
+        {
+          "when": "With walks hardened",
+          "intent": "Check the chunker and compressor against independent answers: recompute chunk boundaries with a slow direct calculation of the window hash, and round-trip the compressor on adversarial buffers such as long near-repeats and inputs sized at every internal buffer edge.",
+          "check": "The slow boundary calculation agrees on 200 seeded files, 100,000 adversarial buffers round-trip exactly, damaged compressed data is rejected with a message and no over-long output, and anything found is listed with its seed."
+        },
+        {
+          "when": "Before adding clean-up commands, given a quiet hunt",
+          "intent": "Go through the vault's settings file, snapshot records and index files for malformed content: cut short, wrong version, impossible counts, unknown fields, duplicated entries. Each must give a clear message naming the file.",
+          "check": "At least 30 malformed vault files each end with a message naming the file and the problem and a non-zero exit, with zero panics in a panic-catching test wrapper."
+        }
+      ]
+    },
+    {
+      "theme": "Retention rules, prune and reclaiming space",
+      "kind": "add",
+      "intent": "I cannot keep every snapshot for ever. Add a forget command with retention rules, keep the last so many, and so many daily, weekly, monthly and yearly ones, and a prune command that finds chunks no remaining snapshot uses and really frees the space by rewriting packs that are mostly waste. Nothing still needed may ever be removed, even if prune is interrupted.",
+      "fixtures": "A vault with 400 simulated daily snapshots of an evolving 300-megabyte tree, each stamped with its simulated date; a hand-worked calendar of 30 dates with the expected kept set for one rule combination; and a harness that kills prune at 200 seeded points.",
+      "check": "Forget with the stated rules keeps exactly the hand-worked set on the 30-date calendar and a set on the 400-day vault equal to an independent calculation in the tests; after prune the vault is smaller by a printed amount, verify passes and every kept snapshot restores exactly; and after each of the 200 kills verify passes and all kept snapshots restore.",
+      "followups": [
+        {
+          "when": "After kept snapshots restore following every killed prune",
+          "intent": "Add a dry run for forget and prune that prints which snapshots would go and why each kept one is kept, naming the rule, and how many bytes prune would free, without changing anything.",
+          "check": "The dry run's list and byte estimate equal what the real run then does, each kept snapshot shows the rule that saved it, and the vault's files are untouched by the dry run."
+        },
+        {
+          "when": "With dry runs matching real runs",
+          "intent": "Decide which packs to rewrite by cost: a pack that is 5 percent waste is not worth copying, one that is 80 percent waste is. Add a threshold and a cap on how much data one prune may rewrite, and report unreclaimed waste.",
+          "check": "With thresholds of 10, 50 and 90 percent the bytes rewritten and bytes freed are printed and trade off as expected, the cap is respected, and leftover waste is reported and matches a recount."
+        },
+        {
+          "when": "Should a backup run while prune is deciding",
+          "intent": "Close the gap where a backup reuses a chunk that prune is about to delete: mark deletions first and only carry them out after a waiting period or after confirming no snapshot appeared meanwhile.",
+          "check": "A test interleaves a backup that reuses a doomed chunk at each step of prune and every resulting snapshot restores exactly; with the safeguard off under a test flag the same interleaving loses a chunk and verify reports it."
+        },
+        {
+          "when": "Once backups and prune can overlap safely",
+          "intent": "Let rules apply per group, so each host and source keeps its own daily and weekly sets, let labelled snapshots be kept for ever, and refuse a rule set that would delete every snapshot unless I say so plainly.",
+          "check": "Three sources in one vault each keep their own expected sets, snapshots labelled to keep survive every rule, and a rule set matching nothing stops with a warning unless the override is given."
+        },
+        {
+          "when": "Where packs have drifted into poor shape",
+          "intent": "Add a repack command independent of prune: merge many small packs, split oversized ones, and regroup chunks that are restored together, reporting pack count and restore time before and after.",
+          "check": "After repacking a vault of 5,000 small packs the pack count and the time to restore the latest snapshot are both lower in the printed figures, verify passes, and all snapshots restore exactly."
+        },
+        {
+          "when": "For knowing what each snapshot really costs",
+          "intent": "Add a usage report: for each snapshot the bytes only it uses, the bytes it shares, and what forgetting it would free; and totals per source and for the vault.",
+          "check": "For ten sampled snapshots the unique-bytes figure equals the space actually freed when that snapshot alone is forgotten and pruned on a copy of the vault."
+        }
+      ]
+    },
+    {
+      "theme": "Backup throughput on a million files",
+      "kind": "optimise",
+      "intent": "Now make it fast enough for a real server. Measure a first backup, an unchanged second run and a restore on a tree of a million small files and on one of 20 gigabytes of large files, and tell me megabytes and files per second, peak memory, and where the time goes among walking, reading, chunking, hashing, compressing, index lookups and writing packs. Then speed up the worst stages. What ends up in the vault must restore identically.",
+      "fixtures": "A seeded generated tree of 1,000,000 files totalling 8 gigabytes, a tree of 200 files totalling 20 gigabytes with half the content repeating across files, and each tree's edited second version; the list of chunk hashes per file recorded before any change; timings from an optimised build with the disk cache state noted.",
+      "check": "A table gives megabytes per second, files per second and peak memory before and after for first backup, unchanged rerun and restore on both trees; the reply says where the time went; the worst three stages are measurably faster; every file's chunk hash list equals the recorded one; and restores have zero differences.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Take the two inner loops apart: megabytes per second through the rolling hash alone and through the 256-bit hash alone. Speed each up by working on whole words, unrolling, and avoiding a second pass over the same bytes.",
+          "check": "Megabytes per second for each loop are printed before and after, both higher, the hash still reproduces its test vectors and chunk boundaries are identical on the recorded lists."
+        },
+        {
+          "when": "Where one core does all the work",
+          "intent": "Run reading, chunking, hashing and compressing as stages on several threads with bounded queues between them, so a fast disk is not held up by one core and memory cannot run away.",
+          "check": "First-backup throughput on the 20-gigabyte tree is printed for one thread and all cores, higher for the latter, peak memory stays under a stated cap, and snapshots made with different thread counts reference identical chunk lists."
+        },
+        {
+          "when": "Next, for the unchanged rerun",
+          "intent": "A rerun over a million unchanged files should cost little more than listing them. Measure time per file, then load the previous snapshot's listing in step with the walk instead of looking files up one at a time.",
+          "check": "Unchanged-rerun time for the million-file tree is printed before and after and falls by a stated factor, with zero files read and a new snapshot equal to the previous one."
+        },
+        {
+          "when": "Should small files crawl",
+          "intent": "For the million-file tree measure system calls per file and cut them: read small files in one call, avoid reopening folders, batch index lookups, and write tiny chunks into packs without a flush each.",
+          "check": "System calls or file operations per file, counted by the tool's own instrumentation, are printed before and after and are lower, and files per second on the first backup rise."
+        },
+        {
+          "when": "With backup faster",
+          "intent": "Speed up restore the same way: decompress and verify on several threads, write files in parallel across folders, and keep a small cache of chunks that recur.",
+          "check": "Restore megabytes per second and files per second are printed before and after for both trees, higher after, with zero differences and memory under the stated cap."
+        },
+        {
+          "when": "Before leaving speed, provided chunk lists still match",
+          "intent": "Measure verify and prune at this size as well, find what grows faster than the vault does, such as building the set of used chunks, and fix it.",
+          "check": "Verify and prune times are printed at 2, 8 and 28 gigabytes of vault before and after, growth is close to proportional after, and prune frees the same bytes as before."
+        }
+      ]
+    },
+    {
+      "theme": "Recovery data and repair",
+      "kind": "add",
+      "intent": "Disks rot, and knowing a pack is damaged is not the same as getting the data back. Add recovery data: extra blocks computed over each pack, with arithmetic you implement, that can rebuild a stated share of lost or damaged blocks. Then add a repair command that mends packs from recovery data, rebuilds indexes, refetches lost chunks from the live source folder when the files still exist, and tells me exactly what could not be saved.",
+      "fixtures": "A vault of 3 gigabytes with recovery data set to 10 percent, on which a damage tool flips bytes in and wipes stretches of chosen packs at seeded places up to and beyond the recoverable share; and hand-worked small examples of the recovery arithmetic with four data blocks and two recovery blocks.",
+      "check": "Any damage up to the stated share per pack is repaired so that verify passes and every snapshot restores exactly; damage beyond it is reported with the list of affected files, and the rest of the pack is salvaged; the hand-worked examples rebuild any two lost blocks out of six; and the vault grows by close to 10 percent with recovery data on.",
+      "followups": [
+        {
+          "when": "After repaired packs pass a full verify",
+          "intent": "Protect the small but vital files more heavily than data packs: the settings file, indexes, snapshot records and listing packs should be stored in several copies or with a much higher recovery share.",
+          "check": "Deleting any one copy of the settings file or wiping half of a listing pack is repaired automatically on the next command, with a printed notice, and all snapshots still list correctly."
+        },
+        {
+          "when": "With vital files protected",
+          "intent": "When a chunk is beyond repair but the file it came from is still on the source machine unchanged, put the chunk back by rechunking that file. Do the same from another snapshot path with the same content.",
+          "check": "With a chunk destroyed beyond recovery and the source file still present, repair restores the chunk from it and verify passes; with the source file edited meanwhile, repair refuses to use it and lists the loss."
+        },
+        {
+          "when": "Should losses remain after every attempt",
+          "intent": "Leave the vault consistent anyway: rewrite affected snapshots as new ones that mark the unrecoverable files as damaged, keep the originals until I agree to drop them, and make later backups store those chunks afresh.",
+          "check": "After unrecoverable damage and repair, verify passes on the rewritten snapshots, the damaged files are listed and flagged in listings, and the next backup of the live tree stores the missing chunks again."
+        },
+        {
+          "when": "Once the vault is left consistent",
+          "intent": "Add a scrub command meant to run regularly: verify a share of packs each run, repair what it can from recovery data straight away, and keep a small history of what it found in the vault.",
+          "check": "Over ten scrub runs with damage injected between them every injected fault within the recoverable share is found and mended by the run that covers its pack, and the history lists each event with its date and pack."
+        },
+        {
+          "when": "Where recovery data costs time",
+          "intent": "Measure what recovery data adds to backup time and speed up its arithmetic with tables and word-sized steps. Let the share be changed later, recomputing only what is needed.",
+          "check": "Megabytes per second of recovery computation are printed before and after and are higher, backup slows by under a stated share with it on, and changing 10 percent to 20 percent rewrites only recovery blocks."
+        },
+        {
+          "when": "For a vault folder that lost its structure",
+          "intent": "Handle the worst case: pack files recovered from a failed disk into one flat folder with wrong names and some truncated. Identify packs by their contents, rebuild the layout and index, and report which snapshots are whole.",
+          "check": "A vault whose files were renamed to numbers and dumped in one folder, with three truncated, is rebuilt so that verify names the whole snapshots, which restore exactly, and lists the incomplete ones with their missing files."
+        }
+      ]
+    },
+    {
+      "theme": "Vault commands sharing a storage interface",
+      "kind": "refactor",
+      "intent": "Backup, restore, verify, prune and repair all open, write, rename and list files in the vault folder directly, each with its own way of doing safe writes and its own idea of where things live. Next I want to copy between vaults and use vaults on storage that behaves differently, and that is not possible while file calls are scattered through every command. Put all vault access behind one small storage interface, with the local folder as one implementation, and make the object kinds, chunk, listing, snapshot, pack, index, each defined in one place. Vaults on disk must not change by a byte.",
+      "fixtures": "Six saved vaults from earlier sessions (loose chunks, packed, compressed, with recovery data, pruned, repaired) with stored outputs of list, compare, usage and verify for each; a seeded single-threaded backup script whose resulting vault files were checksummed before the tidy-up; and the timing table from the speed session.",
+      "check": "The whole test suite passes; the six saved vaults verify and restore exactly; list, compare, usage and verify outputs are byte-identical; the seeded backup script produces vault files with the same checksums; throughput on the 20-gigabyte tree stays within a stated 5 percent; a search finds no direct file call outside the storage implementation; and the notes on how the program is organised describe the interface and each object kind.",
+      "followups": [
+        {
+          "when": "With the saved vaults byte-identical",
+          "intent": "Prove the interface with a second implementation used only in tests: storage held in memory that can be told to fail, delay or tear any operation by number. Move the kill-point harnesses onto it.",
+          "check": "The backup, prune and repair interruption tests run against the in-memory storage in a small printed fraction of their old time, cover at least as many stop points as before, and still pass."
+        },
+        {
+          "when": "Next, for the safe-write sequences",
+          "intent": "Temporary name, flush, rename and folder flush are written out separately in many commands. Make it one operation of the storage interface that nothing can do halfway.",
+          "check": "A search finds the rename sequence in one place, the fault layer shows every vault file written through it, and the interruption tests are unchanged."
+        },
+        {
+          "when": "Where every command builds its own view of the vault",
+          "intent": "Loading the index, the snapshot list and the used-chunk set is done afresh and slightly differently by each command. Give them one vault state object that loads lazily and is shared.",
+          "check": "All commands obtain the index through the one object, their outputs on the six vaults are unchanged, and the reply states how many lines of near-duplicate loading code went."
+        },
+        {
+          "when": "Should errors lose the name of the file involved",
+          "intent": "Give the tool one error type that tells apart not found, damaged with the object's hash and pack, storage failure with the operation, and misuse, and have every command print them the same way with the wording kept.",
+          "check": "A test raises each error kind through backup, restore, verify and prune and matches stored messages, and a search finds no error built from loose text outside the one type."
+        },
+        {
+          "when": "Once errors are of one kind",
+          "intent": "Progress lines, summaries and warnings are printed from deep inside the work. Route them through one reporter so commands can run quietly, with a machine-readable line format, or in the present readable form.",
+          "check": "The readable output of each command on the saved vaults is byte-identical to the stored output, the quiet mode prints nothing on success, and the line format parses with a small reader in the tests."
+        },
+        {
+          "when": "Before copying between vaults, assuming vault bytes have not moved",
+          "intent": "Arrange the crate by job, hashing, chunking, compression, recovery arithmetic, objects, storage, vault state, commands, move tree generators and damage tools shared by tests into one place, and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, the test count is the same or higher, and the notes list each module with a line on what it owns."
+        }
+      ]
+    },
+    {
+      "theme": "Copying between vaults and shared use",
+      "kind": "add",
+      "intent": "One vault is not a backup strategy. Add a copy command that sends chosen snapshots from one vault to another, transferring only the chunks the destination lacks, even when the two vaults were created with different chunk settings or compression. And make a vault safe for several machines at once: backups may run side by side, but prune and repair must have it to themselves, with locks that recover when a machine dies holding one.",
+      "fixtures": "Two vaults on separate folders, the 400-day source vault and an empty destination with a different compression level; a second destination that already holds half the snapshots; a slow storage implementation that counts and delays every operation, standing in for storage that is far away; and a test that runs four backup processes and a prune against one vault.",
+      "check": "After copying, every chosen snapshot restores from the destination with zero differences from the source's restore; copying into the half-filled destination transfers only missing chunks as the printed counts show; a rerun transfers nothing; four simultaneous backups all complete and verify passes; and prune waits for or refuses to start alongside a running backup, with a clear message.",
+      "followups": [
+        {
+          "when": "After copied snapshots restore identically",
+          "intent": "Make copying resumable and frugal on slow storage: finish whole packs before recording progress, pick up where it stopped, and cut round trips by asking for many chunks' presence at once.",
+          "check": "A copy killed at 20 seeded points completes on rerun with no chunk sent twice beyond the pack in flight, and operations against the slow storage per chunk copied are printed and fall by a stated factor with batching."
+        },
+        {
+          "when": "With copies resumable",
+          "intent": "Design the locks: shared for backup and restore, exclusive for prune and repair, each a small file naming host, process and time and refreshed while held. A lock not refreshed for a stated time counts as dead and can be cleared, automatically or by command.",
+          "check": "A process killed while holding an exclusive lock blocks others only until the stated time passes, the lock list command shows holders, and two prunes started together result in exactly one running."
+        },
+        {
+          "when": "Should two backups store the same chunk at once",
+          "intent": "Make simultaneous backups harmless and cheap: both may write a chunk without damage, index files from different writers merge cleanly, and duplicates left behind are counted by verify and removed by prune.",
+          "check": "Four processes backing up overlapping trees finish with a vault that verifies, duplicate chunks are reported as a count rather than an error, and after prune the count is zero and all snapshots restore."
+        },
+        {
+          "when": "Once shared use holds",
+          "intent": "Add append-only use for a machine that should not be able to destroy history: with a flag in its settings the tool on that machine will add snapshots but refuses forget, prune and anything that deletes or rewrites.",
+          "check": "In append-only mode backup works, every deleting command is refused with a message, and a test confirms through the storage interface's counters that no delete or overwrite operation was issued."
+        },
+        {
+          "when": "Where the second vault should be checked without the first",
+          "intent": "Add a compare-vaults command that confirms two vaults hold the same snapshots with the same file contents, by comparing file-level content hashes recorded in listings, without reading every chunk.",
+          "check": "Comparing source and destination reports all copied snapshots equal in a small printed fraction of a full verify's time, and a destination with one snapshot's file altered is reported with that path."
+        },
+        {
+          "when": "Given two vaults and a policy",
+          "intent": "Add a policy file that names sources, rules, retention, scrub share and a second vault to copy to, and a run command that carries out one whole cycle from it. Finish with a disaster drill over simulated weeks.",
+          "check": "A 60-day simulated drill driven by the policy file, with a kill on some days, damage on others and the first vault deleted on day 45, ends with every retained snapshot restoring from the second vault with zero differences, and the drill prints a line per day."
+        }
+      ]
+    }
+  ]
+}

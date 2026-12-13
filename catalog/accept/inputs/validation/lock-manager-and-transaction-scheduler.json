@@ -1,0 +1,62 @@
+{
+  "idea": "lock-manager-and-transaction-scheduler",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, txlab, prints its name and runs a first smoke check: two built-in transactions each add 1 to the same row one after the other, and it prints row=2 commits=2 aborts=0 with the word verified. Use only the Rust standard library, no outside crates and no network. Generated scripts, workloads, history files and log files all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated set of 200 scripts from seed 1, each with 2 to 5 transactions and 10 to 60 steps over a table of 100 rows, where steps are ordered so no two open transactions touch the same row, with the expected final table for each script written by a separate plain replay.",
+      "expected": "All 200 scripts run to the expected final table, every read prints the value the plain replay recorded, and in the scripts that roll back a transaction none of its writes remain."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 300 contended scripts over 20 rows with 3 to 6 transactions each and no circular waits, with the expected final table and the expected order in which waiting steps are released, worked out by a separate plain replay of the locking rules.",
+      "expected": "All 300 scripts finish with the expected tables, waiting steps are released in the expected order, and a status step placed mid-script prints the holders and the queue of every locked row."
+    },
+    {
+      "n": 3,
+      "fixtures": "Thirty small hand-worked histories with known verdicts, half equal to a one-at-a-time order and half not; and a seeded run of 20,000 generated contended scripts without circular waits over 10 rows with 2 to 6 transactions each.",
+      "expected": "The checker gives the known verdict for all thirty hand-worked histories and names the cycle in the failing ones; all 20,000 engine histories are judged equal to a one-at-a-time order; and the reply lists each fault found on the way with its seed, cause, fix and a named test that fails on the old code."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 500 scripts each containing one to three planted waiting circles of 2 to 6 transactions, with a record of which transactions form each circle and the step at which it closes.",
+      "expected": "Every planted circle is reported at the step where it closes with the transactions in it, exactly one victim per circle is rolled back, the remaining transactions finish, and the histories pass the independent checker."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 300 scripts mixing range reads, inserts into those ranges and table-wide updates over two tables of 1,000 rows, with 50 scripts built so that a new row would appear inside a range already read, and expected tables from a plain one-at-a-time replay.",
+      "expected": "In the 50 planted scripts the insert waits until the range reader ends and both range reads print the same rows, all 300 histories pass the checker, and a full compatibility table for the lock modes is printed and matches a hand-written one in the tests."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 1,300 saved scripts from the earlier sessions with their stored step-by-step output, saved histories and final tables, plus the stored wait timelines and deadlock reports, all taken before the reshaping.",
+      "expected": "The whole test suite passes, all 1,300 scripts give byte-identical output, histories and final tables before and after, the checker verdicts are unchanged, and the notes on how the program is organised describe the transaction manager, the lock table and the read-resolution interface."
+    },
+    {
+      "n": 7,
+      "fixtures": "A set of 14 classic anomaly scripts written by hand, dirty read, non-repeatable read, phantom, lost update, read skew, write skew and their variants, each with a table of which isolation levels must allow it and which must prevent it; and 2,000 generated contended scripts per level.",
+      "expected": "A printed grid of 14 anomalies by 5 levels matches the expected table cell for cell, readers under snapshot never wait in any of the 2,000 scripts, and every history at the serialisable level passes the independent checker."
+    },
+    {
+      "n": 8,
+      "fixtures": "A seeded workload of 2,000,000 transfer transactions over 100,000 account rows, with a skewed variant where 1 per cent of accounts take half the traffic; the sum of all balances is known up front, and timings come from an optimised build.",
+      "expected": "A table gives commits per second, rollbacks and median and 99th percentile latency at 1, 2, 4, 8 and 16 threads before and after, the reply says where time went, throughput at 8 threads is measurably higher after, the balance total is exact in every run, and sampled histories pass the checker."
+    },
+    {
+      "n": 9,
+      "fixtures": "Twelve small transaction sets written by hand with the number of orderings and the set of reachable final results worked out on paper, including a two-transaction transfer pair with 70 orderings and a three-transaction set with 1,680.",
+      "expected": "The explorer reports the paper counts of orderings for all twelve sets, lists the reachable final results expected at each isolation level, and for every result outside the one-at-a-time set prints an ordering that the script runner reproduces exactly."
+    },
+    {
+      "n": 10,
+      "fixtures": "A seeded threaded workload of 200,000 transfer transactions that writes each confirmed commit to a separate plain record file, a harness that stops the engine at 100 random points, and a known total of all balances.",
+      "expected": "After each of the 100 stops the recovered tables contain every transaction in the record file, no change from any unconfirmed transaction, and the exact balance total, and the recovery report prints records read, transactions redone and transactions undone."
+    }
+  ]
+}

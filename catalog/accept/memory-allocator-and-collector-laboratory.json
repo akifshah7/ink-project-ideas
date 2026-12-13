@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "memory-allocator-and-collector-laboratory",
+  "title": "Memory allocator and collector laboratory",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a runtime developer and I need a laboratory where I can run different memory allocators and tracing garbage collectors over the same recorded allocation traces and compare them fairly. The hard part is that every strategy must manage one simulated heap of plain bytes exactly, never losing or overlapping a block or freeing an object that is still reachable, while the measurements stay repeatable from run to run. It needs a trace format with a seeded trace generator, free-list, size-class and buddy allocators, mark-sweep, copying, compacting, generational and incremental collectors, a heap checker, fragmentation and pause reports, heap map pictures, and a comparison and tuning tool.",
+  "persona": "Runtime developer who replays the same seeded traces through each allocator and collector, and reports the fragmentation figures, pause tables and checker lines that the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, heaplab, prints its name and runs a first smoke check: on a simulated heap of 1,024 bytes it allocates blocks of 16, 32 and 64 bytes, frees the middle one and prints live=80 free=944 holes=2. Use only the Rust standard library, no outside crates and no network. Generated traces, reports and heap map pictures all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Trace format, generator and first-fit heap",
+      "kind": "add",
+      "intent": "I want to start with the ground everything else stands on: a text trace format of allocate and free events with object numbers and sizes, a seeded generator that writes such traces, and a replay command that runs a trace against a simulated heap, which is one flat array of bytes managed by a first-fit free-list allocator. The replay should end with a line saying how many bytes are live, how many are free and how many separate free holes there are.",
+      "fixtures": "A generated trace of 200,000 events (about 110,000 allocations of 16 to 4,096 bytes and 90,000 frees) from a printed seed, with the generator's own record of which objects are live at the end and their total size; and a hand-worked trace of 12 events whose final heap layout is written out in a test.",
+      "check": "Replaying the generated trace on a 64-megabyte heap prints a live byte count and live object count equal to the generator's record; the 12-event trace ends in exactly the hand-worked layout of used and free blocks; and replaying the same trace twice gives byte-identical output.",
+      "followups": [
+        {
+          "when": "After the live counts match the generator's record",
+          "intent": "Give every block a header and footer holding its size and a used flag, and join a freed block with a free neighbour on either side straight away. Add a dump command that lists every block in address order with its offset, size and state.",
+          "check": "The dump for the 12-event trace lists blocks whose sizes add up to the heap size exactly, no two free blocks sit side by side anywhere in the dump of the large trace, and a test frees three neighbours in each possible order and ends with one block."
+        },
+        {
+          "when": "With blocks joining on free",
+          "intent": "Honour alignment: every returned address must be a multiple of 8 by default, and an allocation event may ask for 16, 32 or 64. Report how many bytes went on padding and headers as a separate overhead figure.",
+          "check": "A test over 50,000 allocations with mixed alignment requests finds every address a multiple of what was asked, and the replay summary prints payload bytes, header bytes and padding bytes that add up to the used total."
+        },
+        {
+          "when": "Should the heap run out before the trace ends",
+          "intent": "Stop cleanly with a message naming the event number, the size asked for, the total free bytes and the largest free hole, so I can tell real exhaustion from fragmentation. Add an option to grow the heap in steps up to a limit.",
+          "check": "On a deliberately small 1-megabyte heap the replay stops with a line naming the event, request size, free total and largest hole; with growth allowed the same trace completes and prints how many times the heap grew."
+        },
+        {
+          "when": "Once out-of-memory is reported clearly",
+          "intent": "Add resize events to the trace format and the generator: an object may be grown or shrunk, in place when the next block is free and by moving otherwise. Count how many resizes stayed in place.",
+          "check": "A generated trace with 20,000 resize events replays with final live bytes equal to the generator's record, the summary prints in-place and moved counts, and a test shows the first bytes of a moved object are carried over unchanged."
+        },
+        {
+          "when": "Where the generator only makes one kind of workload",
+          "intent": "Give the generator named profiles: many small short-lived objects, a few huge ones, a ramp that grows then frees everything, and a sawtooth of bursts. Each should take a seed, an event count and print the size and lifetime distribution it produced.",
+          "check": "Four profiles each produce a 100,000-event trace from seed 7 whose printed size and lifetime tables differ between profiles, the same seed gives the same file checksum twice, and each replays to the generator's recorded live total."
+        },
+        {
+          "when": "For traces that are malformed",
+          "intent": "Reject a free of an object never allocated, a second free of the same object, a reused object number that is still live, a zero or negative size and a line that does not parse, each with the line number and a plain message.",
+          "check": "A table-driven test feeds one trace per mistake and each ends with a message naming the line and the fault and a non-zero exit, with no panic and the heap left untouched after the bad event."
+        }
+      ]
+    },
+    {
+      "theme": "Best-fit, size-class and buddy allocators",
+      "kind": "add",
+      "intent": "First-fit alone tells me nothing. Add three more allocators I can choose by name when replaying: best-fit, one that keeps separate free lists per size class, and a buddy allocator that splits and joins power-of-two blocks. Then give me a fragmentation report so I can see how each one wastes space on the same trace.",
+      "fixtures": "The four generated profile traces of 100,000 events each from the first session, a generated 500,000-event mixed trace, and a hand-worked buddy case on a 1,024-byte heap with seven requests whose split tree is written out in a test.",
+      "check": "All four allocators replay all five traces to the same live byte and object totals as the generator's record; the buddy allocator reproduces the hand-worked split tree; and the report prints, per allocator and trace, peak heap used, peak live bytes, and their ratio, with different ratios for different allocators.",
+      "followups": [
+        {
+          "when": "After all four allocators agree on live totals",
+          "intent": "Split the waste figure into its two kinds: space lost inside blocks because the block is bigger than the request, and space lost outside blocks because free holes are too small or scattered. Report both at the peak and at the end.",
+          "check": "The report prints inside-block and outside-block waste per allocator, the buddy allocator shows the highest inside-block waste on a trace of 33-byte requests, and the two figures plus live bytes equal the heap in use."
+        },
+        {
+          "when": "With waste split into two kinds",
+          "intent": "Sample the heap every N events and write a time series file of live bytes, used bytes, hole count and largest hole, so a later report can show how fragmentation builds up over a run.",
+          "check": "A series file with one row per 1,000 events is written for the 500,000-event trace, its last row equals the end-of-run summary, and the hole count for the sawtooth profile rises and falls with the bursts in the printed rows."
+        },
+        {
+          "when": "Now that there is a series to look at",
+          "intent": "Let the size-class allocator take its class boundaries from a settings line, and add a command that proposes boundaries from a trace's own size distribution so that inside-block waste stays under a percentage I give.",
+          "check": "For the mixed trace the proposed classes replay with inside-block waste under the stated 12 percent while the default classes exceed it, and nonsense boundaries such as a falling list are refused with a message."
+        },
+        {
+          "when": "Should buddy blocks fail to join back up",
+          "intent": "Prove that after freeing everything the buddy heap returns to one block of the full size, whatever order the frees come in, and print the count of free blocks at each order as a table.",
+          "check": "A test frees 10,000 buddy blocks in three shuffled orders from printed seeds and each ends with exactly one free block of the full heap size; the per-order table for a part-freed heap sums to the free total."
+        },
+        {
+          "when": "Where free-list search order matters",
+          "intent": "Offer three orders for the free list, by address, newest first and oldest first, and a next-fit variant that carries on from where the last search stopped. Compare their waste and how many blocks each search looked at.",
+          "check": "A table for the mixed trace gives peak waste and mean blocks examined per allocation for each of the four variants, the figures differ between variants, and every variant ends with the recorded live total."
+        },
+        {
+          "when": "Given large and small objects mixed in one heap",
+          "intent": "Add a hybrid: requests above a threshold go to a separate large-object area of whole pages, and small ones to size classes. Report each area's waste separately and the combined figure.",
+          "check": "On the few-huge profile the hybrid's combined peak waste is lower than the plain size-class allocator's, each area's figures are printed, and a request exactly at the threshold lands in the documented area in a test."
+        }
+      ]
+    },
+    {
+      "theme": "Object graphs and a mark-sweep collector",
+      "kind": "add",
+      "intent": "Now the collected side. Extend traces so objects have pointer slots, events can store a pointer into a slot, and a set of roots can be pushed and popped, with no free events at all. Add a mark-sweep collector that runs when allocation fails, finds what is reachable from the roots and gives everything else back to the allocator underneath.",
+      "fixtures": "A generated graph trace of 300,000 events that builds linked lists, trees and a few cycles, drops roots as it goes, and records at 20 checkpoints the exact set of reachable object numbers; and a hand-drawn nine-object graph with one unreachable cycle described in a test.",
+      "check": "With the heap sized to force at least 15 collections, the set of live objects after each collection contains every object in the generator's reachable set at that checkpoint and none that it lists as unreachable; the nine-object case frees exactly the three objects of the dead cycle; and the run prints the number of collections and bytes reclaimed.",
+      "followups": [
+        {
+          "when": "After each collection matches the recorded reachable set",
+          "intent": "Make marking safe on very deep structures: no recursion, an explicit mark stack with a size limit, and a fallback that rescans the heap when the stack overflows. Print the deepest stack seen.",
+          "check": "A generated singly linked list of 2,000,000 objects is marked without a crash, a run with the mark stack capped at 64 entries still frees the same objects as an uncapped run, and the deepest stack is printed."
+        },
+        {
+          "when": "With deep lists surviving",
+          "intent": "Keep the mark bits in a side table instead of in the object headers and compare the two layouts by words touched during marking and sweeping. Make the choice a named option.",
+          "check": "Both layouts reclaim the same objects on the graph trace, and a printed table gives words read and written during mark and sweep for each, with fewer header writes for the side table."
+        },
+        {
+          "when": "Once mark bits can live in a side table",
+          "intent": "Sweep lazily: instead of sweeping the whole heap at the end of marking, sweep a stretch only when the allocator needs more blocks of a size. Show the effect on the longest single stop.",
+          "check": "With lazy sweeping the longest stop measured in words touched is lower than with eager sweeping on the same trace, total bytes reclaimed over the run are equal, and no live object is handed out twice in the checker test."
+        },
+        {
+          "when": "Where an object records its pointer slots",
+          "intent": "Let each object carry a small layout descriptor saying which words are pointers, so arrays of plain numbers are not scanned, and add a conservative mode that treats every word as a possible pointer for comparison.",
+          "check": "On a trace where a third of the bytes are number arrays, exact scanning visits fewer words than conservative scanning in the printed counts, and the conservative mode keeps a known set of falsely retained objects that the generator planted."
+        },
+        {
+          "when": "Should collection start too late or too often",
+          "intent": "Add a trigger policy: collect when the heap is a given percentage full, or when allocation since the last collection passes a multiple of the live size. Report collections, total collector work and peak heap for three settings.",
+          "check": "A table for three trigger settings on the same trace shows fewer collections and a higher peak heap as the multiple grows, with identical final reachable sets."
+        },
+        {
+          "when": "For objects that need a last action",
+          "intent": "Add weak pointer slots that are cleared when their target dies, and a finaliser list: objects flagged in the trace are reported once when found dead and freed a cycle later.",
+          "check": "A generated trace with 5,000 weak slots ends with every weak slot to a dead object cleared and every one to a live object intact, and each of 1,000 flagged objects appears exactly once in the finaliser output."
+        }
+      ]
+    },
+    {
+      "theme": "Replaying fifty-million-event traces in less time",
+      "kind": "optimise",
+      "intent": "Before more collectors go in I want replay to be quick enough for long experiments. Generate a 50-million-event trace, replay it with each allocator and with mark-sweep, and tell me events per second, peak memory of the laboratory itself and where the time goes: reading the trace, searching free lists, marking or sweeping. Then make the slowest parts faster without changing a single reported figure.",
+      "fixtures": "A seeded generated trace of 50,000,000 events for the allocators and a seeded graph trace of 20,000,000 events for mark-sweep, with the full end-of-run summaries and fragmentation series files stored before any change; timings come from an optimised build.",
+      "check": "A table gives events per second and the laboratory's own peak memory for each allocator and for mark-sweep before and after; the reply says where the time went for the slowest three; those three are measurably faster; and every stored summary and series file is byte-identical afterwards.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Look at trace reading on its own. Measure how long parsing the text takes with replay switched off, then add a compact binary trace form with a converter both ways and read it in large chunks without building a string per line.",
+          "check": "Parse-only time for the 50-million-event trace is printed for text and binary, binary is several times faster, converting text to binary and back gives a byte-identical text file, and replay results are unchanged."
+        },
+        {
+          "when": "Where best-fit crawls through its list",
+          "intent": "Best-fit walks every free block. Keep free blocks ordered by size in a balanced structure you write, with address as the tie-break, so the choice it makes is the same as before but found in far fewer steps.",
+          "check": "Mean blocks examined per allocation for best-fit drops by a large printed factor, events per second rise, and the block-by-block dump at the end of the mixed trace is identical to the stored one."
+        },
+        {
+          "when": "Next, for the map from object number to address",
+          "intent": "Measure how much time and memory go on looking up an object's address by its number, and replace the general map with a dense table indexed by number that reuses slots of dead objects.",
+          "check": "Time in lookups and the laboratory's peak memory are printed before and after, both lower, and the live-object totals and dumps match the stored ones."
+        },
+        {
+          "when": "Should marking dominate the collected runs",
+          "intent": "Break mark time into popping the stack, reading the layout, testing the mark bit and pushing children, then cut what can be cut: test the bit before pushing, scan pointer words in a tight loop, keep the stack in one growing block.",
+          "check": "The breakdown is printed before and after, mark time for the 20-million-event graph trace is lower, and the reachable set at each of the generator's checkpoints is unchanged."
+        },
+        {
+          "when": "With single runs quicker",
+          "intent": "Experiments run many strategies over one trace. Run the strategies on separate threads over a shared read-only trace and show total time against one after another, with results identical to the single-thread runs.",
+          "check": "Total time for six strategies over the 50-million-event trace is printed for one thread and for all cores, lower for the latter, and each strategy's summary equals its single-thread summary byte for byte."
+        },
+        {
+          "when": "Before leaving speed, provided the stored summaries still match",
+          "intent": "Check that sampling the series is not what slows things: measure replay with sampling every 1,000 events, every 100 and off, and make the sampler cost close to nothing by keeping running totals instead of walking the heap.",
+          "check": "Events per second at the three sampling settings are printed before and after, the gap between off and every-100 shrinks to a stated few percent, and the series rows equal the stored ones."
+        }
+      ]
+    },
+    {
+      "theme": "Copying and compacting collectors",
+      "kind": "add",
+      "intent": "Mark-sweep leaves holes. Add two collectors that move objects: a two-space copying collector that copies the reachable ones into a fresh half and leaves forwarding addresses behind, and a mark-compact collector that slides the live objects to one end in place. After either, every pointer slot and every root must point at the moved object.",
+      "fixtures": "The 300,000-event graph trace with its 20 reachable-set checkpoints, extended so that each object's payload carries its own object number and a checksum of its pointer targets; and a hand-worked six-object case with the expected addresses after one copy and after one compaction.",
+      "check": "After every collection with either collector, walking from the roots reaches exactly the generator's reachable set, each reached object's payload number and target checksum are intact, the heap has a single free region, and the six-object case lands on the hand-worked addresses.",
+      "followups": [
+        {
+          "when": "After both moving collectors keep every pointer right",
+          "intent": "Do the copy without recursion or a separate stack, using the to-space itself as the work queue, and add an option to copy depth-first instead so children land next to their parent. Report how far apart parents and children end up.",
+          "check": "Both orders pass the reachable-set check, and a printed mean address distance between parent and first child on the tree-heavy trace is smaller for depth-first order than for breadth-first."
+        },
+        {
+          "when": "With copy order selectable",
+          "intent": "Give allocation in the moving heaps a simple bump of a pointer and show the allocation cost in steps against the free-list allocators, so the trade between cheap allocation and copying work is visible in one table.",
+          "check": "A table on the short-lived profile prints steps per allocation and collector words copied per allocated byte for copying, compacting and mark-sweep, with the bump allocators showing one step per allocation."
+        },
+        {
+          "when": "Once the costs are in one table",
+          "intent": "Let objects be pinned by a trace event so they may not move, and make both moving collectors work around pinned objects, reporting the holes this leaves.",
+          "check": "With 500 objects pinned at random, their addresses are the same before and after ten collections, all other checks pass, and the summary reports the number and total size of holes left around pins."
+        },
+        {
+          "when": "Should compaction walk the heap more often than needed",
+          "intent": "State how many passes over the heap the compactor makes and bring it down by computing new addresses from a table of live bytes per region instead of writing a forwarding word into each object.",
+          "check": "The printed pass count drops, words touched per collection on the graph trace fall, and the addresses after compaction in the six-object case stay as hand-worked."
+        },
+        {
+          "when": "Where the copying collector needs twice the space",
+          "intent": "Report the space each collector really needs: find by search the smallest heap at which each of mark-sweep, copying and compacting completes the same trace, and print the three sizes with collector work at each.",
+          "check": "A search prints the minimum workable heap for the three collectors on the graph trace, copying needs about twice the peak live size, and a heap one step smaller fails with the out-of-memory message."
+        },
+        {
+          "when": "Given a heap too large to compact in one go",
+          "intent": "Add partial compaction: pick only the most fragmented regions by a score, evacuate those and leave the rest in place, and show the hole count before and after against the work spent.",
+          "check": "Evacuating the worst quarter of regions on the sawtooth graph trace cuts the printed hole count by more than half for less than half the words moved by a full compaction, with the reachable set unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Every strategy behind a shared heap interface",
+      "kind": "refactor",
+      "intent": "Each allocator and collector has grown its own way of touching the heap bytes, its own counters and its own bit of the replay loop, and the report code has a branch per strategy. Next I want generational and incremental collection, which combine pieces of what exists, so tidy this first. Adding a new strategy should mean writing one module against a shared heap interface and registering a name, with counting and reporting coming for free. No reported number may change.",
+      "fixtures": "The summaries, dumps and series files for every allocator and collector on six saved traces (four profiles, the mixed trace and the graph trace), 42 outputs in all, stored before the tidy-up; and the timing table from the speed session.",
+      "check": "The whole test suite passes; all 42 stored outputs are byte-identical after the tidy-up; events per second on the 50-million-event trace stay within a stated 5 percent of the speed session's figures; a search finds no per-strategy branch left in the replay loop or the report code; and the notes on how the program is organised describe the heap interface and how to add a strategy.",
+      "followups": [
+        {
+          "when": "With the 42 stored outputs unchanged",
+          "intent": "Prove the claim about adding a strategy: write a deliberately simple new allocator, one that never reuses freed space, as a single module, and state how many lines outside that module had to change.",
+          "check": "The new allocator is selectable by name, appears in the comparison report with its own waste figures, and the reply shows the only change outside its module is one registration line."
+        },
+        {
+          "when": "Next, for the counters",
+          "intent": "Words read, words written, blocks examined and bytes copied are counted in different ways in different places. Put all counting behind the heap interface so a strategy cannot forget it, and make counting switchable off for timing runs.",
+          "check": "A search finds counters incremented only inside the heap interface, the stored outputs are unchanged with counting on, and events per second with counting off are the same or higher."
+        },
+        {
+          "when": "Where roots are handled three different ways",
+          "intent": "Mark-sweep, copying and compacting each walk and update the roots with their own code. Give the laboratory one root set type with visit and update operations that all collectors use.",
+          "check": "All three collectors pass the reachable-set checks through the one root set type, the pinned-object test still passes, and the reply states how many lines of near-duplicate code went."
+        },
+        {
+          "when": "Should settings still be parsed in several commands",
+          "intent": "Heap size, growth limit, class boundaries, trigger policy and scan mode are read from arguments in scattered places. Gather them into one checked settings value with one printed form, used by every command.",
+          "check": "Every command prints the same settings block at the top of its output as before, one nonsense setting gives one clear message from one place, and the stored outputs still match."
+        },
+        {
+          "when": "Once settings come from one place",
+          "intent": "Split the trace side cleanly from the heap side: reading text or binary traces, generating them and checking them should sit in their own modules with no knowledge of any allocator.",
+          "check": "The trace modules build and pass their tests with the heap modules left out of the test target, converter round trips still give identical files, and the build has no warnings."
+        },
+        {
+          "when": "Before generations go in, assuming nothing printed has moved",
+          "intent": "Move the builders that tests share, small heaps, tiny graphs and hand-worked layouts, into one test support module, and bring the organisation notes up to date with one line per module saying what it owns.",
+          "check": "The test count is the same or higher, a search finds each hand-worked layout defined once, and the notes list every module with its one-line job."
+        }
+      ]
+    },
+    {
+      "theme": "Generations, write barrier and remembered set",
+      "kind": "add",
+      "intent": "Most objects die young, so add a generational collector: a small nursery collected often by copying, and an old area collected rarely by one of the existing collectors. Stores of pointers from old objects to young ones have to be noticed by a write barrier and kept in a remembered set, or a nursery collection will free something still in use.",
+      "fixtures": "A generated graph trace of 1,000,000 events in which 90 percent of objects become unreachable within 2,000 events of creation, about 30,000 stores plant a pointer from a long-lived object to a fresh one, and reachable sets are recorded at 40 checkpoints.",
+      "check": "The reachable set matches the generator's at all 40 checkpoints; the run prints counts of nursery and full collections with far more of the former; total words copied are lower than the plain copying collector's on the same trace; and with the write barrier switched off by a test flag the check fails, showing the barrier is what keeps old-to-young pointers safe.",
+      "followups": [
+        {
+          "when": "After the barrier-off run is shown to fail",
+          "intent": "Offer two forms of remembered set, a list of exact slot addresses with duplicates removed and a card table that marks 512-byte stretches of the old area as dirty, and compare barrier cost against nursery scanning cost.",
+          "check": "Both forms pass the 40 checkpoints, and a table prints barrier steps per pointer store and words scanned per nursery collection for each, with the card table cheaper at the barrier and dearer at scan time."
+        },
+        {
+          "when": "With two remembered sets to choose from",
+          "intent": "Promote by age: an object moves to the old area only after surviving a set number of nursery collections, with survivor spaces in between. Print an age table of how many objects died at each age.",
+          "check": "With the promotion age at 1, 2 and 4 the age table and bytes promoted are printed, promoted bytes fall as the age rises, and the reachable-set checks pass at each setting."
+        },
+        {
+          "when": "Should the old area fill during a nursery collection",
+          "intent": "Handle promotion failure without losing anything: fall back to a full collection in the middle of the nursery one, and report how often that happened.",
+          "check": "A run with the old area sized tightly prints a non-zero count of promotion failures, completes with every checkpoint matching, and a test with the old area made exactly one object too small recovers."
+        },
+        {
+          "when": "Where nursery size is a guess",
+          "intent": "Run the same trace at six nursery sizes and print collections, words copied, bytes promoted and the longest stop for each, then add an adaptive mode that resizes the nursery from the survival rate it measures.",
+          "check": "The six-row table shows words copied falling then levelling off as the nursery grows, and the adaptive mode's totals come within a stated 15 percent of the best fixed size."
+        },
+        {
+          "when": "For large objects that should never be copied",
+          "intent": "Allocate objects above a size limit straight into the old large-object area and keep them out of the nursery, while still tracing through them when they point at young objects.",
+          "check": "On a trace with 2,000 large arrays of pointers, no large object appears in the copied-bytes count, young objects referenced only from a large array survive, and the checkpoints match."
+        },
+        {
+          "when": "Given a remembered set that only ever grows",
+          "intent": "Clean it: drop entries whose slot no longer points into the nursery, and entries inside old objects that have since died, and print its size after every collection.",
+          "check": "The printed remembered-set size after each nursery collection stays bounded over the million-event trace rather than rising steadily, and the reachable-set checks still pass."
+        }
+      ]
+    },
+    {
+      "theme": "A heap checker turned on each strategy",
+      "kind": "reliability",
+      "intent": "I am about to trust these numbers, so I want you to go looking for the ways the laboratory could be wrong. Write a heap checker that can be run after any event and proves the heap is sound, then hunt with it: every strategy, awkward traces, extreme sizes, and results compared with an independent way of working out the same answer. Fix what you find, give each fix a test that would have caught it, and tell me what turned up.",
+      "fixtures": "A checker run after every event on 100,000-event traces and after every collection on the long ones; a plain reference model that tracks live objects in an ordinary map with no heap at all; 300 seeded random traces of 20,000 events per strategy; and a set of awkward traces: zero-byte requests, one object filling the whole heap, a million one-word objects, self-pointing objects and an empty trace.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the checker reports no overlapping blocks, no lost bytes, no free block marked used and no pointer into free space on all 300 seeded traces for every strategy; live sets equal the reference model's; and each awkward trace either completes correctly or is refused with a clear message.",
+      "followups": [
+        {
+          "when": "After the 300 seeded traces come back clean for every strategy",
+          "intent": "Compare the collectors against an independent reachability calculation: a separate routine that works on the trace alone, with no heap, and computes what is reachable at any event. Check every collector against it at every collection, not only at the generator's checkpoints.",
+          "check": "For each collector on five graph traces the set surviving each collection is a superset of the independent reachable set and, for the exact collectors, equal to it; any difference found on the way is listed with its seed, fix and test."
+        },
+        {
+          "when": "Next, for traces that are cut off or damaged",
+          "intent": "Go through every way a text or binary trace file can be broken: cut off mid-line, cut off mid-record, a bad magic value, a wrong event count in the header, bytes that are not valid text, enormous numbers. Each must give a message naming the position, never a panic.",
+          "check": "A table-driven test with at least 25 damaged files ends each with a message naming the byte offset or line and a non-zero exit, and a run under a panic-catching test wrapper records zero panics."
+        },
+        {
+          "when": "Where sizes sit at the edges",
+          "intent": "Probe the arithmetic: requests of the largest representable size, sizes that overflow when the header is added, alignments larger than the heap, a heap of one block, and class boundaries exactly on a request size.",
+          "check": "Each edge case has a test that ends in either a correct allocation at a checked address or the out-of-memory message, with overflow-checked arithmetic and no wrap-around, and the reply names any case that misbehaved before."
+        },
+        {
+          "when": "Should the generational collector hide a missed barrier",
+          "intent": "Attack the write barrier and remembered set on purpose: stores during a collection's own promotion, old-to-young stores into objects promoted in the same cycle, pointers overwritten twice, cards on the last partial stretch of the old area. Use the checker to look for any young object reachable only from an unremembered old slot.",
+          "check": "A dedicated checker pass reports zero unremembered old-to-young pointers over 200 seeded generational runs, and each scenario named here exists as its own small test."
+        },
+        {
+          "when": "With moving collectors in the hunt",
+          "intent": "Verify that nothing is left pointing at an old address after a move: fill vacated space with a poison pattern after every copy or compaction and have the checker fail on any slot or root that holds an address inside poisoned space.",
+          "check": "With poisoning on, 200 seeded runs each of copying, compacting and partial compaction, including pinned objects and weak slots, report zero stale pointers, and the payload number of every reachable object is intact."
+        },
+        {
+          "when": "Before trusting the reports, given a clean checker",
+          "intent": "Check the reported figures themselves against a slow second calculation: recompute live bytes, hole count, largest hole and both kinds of waste by walking the dump from scratch at 100 points in a run and compare with the running totals.",
+          "check": "For every strategy on the mixed trace the recomputed figures equal the reported ones at all 100 points, and any counter that drifted is listed with its cause and a test."
+        }
+      ]
+    },
+    {
+      "theme": "Incremental collection and pause reports",
+      "kind": "add",
+      "intent": "A long stop is what hurts a program, so I want an incremental collector that does its marking in small slices between the trace's own events, kept correct by a barrier while the program changes pointers mid-collection. Alongside it I need pause reports for every collector: each stop measured in a repeatable unit of work as well as in time, with the longest, the percentiles and how much of the run went on collecting.",
+      "fixtures": "The 1,000,000-event generational trace and a generated 2,000,000-event trace that keeps rewiring a live graph of about 200,000 objects while allocating, with reachable sets recorded at 40 checkpoints each; pause units are words visited or copied, so the same run always gives the same figures.",
+      "check": "The incremental collector passes all checkpoints on both traces under the heap checker; its longest pause in work units stays under the slice budget given on the command line; the pause report for each collector prints the count, the 50th, 95th and 99th percentile and the longest pause, and the share of total work spent collecting; and two runs print identical work-unit figures.",
+      "followups": [
+        {
+          "when": "After the longest pause stays under the slice budget",
+          "intent": "Show why the barrier is needed: build the smallest trace where the program hides a pointer to an unmarked object inside an already scanned one, and show it is freed wrongly with the barrier off and kept with it on.",
+          "check": "A test of under 15 events fails the checker with the barrier disabled by a test flag and passes with it on, and the reply explains in two lines which store the barrier caught."
+        },
+        {
+          "when": "With the barrier shown to matter",
+          "intent": "Offer two barrier styles, one that records the object being written into and one that records the old value being overwritten, and compare how much floating garbage each leaves and how much extra marking each causes.",
+          "check": "Both styles pass the checkpoints, and a table prints barrier hits, extra words marked and bytes of dead objects surviving a cycle for each style on the rewiring trace, with different figures."
+        },
+        {
+          "when": "Should the program allocate faster than marking proceeds",
+          "intent": "Pace the collector: tie the amount of marking per slice to the bytes allocated since the last slice so that a cycle always finishes before the heap runs out, and fall back to finishing in one stop only as a counted last resort.",
+          "check": "At three heap sizes the run completes with a printed count of forced full stops, zero at the two larger sizes, and the pacing ratio the collector settled on is printed."
+        },
+        {
+          "when": "Once pacing holds",
+          "intent": "Add a utilisation report: for windows of 1,000, 10,000 and 100,000 work units, the smallest share of any window that the program, as opposed to the collector, got. It tells me more than the longest pause alone.",
+          "check": "The report prints the minimum program share for the three window lengths per collector, the incremental collector's figure for the shortest window is above zero while the stop-everything collectors show zero, and a hand-worked ten-pause case matches."
+        },
+        {
+          "when": "Where sweeping still happens in one stop",
+          "intent": "Make sweeping incremental as well and make the nursery collection of the generational collector report its pauses through the same report, so all collectors appear in one pause table.",
+          "check": "One table lists mark-sweep, copying, compacting, generational and incremental with the same columns, the incremental collector's sweep no longer appears as a single long pause, and checkpoints still match."
+        },
+        {
+          "when": "For a pause budget given in time, not work units",
+          "intent": "Calibrate work units to time on this machine with a short measured run, accept a budget in microseconds, and report both the predicted and the measured longest pause.",
+          "check": "With a stated microsecond budget the report prints the calibration figure, the slice size chosen and measured pauses whose 99th percentile is within a stated factor of the budget across three runs."
+        }
+      ]
+    },
+    {
+      "theme": "Comparison matrix, heap maps and tuning",
+      "kind": "add",
+      "intent": "Last, the tool I will use day to day: one command that runs a list of strategies over a list of traces and writes a comparison table of peak heap, both kinds of waste, collector work, pause percentiles and events per second. I also want a heap map written as a plain picture file, one pixel per stretch of heap coloured by state, so the layout can be kept with the report and checked by counting pixels.",
+      "fixtures": "Six generated traces (four profiles, the mixed trace and the rewiring graph trace) and nine strategies; a hand-built heap of 64 blocks with a known pattern of used, free and pinned stretches for the picture test.",
+      "check": "The matrix command writes one table with a row per strategy and trace pair, 54 rows of which the graph-only pairs are marked not applicable for plain allocators, each figure equal to the single-run report's; and the picture of the hand-built heap is a plain pixel-map file whose counts of used, free and pinned pixels equal the known pattern exactly.",
+      "followups": [
+        {
+          "when": "After the matrix figures equal the single-run reports",
+          "intent": "Write the matrix as a delimited text file as well, with a stable column order and a header, and add a compare command that takes two such files and lists every figure that moved by more than a percentage I give.",
+          "check": "Comparing a matrix file with itself reports zero changes, comparing against one produced with a different class setting lists exactly the rows for the size-class allocator, and the file reloads to the same table."
+        },
+        {
+          "when": "With picture files counted correctly",
+          "intent": "Write a sequence of heap maps at chosen event numbers into numbered files plus an index file giving, for each, the event number and the pixel counts, so the build-up of fragmentation is recorded without anyone needing to look at them.",
+          "check": "Twenty numbered pictures are written for the sawtooth trace, the index lists pixel counts whose free share matches the series file at the same events, and each file's header gives the stated width and height."
+        },
+        {
+          "when": "Now that runs can be compared",
+          "intent": "Add a tuning search: for one trace and one collector, try a grid of heap sizes, nursery sizes and trigger settings and print the settings that meet a pause limit with the least total collector work.",
+          "check": "For the generational collector on the million-event trace the search prints the grid with the chosen row marked, the chosen row meets the stated pause limit, and no other qualifying row has lower collector work."
+        },
+        {
+          "when": "Should one strategy lose on every measure",
+          "intent": "Mark dominated strategies in the table: those for which another is at least as good on peak heap, collector work and longest pause on the same trace, and print the undominated set per trace.",
+          "check": "Each trace's undominated set is printed, a hand-worked five-row example gives the expected set, and a strategy marked dominated has a named dominating row."
+        },
+        {
+          "when": "Where a trace comes from a real program run in another form",
+          "intent": "Accept a second, looser trace dialect: lines giving a size and a lifetime in events instead of explicit frees, turned into a normal trace by the converter. Document the dialect in the help text.",
+          "check": "A generated 100,000-line lifetime-style file converts to a trace whose replayed live-bytes series equals the series computed directly from the sizes and lifetimes, and a bad line is refused with its line number."
+        },
+        {
+          "when": "Given everything in one command",
+          "intent": "Add a recorded experiment file: a short text description naming traces, seeds, strategies and settings, which the tool runs end to end and from which it writes the matrix, series, pause tables and pictures into one results folder with a checksum list.",
+          "check": "Running the same experiment file twice gives two results folders whose checksum lists are identical apart from the timing columns, which are kept in a separate file, and a missing trace name is reported before anything runs."
+        }
+      ]
+    }
+  ]
+}

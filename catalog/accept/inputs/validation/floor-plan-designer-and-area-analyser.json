@@ -1,0 +1,62 @@
+{
+  "idea": "floor-plan-designer-and-area-analyser",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, storey, prints its name and runs a first smoke check: it builds a room of 4.0 by 3.0 metres in memory and prints area 12.00 square metres and perimeter 14.00 metres. Use only the Rust standard library, no outside crates and no network. Generated plans, schedules, check reports and drawings all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated flat of 9 rooms, 6 rectangles, 2 L-shapes and 1 with a slanted wall, whose areas are known from the generator's own arithmetic, and a generated office floor of 60 rooms on a grid.",
+      "expected": "Every room's area and perimeter in the flat matches the generator's figures to two decimals, the subtotals by use add up to the grand total, the 60-room floor prints 60 rows, and the 4 by 3 room prints 12.00 and 14.00."
+    },
+    {
+      "n": 2,
+      "fixtures": "The same flat redrawn as 24 walls of 0.10 and 0.25 metre thickness with 10 doors, 8 windows and 9 label points, with each room's inner-face area known from the generator, plus a plan with one wall left short so a room is not enclosed.",
+      "expected": "Exactly 9 rooms are found, each takes the name of the label inside it, each inner-face area matches the generator's figure within 0.01 square metres, every door reports the two rooms it joins, and in the second plan the unenclosed space is reported with the position of the gap."
+    },
+    {
+      "n": 3,
+      "fixtures": "A fixed set of 40 runs saved in scratch/ before the tidy-up starts: schedules, neighbour tables, brief checks, wall schedules, opening checks and connection tables for the flat in both forms, the office floor and the curved-wall plans, with every printed and comma-separated report kept.",
+      "expected": "The whole test suite passes, the reports of the 40 runs are byte-identical before and after, and the output shows outline rooms and found rooms as the same kind of thing measured by one set of geometry routines."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated library of 40 furniture items with sizes and clear spaces, the flat furnished with 55 items so that every check passes, and a copy with 20 recorded faults planted: overlaps, items in door swings, blocked clear spaces and one bed walled in.",
+      "expected": "The clean furnished flat prints no findings, the faulted copy prints exactly the 20 recorded faults each naming the room, the items and the kind of fault, and the walled-in bed is reported as unreachable from the door."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated office floor of 40 rooms along two corridors with 2 exits, built so that the true longest travel distance from each room is known from the generator's own arithmetic for the rectangular rooms, plus a plan with a 14 metre dead-end corridor and a furnished open-plan room.",
+      "expected": "Each rectangular room's longest travel distance matches the generator's figure within 0.05 metres, the 3 planted rooms over the 18 metre limit are the only ones flagged, the dead-end corridor is reported with its length, and routes in the furnished room go around the desks and are longer than in the same room empty."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated floor of 5,000 rooms with 12,000 walls, 6,000 doors, 30,000 furniture items and 24 exits from a fixed seed, with checksums of the schedule, clearance report and escape report saved in scratch/ before any change.",
+      "expected": "The output prints the time for each stage and peak memory before and after with a breakdown, the worst figures are lower after, and the three reports have the saved checksums."
+    },
+    {
+      "n": 7,
+      "fixtures": "The furnished flat, the 40-room office floor, and a test plan of one 4.0 by 3.0 metre room with 0.25 metre walls, one door and one window, drawn at 50 pixels per metre.",
+      "expected": "In the test plan the count of wall-coloured pixels equals the wall area in plan less the openings times 2,500 within 1 percent, the room's inner space measures 200 by 150 pixels, the scale bar for 1 metre is 50 pixels long, and two runs give identical checksums."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated building of 6 storeys of 30 rooms each with 2 stair cores and 1 lift, with gross and net areas known from the generator, the true travel distance from the top floor's furthest room known from the generator's arithmetic, and one storey with a planted stair opening that does not match the floor below.",
+      "expected": "The building schedule prints 6 storey rows and totals matching the generator's gross outside, gross inside and net figures within 0.1 square metres each, the furthest room's travel distance to the final exit matches within 0.1 metres including the stair lengths, and the misaligned stair is reported with both storeys named."
+    },
+    {
+      "n": 9,
+      "fixtures": "2,000 generated floors and 200 generated buildings from fixed seeds with 3 to 80 rooms each, including L-shaped, slanted and curved rooms, columns, furniture, narrow gaps close to the body width, and rooms with no route out.",
+      "expected": "For every room the travel distance agrees with the fine-grid figure within the grid's stated error, every room the grid cannot reach is also reported as having no route, the output lists each fault found with its seed and the test added for it, and reports from the earlier sessions are unchanged unless a listed fault explains the difference."
+    },
+    {
+      "n": 10,
+      "fixtures": "Three generated options for the same 12-room brief with recorded differences, a chain of 5 revisions of one option each with a recorded list of changes, and the 6-storey building for the job report.",
+      "expected": "The comparison of each revision with the one before lists exactly the recorded changes, the option table ranks the three options with each score equal to the sum of its printed parts, and the job report writes a schedule, a check summary and 6 storey drawings with an index listing every file."
+    }
+  ]
+}

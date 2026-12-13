@@ -1,0 +1,62 @@
+{
+  "idea": "payroll-calculation-engine",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, payrun, prints its name and runs a first smoke check: it pays one invented employee a monthly salary of 3,000.00 crowns under a flat 15 percent tax and prints gross 3000.00, tax 450.00 and net 2550.00 on one line. Use only the Rust standard library, no outside crates and no network. Generated companies, timesheets, rule tables, payslips and run results all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated company of 500 employees with a mix of salaried and hourly contracts, 30 joiners and 20 leavers inside the month, plus eight hand-worked employees whose gross for the month is written out, including a mid-month joiner and a part-timer on 60 percent.",
+      "expected": "The run for the month prints 500 gross lines whose sum equals the printed run total, the eight hand-worked employees match to the cent, a leaver whose contract ended before the period is absent from the run, and running the same period twice gives byte-identical output."
+    },
+    {
+      "n": 2,
+      "fixtures": "Generated Tavrenian rule tables for two tax years, with four tax bands, a personal allowance, contribution limits and rates, and a mid-year rate change; the 500-employee company; and twelve hand-worked gross-to-net payslips spanning every band, both limits and both sides of the rate change.",
+      "expected": "The twelve hand-worked payslips match to the cent for tax, employee contribution, employer contribution and net; every payslip's net equals gross minus its deduction lines; a pay date after the rate change uses the new rate and one before uses the old; and the run prints total tax and contributions equal to the sum over payslips."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated set of 200,000 payslip cases covering pay from zero to 99,999,999.99 crowns, every band edge and contribution limit and the cents either side, all pay frequencies and both tax years; an independent slow calculator written separately that uses exact fractions; and 80 generated malformed employee, contract and rule files.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the engine and the independent calculator agree to the cent on all 200,000 cases; each malformed file gives a message naming file and line with no crash and no partial output; and pay at the extremes either computes without overflow or is refused with a stated limit."
+    },
+    {
+      "n": 4,
+      "fixtures": "Generated timesheets for 300 hourly employees over three months with day and night shifts, weekend work and four public holidays; a Tavrenian labour rule table with overtime above 40 hours a week at 1.5 times and above 50 at 2 times, a night premium and a holiday premium; and ten hand-worked weeks.",
+      "expected": "The ten hand-worked weeks match in hours per class and pay per class to the cent; for every employee the classified hours sum to the timesheet hours; a week split across two pay periods pays overtime once, in the period the rule states; and leave balances after three months equal opening balance plus accrual minus days taken."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 500-employee company with 300 in a pension scheme, 40 with staff loans and 25 with one to three court orders each; a Tavrenian priority table and protected minimum; and ten hand-worked payslips including one where three orders exceed what can be taken.",
+      "expected": "The ten hand-worked payslips match to the cent; no payslip leaves less than the protected minimum unless pay before orders was already below it, in which case no order is taken; orders are taken in the table's priority; shortfalls carry forward and are recovered in a later period; and total deductions per kind equal the sum over payslips."
+    },
+    {
+      "n": 6,
+      "fixtures": "Twelve months of saved runs for the 500-employee company covering every element so far, with all 6,000 payslips, registers, schedules and explain outputs stored, plus the 200,000-case comparison set from the fault hunt.",
+      "expected": "The whole test suite passes; all 6,000 saved payslips, the registers, schedules and explain outputs are byte-identical before and after; the 200,000 cases still agree with the independent calculator; and the notes on how the program is organised describe the element table, the order of calculation and where a new element goes."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 500-employee company with six closed months, then a generated batch of 120 late changes: 60 backdated rises, 30 late timesheets, 20 tax code corrections and 10 backdated leavers; and eight hand-worked back pay cases with the difference per period and per element.",
+      "expected": "The eight hand-worked cases match per period and per element to the cent; original payslips for closed periods are unchanged on disk; for every affected employee, original pay plus back pay equals what a clean run with the facts known from the start would have paid in total gross; and the current payslip shows back pay as separate lines by period."
+    },
+    {
+      "n": 8,
+      "fixtures": "A full generated tax year for the 500-employee company including joiners, leavers, back pay, benefits in kind and a mid-year rule change; and five hand-worked employees with their year-end figures written out, including a leaver and a mid-year joiner with earlier pay from another employer.",
+      "expected": "The five hand-worked year-end statements match in every box; the sum of all statements' pay and tax equals the annual return's totals; the twelve period returns sum to the annual return; each period return's amount due equals tax plus both contributions from that period's payslips; and a reconciliation report prints every one of these comparisons with a zero difference."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated company of 200,000 employees with timesheets for 120,000 of them, six closed months, 10,000 late changes needing back pay, and the stored checksums of every payslip, the register and the period return from a run made before any change; timings come from an optimised build.",
+      "expected": "A table gives run time, payslips per second and peak memory before and after at 2,000, 20,000 and 200,000 employees; the reply says what share of time went on reading files, calculating, back pay and writing; the 200,000 run is at least five times faster; and every payslip checksum, the register and the return equal the stored ones."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 500-employee company with one open period ready to close, including 12 employees paid to two bank accounts in a split, 5 with no bank details, and a ledger mapping of pay elements to account codes by department.",
+      "expected": "The bank file's payment total equals the sum of net pay less the 5 held payments listed separately; the ledger posting file's debits equal its credits; wages expense plus employer costs equals net pay plus all amounts owed to others; after approval a rerun of the period is refused; and the audit log lists the run, the approval and each attempted change with a time and a user name given on the command line."
+    }
+  ]
+}

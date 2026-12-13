@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "lock-manager-and-transaction-scheduler",
+  "title": "Lock manager and transaction scheduler",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a database developer and I need a transaction engine I can reason about: several transactions reading and writing the same rows, with the engine deciding who waits, who goes and who is rolled back. The hard part is that concurrency faults only show under particular orderings, so every ordering has to be something I can write down, replay exactly and have judged by an independent checker. It needs a script language for interleavings, row, range and table locks with wait queues, deadlock detection and timeouts, the standard isolation levels, multi-version reads with snapshots, a history checker that names anomalies, an explorer that tries every ordering of a small script, a threaded workload runner, and a commit log with recovery.",
+  "persona": "Database developer who tries each change on written-out interleavings and generated workloads and reports what the commands printed, step by step, including who waited and who was rolled back.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, txlab, prints its name and runs a first smoke check: two built-in transactions each add 1 to the same row one after the other, and it prints row=2 commits=2 aborts=0 with the word verified. Use only the Rust standard library, no outside crates and no network. Generated scripts, workloads, history files and log files all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Interleaving scripts over an in-memory table",
+      "kind": "add",
+      "intent": "I want to write down an exact ordering of steps from several transactions and have the engine run it. Give me a small script format where each line names a transaction and a step, begin, read a row, write a row, commit or roll back, running against tables held in memory, and print what each step returned. A rolled-back transaction must leave no trace.",
+      "fixtures": "A generated set of 200 scripts from seed 1, each with 2 to 5 transactions and 10 to 60 steps over a table of 100 rows, where steps are ordered so no two open transactions touch the same row, with the expected final table for each script written by a separate plain replay.",
+      "check": "All 200 scripts run to the expected final table, every read prints the value the plain replay recorded, and in the scripts that roll back a transaction none of its writes remain.",
+      "followups": [
+        {
+          "when": "After all 200 scripts reach the expected table",
+          "intent": "Extend the steps: insert a new row, delete a row, read a range of keys in order, and update with a small expression such as add 5 to the value just read. Reads of missing rows should say so plainly.",
+          "check": "A further 100 generated scripts using inserts, deletes, range reads and expressions reach their expected tables, and a read of a deleted row prints not found."
+        },
+        {
+          "when": "With the wider set of steps",
+          "intent": "Point out script mistakes before anything runs: a step for a transaction that never began, a second begin, a step after commit, an unknown table, a badly formed line. Give the line number and what was expected.",
+          "check": "Fifteen scripts with one mistake each are refused with the right line number and reason, and no table is changed by a refused script."
+        },
+        {
+          "when": "Once mistakes are caught up front",
+          "intent": "Keep a history of every run: each step in the order it actually took effect, with transaction, row, value read or written and outcome. Save it as a plain file that later tools can read back.",
+          "check": "The history of a 60-step script has 60 lines in execution order, and a command that replays a saved history onto a fresh table gives the same final table."
+        },
+        {
+          "when": "Should rollback be done by copying the whole table",
+          "intent": "Make rollback proportional to the work done: keep an undo list per transaction and apply it in reverse, including for inserts and deletes.",
+          "check": "A transaction with 3 writes in a table of one million rows rolls back in a printed time independent of table size, and a test rolls back interleaved inserts, deletes and updates to the exact starting table."
+        },
+        {
+          "when": "Next, for partial rollback",
+          "intent": "Add savepoints inside a transaction: mark a point, carry on, and roll back to the mark without ending the transaction. Nested marks should work.",
+          "check": "A script with three nested savepoints rolls back to the middle one and commits, and the final table holds only the writes made before that mark."
+        },
+        {
+          "when": "Given histories saved to files",
+          "intent": "Add a generator command with settings for number of transactions, steps, rows, the share of writes and how often two transactions pick the same row, so later sessions can ask for contended scripts by seed.",
+          "check": "Two runs with the same seed and settings write identical scripts, and the printed overlap rate of a generated set is within two points of the setting."
+        }
+      ]
+    },
+    {
+      "theme": "Row locks and wait queues",
+      "kind": "add",
+      "intent": "Now let transactions collide. Add shared and exclusive locks on rows, taken automatically as steps read and write and held until the transaction ends. A step that cannot get its lock should wait, the script should carry on with the other transactions, and the waiting step should run as soon as the lock is free. Show me who holds and who waits at any point.",
+      "fixtures": "A generated set of 300 contended scripts over 20 rows with 3 to 6 transactions each and no circular waits, with the expected final table and the expected order in which waiting steps are released, worked out by a separate plain replay of the locking rules.",
+      "check": "All 300 scripts finish with the expected tables, waiting steps are released in the expected order, and a status step placed mid-script prints the holders and the queue of every locked row.",
+      "followups": [
+        {
+          "when": "After waiting steps are released in the expected order",
+          "intent": "Let a transaction that holds a shared lock upgrade to exclusive when it writes the row, waiting for other readers to finish, and make sure a second reader arriving meanwhile cannot starve the upgrade.",
+          "check": "A script with an upgrade and a late reader shows the upgrade granted before the late reader, and a test with 50 arriving readers sees the writer granted after only those ahead of it."
+        },
+        {
+          "when": "With upgrades working",
+          "intent": "State and enforce the queue rule: first come first served, with compatible requests at the head granted together. Add a status view that prints each queue with the mode and arrival order of every waiter.",
+          "check": "A hand-worked script of 8 requests on one row grants them in the order worked out on paper, and the status view matches that paper order at three points."
+        },
+        {
+          "when": "Where a transaction asks again for a lock it holds",
+          "intent": "Asking twice must not make a transaction wait for itself or count the lock twice. Cover shared after exclusive, exclusive after exclusive and repeated shared requests.",
+          "check": "A test runs every combination of repeated requests by one transaction, none waits, and the lock table shows one entry per row after each."
+        },
+        {
+          "when": "Should a waiting transaction be rolled back by the script",
+          "intent": "Remove it from every queue it sits in, release what it holds, and wake whoever can now run, in the right order.",
+          "check": "A script rolls back a waiter in the middle of a queue of five, the queue closes up with the others' order kept, and the next compatible requests are granted in the same step."
+        },
+        {
+          "when": "Now that locks are held to the end",
+          "intent": "Add an option to release read locks as soon as the read is done, so I can compare the two disciplines, and print for each script how long each lock was held in steps.",
+          "check": "With early release on, a script that blocked a writer behind a reader now runs without that wait, and the hold-time table shows read locks held for one step."
+        },
+        {
+          "when": "Given the lock table's status view",
+          "intent": "Record every lock event in the history: requested, granted, waited, released, with step numbers. Add a command that prints a wait timeline per transaction from a saved history.",
+          "check": "The timeline for a 6-transaction script shows each wait's start step, end step and the row waited on, and the total waited steps equal the count in the run summary."
+        }
+      ]
+    },
+    {
+      "theme": "Checking histories against an independent judge",
+      "kind": "reliability",
+      "intent": "Before deadlocks and isolation levels go in, I want proof the locking is right, and I want you to go looking for where it is not. Build a checker that reads a saved history and decides on its own, from a graph of which transaction's steps came before which conflicting steps, whether the result equals some one-at-a-time order. Then run a great many random contended scripts through the engine and the checker, fix whatever the hunt turns up, and tell me what you found with a test for each.",
+      "fixtures": "Thirty small hand-worked histories with known verdicts, half equal to a one-at-a-time order and half not; and a seeded run of 20,000 generated contended scripts without circular waits over 10 rows with 2 to 6 transactions each.",
+      "check": "The checker gives the known verdict for all thirty hand-worked histories and names the cycle in the failing ones; all 20,000 engine histories are judged equal to a one-at-a-time order; and the reply lists each fault found on the way with its seed, cause, fix and a named test that fails on the old code.",
+      "followups": [
+        {
+          "when": "After the 20,000 histories are judged sound",
+          "intent": "Check the result as well as the order. For each history, replay the transactions one at a time in the order the checker found and confirm the final table and every value read equal what the engine produced.",
+          "check": "For all 20,000 scripts the one-at-a-time replay reproduces the engine's final table and every read value, and any mismatch found is listed with its seed and fix."
+        },
+        {
+          "when": "Next, for the lock table's own bookkeeping",
+          "intent": "Add an internal audit that can run after every step: no two incompatible holders on a row, no waiter that could be granted, no lock held by an ended transaction, queues in arrival order. Run the hunt again with the audit on.",
+          "check": "The audit runs after every step of 20,000 scripts and reports zero violations, and four tests that corrupt the table on purpose each trip the matching audit rule."
+        },
+        {
+          "when": "Where rollbacks happen in the middle of contention",
+          "intent": "Hunt specifically around rollback: scripts where up to half the transactions roll back at random points, some while waiting, some after savepoints. The surviving transactions' history must still be sound and no rolled-back write may be read by anyone.",
+          "check": "A seeded run of 10,000 rollback-heavy scripts reports zero unsound histories and zero reads of a rolled-back value, with the seed of any failure printed for replay."
+        },
+        {
+          "when": "Should the script format allow orders the engine cannot follow",
+          "intent": "Look for scripts that confuse the runner itself: a step listed for a transaction that is still waiting, every transaction waiting at the end of the script, a commit queued behind a blocked step. Define what happens in each and report it clearly.",
+          "check": "A table-driven test covers each awkward ordering, the runner prints which steps were deferred and why, and a script that ends with transactions still waiting lists them instead of hanging."
+        },
+        {
+          "when": "Given a checker that reads saved histories",
+          "intent": "Make the checker robust against bad history files: missing lines, steps after a commit, unknown transactions, a cut-off file. It should refuse with the line number and never give a verdict on a broken file.",
+          "check": "Twenty damaged history files are each refused with a line number and reason, and none receives a verdict."
+        },
+        {
+          "when": "Before moving on, assuming the hunt has gone quiet",
+          "intent": "Run the engine with early release of read locks through the same checker to prove the checker can tell the difference: some of those histories should fail, and the checker should show the cycle.",
+          "check": "With early release on, a seeded run of 5,000 scripts yields a printed non-zero count of unsound histories each with its cycle named, while the same seeds with locks held to the end yield zero."
+        }
+      ]
+    },
+    {
+      "theme": "Deadlock detection, victims and timeouts",
+      "kind": "add",
+      "intent": "Scripts can now make transactions wait for each other in a circle, and at the moment that just sticks. Detect the circle the moment it forms, choose one transaction to roll back, tell me which and why, and let the rest carry on. I also want a wait limit as a second line of defence.",
+      "fixtures": "A generated set of 500 scripts each containing one to three planted waiting circles of 2 to 6 transactions, with a record of which transactions form each circle and the step at which it closes.",
+      "check": "Every planted circle is reported at the step where it closes with the transactions in it, exactly one victim per circle is rolled back, the remaining transactions finish, and the histories pass the independent checker.",
+      "followups": [
+        {
+          "when": "After every planted circle is found at the right step",
+          "intent": "Let me choose how the victim is picked: the youngest, the one that has done least work, or the one holding fewest locks. Print the reason alongside the choice.",
+          "check": "On one hand-worked circle of four transactions the three policies each pick the transaction worked out on paper, and the printed reason quotes the figure that decided it."
+        },
+        {
+          "when": "With victim policies in place",
+          "intent": "Print the wait-for graph on request and at each detection, in a plain text form and as a graph description file, showing every edge with the row that causes it.",
+          "check": "The printed graph at a detection in a 6-transaction script lists the edges worked out by hand, each with its row, and the saved graph file has the same edges."
+        },
+        {
+          "when": "Where upgrades cause the circle",
+          "intent": "Two readers of one row that both want to write deadlock on a single row. Make sure this shape is detected like any other and test circles that mix upgrades with ordinary waits.",
+          "check": "A two-transaction upgrade deadlock on one row is detected at the second write step, and 100 generated mixed circles are all found with one victim each."
+        },
+        {
+          "when": "Should the same transaction be chosen as victim again and again",
+          "intent": "Add automatic retry of a victim's steps from its begin, and guard against one transaction losing forever by raising its standing each time it is rolled back.",
+          "check": "A script built so that one transaction loses its first three tries shows it winning by the fourth, with the retry count printed, and every transaction in the 500 scripts eventually commits."
+        },
+        {
+          "when": "Next, for avoiding circles instead of finding them",
+          "intent": "Add two prevention schemes based on transaction age, one where an older requester waits and a younger one is rolled back, and one where an older requester pushes the younger holder out. Compare rollbacks against detection.",
+          "check": "With either scheme on, the 500 scripts run with zero circles ever forming, and a table gives rollbacks and total waited steps for detection and both schemes."
+        },
+        {
+          "when": "Given wait limits as a fallback",
+          "intent": "Add a per-transaction wait limit counted in script steps, with a clear outcome when it is hit, and show it rescues a run where detection is switched off.",
+          "check": "With detection off and a limit of 20 steps, every planted circle is broken by a timeout naming the row waited on, and with detection on no timeout fires in the same scripts."
+        }
+      ]
+    },
+    {
+      "theme": "Table, range and intention locks",
+      "kind": "add",
+      "intent": "Row locks are not enough: a transaction that reads a range of keys can find a new row there the second time it looks, and one that touches most of a table takes thousands of locks. Add locks on whole tables and on key ranges, with the in-between modes that let table and row locks live together, so range reads are stable and big transactions are cheap.",
+      "fixtures": "A generated set of 300 scripts mixing range reads, inserts into those ranges and table-wide updates over two tables of 1,000 rows, with 50 scripts built so that a new row would appear inside a range already read, and expected tables from a plain one-at-a-time replay.",
+      "check": "In the 50 planted scripts the insert waits until the range reader ends and both range reads print the same rows, all 300 histories pass the checker, and a full compatibility table for the lock modes is printed and matches a hand-written one in the tests.",
+      "followups": [
+        {
+          "when": "After range reads stay stable",
+          "intent": "Lock the gaps between keys as well as the keys, including the gap before the first key and after the last, so an insert anywhere inside a read range waits and an insert outside does not.",
+          "check": "A test inserts at twelve positions around a locked range, the eight inside wait and the four outside go straight through, including the ends of the table."
+        },
+        {
+          "when": "With gaps covered",
+          "intent": "Turn many row locks into one table lock automatically once a transaction holds more than a set number in a table, when that is possible without waiting, and report each time it happens.",
+          "check": "A transaction updating 5,000 rows with a threshold of 1,000 ends holding one table lock, the escalation is printed with the step number, and the final table is unchanged from the run without escalation."
+        },
+        {
+          "when": "Where escalation itself has to wait",
+          "intent": "If another transaction holds a row in the table, escalation must not deadlock or block quietly. Carry on with row locks and try again later, and show that in the status view.",
+          "check": "A script with a second transaction holding one row shows escalation deferred and retried after that transaction ends, with no deadlock reported."
+        },
+        {
+          "when": "Now that there is a lock hierarchy",
+          "intent": "Extend deadlock detection across levels: a circle may run through a table lock, a range and a row. Add generated scripts with such mixed circles.",
+          "check": "200 generated scripts with mixed-level circles each report the circle with the level and name of every lock in it, and one victim resolves each."
+        },
+        {
+          "when": "Should the lock table grow large",
+          "intent": "Report lock memory: entries per transaction and in total, by level and mode, and the peak during a run. Add a limit per transaction with a clear refusal.",
+          "check": "The summary of a 300-script run prints peak entries by level and mode, and a transaction over the limit with escalation off is refused with a message naming the limit."
+        },
+        {
+          "when": "Given explicit table locks",
+          "intent": "Add script steps to lock a table in a chosen mode by hand and to try for a lock without waiting, returning at once if it is not free.",
+          "check": "A no-wait request on a held row prints not available and the transaction continues, and an explicit exclusive table lock makes other transactions' row reads wait."
+        }
+      ]
+    },
+    {
+      "theme": "Transactions as a single state machine",
+      "kind": "refactor",
+      "intent": "Multi-version reads come next and they change what a read means, but as you have described it the script runner, the lock table and the storage all know about each other: the runner decides when to wake waiters, storage calls the lock table directly, and the rules for what a transaction may do in each state are spread around. Reshape it so there is one transaction manager with a clear life cycle, the lock table is a part that knows nothing of storage, and the way a read is resolved can be swapped. Nothing a script prints may change.",
+      "fixtures": "The 1,300 saved scripts from the earlier sessions with their stored step-by-step output, saved histories and final tables, plus the stored wait timelines and deadlock reports, all taken before the reshaping.",
+      "check": "The whole test suite passes, all 1,300 scripts give byte-identical output, histories and final tables before and after, the checker verdicts are unchanged, and the notes on how the program is organised describe the transaction manager, the lock table and the read-resolution interface.",
+      "followups": [
+        {
+          "when": "With the saved scripts printing the same output",
+          "intent": "Write the transaction life cycle down as an explicit set of states and allowed moves, active, waiting, rolling back, committed, rolled back, and route every change of state through one function that refuses a move not in the list.",
+          "check": "A test tries every pair of states and only the listed moves succeed, a search finds state changed in one place, and stored outputs are unchanged."
+        },
+        {
+          "when": "Next, for the lock table",
+          "intent": "Make the lock table usable on its own: it takes requests for named things in a mode and answers granted or wait, with no knowledge of rows, tables or scripts. Give it unit tests that use it alone.",
+          "check": "The lock table module imports nothing from storage or the runner, its own tests cover every mode pair, queue order and upgrade, and all 1,300 scripts still match."
+        },
+        {
+          "when": "Where waking waiters is decided in several places",
+          "intent": "Commit, rollback, victim choice, timeout and escalation each wake waiters their own way. Give them one release path that returns the list of requests now granted, in order.",
+          "check": "A search finds one function that grants waiting requests, and the release-order tests and wait timelines for the saved scripts are unchanged."
+        },
+        {
+          "when": "Once reads go through one interface",
+          "intent": "Put the rule for how a read finds its value behind a small interface with the current behaviour as its only implementation, so a second rule can be added without touching the runner.",
+          "check": "A test plugs in a trivial second rule that always reads the committed value, runs one script under each rule with different printed reads, and the default outputs are unchanged."
+        },
+        {
+          "when": "Should errors be loose text",
+          "intent": "Give the engine one error type that separates script mistakes, lock outcomes such as timeout and victim, constraint failures and internal faults, printed with the present wording.",
+          "check": "A test produces each kind through a script and matches the stored message, and a search finds no error built from loose text outside the one type."
+        },
+        {
+          "when": "Before versions go in, provided nothing printed has moved",
+          "intent": "Lay the code out in modules by job, script reading, runner, transaction manager, lock table, deadlock handling, storage, history and checker, move shared test builders to one place and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, the test count is the same or higher, and the notes list each module with a line on what it owns."
+        }
+      ]
+    },
+    {
+      "theme": "Row versions, snapshots and isolation levels",
+      "kind": "add",
+      "intent": "Readers should not have to wait for writers. Keep several versions of each row so a transaction can read the table as it was when it started, and let me choose an isolation level per transaction: read uncommitted, read committed, repeatable read, snapshot and fully serialisable. I want each level to allow exactly the anomalies it is supposed to and no others.",
+      "fixtures": "A set of 14 classic anomaly scripts written by hand, dirty read, non-repeatable read, phantom, lost update, read skew, write skew and their variants, each with a table of which isolation levels must allow it and which must prevent it; and 2,000 generated contended scripts per level.",
+      "check": "A printed grid of 14 anomalies by 5 levels matches the expected table cell for cell, readers under snapshot never wait in any of the 2,000 scripts, and every history at the serialisable level passes the independent checker.",
+      "followups": [
+        {
+          "when": "After the anomaly grid matches",
+          "intent": "Under snapshot, two transactions that write the same row must not both commit. Apply first-committer-wins, report the loser with the row, and show the lost update script now fails for one side.",
+          "check": "The lost update script under snapshot commits one transaction and rolls back the other with a message naming the row, and 2,000 generated scripts show no row with two overlapping committed writers."
+        },
+        {
+          "when": "With write conflicts caught",
+          "intent": "Old versions must go once no open transaction can see them. Add clean-up of versions, report how many are kept and removed, and show a long-running reader holding them back.",
+          "check": "After 100,000 updates with no open reader the version count per row returns to 1, and with one old snapshot open the report shows the versions pinned by it and its start step."
+        },
+        {
+          "when": "Where snapshot still allows write skew",
+          "intent": "Make the serialisable level safe without falling back to locking everything: track read and write dependencies between overlapping transactions and roll one back when a dangerous pattern forms.",
+          "check": "The write skew script under serialisable rolls back one transaction with the pattern named, 5,000 generated scripts at that level all pass the checker, and the count of needless rollbacks is printed."
+        },
+        {
+          "when": "Should transactions at different levels run together",
+          "intent": "Define and test what happens when a script mixes levels, for example a snapshot reader beside a locking writer, and print each transaction's level in the history.",
+          "check": "Ten hand-worked mixed-level scripts print the reads worked out on paper, and the history lists every transaction with its level."
+        },
+        {
+          "when": "Next, for the history checker",
+          "intent": "Teach the checker to name anomalies, not only say sound or unsound: given a history, list which of the classic patterns occur and where, so it can judge each level by what that level promises.",
+          "check": "On the 14 hand-written scripts run at read uncommitted the checker names the expected anomaly in each with the steps involved, and reports none for the serialisable runs."
+        },
+        {
+          "when": "Given versions per row",
+          "intent": "Add a read-as-of step that reads the table as it was at an earlier commit number, and a command that prints a row's version chain with who wrote each version and when.",
+          "check": "A read as of commit 40 returns the values recorded in the history at that point, and the version chain of a row written 6 times lists 6 entries in order with their transactions."
+        }
+      ]
+    },
+    {
+      "theme": "Throughput under real threads",
+      "kind": "optimise",
+      "intent": "Scripts run one step at a time; real load does not. Add a runner that drives the engine from many threads with a generated transfer workload, measure committed transactions per second and where the time goes at one to sixteen threads, and then make it scale. Correctness comes first: totals must still balance and histories must still pass the checker.",
+      "fixtures": "A seeded workload of 2,000,000 transfer transactions over 100,000 account rows, with a skewed variant where 1 per cent of accounts take half the traffic; the sum of all balances is known up front, and timings come from an optimised build.",
+      "check": "A table gives commits per second, rollbacks and median and 99th percentile latency at 1, 2, 4, 8 and 16 threads before and after, the reply says where time went, throughput at 8 threads is measurably higher after, the balance total is exact in every run, and sampled histories pass the checker.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Measure how much time threads spend waiting to get into the lock table itself rather than waiting for a row. Split the table into independent parts so unrelated rows do not queue behind one another.",
+          "check": "Time blocked on the lock table's own guard is printed before and after, far lower after, with throughput at 16 threads higher and the balance total exact."
+        },
+        {
+          "when": "Where deadlock detection costs too much",
+          "intent": "Checking for a circle on every wait may dominate under contention. Measure it, then compare checking on every wait against checking on a short timer, and keep whichever gives the better throughput and worst-case wait.",
+          "check": "Time spent in detection, throughput and the longest wait are printed for both approaches on the skewed workload, and every deadlock is still resolved."
+        },
+        {
+          "when": "Next, for the version store",
+          "intent": "Under snapshot isolation measure the cost of finding the right version and of clean-up, and make reads of recently written rows cheap.",
+          "check": "Versions walked per read and time in clean-up are printed before and after on a read-heavy mix, both lower after, with the same read values in a single-threaded replay."
+        },
+        {
+          "when": "Should commit be the narrow point",
+          "intent": "Look at what happens at commit: assigning the commit number, releasing locks, waking waiters. Shorten the part that only one thread can do at a time.",
+          "check": "The time spent in the one-at-a-time part of commit is printed before and after, lower after, and commit numbers in the history remain gap-free and in order."
+        },
+        {
+          "when": "With throughput scaling",
+          "intent": "Compare the isolation levels and the three deadlock approaches on the plain and skewed workloads in one table, so I can see what each choice costs.",
+          "check": "One table gives commits per second and rollback rate for five levels and three deadlock approaches on both workloads, with the balance total exact in every cell."
+        },
+        {
+          "when": "Before leaving speed, given exact totals throughout",
+          "intent": "Make threaded runs repeatable for debugging: an optional mode that records the order in which steps took effect and can replay that order exactly as a script.",
+          "check": "A recorded 8-thread run of 50,000 transactions replays as a script to the same final table and the same history, twice in a row."
+        }
+      ]
+    },
+    {
+      "theme": "Exploring every ordering of a small script",
+      "kind": "add",
+      "intent": "Random scripts find faults by luck. For small cases I want certainty: take two to four short transactions, try every possible ordering of their steps under a chosen isolation level, and tell me how many orderings there are, how many end in each distinct result, and which results no one-at-a-time order could produce, with an example ordering for each.",
+      "fixtures": "Twelve small transaction sets written by hand with the number of orderings and the set of reachable final results worked out on paper, including a two-transaction transfer pair with 70 orderings and a three-transaction set with 1,680.",
+      "check": "The explorer reports the paper counts of orderings for all twelve sets, lists the reachable final results expected at each isolation level, and for every result outside the one-at-a-time set prints an ordering that the script runner reproduces exactly.",
+      "followups": [
+        {
+          "when": "After the ordering counts match the paper figures",
+          "intent": "Many orderings differ only in the order of steps that do not affect each other. Skip the equivalent ones and report how many were actually run against the full count.",
+          "check": "For the 1,680-ordering set the explorer runs a much smaller printed number and reaches the same set of final results as the full run."
+        },
+        {
+          "when": "With equivalent orderings skipped",
+          "intent": "Handle waits and rollbacks inside the exploration: an ordering in which a step would wait takes the next runnable step instead, and deadlock victims and conflict losers count as outcomes of their own.",
+          "check": "For a set with a planted two-row deadlock the summary prints how many orderings deadlock and which transaction is the victim in each class, matching a hand count."
+        },
+        {
+          "when": "Where an ordering produces an anomaly",
+          "intent": "Shrink it: find the shortest prefix and the fewest transactions that still show the problem, and write it out as a script I can keep.",
+          "check": "A write skew found in a four-transaction set is reduced to a two-transaction script of 6 steps that still shows it when run."
+        },
+        {
+          "when": "Should the count of orderings explode",
+          "intent": "Put a budget on exploration, switch to seeded random sampling beyond it, and say honestly what fraction was covered.",
+          "check": "A five-transaction set with millions of orderings stops at the budget, prints orderings tried and the estimated share covered, and the same seed gives the same sample."
+        },
+        {
+          "when": "Next, for properties I state myself",
+          "intent": "Let a script declare conditions that must hold at the end, such as the sum of two rows staying at 100 or a row never going negative, and have the explorer report every ordering that breaks one.",
+          "check": "A transfer pair with a no-negative-balance condition reports zero breaking orderings at serialisable and a printed non-zero number at read committed, each with an example."
+        },
+        {
+          "when": "Given exploration across levels",
+          "intent": "Produce a comparison for one transaction set across all five isolation levels: distinct results, anomalies named by the checker, rollbacks and waits.",
+          "check": "The comparison for the write skew set shows the anomaly at snapshot and below and absent at serialisable, with result counts that match the single-level runs."
+        }
+      ]
+    },
+    {
+      "theme": "Commit log and recovery",
+      "kind": "add",
+      "intent": "Everything so far vanishes when the program stops. Add a log on disk: every change is written to it before it counts, a commit is only reported once its log record is safely down, and after a stop at any moment the engine rebuilds the tables with every committed transaction in and every unfinished one out.",
+      "fixtures": "A seeded threaded workload of 200,000 transfer transactions that writes each confirmed commit to a separate plain record file, a harness that stops the engine at 100 random points, and a known total of all balances.",
+      "check": "After each of the 100 stops the recovered tables contain every transaction in the record file, no change from any unconfirmed transaction, and the exact balance total, and the recovery report prints records read, transactions redone and transactions undone.",
+      "followups": [
+        {
+          "when": "After 100 stops recover cleanly",
+          "intent": "Give each log record a length and a check value so a torn last record is detected and dropped, and a damaged record in the middle is reported with its position and not skipped silently.",
+          "check": "Cutting the log at every byte of its last record recovers to the state before that record, and a flipped byte mid-log stops recovery with the record's offset."
+        },
+        {
+          "when": "With torn records handled",
+          "intent": "Recovery should not replay the whole history every time. Add checkpoints that save the tables and let the log be cut, taken while transactions are running.",
+          "check": "With a checkpoint every 20,000 commits the printed recovery time and records read are far lower than without, and a stop during a checkpoint still recovers to the exact total."
+        },
+        {
+          "when": "Where many threads commit at once",
+          "intent": "Group their log writes so that one flush to disk confirms several commits, and report commits per flush and the effect on throughput.",
+          "check": "At 16 threads the printed commits per flush is above 1, throughput is higher than with one flush per commit, and the stop-and-recover check still passes."
+        },
+        {
+          "when": "Should a stop come in the middle of recovery itself",
+          "intent": "Recovery must be safe to interrupt and run again. Stop it at random points and show the second run still ends in the right state.",
+          "check": "Twenty runs that stop recovery partway and restart it end with the same tables as an uninterrupted recovery."
+        },
+        {
+          "when": "Next, for reading the log",
+          "intent": "Add a command that prints the log in plain form, filtered by transaction or row, and one that rebuilds the table as of any earlier commit number from a checkpoint plus the log.",
+          "check": "The log print for one transaction lists its changes in order, and rebuilding at commit 50,000 gives a table equal to the one saved by the workload at that commit."
+        },
+        {
+          "when": "Given a durable engine",
+          "intent": "Run a full drill and report each stage: the skewed threaded workload with snapshots, deadlocks and checkpoints, 300 random stops, recovery each time, history checking on samples, and the final balance total.",
+          "check": "The drill prints 300 recoveries with zero missing commits and zero unconfirmed changes, sampled histories pass the checker, and the final total equals the known figure."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "sports-league-season-simulator",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, kessel, prints its name and runs a first smoke check: it creates two seven-player sides named Reds and Blues from seed 1, plays one match of four 12-minute quarters and prints the final score with the number of goals worth 1 and long goals worth 2 for each side. Use only the Rust standard library, no outside crates and no network. Generated leagues, saved seasons, match reports and archives all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator of players and sides with an overall strength I can set; two sides of equal strength and two with a large gap; and 20,000 seeded matches of each pairing.",
+      "expected": "One seeded match prints the same report twice, each side's score equals the sum of its players' goals with long goals counted double, shots equal goals plus saves plus misses, equal sides each win 45 to 55 percent of decided matches over 20,000, and the much stronger side wins at least 80 percent."
+    },
+    {
+      "n": 2,
+      "fixtures": "A seeded division of 16 clubs with strengths spread from weak to strong; a hand-worked 4-club mini league with all 12 results and the final table written out, including a tie settled on head-to-head; and one full seeded season.",
+      "expected": "The fixture list has 240 matches with every pair meeting once at each ground and no club playing twice in a round, the mini league's table matches the hand-worked one, the season's table columns add up (wins equal losses across the league, points for equal points against), and the same seed gives the same final table."
+    },
+    {
+      "n": 3,
+      "fixtures": "The seeded 16-club league, a batch of 2,000 season seeds, and stored final tables and top-scorer lists for seeds 1 to 20 from the present code; timings from an optimised build.",
+      "expected": "A table gives matches per second, time for 2,000 seasons and peak memory before and after; the reply says where the time went; the after figures are clearly better; and the final tables and scorer lists for seeds 1 to 20 are byte-identical to the stored ones."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded league run for 15 seasons with a youth intake each year and retirements; a constructed club with three injured and two suspended players before a match; and a hand-worked suspension case under the caution rules.",
+      "expected": "Over 15 seasons the average rating by age rises to a peak in the mid-twenties and falls after thirty in a printed table, no injured or suspended player appears in any match line, the hand-worked suspension falls on the expected match, and squad sizes stay between 12 and 18 throughout."
+    },
+    {
+      "n": 5,
+      "fixtures": "A seeded 16-club league with budgets spread from rich to poor, run for 10 seasons; a constructed market with one club lacking a keeper and three keepers for sale; and a hand-worked season of one club's accounts.",
+      "expected": "The keeperless club buys a keeper in the constructed market, every transfer's fee leaves one club and arrives at the other, no club's balance goes below its allowed overdraft in 10 seasons, the hand-worked accounts match, and every player belongs to exactly one club or the free-agent list at all times."
+    },
+    {
+      "n": 6,
+      "fixtures": "Stored outputs from seeded runs: 20 single seasons with final tables, statistics and transfer lists; one 15-season run with career records; and the calibration summary of 500 seasons.",
+      "expected": "The whole test suite passes; all stored outputs are reproduced byte for byte; seasons per second in the batch run is within a stated small margin; and the notes on how the program is organised describe the calendar, the event handlers and the rules file."
+    },
+    {
+      "n": 7,
+      "fixtures": "A seeded world of three divisions of 16, 16 and 14 clubs and a 46-club cup with byes; a hand-worked play-off bracket for four clubs; and a 10-season run.",
+      "expected": "Each season the bottom two and top two change places between divisions as the rules state, the cup has exactly one winner after the right number of rounds with byes for the highest-ranked clubs, the hand-worked bracket matches, no club has two matches on one date in 10 seasons, and each division keeps its size."
+    },
+    {
+      "n": 8,
+      "fixtures": "A seeded three-division world run for 100 seasons into an archive; a 3-season archive small enough to check records by hand; and a set of 30 questions with answers worked out by a separate plain scan of the full results.",
+      "expected": "The 100-season archive's size on disk is printed and is under a stated number of megabytes, any past season's table prints identically to the one printed at the time, the 30 questions return the answers found by the plain scan, and the hand-checked records match."
+    },
+    {
+      "n": 9,
+      "fixtures": "Twelve fantasy squads generated under a budget of 100 with player prices from ratings; a hand-worked round of points for one squad; a full seeded season; and 3,000 seeded matches for checking the odds.",
+      "expected": "Squads over budget or with too many players from one club are refused with the reason, the hand-worked round's points match, the weekly standings after every round sum each squad's players' points exactly, and across 3,000 matches the outcomes given 60 to 70 percent odds happen 60 to 70 percent of the time within chance."
+    },
+    {
+      "n": 10,
+      "fixtures": "Forty seeded worlds run for 50 seasons with checks after every date (each player in one place, money conserved, tables adding up, no double-booked club, fantasy points equal to the statistics); malformed rules, save, squad, pick and archive files; a set of odd leagues (4 clubs, 24 clubs, one division, squads at the minimum); and small cases where exact probabilities are worked out by enumeration.",
+      "expected": "The reply lists each fault with its cause; every fix has a named test that fails on the old code; the 40 long worlds finish with zero check failures; the quick mode's score probabilities match exact enumeration on the small cases to within sampling error; and every malformed file is refused with a clear message."
+    }
+  ]
+}

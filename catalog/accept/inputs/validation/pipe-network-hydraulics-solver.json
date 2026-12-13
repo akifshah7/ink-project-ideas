@@ -1,0 +1,62 @@
+{
+  "idea": "pipe-network-hydraulics-solver",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, pipesolve, prints its name and runs a first smoke check: one reservoir at a head of 50 metres feeds one junction through a single pipe, and it prints the flow in litres per second, the junction pressure in metres and the words balance ok. Use only the Rust standard library, no outside crates and no network access. Generated network files, demand patterns, result tables and reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A hand-worked case of two pipes in series and two in parallel with the answer in a comment; a generated tree network of 60 junctions where each pipe's flow is simply the sum of demands beyond it; and a generated looped grid of 100 junctions built backwards, by choosing heads first and deriving the demands that make them exact.",
+      "expected": "The hand-worked flows and pressures match to three figures, every pipe flow in the tree equals the summed demands beyond it, the looped grid's heads match the chosen ones to within a millimetre, and the solver prints its iteration count and a final balance error near zero."
+    },
+    {
+      "n": 2,
+      "fixtures": "A hand-worked case of one pump lifting from a low reservoir to a high one through one pipe, where the operating point is the crossing of two written-out curves; and a generated network of 80 junctions fed by two pump stations of three pumps each.",
+      "expected": "The single pump's flow and lift match the hand-worked crossing to three figures, every pump in the 80-junction network sits on its curve within tolerance, and the balance audit passes with pumps included."
+    },
+    {
+      "n": 3,
+      "fixtures": "A hand-worked single tank drained through one pipe at a known rate; a generated town of 150 junctions with two tanks, one pump station and three demand patterns for homes, shops and industry with a morning and an evening peak.",
+      "expected": "The hand-worked tank level falls by the expected amount per hour, the 24-hour run prints tank levels and worst pressure for each hour, and the water put in by sources over the day equals the demand delivered plus the change in tank storage to within a small printed error."
+    },
+    {
+      "n": 4,
+      "fixtures": "Hand-worked single-valve cases for each of the five kinds; and a generated hillside town of 200 junctions in three pressure zones separated by 6 pressure-reducing valves, with 4 check valves and 2 flow-control valves.",
+      "expected": "Each hand-worked case gives the expected state and pressures, every reducing valve in the town holds its setting within tolerance or is reported fully open or shut, no check valve carries reverse flow, and the balance audit passes."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generator of awkward networks: zero-demand junctions, pipes of near-zero and of 100-kilometre length, diameters from 10 millimetres to 3 metres in one network, flows near zero where friction laws change, two reservoirs at equal level, dead ends, a tank at exactly full; plus 400 seeded random looped networks built backwards from chosen heads, and a slow but simple loop-by-loop balancing method written separately.",
+      "expected": "The reply lists each fault with its cause; every fix has a named test that fails on the old code; all 400 random networks match their chosen heads; the separate loop-by-loop method agrees with the main solver on 50 mid-sized networks; and every awkward network ends in an audited answer or a clear message."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 150-junction town with a control file of 8 simple controls and 5 if-then rules, an electricity price table with a cheap night band and a costly evening band, and a hand-worked pump that runs 6 hours at a known power.",
+      "expected": "The run's event log shows each pump start and stop at the time its rule fired with the tank level that triggered it, the hand-worked pump's energy is 6 times its power, and the cost report prints kilowatt-hours and cost per pump summing to the day's total."
+    },
+    {
+      "n": 7,
+      "fixtures": "Fifteen saved networks covering every feature so far (plain, both friction formulas, pumps at three speeds, tanks, each valve kind, zones, controls, rules, leakage, pressure-driven delivery), each with its stored node table, link table, event log and cost report.",
+      "expected": "The whole test suite passes; all fifteen networks give byte-identical tables, logs and reports before and after; iteration counts are the same; solve time on the 200-junction town is within a stated small margin; and the notes on how the program is organised describe the link interface and how to add a new kind."
+    },
+    {
+      "n": 8,
+      "fixtures": "A hand-worked single pipe where water takes exactly 2 hours end to end; a hand-worked junction mixing two inflows of known strength; and the 150-junction town with two sources dosed at different chlorine levels, run for 5 days so that the pattern settles.",
+      "expected": "The single pipe's outlet shows age 2 hours and chlorine decayed by the expected factor, the mixing junction gives the flow-weighted average, and the town's 5-day run prints age, chlorine and source share per junction with the total chlorine mass accounted for to within a small printed error."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded generated city of 20,000 junctions, 24,000 pipes, 40 pumps, 15 tanks and 60 valves with demand patterns, and the stored node and link tables for hours 0, 8 and 18 from the present code; timings from an optimised build.",
+      "expected": "A table gives time per steady solve, time for the 24-hour run and peak memory before and after; the reply says where the time went; the after figures are clearly better; and the tables for hours 0, 8 and 18 match the stored ones to the printed precision with the audit passing."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 200-junction hillside town with 40 junctions marked as hydrants; a list of its 30 largest mains for the break study; and a calibration case where the generator ages the pipes in three groups by hidden roughness factors and writes 25 pressure readings and 6 flow readings taken from the aged network.",
+      "expected": "The fire flow table prints available flow for all 40 hydrants with the limiting junction for each, the break study ranks the 30 mains by customers losing service, calibration recovers the three hidden roughness factors to within 5 percent, and the report file has sections for pressures, tanks, pumps, energy and quality."
+    }
+  ]
+}

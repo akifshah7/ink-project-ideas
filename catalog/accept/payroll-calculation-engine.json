@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "payroll-calculation-engine",
+  "title": "Payroll calculation engine",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a payroll administrator and I need an engine that works out pay runs for the staff of a company in Tavrenia, an invented country with its own tax bands, social contributions and labour rules, paid in crowns and cents. The hard part is that every figure must be exact to the cent and explainable line by line, the rules change on stated dates, and a late timesheet or a backdated rise means going back over closed months and paying only the difference. It needs contracts and pay frequencies, dated rule tables, gross-to-net calculation, timesheets with overtime and leave, pension and court-ordered deductions with a protected minimum, back pay, year-end forms and employer returns that reconcile, payslips, a bank payment file and ledger postings, and locked periods with an audit trail.",
+  "persona": "Payroll administrator who checks each change against a handful of hand-worked payslips before asking for a full company run, and reports what the commands printed and which totals failed to tie up.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, payrun, prints its name and runs a first smoke check: it pays one invented employee a monthly salary of 3,000.00 crowns under a flat 15 percent tax and prints gross 3000.00, tax 450.00 and net 2550.00 on one line. Use only the Rust standard library, no outside crates and no network. Generated companies, timesheets, rule tables, payslips and run results all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Contracts and the first gross pay run",
+      "kind": "add",
+      "intent": "I want to start with who is paid what. Keep employees and their contracts in plain files: salaried or hourly, full or part time, a start date, perhaps an end date, and a pay frequency. Then run a pay period and give me each person's gross pay, with joiners and leavers paid for the part of the period they worked. Money must be held as whole cents throughout, never as a fraction that can drift.",
+      "fixtures": "A generated company of 500 employees with a mix of salaried and hourly contracts, 30 joiners and 20 leavers inside the month, plus eight hand-worked employees whose gross for the month is written out, including a mid-month joiner and a part-timer on 60 percent.",
+      "check": "The run for the month prints 500 gross lines whose sum equals the printed run total, the eight hand-worked employees match to the cent, a leaver whose contract ended before the period is absent from the run, and running the same period twice gives byte-identical output.",
+      "followups": [
+        {
+          "when": "After the eight hand-worked grosses match",
+          "intent": "State the part-period rule and make it a setting: by calendar days, by working days, or by a fixed 30-day month. Show the same mid-month joiner under each rule and say which one each hand-worked case assumes.",
+          "check": "A table prints the joiner's gross under the three rules with three different figures matching hand-worked values, and the rule in force is printed in the run header."
+        },
+        {
+          "when": "With monthly runs working",
+          "intent": "Add weekly, fortnightly and four-weekly pay frequencies with a pay calendar per frequency, including the year that has 53 weekly pay days, and run each group on its own schedule.",
+          "check": "The calendar command prints 52 or 53 weekly, 26 or 27 fortnightly and 13 four-weekly pay dates for a year as the dates dictate, each employee is paid only in runs for their frequency, and annual salary divided over a 53-week year follows a stated rule."
+        },
+        {
+          "when": "Should a contract change in the middle of a period",
+          "intent": "Let a contract have dated changes: a rise, a change of hours, a move from hourly to salaried. Split the period at each change and pay each part at its own terms, showing the split on the output.",
+          "check": "An employee with a rise on the 16th shows two lines with day counts that sum to the period and amounts matching a hand-worked split, and three changes in one month give four lines."
+        },
+        {
+          "when": "Where a file has a mistake in it",
+          "intent": "Check the employee and contract files as they are read: missing fields, dates that are not dates, an end before a start, overlapping contracts for one person, a negative salary. Report every problem with file and line before any pay is worked out.",
+          "check": "A generated file with twelve seeded mistakes gives twelve messages each naming the line and the field, no run output is written, and the corrected file runs."
+        },
+        {
+          "when": "Now that pay is split by dates",
+          "intent": "Add pay elements beyond basic pay: fixed allowances, one-off bonuses, commission from a figures file, and unpaid days, each a named element with its own line and a total gross.",
+          "check": "A payslip with basic pay, a housing allowance, a bonus and two unpaid days prints four element lines summing to the gross, matching a hand-worked case, and an unknown element code is refused with its line."
+        },
+        {
+          "when": "Given a full month of output",
+          "intent": "Produce a gross pay register: one row per employee with each element in its own column, totals by department and cost centre, and a count of heads, written as text and as a comma-separated file.",
+          "check": "The register's column totals equal the sum of element lines across all payslips, department totals sum to the run total, the head count is 500 less those not paid, and both file forms carry the same figures."
+        }
+      ]
+    },
+    {
+      "theme": "Dated rule tables and gross to net",
+      "kind": "add",
+      "intent": "Now the Tavrenian rules. Income tax is charged in bands on taxable pay after a personal allowance, social contributions are charged on pay between a lower and an upper limit for both employee and employer, and all of these figures sit in rule tables that change on stated dates. Build the rule tables as files, work out net pay from gross, and make the engine pick the table in force on the pay date. I want each payslip to show how every figure was reached.",
+      "fixtures": "Generated Tavrenian rule tables for two tax years, with four tax bands, a personal allowance, contribution limits and rates, and a mid-year rate change; the 500-employee company; and twelve hand-worked gross-to-net payslips spanning every band, both limits and both sides of the rate change.",
+      "check": "The twelve hand-worked payslips match to the cent for tax, employee contribution, employer contribution and net; every payslip's net equals gross minus its deduction lines; a pay date after the rate change uses the new rate and one before uses the old; and the run prints total tax and contributions equal to the sum over payslips.",
+      "followups": [
+        {
+          "when": "After the twelve payslips match to the cent",
+          "intent": "Tax should be right over the year, not just the month. Work tax out cumulatively: tax due on pay so far this year less tax already taken, so that a bonus month or a late start evens out. Offer the simple month-alone method for those flagged for it.",
+          "check": "A hand-worked employee with uneven pay over twelve months ends the year with total tax equal to the annual bands applied to annual pay to the cent, and the month-alone method on the same pay gives a different total matching its own worked figure."
+        },
+        {
+          "when": "With cumulative tax in place",
+          "intent": "Add personal tax codes: a code on each employee that adjusts the allowance, marks a second job with no allowance, or sets a flat emergency rate, with a table explaining each code.",
+          "check": "Payslips for six codes match hand-worked tax, an unknown code is refused naming the employee, and the code and allowance used are printed on each payslip."
+        },
+        {
+          "when": "Should rounding differ between two ways of adding up",
+          "intent": "Write down the rounding rule for every calculated line, tax down to the cent, contributions to the nearest cent with halves up, and apply it in one place. Show that a company total is the sum of rounded payslip lines and never a rounding of the unrounded total.",
+          "check": "A test over 100,000 generated grosses confirms each line follows its stated rule against a slow exact fraction calculation, and the run total for tax equals the sum of payslip tax with zero difference."
+        },
+        {
+          "when": "Where a rule table is wrong or has a gap",
+          "intent": "Validate rule tables on loading: bands that overlap or leave a gap, a rate above 100 percent, two tables claiming the same date, no table covering a pay date. Each should stop the run with a message naming the table and line.",
+          "check": "Ten faulty rule tables give ten messages naming table and line, a pay date with no table in force is refused naming the date, and the good tables load with a printed summary of what is in force when."
+        },
+        {
+          "when": "Once tables are validated",
+          "intent": "Add an explain command: for one employee and one period, print every step from gross to net with the rule table line used, the amounts in each band, the cumulative figures and the rounding applied.",
+          "check": "The explanation for a higher-band employee lists pay in each of the four bands summing to taxable pay and tax per band summing to the tax line, cites the table file and line for each rate, and ends at the payslip's net."
+        },
+        {
+          "when": "Given contributions with limits",
+          "intent": "Handle the contribution corner cases: several jobs with one employer added together before the limits, directors assessed on an annual basis, and people over pension age who pay no employee contribution while the employer still does.",
+          "check": "Hand-worked cases for two jobs, an annual-basis director and an over-age employee each match to the cent, and the explain command names which treatment was applied."
+        }
+      ]
+    },
+    {
+      "theme": "Cent-level and input errors chased down",
+      "kind": "reliability",
+      "intent": "Before more rules go on top, I want you to go looking for ways the gross-to-net figures could be wrong or the engine could fall over, and fix whatever you find, each with a test that would have caught it. Work the same pay out by a second, independent method and compare. Throw extreme pay, odd dates and broken files at it. Tell me what you found and what you changed.",
+      "fixtures": "A generated set of 200,000 payslip cases covering pay from zero to 99,999,999.99 crowns, every band edge and contribution limit and the cents either side, all pay frequencies and both tax years; an independent slow calculator written separately that uses exact fractions; and 80 generated malformed employee, contract and rule files.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the engine and the independent calculator agree to the cent on all 200,000 cases; each malformed file gives a message naming file and line with no crash and no partial output; and pay at the extremes either computes without overflow or is refused with a stated limit.",
+      "followups": [
+        {
+          "when": "After the two methods agree on all 200,000",
+          "intent": "Go through the calendar: periods across a year end, the 29th of February, a contract starting on the last day of a month, a pay date on a weekend moved to the Friday before, week 53. Compare each with a hand-worked answer.",
+          "check": "A table-driven test of at least 40 calendar cases passes with hand-worked expected values, and any case that failed on the way is listed in the reply with its fix."
+        },
+        {
+          "when": "Next, the edges of zero and less",
+          "intent": "Look at pay that is zero or negative after unpaid days or a clawed-back bonus. Tax and contributions must never come out negative by accident, and a negative net needs a deliberate rule: carry it forward as a debt and say so.",
+          "check": "Tests with zero gross, negative gross and a deduction larger than pay each give a payslip with no negative tax unless it is a stated refund, a carried-forward debt line where net would be negative, and the debt recovered in the next period."
+        },
+        {
+          "when": "In case a run is stopped halfway",
+          "intent": "Make a run all or nothing on disk. Kill the program at 100 random moments during a 500-employee run and check that the results folder holds either the complete previous state or the complete new run, with year-to-date figures never half-updated.",
+          "check": "A harness prints 100 kill rounds each ending with a results folder that passes a consistency check, and a rerun after each kill gives output byte-identical to an undisturbed run."
+        },
+        {
+          "when": "Where the year-to-date figures could drift",
+          "intent": "Write a checker that rebuilds every employee's year-to-date gross, tax and contributions from the individual payslips and compares them with the stored cumulative figures the tax calculation relies on.",
+          "check": "The checker reports zero differences after twelve months for 500 employees, a test that alters one stored payslip makes it name the employee and period, and any difference found on the way is listed with its cause."
+        },
+        {
+          "when": "Whenever text in a file is not what was expected",
+          "intent": "Try names with accents and commas, amounts with thousands separators or three decimals, dates in the wrong order, files with a stray marker at the start, blank lines and different line endings. Accept what is unambiguous and refuse the rest clearly.",
+          "check": "A set of 50 awkward but valid files loads to the same data as its clean twin, 30 ambiguous ones are refused naming the line and the reason, and an amount with three decimals is never silently rounded."
+        },
+        {
+          "when": "Assuming the hunt has gone quiet",
+          "intent": "Run a randomised year: 300 generated companies of 50 employees with random contract changes and rule changes through the year, twelve runs each, checked against the independent calculator and the year-to-date checker.",
+          "check": "The run prints 300 seeds with zero differences from the independent calculator and zero year-to-date mismatches, and rerunning one printed seed reproduces the same company and the same payslips."
+        }
+      ]
+    },
+    {
+      "theme": "Timesheets, overtime and leave",
+      "kind": "add",
+      "intent": "Most of my hourly staff are paid from timesheets, so bring those in. Read hours worked by day, apply the Tavrenian labour rules for overtime, night and holiday premiums, and pay the result. Then handle leave: paid holiday that accrues and is taken, sick pay on a sliding scale, and public holidays. I need to see for each person how the hours were classified and what was paid at which rate.",
+      "fixtures": "Generated timesheets for 300 hourly employees over three months with day and night shifts, weekend work and four public holidays; a Tavrenian labour rule table with overtime above 40 hours a week at 1.5 times and above 50 at 2 times, a night premium and a holiday premium; and ten hand-worked weeks.",
+      "check": "The ten hand-worked weeks match in hours per class and pay per class to the cent; for every employee the classified hours sum to the timesheet hours; a week split across two pay periods pays overtime once, in the period the rule states; and leave balances after three months equal opening balance plus accrual minus days taken.",
+      "followups": [
+        {
+          "when": "After hours classify as the hand-worked weeks say",
+          "intent": "Deal with premiums that stack: a night shift on a public holiday in an overtime week. State the stacking rule from the labour table, whether highest wins or they add, and show the working per hour.",
+          "check": "A shift that qualifies for three premiums prints its hours under the rule in force with a rate matching a hand-worked figure, and switching the stacking setting changes the pay to the other hand-worked figure."
+        },
+        {
+          "when": "With premiums settled",
+          "intent": "Validate timesheets before paying on them: more than 24 hours in a day, overlapping shifts, hours on a day before the contract started, a missing week for someone who should have one, and rest breaks shorter than the labour rule allows.",
+          "check": "A timesheet file with fifteen seeded problems lists fifteen findings by employee and date, split into errors that block the run and warnings that do not, and a clean file runs with none."
+        },
+        {
+          "when": "Should holiday pay ignore regular overtime",
+          "intent": "Pay holiday at the average of the last twelve weeks' pay including regular overtime and premiums, as the Tavrenian rule requires, skipping weeks with no pay. Show the weeks used.",
+          "check": "A hand-worked employee with varying weeks gets a holiday day rate matching the worked average to the cent, the explain output lists the twelve weeks used and any skipped, and a new starter with five weeks uses those five."
+        },
+        {
+          "when": "Where sickness runs across weeks",
+          "intent": "Add sick pay on the Tavrenian scale: three unpaid waiting days, then 80 percent of normal pay for up to 20 weeks, linking spells of sickness that are less than eight weeks apart, with the days counted against a yearly entitlement.",
+          "check": "Hand-worked cases for a single spell, two linked spells and two unlinked spells match in waiting days and pay, and the entitlement left is printed and never goes below zero."
+        },
+        {
+          "when": "Now that leave is paid",
+          "intent": "Add the longer absences: parental leave at a statutory rate for a set number of weeks, unpaid leave, and what each does to holiday accrual, contributions and length of service.",
+          "check": "A parental leave case pays the statutory rate for exactly the stated weeks and then nothing, accrual continues or stops as the rule table says for each absence kind, and each matches a hand-worked figure."
+        },
+        {
+          "when": "For salaried staff who also work extra",
+          "intent": "Let salaried people have timesheet entries too: an hourly rate derived from salary by the stated divisor, overtime only above contracted hours, and time off in lieu as an alternative to pay, with a balance.",
+          "check": "A salaried employee's overtime rate equals salary over the stated divisor to four decimals, extra hours booked as time in lieu raise the balance and pay nothing, and taking them lowers the balance without changing pay."
+        }
+      ]
+    },
+    {
+      "theme": "Pension, court orders and the protected minimum",
+      "kind": "add",
+      "intent": "Next the deductions that come after tax, or before it. Pension contributions as a percentage of a defined band of pay, some taken before tax and some after; salary sacrifice; union dues; staff loans repaid by instalment; and court-ordered deductions for debts and child support. Tavrenian law says a person must be left with a protected minimum of net pay, and that the orders are taken in a fixed priority, so I need the engine to get the order right and carry forward what it could not take.",
+      "fixtures": "The 500-employee company with 300 in a pension scheme, 40 with staff loans and 25 with one to three court orders each; a Tavrenian priority table and protected minimum; and ten hand-worked payslips including one where three orders exceed what can be taken.",
+      "check": "The ten hand-worked payslips match to the cent; no payslip leaves less than the protected minimum unless pay before orders was already below it, in which case no order is taken; orders are taken in the table's priority; shortfalls carry forward and are recovered in a later period; and total deductions per kind equal the sum over payslips.",
+      "followups": [
+        {
+          "when": "After priorities and the protected minimum hold",
+          "intent": "Make the before-tax and after-tax distinction exact: a before-tax pension lowers taxable pay but, by the Tavrenian rule, not pay for social contributions, while salary sacrifice lowers both. Show the effect on each base.",
+          "check": "Three hand-worked payslips, one for each treatment and one with both, match on taxable pay, contribution pay, tax, contributions and net, and the explain output shows each base being built."
+        },
+        {
+          "when": "With pensions affecting the right bases",
+          "intent": "Add automatic pension enrolment: assess each employee each period by age and earnings, enrol those who qualify after a waiting period, allow opting out within a window with a refund, and re-enrol every three years.",
+          "check": "A generated year shows enrolment on the right pay date for each of eight hand-worked cases, an opt-out inside the window refunds the contributions taken, one outside does not, and a list of this period's enrolments is printed."
+        },
+        {
+          "when": "Should a loan outlive the job",
+          "intent": "Handle staff loans properly: a schedule of instalments, a balance, early repayment, a pause during unpaid leave, and on leaving, recovery of the balance from final pay as far as the protected minimum allows.",
+          "check": "A loan's balance falls by each instalment to zero and stops, a leaver's final payslip takes the balance down to the protected minimum and reports the remainder as owed, and the loans report sums to the balances."
+        },
+        {
+          "when": "Where an order is a percentage and another a fixed sum",
+          "intent": "Support each kind of court order in the Tavrenian table: fixed amount per period, percentage of net above a threshold, and a total debt paid down to nothing, with an administration fee the employer may take.",
+          "check": "Hand-worked cases for each order kind match to the cent, a debt order stops in the period its total is reached with a final smaller amount, and the fee is taken only when an amount was actually deducted."
+        },
+        {
+          "when": "Once every deduction has a line",
+          "intent": "Add benefits in kind: a company car and medical cover that are not paid as money but are taxed as if they were, shown on the payslip as a notional amount that raises tax without raising net.",
+          "check": "A payslip with a car benefit shows taxable pay raised by the benefit, tax higher by the hand-worked amount, and net equal to cash pay minus deductions, with the notional line marked as not paid."
+        },
+        {
+          "when": "Given amounts owed to outside bodies",
+          "intent": "Produce the schedules of what is owed to others each period: pension scheme contributions by member with employer share, each court's payments with case references, and union dues, each with a total that ties to the payslips.",
+          "check": "Each schedule's total equals the run's total for that deduction kind, every line carries the reference from the source file, and a schedule for a period with no such deductions prints a plain note."
+        }
+      ]
+    },
+    {
+      "theme": "Pay elements under a common model",
+      "kind": "refactor",
+      "intent": "I am told that the calculation has grown in layers: basic pay, timesheet premiums, leave, pensions, orders and benefits each have their own code that knows whether it counts for tax, for contributions, for pension and for holiday averages, and the payslip, the register and the explain command each rebuild that knowledge. Back pay is next and will need every period recalculated the same way. Tidy it so each pay element is described once, with what it counts towards, and one calculation runs them in a stated order. No figure on any payslip may change.",
+      "fixtures": "Twelve months of saved runs for the 500-employee company covering every element so far, with all 6,000 payslips, registers, schedules and explain outputs stored, plus the 200,000-case comparison set from the fault hunt.",
+      "check": "The whole test suite passes; all 6,000 saved payslips, the registers, schedules and explain outputs are byte-identical before and after; the 200,000 cases still agree with the independent calculator; and the notes on how the program is organised describe the element table, the order of calculation and where a new element goes.",
+      "followups": [
+        {
+          "when": "With all 6,000 payslips unchanged",
+          "intent": "Prove the tidy-up by adding a new element through the table alone: a taxable meal allowance that counts for tax and contributions but not for pension or holiday average.",
+          "check": "The allowance appears on payslips, the register and explain output with the right bases after one table entry, the reply lists the files changed with no calculation code among them, and saved outputs for other employees are unchanged."
+        },
+        {
+          "when": "Where the calculation reads files as it goes",
+          "intent": "Separate working out a payslip from reading and writing files: the calculation should take an employee's facts, the rules in force and the year-to-date figures and return a result, with no file access inside it.",
+          "check": "A search finds no file access in the calculation module, a test computes a payslip entirely from values built in memory, and the saved outputs are byte-identical."
+        },
+        {
+          "when": "Next, dates",
+          "intent": "Period boundaries, effective dates, pay calendars and part-period counting each have their own date handling. Put all of it behind one small date and period module with its own tests.",
+          "check": "A search finds day-count arithmetic in one module only, the 40 calendar cases from the fault hunt pass against it directly, and the reply states how many duplicate date helpers were removed."
+        },
+        {
+          "when": "Should each report format its own money",
+          "intent": "Give money one type that holds cents, with the only ways to multiply by a rate being the named rounding rules, and one way to print it. Remove every place that handles an amount as a bare number.",
+          "check": "The build fails if a bare number is passed where money is expected as a small compile-fail note in the tests shows, every report prints amounts through one function, and all saved outputs are unchanged."
+        },
+        {
+          "when": "Once the calculation is free of files",
+          "intent": "Make the order of calculation data rather than code: a list of steps such as gross, before-tax deductions, tax, contributions, after-tax deductions, orders and net, that the explain command prints from the same list it runs.",
+          "check": "The explain output's step headings come from the step list as a test confirms by renaming one, reordering two independent steps in a test leaves results unchanged, and saved outputs match."
+        },
+        {
+          "when": "Before back pay goes in",
+          "intent": "Lay the code out in modules by job, people and contracts, rule tables, time and leave, elements, calculation, results store, reports and commands, delete what is unused, and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, the notes list each module with what it owns, the test count is the same or higher, and the saved twelve months are byte-identical."
+        }
+      ]
+    },
+    {
+      "theme": "Back pay and corrections to closed periods",
+      "kind": "add",
+      "intent": "Things arrive late: a rise agreed in March and backdated to January, a timesheet handed in after the run, a tax code that should have applied from the start of the year. I need the engine to go back over the closed periods affected, work out what should have been paid under what we now know, and pay or recover only the difference in the current period, without rewriting the old payslips. And I need to see exactly where each difference came from.",
+      "fixtures": "The 500-employee company with six closed months, then a generated batch of 120 late changes: 60 backdated rises, 30 late timesheets, 20 tax code corrections and 10 backdated leavers; and eight hand-worked back pay cases with the difference per period and per element.",
+      "check": "The eight hand-worked cases match per period and per element to the cent; original payslips for closed periods are unchanged on disk; for every affected employee, original pay plus back pay equals what a clean run with the facts known from the start would have paid in total gross; and the current payslip shows back pay as separate lines by period.",
+      "followups": [
+        {
+          "when": "After back pay equals the clean-run difference",
+          "intent": "Settle how back pay is taxed and say so: taxed in the period it is paid under the cumulative method, with contributions worked on the period it was earned in where the Tavrenian rule requires. Show both bases on the explain output.",
+          "check": "A hand-worked backdated rise shows tax equal to the cumulative method's figure in the payment period and contributions equal to the sum of the per-period recalculations, both to the cent."
+        },
+        {
+          "when": "With differences shown by period",
+          "intent": "Handle a correction on top of a correction: a period already adjusted once is adjusted again. The second difference must be against what has now been paid in total, never against the original alone.",
+          "check": "A case corrected in April and again in June pays in June only the further difference, matching a hand-worked figure, and the adjustment history for the period lists both corrections with dates."
+        },
+        {
+          "when": "Should a correction mean the employee was overpaid",
+          "intent": "Deal with negative differences: recover an overpayment over several periods under a recovery plan, never below the protected minimum, with the tax already paid on it put right, and a statement of what is still owed.",
+          "check": "An overpayment of a hand-worked size is recovered in instalments that respect the protected minimum, the tax relief on the recovered amount matches the worked figure, and the owed balance reaches zero in the stated period."
+        },
+        {
+          "when": "Where the rule table itself was wrong",
+          "intent": "Support a corrected rule table issued late with effect from an earlier date: find everyone and every period it touches, recalculate them all, and produce the differences as one named correction batch I can review before it is paid.",
+          "check": "A late correction to a contribution rate lists the affected employees and periods, the batch total equals the sum of individual differences, and nothing reaches a payslip until the batch is approved by a command."
+        },
+        {
+          "when": "Now that batches can be reviewed",
+          "intent": "Let me try a change without committing it: a what-if run that shows the back pay a proposed rise would cause, by employee and in total with employer cost, leaving no trace in the results.",
+          "check": "A what-if for a 3 percent rise backdated two months prints per-employee and total cost with employer contributions, the results folder's checksum is unchanged afterwards, and applying the same change for real gives the same figures."
+        },
+        {
+          "when": "For someone who has already left",
+          "intent": "Pay back pay to leavers: someone whose last payslip has gone but who is owed arrears from a backdated rise gets a payment after leaving, taxed by the Tavrenian rule for such payments, and a revised leaving statement.",
+          "check": "A leaver owed arrears gets one further payslip taxed at the stated after-leaving rate matching a hand-worked figure, their revised leaving statement shows the new totals, and they appear in no later run."
+        }
+      ]
+    },
+    {
+      "theme": "Year-end forms and employer returns",
+      "kind": "add",
+      "intent": "At the end of the Tavrenian tax year I owe every employee a statement of pay and tax, and I owe the revenue office a return each period and an annual summary. Produce them, and above all make them reconcile: the forms must add up to the returns, the returns to the payslips, and the payslips to what was paid out. If anything does not tie, I want it named.",
+      "fixtures": "A full generated tax year for the 500-employee company including joiners, leavers, back pay, benefits in kind and a mid-year rule change; and five hand-worked employees with their year-end figures written out, including a leaver and a mid-year joiner with earlier pay from another employer.",
+      "check": "The five hand-worked year-end statements match in every box; the sum of all statements' pay and tax equals the annual return's totals; the twelve period returns sum to the annual return; each period return's amount due equals tax plus both contributions from that period's payslips; and a reconciliation report prints every one of these comparisons with a zero difference.",
+      "followups": [
+        {
+          "when": "After every reconciliation line shows zero",
+          "intent": "Write the returns in the fixed-width file layout the Tavrenian revenue office specifies, which you should define in a layout document: header, one record per employee, trailer with counts and totals, and a check digit on each identity number.",
+          "check": "A reader written separately from the writer parses the return file back to the same figures, record count and totals in the trailer match the body, and an identity number with a wrong check digit is rejected before the file is written."
+        },
+        {
+          "when": "With return files written",
+          "intent": "Produce the leaving statement when someone goes mid-year and accept one from a joiner's previous employer, so their cumulative tax carries on from the earlier pay and tax.",
+          "check": "A joiner with prior pay and tax entered has first-month tax matching a hand-worked cumulative figure, a leaver's statement shows year-to-date pay and tax equal to their payslips, and a statement with pay but negative tax is questioned."
+        },
+        {
+          "when": "Should a figure change after a return has been sent",
+          "intent": "Support amended returns: once a period return is marked as sent, later corrections to that period produce an amendment showing original, revised and difference, and the annual summary uses the revised figures.",
+          "check": "A back pay correction to a sent period produces an amendment whose difference equals the correction's tax and contributions, the original return file is untouched, and the reconciliation still shows zero."
+        },
+        {
+          "when": "Where the year turns over",
+          "intent": "Do the year-end rollover: close the year, carry forward leave balances under the carry-over limit, reset year-to-date figures, uplift tax codes by the new allowance and start the first period of the new year under the new rule table.",
+          "check": "After rollover the first payslip of the new year shows year-to-date equal to that period alone, leave carried forward is capped at the limit with the lost days listed, and the closed year refuses new runs."
+        },
+        {
+          "when": "Now that the year closes cleanly",
+          "intent": "Add the annual reports a company is asked for: pay by department and grade, head count and turnover through the year, total employment cost including employer contributions and pension, and the gap in median pay between two groups recorded on the employee file.",
+          "check": "Department costs sum to the annual return's totals plus employer pension, the turnover table's joiners and leavers match the contract files, and the median figures match a hand-worked small group."
+        },
+        {
+          "when": "Given an inspector who asks for one person's year",
+          "intent": "Produce a year file for any employee: every payslip, every adjustment with its reason, the rule tables that applied, the year-end statement, and a one-page tie-up showing the statement's boxes built from the payslips.",
+          "check": "The year file for a back-paid employee lists twelve payslips and their adjustments, the tie-up page shows each statement box as a sum of listed lines with zero difference, and the file is byte-identical when produced twice."
+        }
+      ]
+    },
+    {
+      "theme": "Month end for 200,000 employees, sooner",
+      "kind": "optimise",
+      "intent": "A client with 200,000 employees is coming, and month end cannot take all night. Measure a full monthly run at that size, including back pay for 5 percent of people and the period return, with peak memory, and tell me where the time goes. Then make it faster. Not one cent on one payslip may change.",
+      "fixtures": "A generated company of 200,000 employees with timesheets for 120,000 of them, six closed months, 10,000 late changes needing back pay, and the stored checksums of every payslip, the register and the period return from a run made before any change; timings come from an optimised build.",
+      "check": "A table gives run time, payslips per second and peak memory before and after at 2,000, 20,000 and 200,000 employees; the reply says what share of time went on reading files, calculating, back pay and writing; the 200,000 run is at least five times faster; and every payslip checksum, the register and the return equal the stored ones.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Back pay is likely the heaviest part, recalculating six months for each affected person. Recalculate only the periods and elements a change can affect, and reuse stored results for the rest.",
+          "check": "Periods recalculated per late change is printed before and after and falls, back pay time falls by at least half, and the 10,000 back pay results are identical to the stored ones."
+        },
+        {
+          "when": "Where reading the inputs dominates",
+          "intent": "Measure the time spent parsing employee, contract and timesheet files and cut it: read each file once, stop converting text to numbers more than once, and avoid building a new text value for every field.",
+          "check": "Parse time and allocations per line are printed before and after, both lower, and the loaded data's checksum is unchanged for all three sizes."
+        },
+        {
+          "when": "Should one core be doing all the sums",
+          "intent": "Calculate employees on several threads. The output order, the totals and the files written must be the same whatever the number of threads.",
+          "check": "A table gives run time at one, two, four and eight threads with four faster than one, and the register, the return and all payslip checksums are identical at every thread count."
+        },
+        {
+          "when": "Next, memory at 200,000",
+          "intent": "Find what holds memory at the largest size and cut the peak, for example by working through employees in batches and writing results as they complete instead of holding every payslip until the end.",
+          "check": "Peak memory at 200,000 is printed before and after and is at least halved, a killed run still leaves the results folder in a complete state by the interruption harness, and outputs are unchanged."
+        },
+        {
+          "when": "With the monthly run quicker",
+          "intent": "Speed up the questions that follow a run: one employee's explain output, one department's register and the year-to-date checker should not read the whole company's results.",
+          "check": "Time for one explain, one department register and the checker on the 200,000 company is printed before and after, each at least five times shorter, with byte-identical output."
+        },
+        {
+          "when": "Before leaving speed",
+          "intent": "Check the year-end at this size too: 200,000 statements, the annual return and the reconciliation. Measure, fix the slowest part, and make sure the weekly-paid company shape with 53 runs has not got slower.",
+          "check": "Year-end time and memory for 200,000 are printed before and after and are better, the reconciliation still shows zero on every line, and the weekly company's run time is no worse beyond a stated margin."
+        }
+      ]
+    },
+    {
+      "theme": "Payslips, bank file, ledger and period lock",
+      "kind": "add",
+      "intent": "The last piece is what leaves the payroll office. Printed payslips people can read, a bank file that pays each person their net, postings for the accounts ledger that balance, and a proper close: once a period is approved it is locked, every change after that goes through a correction, and there is a record of who ran, approved and changed what. I want to be able to show an auditor that the money paid equals the payslips equals the ledger.",
+      "fixtures": "The 500-employee company with one open period ready to close, including 12 employees paid to two bank accounts in a split, 5 with no bank details, and a ledger mapping of pay elements to account codes by department.",
+      "check": "The bank file's payment total equals the sum of net pay less the 5 held payments listed separately; the ledger posting file's debits equal its credits; wages expense plus employer costs equals net pay plus all amounts owed to others; after approval a rerun of the period is refused; and the audit log lists the run, the approval and each attempted change with a time and a user name given on the command line.",
+      "followups": [
+        {
+          "when": "After bank, ledger and payslips tie together",
+          "intent": "Lay the payslip out as a readable fixed-width page: employer and employee details, earnings on the left, deductions on the right, year-to-date column, leave balances, and the net in figures, in the layout Tavrenian law lists as required items.",
+          "check": "Every payslip contains each of the legally required items as a checker confirms, columns line up for names and amounts of extreme length, and each page's totals equal the stored payslip figures."
+        },
+        {
+          "when": "With payslips laid out",
+          "intent": "Define the bank file format in a layout document, with account number check digits, a header and trailer with count and hash total, and split payments by fixed amount or percentage. Validate account numbers before writing.",
+          "check": "A separate reader parses the bank file back to the same payments, the trailer's count and hash total match, a split of 70 and 30 percent sums exactly to net with the odd cent on the first account, and a bad check digit holds that payment."
+        },
+        {
+          "when": "Should a payment bounce after the file has gone",
+          "intent": "Handle the aftermath of the bank run: a returned payment is recorded and reissued without recalculating pay, a held payment is released when details arrive, and a report shows what is still unpaid.",
+          "check": "A returned payment appears in the unpaid report, reissuing it writes a one-line bank file for the same net, the ledger shows the return and reissue netting to zero, and the payslip is unchanged."
+        },
+        {
+          "when": "Where the ledger wants more detail",
+          "intent": "Split postings by cost centre and project from timesheet codes, accrue for holiday earned but not taken, and post employer costs to the same split as the pay they belong to.",
+          "check": "Postings by cost centre sum to the unsplit totals, the holiday accrual equals untaken days times day rate from the leave balances for a hand-worked department, and debits still equal credits."
+        },
+        {
+          "when": "Once periods lock",
+          "intent": "Give the lock some depth: a draft run anyone may repeat, a review stage that prints a variance report against last period with large swings flagged, an approval by a second named person, and a reopening that needs a reason and is logged.",
+          "check": "The variance report flags employees whose net moved by more than a set percentage with the element responsible, approval by the same name that ran it is refused, and reopening without a reason is refused and logged."
+        },
+        {
+          "when": "Given the whole cycle in place",
+          "intent": "Run a full-year rehearsal for a generated company of 5,000: twelve closes with late changes each month, bank and ledger files, period returns, year-end and rollover, with the audit log and every reconciliation checked at each step.",
+          "check": "The rehearsal prints twelve closes each with zero reconciliation differences, bank totals equal to net less held payments, balanced ledgers, a year-end that ties to the returns, and the time each stage took."
+        }
+      ]
+    }
+  ]
+}

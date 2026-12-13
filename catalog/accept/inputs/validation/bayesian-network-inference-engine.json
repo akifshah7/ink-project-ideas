@@ -1,0 +1,62 @@
+{
+  "idea": "bayesian-network-inference-engine",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, bnq, prints its name and runs a first smoke check: on a built-in two-node network where a fault has prior probability 0.01 and an alarm sounds with probability 0.95 given the fault and 0.02 without, it prints P(fault | alarm) = 0.324232 with the word verified. Use only the Rust standard library, no outside crates and no network access. Generated network files, record sets, query results and learning reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Six hand-written networks of 3 to 8 variables with answers worked out on paper, including a classic two-cause alarm network and a small pump-and-valve system, and a generator that writes random networks of up to 18 variables from a seed.",
+      "expected": "Every paper answer is reproduced to six decimal places, the probabilities returned for each query sum to 1, a query with no evidence returns the variable's marginal as computed by hand, and for 200 generated networks the joint table sums to 1 within 1e-12."
+    },
+    {
+      "n": 2,
+      "fixtures": "The six paper networks, 500 generated networks of 10 to 18 variables for comparison against brute force with random evidence, and generated chains, trees and grids of 60 to 200 variables that brute force cannot touch.",
+      "expected": "Elimination agrees with brute force to 1e-10 on five random queries for each of the 500 networks, answers a query on a 200-variable chain in a printed time under a second, and the graph independence test agrees with a numerical test of independence on the joint table for 2,000 random triples on small networks."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 500 comparison networks, a generated plant-monitoring network of 120 variables with 30 fault causes, 50 intermediate conditions and 40 sensors, and a sequence of 25 findings entered one at a time.",
+      "expected": "All marginals from the join tree agree with elimination to 1e-10 on the 500 networks under random evidence, all 120 marginals of the plant network after each of the 25 findings match per-variable elimination, the printed tree lists its clusters with sizes and the links between them, and the probability of the evidence so far equals the elimination value."
+    },
+    {
+      "n": 4,
+      "fixtures": "Generated layered networks of 500, 1,000 and 2,000 variables with 2 to 12 states each and largest clusters of about 15 variables, and stored marginals under 20 evidence sets for the 500-variable case taken before any change; timings come from an optimised build.",
+      "expected": "A table gives build time, full message-pass time, single-finding update time and peak memory before and after for the three sizes, the reply says where the time went, the update on the 2,000-variable network takes a printed time well under a second, and the stored marginals are reproduced to 1e-10."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 500 comparison networks with exact answers, the plant network with evidence sets whose probability ranges from 0.3 down to 1e-9, and a generated 25 by 25 grid network beyond the reach of the exact methods.",
+      "expected": "For evidence of ordinary probability all three methods' answers fall within their stated 95 per cent ranges of the exact value in about 95 per cent of 2,000 test queries, the same seed gives the same answer, and for the evidence of probability 1e-9 the report shows plain sampling accepting no cases, weighted sampling returning an answer with a small printed effective sample size, and the range widening to match."
+    },
+    {
+      "n": 6,
+      "fixtures": "Saved outputs of 3,000 queries across all methods on the paper networks, the 500 comparison networks, the plant network and the 500-variable network, including seeded sampling runs, with the stored trees and cost predictions, all taken before the reshaping.",
+      "expected": "The whole test suite passes, all 3,000 saved query outputs are byte-identical including the seeded sampling runs, update time on the 2,000-variable network is within a stated small margin, and the notes on how the engine is organised describe the table type, the evidence type and the query interface."
+    },
+    {
+      "n": 7,
+      "fixtures": "Record sets drawn by the sampler from known networks: 100,000 complete cases from the plant network, the same with 30 per cent of values removed at random, and a set where three intermediate variables are never observed at all; with the true tables kept for scoring.",
+      "expected": "From complete records every learned table entry with at least 1,000 supporting cases is within 0.02 of the truth, with 30 per cent missing the learned tables stay within 0.03 for such entries and the data likelihood rises at every round of the alternation as a printed series shows, and a held-back set of 20,000 cases scores a log probability close to that under the true network."
+    },
+    {
+      "n": 8,
+      "fixtures": "Five fault trees with top-event probabilities worked out by hand, including a two-out-of-three voting system and a bridge layout with a shared component, a generated tree of 300 basic failures, and a diagnosis network where an effect has 25 possible causes.",
+      "expected": "Top-event probabilities equal the hand values to 1e-9, the effect with 25 causes is stored in 26 numbers and not 33 million table rows and gives the same answers as the full table on a 10-cause version, and the most likely explanation equals the brute-force best on 300 small networks with its probability printed."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded generator of 5,000 small networks of every shape with up to 16 variables, a third of them with deterministic tables, each with brute-force answers for ten random queries; 80 hand-written awkward networks and evidence sets with the expected outcome of each; and 60 damaged network, record and saved-tree files.",
+      "expected": "The reply lists each fault found with its cause and fix, every fix has a named test that fails on the old code, all exact methods agree with brute force to 1e-9 on all 50,000 queries, the samplers' stated ranges cover the exact answer at close to the claimed rate, and the 140 awkward and damaged inputs each end as written with no panic."
+    },
+    {
+      "n": 10,
+      "fixtures": "Record sets of 2,000, 20,000 and 200,000 cases drawn from 20 known generated networks of 10 to 30 variables, with the true graphs kept; and the plant network with five queries of interest for the sensitivity work.",
+      "expected": "With 200,000 cases the learned graphs recover at least 90 per cent of true links, counting a link as right when it is in the true graph up to the directions that records cannot determine, with under 10 per cent extra links, recovery falls gracefully at smaller sizes in a printed table, and the sensitivity of each query to each table entry matches the change measured by actually nudging the entry and rerunning."
+    }
+  ]
+}

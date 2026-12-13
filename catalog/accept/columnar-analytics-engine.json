@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "columnar-analytics-engine",
+  "title": "Columnar analytics engine",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a data engineer and I need an engine that stores tables column by column on disk and answers analytical questions over them, filters, grouped totals and joins, from the command line. The hard part is doing it over hundreds of millions of values on one machine: the columns have to be compressed tightly yet read at memory speed, most of the data a query does not need must never be touched, and every answer must still be exactly what a plain row-by-row calculation would give, nulls and overflow included. It needs typed column files with compression encodings, a loader, a query language with a planner and explain output, block statistics for skipping, batch-at-a-time execution on several cores, joins, appends and deletes with table versions, sorting and grouping that spill to disk, window calculations and approximate counts.",
+  "persona": "Data engineer who loads generated tables with known answers, runs queries from the command line, and reports the result rows, timings, sizes and explain output the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, colq, prints its name and runs a first smoke check: it writes the five numbers 3, 1, 4, 1, 5 as one column file in a throwaway folder, reads it back and prints rows=5 sum=14 min=1 max=5. Use only the Rust standard library, no outside crates and no network. Generated input files, table folders, query results and timing tables go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Typed column files and a loader",
+      "kind": "add",
+      "intent": "Start with storage. I want a load command that reads a delimited text file with a header and writes a table folder holding one file per column, split into blocks of a fixed number of rows, with a small description file giving column names and types. Types are whole numbers, decimals, text, dates, booleans, and any column may hold nulls. A second command should read columns back and print simple totals so I can see the data survived.",
+      "fixtures": "A seeded generator of delimited files that also writes, for each numeric column, the count, null count, sum, minimum and maximum it produced: a 2,000,000-row file with 12 columns of every type and 3 percent nulls, and a hand-written 10-row file with quoted fields, embedded delimiters and empty values.",
+      "check": "The totals command prints count, null count, sum, minimum and maximum for every numeric column equal to the generator's figures; exporting the table back to delimited text gives a file whose rows equal the input's row for row; the 10-row file loads with the hand-checked values; and the table folder holds 12 column files plus the description.",
+      "followups": [
+        {
+          "when": "After the exported rows equal the input",
+          "intent": "Write the storage layout down in the notes and give each column file a header with a magic value, format version, type and row count, a table of block offsets at the end, and a check value per block. Add a command that prints a column file's layout.",
+          "check": "The layout command prints header fields, block count, offsets and sizes for each column, a block with a flipped byte fails its check value naming the block, and a file with a wrong version is refused by name."
+        },
+        {
+          "when": "With the layout written down",
+          "intent": "Make the loader careful about bad input: a row with the wrong number of fields, a number that does not parse, a date that does not exist, a value too large for its type. Offer three policies, stop at the first, skip and count, or load as null and count, and report line numbers.",
+          "check": "A file with 50 planted bad rows of six kinds stops at the first under the strict policy naming its line and column, loads the rest under skip with a count of 50, and the reject file lists each line with its reason."
+        },
+        {
+          "when": "Should types have to be guessed",
+          "intent": "Work out column types from a sample when none are given, preferring the narrowest type that fits every sampled value, and let a schema file override any of them. Print the chosen types before loading.",
+          "check": "For the 12-column file the guessed types equal the generator's declared ones, a column of digits with leading zeros is kept as text, and a schema file forcing one column to text is honoured."
+        },
+        {
+          "when": "Once types are chosen sensibly",
+          "intent": "Store nulls properly: a bitmap per block marking which rows are null, kept apart from the values, omitted entirely for blocks with no nulls, and respected by every total.",
+          "check": "A column with nulls in known rows reads back with nulls in exactly those rows, sums and counts skip them as the generator's figures require, and blocks without nulls carry no bitmap as the layout command shows."
+        },
+        {
+          "when": "Where a load is cut off",
+          "intent": "Make loading all-or-nothing: build the table in a temporary folder and switch it into place only when every column file is complete and flushed, so a killed load leaves either no table or the previous one.",
+          "check": "Killing the loader at 50 seeded points leaves no half-built table visible, the previous table still answers the totals command, and leftover temporary folders are cleared by the next run."
+        },
+        {
+          "when": "For decimals that must be exact",
+          "intent": "Add a fixed-point decimal type with a stated number of places for money-like columns, stored as scaled whole numbers, so that sums are exact, alongside ordinary floating-point for measurements.",
+          "check": "The sum of 2,000,000 generated amounts with two decimal places equals the generator's exact total to the last digit, while the same column loaded as floating-point is shown to differ slightly in a test."
+        }
+      ]
+    },
+    {
+      "theme": "Query language with filters and grouping",
+      "kind": "add",
+      "intent": "Now let me ask questions. Add a query command with a small language: choose columns and expressions, filter rows with comparisons joined by and, or and not, group by one or more columns with count, sum, average, minimum and maximum, order the result and limit it. Only the columns a query mentions should be read from disk. Results print as an aligned table or as delimited text.",
+      "fixtures": "A generated sales-like table of 5,000,000 rows with 15 columns; 60 queries written during the session, each with its expected result computed by a deliberately plain reference evaluator that reads the original delimited file row by row; and a hand-worked 20-row table with eight queries answered by hand.",
+      "check": "All 60 queries return exactly the reference evaluator's rows, compared after sorting where the query gives no order; the eight hand-worked answers match; a query mentioning 3 of 15 columns reads only those 3 column files as a printed read count shows; and a query with a mistake is reported with the position of the mistake.",
+      "followups": [
+        {
+          "when": "After all 60 answers equal the row-by-row reference",
+          "intent": "Give query errors a position and plain wording, an unknown column with the nearest name suggested, a text column used in arithmetic, a column that is neither grouped nor inside a total, an unclosed bracket, and check types before any data is read.",
+          "check": "A table-driven test with 30 faulty queries gets the expected message and column position for each, and none of them opens a column file."
+        },
+        {
+          "when": "With mistakes caught before reading",
+          "intent": "Get null behaviour exactly right and write it down: comparisons with null are neither true nor false, and, or and not follow three-valued rules, totals skip nulls, count of rows differs from count of a column, and tests for null exist.",
+          "check": "A hand-worked truth table for and, or and not with null passes, 20 queries over a null-heavy table equal the reference evaluator, and the average of an all-null group is null, not zero."
+        },
+        {
+          "when": "Should expressions need more than comparisons",
+          "intent": "Add arithmetic with stated overflow behaviour, text functions such as length, lower, substring and prefix test, date parts and date differences, membership in a list, ranges, a conditional expression and casts between types.",
+          "check": "150 hand-worked expression cases pass, whole-number overflow in a sum or product is an error naming the column instead of a wrapped value, and 30 further queries using these equal the reference."
+        },
+        {
+          "when": "Once expressions are rich enough",
+          "intent": "Add filtering on totals after grouping, distinct counts, distinct rows, and ordering by several keys with ascending and descending and a stated place for nulls. Ties under a limit must be resolved in a documented, repeatable way.",
+          "check": "Twenty queries using these equal the reference, a count of distinct customers equals the generator's known figure, and the same limited query returns identical rows on ten runs."
+        },
+        {
+          "when": "Where the same query runs again and again",
+          "intent": "Let queries be read from a file with several statements, accept named parameters supplied on the command line, and write results to a file in delimited form with a stable column order and exact number formatting.",
+          "check": "A file of ten statements with two parameters writes ten result files equal to the reference outputs byte for byte, and a missing parameter is reported before anything runs."
+        },
+        {
+          "when": "For seeing what a table holds",
+          "intent": "Add commands that list the tables in a data folder, describe a table's columns with types, row count, null counts and on-disk size per column, and show the first rows.",
+          "check": "The describe output for the sales-like table shows 15 columns with row and null counts equal to the generator's, and per-column sizes that sum to the folder size."
+        }
+      ]
+    },
+    {
+      "theme": "Compression encodings per block",
+      "kind": "add",
+      "intent": "The column files are as big as the raw data. Add encodings and choose the best one for each block by trying them: runs of repeated values stored as value and length, a dictionary for columns with few distinct values, small numbers packed into just the bits they need, differences from the previous value for sorted or slowly changing columns, and shared prefixes for text. Every query answer must stay the same.",
+      "fixtures": "Generated columns built to suit each encoding and to defeat it: a sorted timestamp column, a status column with 6 distinct values, a nearly constant column, random 64-bit numbers, long text sharing prefixes, and the full sales-like table; 10,000,000 rows each; plus hand-worked encodings of eight short sequences.",
+      "check": "Every column decodes to exactly its original values; the table's total size falls to a stated fraction of the unencoded size, printed per column with the encodings chosen; the random column grows by under 1 percent; the eight hand-worked sequences encode to the expected bytes; and all 110 earlier queries return unchanged results.",
+      "followups": [
+        {
+          "when": "After every column decodes to its original values",
+          "intent": "Combine encodings in layers where it pays: dictionary codes that are then run-length or bit-packed, differences that are then bit-packed with a per-block base, and a few exceptions stored aside so one outlier does not widen a whole block.",
+          "check": "The status column and the timestamp column each shrink further by a printed share with layering, a block with one huge outlier among small values stays narrow with the outlier listed as an exception, and round trips remain exact."
+        },
+        {
+          "when": "With layered encodings",
+          "intent": "Add a general byte compressor you write, a repeated-sequence stage with a coding stage, as an optional last layer for text and for anything the lighter encodings leave bulky, with a fast level and a small level.",
+          "check": "A table gives size and megabytes per second for encode and decode with no last layer, the fast level and the small level on five columns, text shrinks substantially, and 10,000 seeded buffers round-trip exactly at both levels."
+        },
+        {
+          "when": "Should choosing by trial make loading slow",
+          "intent": "Trying every encoding on every block is costly. Pick from a sample of each block using cheap measures such as distinct count, run count and value range, and compare load time and final size with the try-everything method.",
+          "check": "Load time is printed for both methods and is lower with sampling, the total size with sampling is within a stated 3 percent of try-everything, and the choice per block is listed on request."
+        },
+        {
+          "when": "Now that encodings are chosen cheaply",
+          "intent": "Store floating-point columns better: values that are really short decimals stored as scaled whole numbers when that is exact, and otherwise an encoding that exploits neighbouring values sharing their leading bits.",
+          "check": "A column of prices with two decimals shrinks to a stated fraction and decodes to identical bit patterns, a column of slowly varying sensor readings shrinks by a printed share, and special values and negative zero survive."
+        },
+        {
+          "when": "Where text columns dominate the size",
+          "intent": "Give text columns a table-wide dictionary when distinct values are few and a per-block one otherwise, keep the dictionary sorted so comparisons can work on codes, and report the split between dictionary and codes.",
+          "check": "A city-name column with 2,000 distinct values over 10,000,000 rows stores as codes plus one dictionary at a small printed fraction of its raw size, and an equality filter on it gives the reference answer."
+        },
+        {
+          "when": "For tables written before this session",
+          "intent": "Keep reading unencoded tables from the first sessions, and add a rewrite command that re-encodes a table in place safely, with a report of size before and after per column.",
+          "check": "A stored unencoded table still answers its queries, the rewrite command shrinks it with the report printed, a kill during rewrite leaves the old table intact, and answers are unchanged afterwards."
+        }
+      ]
+    },
+    {
+      "theme": "Scanning half a billion values a second",
+      "kind": "optimise",
+      "intent": "Time to see what it can do at scale. Generate a table of 500 million rows and measure a set of filter and group queries: rows per second, peak memory and where the time goes among reading, decoding, filtering, grouping and printing. Then make it fast: work on batches of a column at a time instead of row by row, skip blocks whose stored minimum and maximum rule them out, and use every core. The answers must not change by a digit.",
+      "fixtures": "A seeded generated table of 500,000,000 rows and 10 columns sorted by its timestamp column, a 50,000,000-row cut of it, and 20 benchmark queries with results recorded on the smaller table by the reference evaluator and on the large one before any change; timings from an optimised build with the disk cache state noted.",
+      "check": "A table gives time, rows per second and peak memory before and after for the 20 queries at both sizes; the reply says where the time went for the slowest five; a simple filtered sum over the large table passes a stated rows-per-second target on all cores; a narrow time-range query reads a small printed share of blocks; and every result equals the recorded one.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Rework the inner loops to run over batches of a few thousand values with no per-value branching where possible: filters produce a selection list or bitmap, arithmetic runs over whole batches, and totals consume batches.",
+          "check": "Nanoseconds per value for a filter, an arithmetic expression and a sum are printed before and after and fall by stated factors, with query results unchanged."
+        },
+        {
+          "when": "Where whole blocks can be ruled out",
+          "intent": "Store minimum, maximum, null count and row count per block when writing, and use them to skip blocks for comparisons, ranges and null tests, and to answer some totals without reading values at all.",
+          "check": "Blocks read against blocks skipped are printed per query, a range covering 1 percent of the sorted timestamp reads about 1 percent of blocks, the minimum and maximum of a column are answered with zero value blocks read, and results match."
+        },
+        {
+          "when": "Next, for filtering without decoding",
+          "intent": "Evaluate filters on the encoded form where the encoding allows: compare dictionary codes instead of text, test a run once instead of once per row, and compare bit-packed values against a packed constant.",
+          "check": "Time for an equality filter on the status column and on a run-length column is printed before and after and falls by a stated factor, with values decoded per query shown lower and results equal."
+        },
+        {
+          "when": "Should grouping be the slow part",
+          "intent": "Profile group-by with few groups, with millions of groups and with text keys, then write a hash table tuned for it, group directly on dictionary codes, and use a plain array when the key range is small.",
+          "check": "Group-by rows per second are printed before and after for the three shapes, each higher after, and the grouped results equal the recorded ones."
+        },
+        {
+          "when": "With one core fast",
+          "intent": "Run scans on all cores by handing out ranges of blocks to worker threads, each with its own partial totals merged at the end, with results and their order identical whatever the thread count.",
+          "check": "Query times with 1, 2, 4 and all cores are printed and fall close to proportionally for the scan-heavy queries, and results are byte-identical across thread counts, floating-point sums included by a stated summation order."
+        },
+        {
+          "when": "Before leaving speed, provided results still match",
+          "intent": "Look at reading from disk: measure with a cold and a warm cache, read only the byte ranges of needed blocks, read ahead in large requests, and keep decode buffers reused instead of allocated per block.",
+          "check": "Bytes read per query and allocations per block are printed before and after and are lower, cold-cache time for a three-column query falls, and results are unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Joins across tables",
+      "kind": "add",
+      "intent": "Real questions span tables. Add joins to the query language: inner, left outer, and the kinds that only test for a match or for no match, on one or more equal columns, between a large table of events and smaller tables describing customers, products and dates. Build a hash table on the smaller side and probe it with batches from the larger. Totals and filters must work on top of joined rows.",
+      "fixtures": "A generated star-shaped data set with known answers: an orders table of 50,000,000 rows and tables of 1,000,000 customers, 100,000 products and 3,650 dates, with some orders pointing at customers that do not exist and some customers without orders, counts recorded by the generator; 40 join queries with results from the reference evaluator on a 500,000-row cut; and a hand-worked pair of 8-row tables.",
+      "check": "All 40 queries equal the reference on the cut and give the generator's recorded counts on the full set, including the numbers of unmatched rows on each side; the hand-worked joins of every kind match; nulls in a join column never match each other; and the printed read counts show only needed columns of each table were read.",
+      "followups": [
+        {
+          "when": "After unmatched-row counts equal the recorded ones",
+          "intent": "Handle keys that repeat on both sides correctly, with every pairing produced, and report when a join multiplies rows far beyond either input so a mistaken join is noticed.",
+          "check": "A join of two tables with planted duplicate keys returns the generator's exact row count, and a query that expands 1,000 times prints a warning with input and output row counts."
+        },
+        {
+          "when": "With duplicate keys paired correctly",
+          "intent": "Choose which side to build on from row counts, join several tables in an order worked out from sizes and filters rather than from how the query was written, and show the chosen order.",
+          "check": "A four-table query written in three different orders runs the same plan each time as the printed order shows, with the same result and with times within a stated margin of each other."
+        },
+        {
+          "when": "Should the big table be read needlessly",
+          "intent": "When the small side is filtered down to a few keys, pass that knowledge to the scan of the big side: a set or range of wanted keys checked against block statistics and a compact filter before rows are even decoded.",
+          "check": "A join filtered to one product reads a small printed share of the orders table's blocks when it is sorted by product, far fewer rows reach the probe than without the key filter, and results match."
+        },
+        {
+          "when": "Once key filters reach the scan",
+          "intent": "Run joins on several threads: build the hash table in parallel partitions and probe with all cores, with the result independent of thread count once sorted.",
+          "check": "Join time for the 50,000,000-row probe is printed for one thread and all cores, lower for the latter, and the sorted results are byte-identical."
+        },
+        {
+          "when": "Where both inputs are already sorted on the key",
+          "intent": "Add a merge join for inputs sorted on the join key that needs no hash table, chosen automatically when the stored sort order allows, and compare its time and memory with the hash join.",
+          "check": "On two tables sorted by key the merge join's peak memory is a small printed fraction of the hash join's, both give identical results, and explain shows which was chosen and why."
+        },
+        {
+          "when": "For joins on something other than equality",
+          "intent": "Support range conditions, such as an event time falling inside a validity period, by sorting or bucketing one side, without falling back to comparing every pair.",
+          "check": "A join of 5,000,000 events to 50,000 validity periods equals the reference on a cut, completes within a stated time, and the count of pair comparisons printed is far below rows times rows."
+        }
+      ]
+    },
+    {
+      "theme": "Planner, statistics and explain",
+      "kind": "add",
+      "intent": "Queries are getting complicated enough that how they run matters as much as what they ask. Turn a query into a plan tree, improve the plan by rules, push filters down to the scans, drop unused columns early, fold constant expressions, and use stored statistics about each column to estimate how many rows each step will produce. An explain command should print the plan with estimated and, after running, actual row counts and time per step.",
+      "fixtures": "The star-shaped data set with statistics gathered; 50 queries whose best plan shape is noted by hand for a dozen of them; a set of 200 generated queries for comparing optimised and unoptimised plans; and columns with skewed distributions where the generator knows true value frequencies.",
+      "check": "For all 250 queries the optimised plan returns exactly the same rows as the plan taken literally from the query text; explain prints each step with estimated and actual rows and time; the dozen hand-noted queries get the noted plan shape; and total time over the 50 queries is lower with the optimiser on, as a table shows.",
+      "followups": [
+        {
+          "when": "After optimised and literal plans agree on all rows",
+          "intent": "Gather better statistics with an analyse command: distinct counts by an approximate method you implement, a histogram of values per column, the most frequent values with their counts, and how well a column's order follows row order.",
+          "check": "Estimated distinct counts are within a stated few percent of the generator's true counts on ten columns, the most frequent values listed for a skewed column equal the true top ten, and statistics are stored with the table."
+        },
+        {
+          "when": "With histograms stored",
+          "intent": "Measure the estimates: for each plan step compare estimated with actual rows over the query set and print the worst ratios, then improve the estimates for ranges, lists, combined conditions and joins.",
+          "check": "The median and worst ratio of estimated to actual rows over 250 queries are printed before and after, both closer to one after, and the plans chosen for the hand-noted queries are still right."
+        },
+        {
+          "when": "Should the same sub-expression be computed twice",
+          "intent": "Add more rewrites: share repeated expressions, turn a filter on a joined table into an early filter of that table, simplify conditions that are always true or false, remove a sort made pointless by a later one, and push a limit below a sort where a top-N can do.",
+          "check": "Each rewrite has a test showing the plan before and after, a top-ten query over 50,000,000 rows keeps only a small heap of rows in memory as the peak figure shows, and all results equal the literal plans."
+        },
+        {
+          "when": "Once rewrites are in place",
+          "intent": "Add sub-queries: a query used as a table, a single-value query used inside a condition, and membership in another query's result, each planned as a join or computed once where possible.",
+          "check": "Thirty queries with sub-queries equal the reference evaluator on the cut, a membership test is shown in explain as a match-only join, and a single-value sub-query returning two rows is an error."
+        },
+        {
+          "when": "Where explain output must be compared",
+          "intent": "Give explain a stable text form and a structured line form, with the option to leave out timings, so plans can be stored and compared in tests, and a command that shows how a plan changed between two runs.",
+          "check": "Explain without timings is byte-identical on repeated runs, stored plans for the 50 queries are compared in a test, and a changed statistic that flips a join order shows up in the plan difference."
+        },
+        {
+          "when": "For queries that would run away",
+          "intent": "Add limits and a cancel path: a memory budget per query, a time limit, a row limit on results, and a refusal with an estimate when a plan would produce an absurd number of rows unless overridden.",
+          "check": "A cross-product of two million-row tables is refused with its estimated row count, a query over its time limit stops within a stated margin and frees its memory, and the engine answers the next query normally."
+        }
+      ]
+    },
+    {
+      "theme": "Wrong answers and damaged tables caught",
+      "kind": "reliability",
+      "intent": "An analytics engine that returns a wrong number without complaint is the worst kind of broken, so I want you to go looking for exactly that, and fix each fault with a test that would have caught it. Compare random queries against the plain reference evaluator, hammer on nulls, overflow, empty and enormous inputs, every encoding at its edges, damaged and cut-off files, and interrupted loads. Tell me what you found.",
+      "fixtures": "A random query generator covering filters, expressions, grouping, ordering, joins and sub-queries, run 100,000 times over 30 small generated tables with awkward contents (empty tables, one row, all nulls, extremes of every type, duplicate keys, text with every kind of special character) against the reference evaluator, with a shrinker for failing queries; a block generator aimed at encoding edges; and a damage tool for table folders.",
+      "check": "The reply lists each fault found with a shrunk query or input and its cause; every fix has a named test that fails on the old code; all 100,000 random queries agree with the reference in rows, nulls and errors, with the optimiser on and off and at 1 and 8 threads; every encoding round-trips 1,000,000 edge-biased blocks; and every damaged table gives a message naming the file and block, never a silently different answer.",
+      "followups": [
+        {
+          "when": "After 100,000 random queries agree with the reference",
+          "intent": "Bias the generator toward the optimiser's rules: queries where pushing a filter past an outer join would be wrong, conditions involving null on the outer side, limits under sorts with ties, constant folding that would hide an error such as division by zero.",
+          "check": "A further 50,000 biased queries agree between optimised plan, literal plan and reference, each wrong rewrite found on the way is listed with its shrunk query and fix, and every rewrite rule has at least one test where it must not fire."
+        },
+        {
+          "when": "Next, for numbers at their limits",
+          "intent": "Probe arithmetic and totals: sums that overflow 64 bits, the most negative number negated, decimals at maximum scale, averages of huge values, floating-point special values in comparisons, grouping and ordering, and dates at the ends of the range.",
+          "check": "Each edge has a test ending in the exact value or a clear overflow error, totals over special values follow rules stated in the notes, and results do not depend on thread count or block boundaries."
+        },
+        {
+          "when": "Where block boundaries hide mistakes",
+          "intent": "Vary the physical layout while keeping the data the same: block sizes of 1, 7, 1,000 and 65,536 rows, each encoding forced in turn, nulls at the first and last row of blocks, and runs that straddle blocks.",
+          "check": "The same 2,000 queries give identical results over 20 physical layouts of the same tables, and any layout-dependent fault found is listed with its fix and test."
+        },
+        {
+          "when": "Should table files be cut off or altered",
+          "intent": "Go through every file of a table folder and damage each in turn, flipped byte, truncation, zero length, missing, wrong version, swapped with another column's file, and check loading, describing and querying.",
+          "check": "A table-driven test of at least 40 damage cases ends each with a message naming the file and block or a correct answer from undamaged columns, with zero panics and no out-of-range reads in a checked build."
+        },
+        {
+          "when": "With storage hardened",
+          "intent": "Attack the loader and the query text: delimited files with unbalanced quotes, enormous fields, a million columns, invalid text bytes, and queries nested thousands deep, with huge literal lists or absurdly long names.",
+          "check": "Each hostile input finishes with a positioned message or a correct load within stated time and memory, deep nesting is refused by a depth limit without a stack failure, and the reply names what got through before."
+        },
+        {
+          "when": "Before adding updates, given a quiet hunt",
+          "intent": "Check memory accounting and cancellation under stress: run queries with tight budgets and random cancel points and confirm nothing leaks, nothing deadlocks and a following query is correct.",
+          "check": "Over 5,000 cancelled or budget-limited runs the engine's tracked memory returns to its baseline each time, no worker thread is left running, and the next query's result equals the reference."
+        }
+      ]
+    },
+    {
+      "theme": "Appends, deletes and table versions",
+      "kind": "add",
+      "intent": "Until now a table is written once. I need to add new batches of rows daily, delete rows that match a condition, and have every reader see a consistent version of the table while that happens. Each change should create a new table version in one atomic step, old versions should stay queryable for a while, and a compaction command should merge small batches and drop deleted rows for good.",
+      "fixtures": "A generated history of 60 daily batches of 1,000,000 rows each plus 25 delete operations by condition, with the generator recording the exact row count and three totals after every step; a harness that kills the process at 200 seeded points during appends, deletes and compaction; and readers running queries during writes.",
+      "check": "After every one of the 85 steps the row count and three totals equal the generator's record; querying any earlier version by number gives that version's recorded figures; after each of the 200 kills the table is at exactly the version before or after the interrupted step; and readers running throughout never see a mixture of two versions.",
+      "followups": [
+        {
+          "when": "After every killed step leaves a whole version",
+          "intent": "Record deletes as markers beside the data instead of rewriting column files, apply them during scans cheaply, and keep block statistics honest so skipping and statistics-only answers stay correct after deletes.",
+          "check": "A delete of 1 percent of rows writes a small printed number of bytes, the minimum and maximum answered from statistics still equal the reference after the deleted extremes are gone, and scan speed drops by under a stated share."
+        },
+        {
+          "when": "With deletes kept as markers",
+          "intent": "Make compaction worthwhile and safe: merge many small batches into full blocks, drop deleted rows, re-pick encodings, and optionally re-sort by a key, all as a new version built alongside while queries continue.",
+          "check": "After compaction the file count and size fall by printed amounts, a time-range query reads fewer blocks than before, totals equal the record, and queries running during compaction all return correct results."
+        },
+        {
+          "when": "Should old versions pile up",
+          "intent": "Add retention: keep versions for a set time or count, never remove files a running query or a kept version still needs, and report how much space each version alone is holding.",
+          "check": "Expiring all but the last five versions frees a printed number of bytes equal to the files no kept version references, a query pinned to an old version finishes correctly before its files go, and the five kept versions still give recorded totals."
+        },
+        {
+          "when": "Once space comes back",
+          "intent": "Add updates of chosen columns for rows matching a condition, and an upsert of a batch by key that replaces rows with matching keys and adds the rest, each as one new version.",
+          "check": "An update of one column on 2 percent of rows and an upsert of 500,000 rows with half the keys already present give row counts and totals equal to the generator's record, and the previous version is unchanged."
+        },
+        {
+          "when": "Where tables split naturally by day",
+          "intent": "Add partitioning by a column such as the date: each partition in its own folder, queries skipping whole partitions from their filters, and dropping a partition as a cheap operation.",
+          "check": "A one-day query over 60 daily partitions opens files in one partition only as the read counts show, dropping a day removes exactly its rows by the recorded count, and unpartitioned results are identical."
+        },
+        {
+          "when": "For columns added later",
+          "intent": "Allow the table's shape to change between versions: add a column with a default, drop a column, rename one, and widen a type, with old batches read through the change without being rewritten.",
+          "check": "After adding a column, old batches return the default for it and new ones their values, a renamed column answers under its new name across all batches, and an older version still shows the old shape."
+        }
+      ]
+    },
+    {
+      "theme": "Operators and expressions on shared machinery",
+      "kind": "refactor",
+      "intent": "The execution code has grown in layers: scans, filters, grouping, joins and sorting each pass data along in their own format, expressions are evaluated by three different pieces of code, in filters, in projections and inside totals, and the planner has special cases for which combination of steps can feed which. Sorting that spills to disk and window calculations come next and would mean a fourth and fifth variant. Rework execution so every step is an operator with one batch format in and out, and there is one expression engine used everywhere. Results and plans must not change.",
+      "fixtures": "The recorded results of 400 queries across the benchmark, join, planner and versioned-table sets, the stored explain plans without timings for 50 of them, the 100,000-query random comparison, and the timing table from the speed session.",
+      "check": "The whole test suite passes; all 400 recorded results are reproduced exactly; the 50 stored plans are byte-identical; the random comparison still agrees with the reference; benchmark times stay within a stated 5 percent; a search finds expression evaluation in one module; and the notes on how the program is organised describe the batch format and the operator interface.",
+      "followups": [
+        {
+          "when": "With all 400 results reproduced",
+          "intent": "Prove the interface by adding a small new operator through it and nothing else: a sample operator that passes a seeded random share of rows, usable from the query language.",
+          "check": "The sample operator works under filters, joins and grouping without changes to any other operator, returns the same rows for the same seed, and the reply shows what had to be touched."
+        },
+        {
+          "when": "Next, for the batch format",
+          "intent": "Let a batch column be flat, a constant, dictionary-coded or run-length, with one set of accessors, so operators that can use the compact form do and the rest get a flat view on demand.",
+          "check": "The encoded-filter speed-ups from the speed session still show in the timings, a search finds no operator decoding by hand, and results are unchanged."
+        },
+        {
+          "when": "Where functions are defined in several tables",
+          "intent": "Each function and operator has its type rule in the checker, its batch code in one place, its constant-folding code in another and its entry in the reference evaluator's list. Register each once with everything it needs.",
+          "check": "Adding a made-up function in a test takes one registration for it to type-check, fold, run in batches and show in help, and the 150 hand-worked expression cases still pass."
+        },
+        {
+          "when": "Should memory be counted differently by each operator",
+          "intent": "Give all operators one memory account per query that they must ask before growing, so budgets and later spilling decisions rest on true figures.",
+          "check": "Tracked memory at the peak of ten heavy queries is within a stated margin of the process's measured peak, the budget-limit tests still pass, and no operator allocates large buffers outside the account in a search."
+        },
+        {
+          "when": "Once memory is accounted in one place",
+          "intent": "Separate the plan the optimiser works on from the plan that runs: a logical tree of what is wanted and a physical tree of operators chosen for it, with one function between them.",
+          "check": "Explain can print both trees, the 50 stored plans still match, and a test builds a logical plan by hand and gets the expected physical operators."
+        },
+        {
+          "when": "Before spilling goes in, assuming results and plans still match",
+          "intent": "Arrange the crate by job, storage, encodings, statistics, expressions, operators, planner, versions, commands, move the table generators and reference evaluator shared by tests into one place, and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, the test count is the same or higher, and the notes list each module with a line on what it owns."
+        }
+      ]
+    },
+    {
+      "theme": "Sorting, windows and results larger than memory",
+      "kind": "add",
+      "intent": "The last gaps are the heavy operations. Sorting, grouping with a huge number of groups and joining two large tables must work when the data does not fit in memory, by writing sorted runs or partitions to temporary files and merging them. On top of sorting I want window calculations: running totals, ranks, previous and next row, and moving averages within groups. And for questions where exactness is not needed, approximate distinct counts and percentiles.",
+      "fixtures": "A generated table of 300,000,000 rows with a key of 150,000,000 distinct values, run under a memory budget of 1 gigabyte; a 2,000,000-row cut with reference results for 40 sort, group, join and window queries; hand-worked window results on a 15-row table; and columns with known exact distinct counts and percentiles.",
+      "check": "Under the 1-gigabyte budget a full sort, a 150,000,000-group count and a join of two large tables all complete with tracked memory under the budget and temporary files removed afterwards; their results have the checksums of an unbudgeted run on a machine-sized cut; the 40 queries equal the reference; the hand-worked windows match; and approximate answers fall within their stated error of the known exact values.",
+      "followups": [
+        {
+          "when": "After budgeted runs match unbudgeted results",
+          "intent": "Make the external sort efficient: sort runs in memory with a fast method on compact keys, merge many runs at once with a tournament structure, compress run files lightly, and merge on several threads.",
+          "check": "Sort time for 300,000,000 rows under the budget is printed before and after, lower after, the number of merge passes is stated, and the output is identical and in order by a full check."
+        },
+        {
+          "when": "With sorting efficient",
+          "intent": "Let grouping and joining spill gracefully: partition by hash to disk only when the budget is reached, keep working in memory on what fits, and recurse on any partition still too big, including a partition where one key dominates.",
+          "check": "With budgets of 4 gigabytes, 1 gigabyte and 256 megabytes the same group and join queries return identical results with printed spill volumes rising as the budget falls, and a table where one key holds 30 percent of rows still completes."
+        },
+        {
+          "when": "Should windows need frames",
+          "intent": "Complete the window calculations: frames by rows and by value range, totals, averages, minimum and maximum over a moving frame computed without rescanning the frame, first and last value, rank variants and row numbers, and bucketing into N parts.",
+          "check": "Sixty hand-worked and reference-checked window cases pass, a moving minimum over a 10,000-row frame on 50,000,000 rows runs in time proportional to the rows as printed, and ties rank as documented."
+        },
+        {
+          "when": "Once frames are complete",
+          "intent": "Implement the approximate methods yourself with mergeable state so they work across threads and partitions: a sketch for distinct counts with a chosen precision, and a sketch for percentiles, each reporting its error bound.",
+          "check": "Over 20 columns the distinct estimate is within the stated bound of the exact count in at least 19, percentile estimates at the 50th, 99th and 99.9th fall within their bounds, and results are identical for 1 and 8 threads."
+        },
+        {
+          "when": "Where a result itself is enormous",
+          "intent": "Stream large results to a file without holding them, write a result straight into a new table, and support paging through an ordered result with a stable position marker.",
+          "check": "A 200,000,000-row result is written with flat memory as printed, a query written into a new table gives a table whose totals match, and paging through 1,000,000 rows in pages of 10,000 visits each row once."
+        },
+        {
+          "when": "Given every piece in place",
+          "intent": "Add a benchmark command that generates the star-shaped data at a chosen scale, loads it, analyses it and runs a fixed set of 25 queries of every kind, checking each result against a stored checksum for that scale and seed and printing a timing table.",
+          "check": "The benchmark at two scales prints load time, table size, compression ratio and a time per query with all 25 checksums matching, and a rerun with the same seed reproduces the checksums."
+        }
+      ]
+    }
+  ]
+}

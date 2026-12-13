@@ -1,0 +1,62 @@
+{
+  "idea": "chemical-kinetics-simulator",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, kinsim, prints its name and runs a first smoke check: it reads the built-in one-line mechanism A -> B with rate constant 0.5, checks that it is balanced, and prints species=2 reactions=1 half-life=1.386294 with the word verified. Use only the Rust standard library, no outside crates and no network. Generated mechanism files, concentration tables, measurement sets and fit reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated set of 60 mechanism files from seed 1 with 5 to 200 species and 5 to 800 reactions built from real element symbols, in which the generator plants and records 90 unbalanced reactions (an atom short, a wrong coefficient, a lost charge) and 40 syntax mistakes.",
+      "expected": "The checker reports exactly the 90 planted imbalances, each with the element or charge and the size of the difference, the 40 syntax mistakes are reported with file line and column, and the sound files print species and reaction counts equal to the generator's record."
+    },
+    {
+      "n": 2,
+      "fixtures": "Six built-in mechanisms with known answers: first-order decay, a reversible pair, a three-step chain with a closed-form solution, a second-order dimerisation, an enzyme mechanism, and a classic three-species stiff test whose rate constants span nine orders of magnitude, with reference values at set times stored in the tests from the closed forms or a very tight independent run.",
+      "expected": "Each of the five non-stiff mechanisms matches its closed form to six digits at every reported time, the stiff test reaches time 1e11 in a printed step count of a few hundred with its three concentrations summing to the starting total within 1e-9, and every conserved total found by the checker stays constant to the tolerance."
+    },
+    {
+      "n": 3,
+      "fixtures": "The first-order decay with 1,000 starting molecules, whose count at any time follows a known binomial law; a birth-and-death mechanism with a known steady distribution of mean 50; the dimerisation with 500 molecules; and a two-state switching mechanism with only 20 molecules where the average hides two distinct states.",
+      "expected": "Over 20,000 seeded runs of the decay the mean and variance of the count at three times match the binomial values within the printed sampling error, the birth-and-death histogram matches its known distribution by a goodness-of-fit figure under a stated limit, and the same seed gives an identical event list."
+    },
+    {
+      "n": 4,
+      "fixtures": "Forty saved runs from earlier sessions, deterministic and seeded stochastic, across all built-in and twelve generated mechanisms, with their stored concentration tables, event lists, ensemble summaries and checker reports taken before the reshaping.",
+      "expected": "The whole test suite passes, all forty saved runs reproduce their tables and event lists byte for byte, the checker reports for the 60 generated files are unchanged, and the notes on how the program is organised describe the compiled network and the two simulators' shared parts."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated gas-phase mechanism of 12 species and 30 reversible reactions with made-up but self-consistent formation data, the reversible pair and a three-way cycle of reversible reactions, with equilibrium compositions at 300, 600 and 1,200 degrees worked out by a separate free-energy minimisation kept in the tests.",
+      "expected": "At each of the three temperatures a long closed-system run ends at the composition from the independent minimisation to five digits, every reaction's forward and reverse rates are equal at the end to within tolerance, and the rate constant of a chosen reaction printed against temperature follows the stated law exactly."
+    },
+    {
+      "n": 6,
+      "fixtures": "A seeded generator of 1,500 random balanced mechanisms of 3 to 40 species with rate constants spread over 12 orders of magnitude; 300 linear mechanisms whose exact solutions come from their eigenvalues; and 50 hand-written awkward inputs (zero rate constants, zero starting amounts, a single species, enormous and tiny concentrations, a time span of zero) with the expected outcome of each.",
+      "expected": "The reply lists each fault found with its cause and fix, every fix has a named test that fails on the old code, all 1,500 mechanisms keep every element total and charge constant to tolerance with no negative value, the 300 linear ones match their exact solutions, and the 50 awkward inputs each end as written."
+    },
+    {
+      "n": 7,
+      "fixtures": "A first-order reaction in a flow tank and in a row of 50 tanks with known closed-form conversions, an exothermic reaction in a cooled tank with made-up but consistent heat data showing three steady states, and a fed-batch recipe of three timed additions with a hand-worked mass balance.",
+      "expected": "Flow-tank conversion equals the closed form to six digits, the row of 50 tanks approaches the plug-flow value within the known error for 50 stages, total mass in minus mass out equals the change held in the reactor to tolerance in every run, and the adiabatic temperature rise of the exothermic reaction equals heat released over heat capacity to five digits."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated measurement sets from mechanisms with known true constants: the three-step chain sampled at 40 times with 3 per cent noise, the enzyme mechanism in four experiments at different starting amounts, and a two-reaction system at three temperatures, each with the true values recorded by the generator.",
+      "expected": "For each set the fitted constants lie within their printed 95 per cent ranges of the true values, the fit converges to the same answer from five different starting guesses, the residuals are of the size of the planted noise, and the report lists iterations and the final misfit."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated mechanism of 2,000 species and 10,000 reversible temperature-dependent reactions in which each species takes part in about 30, a stochastic run of 1,000,000,000 events on a 500-reaction mechanism, and stored tables and event check values for a 200-species version and a 10,000,000-event run taken before any change; timings come from an optimised build.",
+      "expected": "A table gives time, peak memory, steps, matrix factorisations and time per stage before and after for the deterministic run and events per second for the stochastic one, the reply says where time went, both are measurably faster, the 200-species table matches the stored one to a stated number of digits, and the 10,000,000-event check value is identical."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 2,000-species generated mechanism, built by the generator from a core of 60 species that carries almost all the flux plus 1,940 that barely matter, with the core recorded; and a 30-species mechanism with two parallel routes to the product carrying a known 70 to 30 split.",
+      "expected": "The ranked sensitivity list for ignition time is headed by reactions from the recorded core, the pathway report gives a 70 to 30 split within one point on the two-route mechanism, and the reduced mechanism has a few hundred species or fewer while reproducing ignition time and the main product curves of the full one within a stated 2 per cent."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "robot-programming-puzzle-game",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, gridbot, prints its name and runs a first smoke check: it places a robot facing east at the left end of a 5 by 1 corridor, runs the three-line program forward, forward, forward and prints the robot at column 4 after 3 steps. Use only the Rust standard library, no outside crates and no network. Generated levels, pupil programs, traces and class reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Six small grids written by hand as text; 25 short programs with the expected final position, facing, carried crate and step count for each; and 10 programs with a mistake at a known line.",
+      "expected": "The 25 programs end in the expected position, facing and step count, the 10 faulty ones each give a message naming the line and the mistake in plain words, nested repeats run the right number of times, and the printed grid shows the robot's facing with an arrow character."
+    },
+    {
+      "n": 2,
+      "fixtures": "Twenty hand-designed level files from a straight corridor to a room needing nested repeats, each with a model solution, a known-failing program, and star thresholds; plus five faulty level files.",
+      "expected": "Every model solution passes its level with three stars, every known-failing program fails with the unmet goal named, a program using a command the level forbids is refused before running, the five faulty level files are refused with the line at fault, and the pack listing shows twenty levels with their titles and ideas taught."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generator of hostile programs (repeats nested 200 deep, repeat counts of nine thousand million, 10-megabyte files, a single line of 100,000 commands, stray control characters, files that are not valid text); a generator of random valid programs and levels from seeds; a deliberately simple second interpreter kept in the tests; and malformed level files cut off at every line.",
+      "expected": "The reply lists each fault with its cause; every fix has a named test that fails on the old code; 50,000 random programs give the same final state and step count in both interpreters; every hostile program ends within two seconds with a clear message or a correct result; and no malformed level file causes a crash."
+    },
+    {
+      "n": 4,
+      "fixtures": "Forty programs exercising each new feature with expected results; a wall-following program that must solve five different mazes; a recursive program that walks a corridor of unknown length and returns; and 20 faulty programs with the expected message for each.",
+      "expected": "The 40 programs give their expected results, the wall follower reaches the flag in all five mazes, the recursive walker ends where it began, the second plain interpreter agrees on 20,000 new random programs using every feature, and the 20 faulty programs get their expected messages."
+    },
+    {
+      "n": 5,
+      "fixtures": "Every program and level from earlier sessions with stored outputs: result lines, full traces, stepped sessions with back steps, warnings and error messages, line-count tables, and the scores of all model solutions in the pack.",
+      "expected": "The whole test suite passes; all stored outputs are reproduced byte for byte; the plain second interpreter still agrees on 50,000 random programs; steps per second is the same or better; and the notes on how the program is organised describe the instruction list, the core and how observers attach."
+    },
+    {
+      "n": 6,
+      "fixtures": "The twenty-level pack; ten constructed levels with the fewest moves worked out by hand; five levels built to be impossible in different ways; and eight small levels where the shortest program has been found by hand to need a loop.",
+      "expected": "The solver's fewest moves match the hand-worked figures on the ten levels, all five impossible levels are reported as impossible with a reason, on the eight loop levels the program found is no longer than the hand-found one and passes the level, and every level in the pack is shown solvable with its best move count."
+    },
+    {
+      "n": 7,
+      "fixtures": "Twelve hand-made multi-robot levels with model solutions, including one needing a robot to hold a door for another, one needing a hand-over of a crate, and one where a naive pair of programs blocks itself; plus hand-written expectations for conveyor and door timing.",
+      "expected": "All twelve model solutions pass, the door level fails if the holding robot leaves early with the reason given, the self-blocking programs are reported as a stand-off naming both robots and what each waits for, two robots never occupy one square, and the same run always gives the same interleaving."
+    },
+    {
+      "n": 8,
+      "fixtures": "Eight large generated crate levels of 12 by 12 with 4 to 6 crates, with stored best move counts for the four the present solver can finish; a generated set of 10,000 pupil programs for the 32 levels made by altering model solutions, with stored verdicts and scores; timings from an optimised build.",
+      "expected": "A table gives positions searched per second and time per level for the solver, and programs marked per second and total time for the 10,000, with peak memory, before and after; the reply says where the time went; all are clearly better; and stored best figures, verdicts and scores are identical."
+    },
+    {
+      "n": 9,
+      "fixtures": "An editing script of 40 commands that builds a level from empty; requests for 50 generated levels for each of four ideas (repeat, nested repeat, while with a sensor, procedures) at three difficulty bands, from seeds.",
+      "expected": "The editing script produces a level file identical to a stored expected one, the editor refuses to save an unsolvable level unless told to, all 600 generated levels are confirmed solvable by the solver, each needs the idea it was asked for in its shortest program, and their difficulty ratings fall in the requested band for at least 90 percent."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated class of 30 pupils with 12 levels each: programs made from model solutions by seeded alterations (correct but long, off-by-one loops, missing turn, never-ending, syntax errors, unfinished), four planted pairs of copied work with renamed procedures and shuffled comments, and the planted truth for every file.",
+      "expected": "Verdicts match the planted truth for all 360 programs, the comment on each faulty program names the planted kind of mistake in at least 85 percent, all four copied pairs are flagged with no more than two false flags, 30 feedback sheets are written, and the class report's per-level pass counts match the verdicts."
+    }
+  ]
+}

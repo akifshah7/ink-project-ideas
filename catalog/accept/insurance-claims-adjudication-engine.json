@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "insurance-claims-adjudication-engine",
+  "title": "Insurance claims adjudication engine",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a claims operations lead at an insurer of homes and cars and I need an engine that decides the straightforward claims on its own and hands the rest to my adjusters with the groundwork done. The hard part is that every decision must give its reasons in terms of the policy wording, the money must respect excesses and limits that add up across a whole policy year, the rules change by date and by endorsement, and I must be able to show an auditor years later exactly why a claim was paid what it was. It needs policies with cover rules and dated versions, claims intake with checks and duplicate detection, a rule language for automatic decisions with reason codes, limits and excesses with running totals, reserves and payments over a claim's life, referral queues with authority levels, re-adjudication when rules or facts change, and a complete audit trail.",
+  "persona": "Claims operations lead who tries each rule change on a few hand-worked claims before a generated month of them, and reports the decisions, reason codes and totals the commands printed.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, adjudge, prints its name and runs a first smoke check: it decides one invented theft claim of 1,200.00 against a contents policy with a 250.00 excess and prints the decision pay, the amount 950.00 and the reason code for the excess applied. Use only the Rust standard library, no outside crates and no network. Generated policy books, claim files, decision records and reports all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Policies, cover sections and dated versions",
+      "kind": "add",
+      "intent": "Start with what we have promised people. A policy belongs to a product, such as home or motor, and has sections of cover like buildings, contents, theft, accidental damage, windscreen and third party, each with a sum insured, an excess and conditions. Policies start, renew, get changed mid-term by endorsement, lapse and are cancelled. I need to load policies and their changes and ask what cover a policy gave on any given date.",
+      "fixtures": "A generated book of 20,000 policies over three years across two products and four plan levels, with 6,000 mid-term endorsements, 1,500 cancellations and 900 lapses with later reinstatement; and ten hand-worked policies with the cover in force on each of five dates written out.",
+      "check": "For the ten hand-worked policies the cover-on-date command matches on every section, sum insured and excess for all fifty policy-date pairs; a date in a lapsed gap shows no cover with the lapse dates; an endorsement applies from its effective date and not before; and reopening the data folder prints the same answers.",
+      "followups": [
+        {
+          "when": "After cover-on-date matches the worked policies",
+          "intent": "Define products in files, not code: each product lists its sections, which are standard and which optional, the allowed sums insured and excesses per plan level, and the wording clause each section rests on. Policies should be checked against their product on loading.",
+          "check": "A policy with a section its product does not offer, or an excess outside the plan's allowed values, is refused naming the policy and the product rule, and the product summary prints each section with its clause reference."
+        },
+        {
+          "when": "With products in files",
+          "intent": "Handle backdated and out-of-order changes: an endorsement entered today with an effective date last month, a cancellation later reversed, two endorsements for the same date. Keep both what was true and what we knew at the time.",
+          "check": "For a hand-worked policy the cover on a past date differs between what we know now and what we knew on a stated earlier day, both matching worked answers, and two endorsements on one date apply in entry order with that order shown."
+        },
+        {
+          "when": "Should a policy cover more than one thing",
+          "intent": "Add insured items under a policy: the house, named valuables with their own values, each car with its registration and drivers, with cover sections attaching to items and items added or removed mid-term.",
+          "check": "A motor policy with two cars shows each car's sections separately on a date, a car added mid-term has cover only from its date, and a named valuable's own limit is shown apart from the general contents sum."
+        },
+        {
+          "when": "Where the people matter",
+          "intent": "Record the parties: policyholder, joint holders, named drivers with age and licence date, and other interested parties such as a lender, with dated changes, since who was driving decides motor cover.",
+          "check": "The drivers-on-date query for a hand-worked motor policy lists the right named drivers on three dates, a driver removed before a date is not listed, and a person appearing on several policies is found by one search."
+        },
+        {
+          "when": "Now that policies carry items and people",
+          "intent": "Add renewals as a chain of policy years, each with its own start and end, its own sums and excesses, and carry-over terms such as a no-claims discount level that later claims will affect.",
+          "check": "A three-year chain prints three policy years with their own terms, the policy year containing any date is found correctly at the boundaries, and a gap between years of more than the allowed days breaks the chain with a note."
+        },
+        {
+          "when": "For a book file with problems in it",
+          "intent": "Check the policy and endorsement files thoroughly on loading: overlapping policy years, an endorsement for an unknown policy, an end before a start, a negative sum insured, a missing product. Report all problems with file and line.",
+          "check": "A generated book with 25 seeded problems lists 25 findings by file and line, loads nothing from the faulty records, loads the rest only if I ask for that, and prints counts of loaded and refused."
+        }
+      ]
+    },
+    {
+      "theme": "Claims intake, checks and duplicates",
+      "kind": "add",
+      "intent": "Next, claims coming in. A claim names a policy, a date of loss, a cause such as theft, fire, storm, collision or glass, what was damaged or lost, and the amounts claimed line by line, with supporting facts like a police reference or a repair estimate. Take them in from files, check they are complete and make sense, match them to the policy and the cover in force on the loss date, spot likely duplicates, and give each a number and a status I can follow.",
+      "fixtures": "A generated month of 8,000 claims against the 20,000-policy book, with seeded problems: 300 missing required facts, 150 for unknown or wrong policy numbers, 200 with a loss date outside any cover, and 120 duplicates of earlier claims with small differences; plus twelve hand-worked claims with the expected intake result.",
+      "check": "The twelve hand-worked claims get the expected status and findings; the intake report's counts of accepted, incomplete, unmatched and no-cover claims equal the generator's seeded counts; at least 110 of the 120 seeded duplicates are flagged with the claim they resemble and fewer than 20 non-duplicates are; and every accepted claim is linked to a policy year and at least one cover section.",
+      "followups": [
+        {
+          "when": "After intake counts equal the seeded ones",
+          "intent": "Say what each cause of loss requires: theft needs a police reference and a date reported, storm needs a date and place, collision needs the driver and the other party's details. Keep these requirements in a table and list what is missing in plain words.",
+          "check": "A theft claim without a police reference is marked incomplete with that item named, completing it by a supplementary file moves it to accepted, and the requirements table prints per cause."
+        },
+        {
+          "when": "With requirements per cause",
+          "intent": "Map each claim line to the cover section that would respond: a stolen laptop to contents or to a named valuable, a broken windscreen to glass, storm damage to a roof to buildings. Lines that fit no section are marked, not dropped.",
+          "check": "For a hand-worked claim of five lines each maps to the worked section or to none, a named valuable takes precedence over general contents for its own item, and unmapped lines appear with a reason."
+        },
+        {
+          "when": "Should the same loss arrive twice in different words",
+          "intent": "Improve duplicate detection: same policy and loss date with a similar amount, the same repairer's invoice number, the same item claimed on two policies in a household, with a score and the evidence for each match.",
+          "check": "The duplicate report gives each flagged pair a score and the matching facts, raising the score threshold lowers both true and false flags in a printed table, and an invoice number reused across two policies is flagged."
+        },
+        {
+          "when": "Where a claim is late or the policy was new",
+          "intent": "Add timing checks at intake: reported later than the policy's notification period, loss within days of the policy starting or of cover being increased, loss after cancellation was requested. Each is a finding carried forward, not a rejection.",
+          "check": "A claim reported 95 days after loss under a 60-day notification term carries a late-notification finding, a loss 3 days after a sum insured increase carries its own finding with both dates, and both claims are still accepted for decision."
+        },
+        {
+          "when": "Now that claims carry findings",
+          "intent": "Group claims that belong together: several claims from one event such as a named storm on a date in a region, and several claimants from one collision, so they can be viewed and later limited as one event.",
+          "check": "Claims within a hand-built storm's dates and postal areas are grouped into one event with a count and total claimed, a collision with three claimants forms one incident, and a claim outside the area is not grouped."
+        },
+        {
+          "when": "For claim files in poor shape",
+          "intent": "Harden the intake reader for the files themselves: wrong column counts, amounts with currency signs or thousands separators, dates in two formats, a file sent twice. Refuse what is ambiguous and never load the same file twice.",
+          "check": "A set of 20 awkward files loads the unambiguous ones to the same claims as their clean twins, refuses the ambiguous with line numbers, and a repeated file is recognised and skipped with a message."
+        }
+      ]
+    },
+    {
+      "theme": "Automatic decisions with reason codes",
+      "kind": "add",
+      "intent": "Now the deciding. I want the cover rules written in a small rule language that my technical staff can read: conditions on the claim, the policy and the cover in force, leading to approve, deny or refer, each with a reason code and a sentence that cites the policy clause. Run every accepted claim line through the rules and tell me the decision and exactly which rules fired. Nothing may be denied without a reason, and anything the rules do not settle goes to a person.",
+      "fixtures": "A rule file of about 60 rules for the two products covering exclusions such as wear and tear, unattended vehicle and unoccupied home beyond 30 days, conditions such as forced entry for theft, and waiting periods; the month of 8,000 claims; and 30 hand-worked claim lines with expected decision and reason codes.",
+      "check": "All 30 hand-worked lines get the expected decision and reason codes; every denied line carries at least one reason with a clause reference; every line ends as exactly one of approve, deny or refer; the month's decision counts by reason code are printed and sum to all lines; and deciding the month twice gives byte-identical decision records.",
+      "followups": [
+        {
+          "when": "After the 30 worked lines decide as expected",
+          "intent": "Write the rule language down properly and give it a parser with good messages: comparisons, dates and durations, amounts, membership in lists, and, or and not, references to claim, policy, item and party facts. A mistake in a rule should be reported with line and column and what was expected.",
+          "check": "Fifteen rule files each with one mistake give fifteen messages naming line, column and the expected thing, a rule referring to a fact that does not exist is refused by name, and the language notes list every construct with an example that parses."
+        },
+        {
+          "when": "With a described language",
+          "intent": "Settle what happens when rules disagree: an order of precedence where an exclusion beats a general approval and a specific endorsement beats a general exclusion, written into the rules as priorities and shown in the outcome.",
+          "check": "A claim hit by a general exclusion and a specific endorsement that buys it back is approved with both rules listed and the winner marked, matching a hand-worked case, and two rules of equal priority with opposite outcomes send the line to refer with a conflict reason."
+        },
+        {
+          "when": "Should a rule need a fact the claim does not have",
+          "intent": "Treat missing facts honestly: a rule that cannot be evaluated because a fact is unknown must not count as passed or failed. The line should be referred with a list of exactly which facts would settle it.",
+          "check": "A theft line with no forced-entry fact is referred listing that fact, supplying it either way leads to approve or deny as worked by hand, and no rule in the trace shows a result for a fact that was absent."
+        },
+        {
+          "when": "Where the rules themselves change",
+          "intent": "Give rule sets effective dates and versions, and choose the set by the date of loss and the policy year's wording version, so a claim under last year's wording is judged by last year's rules.",
+          "check": "The same claim facts dated either side of a rule change get different decisions matching hand-worked results, the decision record names the rule set version used, and two sets claiming the same period are refused."
+        },
+        {
+          "when": "Now that rule sets are versioned",
+          "intent": "Add a rule-testing command for my technical staff: a file of example claims with expected outcomes kept beside each rule set, run as a suite, with a coverage report of rules never fired by any example.",
+          "check": "The suite for the rule file runs the 30 worked lines and more with a pass count, a deliberately broken rule makes named examples fail, and the coverage report lists the rules no example reaches."
+        },
+        {
+          "when": "For telling a customer why",
+          "intent": "Turn a decision into a plain-language letter: what was claimed, what is covered, what is not and why, quoting the clause text for each reason code from a wording file.",
+          "check": "A letter for a part-denied claim lists each line with its decision, every reason sentence matches the wording file's text for its clause, and a test fails if a letter mentions a reason not in the decision record."
+        }
+      ]
+    },
+    {
+      "theme": "Wrong and unexplained decisions weeded out",
+      "kind": "reliability",
+      "intent": "A wrong denial is a complaint and a wrong approval is money gone, so before amounts are added I want you to hunt for faults in the deciding and fix what you find, each with a test that would have caught it. Check the rule engine against a second, independent evaluation. Look for rule sets that contradict themselves or leave gaps, for claims that fall through, and for policy histories and inputs that confuse it. Tell me what you found.",
+      "fixtures": "A generated set of 500,000 claim lines built to reach every rule and every combination of present and absent facts; an independent evaluator written separately that walks the rules in the plainest possible way; 40 generated rule sets with seeded contradictions, unreachable rules and gaps; and 80 awkward policy histories with backdated and reversed changes.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the engine and the independent evaluator agree on decision and reason codes for all 500,000 lines; every seeded contradiction, unreachable rule and gap in the 40 rule sets is reported by an analysis command; and each of the 80 histories gives cover-on-date answers equal to hand-derived expectations stored with them.",
+      "followups": [
+        {
+          "when": "After both evaluators agree on every line",
+          "intent": "Build the analysis of a rule set on its own, without claims: find pairs of rules that can both fire with opposite outcomes at equal priority, rules that can never fire because an earlier one always wins, and combinations of facts no rule covers.",
+          "check": "On a hand-built set of twelve rules the analysis names the one conflict, the one unreachable rule and the one uncovered combination known to be there, and on the production rule file it prints its findings or a clean result."
+        },
+        {
+          "when": "Next, dates and durations",
+          "intent": "Go through every date rule at its edges: loss on the first and last day of cover, a 30-day unoccupancy counted across a month end and a leap day, a waiting period ending on the loss date, time of day at midnight on a renewal.",
+          "check": "A table-driven test of at least 40 date cases passes against hand-worked decisions, the reply states whether each boundary is inclusive, and any case that failed on the way is listed with its fix."
+        },
+        {
+          "when": "Where the same input might decide differently",
+          "intent": "Prove decisions are repeatable: decide the same month with claims in shuffled order, on one thread and eight, and after a restart halfway, and compare every decision record.",
+          "check": "Ten shuffles, two thread counts and a restart all give decision records identical per claim, and any difference found on the way is listed with its cause and a test that repeats it."
+        },
+        {
+          "when": "In case a rule file is hostile or huge",
+          "intent": "Push the rule parser: rules nested hundreds deep, a rule file of 50,000 rules, text with odd characters, a list with a million entries, a rule that refers to itself through a named condition.",
+          "check": "Each case ends with a working rule set or a clear message stating the limit or the loop, none crashes or exceeds a stated time and memory bound, and the limits are written into the language notes."
+        },
+        {
+          "when": "Whenever a save is interrupted",
+          "intent": "Kill the program at random moments while it decides a month and writes decision records, and check that after reopening every claim has either its complete previous decision or a complete new one, with the trail intact.",
+          "check": "A harness prints 100 kill rounds each reopening to a state where every claim's decision record passes its check value, and resuming finishes with records identical to an undisturbed run."
+        },
+        {
+          "when": "Assuming the hunt has gone quiet",
+          "intent": "Run a long randomised trial: 300 generated rule sets with random books and claims, each analysed, decided by both evaluators, shuffled and interrupted.",
+          "check": "The trial prints 300 seeds with zero disagreements between evaluators and zero lines without a decision, and rerunning one printed seed reproduces the same rules, claims and outcome."
+        }
+      ]
+    },
+    {
+      "theme": "Excesses, limits and running totals",
+      "kind": "add",
+      "intent": "An approved line still needs an amount. Apply the excess, the limit for a single item, the limit for the section, limits per claim and per policy year, co-insurance where the customer bears a percentage, and the rule for underinsurance where the sum insured is too low. Limits use up over the year, so the engine must keep running totals per policy year and section and apply claims in the right order. Show the working for every figure.",
+      "fixtures": "The book and rule file with money terms added; a generated year of 60,000 claims in which 4,000 policies have several claims in one policy year and 900 reach a yearly limit; and 25 hand-worked claims including a single-item limit, an exhausted yearly limit and an underinsured contents claim.",
+      "check": "All 25 hand-worked claims match to the cent in excess, each limit applied and amount payable; no policy year's paid total for a section exceeds its yearly limit; each claim's payable equals its approved amounts less the printed reductions; and the running totals after the year equal the sum of the amounts counted against each limit.",
+      "followups": [
+        {
+          "when": "After the 25 worked claims match to the cent",
+          "intent": "Fix the order of calculation and print it: item limits, then underinsurance, then the excess, then co-insurance, then section and yearly limits, or whatever each product's wording says, with the amount after each step shown.",
+          "check": "The explain output for a hand-worked claim lists each step with the amount before and after, changing a product's order changes the result to a second worked figure, and the order used is named in the decision record."
+        },
+        {
+          "when": "With the order of steps fixed",
+          "intent": "Handle one excess across several sections and several lines: a single storm claim touching buildings and contents pays one excess, the higher of the two, while two separate incidents pay one each. State the rule per product.",
+          "check": "A storm claim on two sections has one excess of the higher amount spread by the stated rule, two incidents in one claim file carry two, and both match hand-worked figures."
+        },
+        {
+          "when": "Should claims be decided out of date order",
+          "intent": "Make running totals depend on the stated ordering rule, by date of loss or by date decided, not on the order files arrived. A late claim for an early loss must be handled by the rule, and what that does to claims already paid must be visible.",
+          "check": "The same three claims decided in six different arrival orders give the same final payable per claim under the loss-date rule, and under the decision-date rule the difference is printed with the affected claim named."
+        },
+        {
+          "when": "Where an event limit applies",
+          "intent": "Add limits across claims: an event limit for all claims from one storm on a policy, a household limit across policies at one address, and a per-incident limit for third-party cover across claimants.",
+          "check": "Three claimants against a per-incident limit are paid in the proportion the rule states with the total equal to the limit, a second storm claim on the same event is capped by what the first left, and both match worked figures."
+        },
+        {
+          "when": "Now that totals run across claims",
+          "intent": "Reverse and replay: when a claim is withdrawn or its amount reduced after decision, release what it used of each limit and recompute any later claim that was capped because of it, listing the consequences.",
+          "check": "Withdrawing the first of two claims on an exhausted limit raises the second claim's payable to the worked figure, the totals equal a from-scratch recalculation, and the consequence list names the second claim and the difference."
+        },
+        {
+          "when": "For amounts that are estimates or in parts",
+          "intent": "Deal with how losses are valued: new-for-old against wear-adjusted value by item age and a depreciation table, repair estimate against invoice, salvage kept by the customer, and tax included or excluded by the customer's status.",
+          "check": "A five-year-old item under a wear-adjusted section is valued by the table to a hand-worked figure, the lower of estimate and invoice is used where the wording says so, and salvage reduces the payable by its stated value."
+        }
+      ]
+    },
+    {
+      "theme": "Claim decisions and totals recorded once",
+      "kind": "refactor",
+      "intent": "I am told that the decision, the reasons, the money steps, the explain output and the letter each build their own picture of what happened to a claim, and the running totals are updated from four different places. Reserves, payments and re-adjudication are coming and all need the same facts. Tidy it so one decision record holds everything that was decided and why, step by step, and one ledger holds every movement against a limit. No decision, amount or printed word may change.",
+      "fixtures": "The year of 60,000 decided claims with stored decision records, explain outputs and letters, the stored running totals for every policy year, the 500,000-line comparison set, and the 25 hand-worked money claims.",
+      "check": "The whole test suite passes; all stored decision records, explain outputs and letters are byte-identical before and after; the running totals equal the stored ones; the independent evaluator still agrees on the 500,000 lines; and the notes on how the program is organised describe the decision record, the totals ledger and where a new money step goes.",
+      "followups": [
+        {
+          "when": "With stored records and letters unchanged",
+          "intent": "Make the explain output and the letter pure readings of the decision record: neither may recompute anything. If the record does not hold a figure, they cannot print it.",
+          "check": "A search finds no call from the explain or letter code into the rules or money code, both are produced from a stored record with the rule files absent in a test, and their stored text is unchanged."
+        },
+        {
+          "when": "Where totals are changed in place",
+          "intent": "Turn the running totals into a ledger of dated movements, each naming the claim and step that caused it, with the current total always the sum of movements, so reversal is just another movement.",
+          "check": "The ledger's sums equal the stored totals for every policy year, the withdraw-and-replay test passes using movements only, and a search finds no code changing a total except by adding a movement."
+        },
+        {
+          "when": "Next, the money steps",
+          "intent": "Each money step, item limit, underinsurance, excess, co-insurance, section limit, yearly limit, is written with its own copy of rounding and record-keeping. Give steps one shape and list them per product in data.",
+          "check": "Adding a test-only step takes one new step definition and a line in a product's list with no change to the calculation loop, rounding lives in one function, and the 25 worked claims still match."
+        },
+        {
+          "when": "Should policy lookups be repeated everywhere",
+          "intent": "Cover-on-date, policy year, items and parties on a date are looked up afresh by intake, rules and money. Build one view of the policy as at the loss date, made once per claim and handed to each stage.",
+          "check": "Policy lookups per claim is printed before and after and falls, the view is the only way stages read policy facts as a search confirms, and the 80 awkward histories give the same answers."
+        },
+        {
+          "when": "Once stages share one view",
+          "intent": "Give the stages of a claim, intake, mapping, decision, money, one common way to report findings and errors, with codes, severity and text in one table, instead of each making its own messages.",
+          "check": "Every finding and reason code appears once in the table with its text, a stored list of all codes is unchanged apart from corrections listed in the reply, and an unknown code cannot be raised as a test shows."
+        },
+        {
+          "when": "Before reserves go in",
+          "intent": "Lay the code out in modules by job, policies, intake, rule language, decisions, money steps, ledger, letters and commands, shorten test setup with a builder for small policies and claims, and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, at least 25 tests use the builder, the notes list each module with what it owns, and stored outputs are byte-identical."
+        }
+      ]
+    },
+    {
+      "theme": "Reserves, payments and the life of a claim",
+      "kind": "add",
+      "intent": "Claims are not decided once and finished. From the day one is notified I must hold a reserve, my best estimate of what it will cost; payments go out in parts; estimates are revised; money comes back from third parties and salvage; claims close and reopen. Add all of that with a status history, and give finance the figures they ask for: paid, outstanding and incurred, and how they moved during any period.",
+      "fixtures": "A generated two years of 90,000 claims with 310,000 reserve changes, part payments, recoveries, closures and 2,500 reopenings; a table of initial reserves by cause and product; and ten hand-worked claims with paid, outstanding and incurred written out at four dates.",
+      "check": "The ten hand-worked claims match at all four dates; for every claim, incurred equals paid plus outstanding reserve less recoveries received; a closed claim has zero outstanding; total payments never exceed the amount payable on the decision record unless an authorised override is recorded; and for any period, opening outstanding plus reserve changes minus payments equals closing outstanding.",
+      "followups": [
+        {
+          "when": "After incurred ties out for the worked claims",
+          "intent": "Set the first reserve automatically at notification from the table by cause, product and claimed amount, capped by the cover's limit, and replace it with the decided amount once the claim is adjudicated, recording each change with its source.",
+          "check": "A new theft claim gets the table's initial reserve capped at the section limit, after decision its reserve equals payable less paid, and the reserve history lists both entries with table and decision as their sources."
+        },
+        {
+          "when": "With reserves following decisions",
+          "intent": "Produce the movement report finance needs for a month: new claims, reserve increases and decreases, payments, recoveries, closures and reopenings, by product and cause, reconciling opening to closing figures.",
+          "check": "For a hand-built month the movement report matches worked lines, opening plus movements equals closing for paid, outstanding and incurred in every row, and rows sum to the grand total."
+        },
+        {
+          "when": "Should a payment go to the wrong party",
+          "intent": "Model who gets paid: the policyholder, a repairer directly, a lender with an interest in the property first, a third party, with several payees on one claim, payment batches as files, and stopped or returned payments reversed properly.",
+          "check": "A buildings claim on a policy with a lender's interest pays the lender first by the stated rule, the batch file's total equals the day's approved payments, and a returned payment restores the outstanding reserve by the same amount."
+        },
+        {
+          "when": "Where money comes back",
+          "intent": "Track recoveries: amounts expected from an at-fault third party's insurer and from salvage, a recovery reserve, receipts against it, and the effect on the customer's excess refund and no-claims level when a recovery succeeds in full.",
+          "check": "A fully recovered collision claim shows net incurred of zero, refunds the customer's excess, restores the no-claims level by the product's rule, and each matches a hand-worked case."
+        },
+        {
+          "when": "Now that claims reopen and settle",
+          "intent": "Report how estimates develop: for claims notified in each quarter, incurred as known after 3, 6, 12 and 24 months, laid out as a triangle, and a list of claims whose reserve moved by more than a set factor.",
+          "check": "The triangle for a hand-built set of twenty claims matches worked cells, each column's total equals an as-at report on the matching date, and the large-movement list names the seeded claims."
+        },
+        {
+          "when": "For reserves nobody has looked at",
+          "intent": "Add diary rules: every open claim needs a review within so many days by its size, reserves untouched for 90 days are listed, and open claims with no activity and no reserve are proposed for closure.",
+          "check": "The diary list for a date contains exactly the open claims past their review interval by a hand-checked rule, stale reserves are listed with days since last change, and proposed closures change nothing until confirmed."
+        }
+      ]
+    },
+    {
+      "theme": "Audit trail and re-adjudication",
+      "kind": "add",
+      "intent": "I must be able to stand behind any decision years later. Keep an audit trail that records every fact received, every rule set used, every decision and amount, every override and who made it, in a form that cannot be quietly altered. And let me re-adjudicate: when a rule is corrected, a policy is endorsed backdated, or new facts arrive, run the affected claims again, see what would change before anything is paid or clawed back, and apply it as adjustments.",
+      "fixtures": "The two-year claim history, a corrected rule set with one exclusion narrowed from a past date, 400 backdated endorsements and 1,200 claims with late-arriving facts; and eight hand-worked claims with their original and revised outcomes.",
+      "check": "The eight hand-worked claims show the expected original, revised and difference; the trail for any claim replays to its current state exactly; a changed byte anywhere in the trail is detected by a verify command naming the entry; re-adjudication under the corrected rule set lists exactly the claims whose loss dates and facts fall under the narrowed exclusion; and nothing is applied until the batch is approved.",
+      "followups": [
+        {
+          "when": "After the trail verifies and replays",
+          "intent": "Chain the trail so each entry carries a check value computed from its content and the one before, written by you without outside code, and add a sealed daily summary so a removed or reordered entry is found as well as a changed one.",
+          "check": "Removing, reordering or altering any single entry in a 100,000-entry trail makes verify name the first bad position, an untouched trail verifies in a printed time, and the daily seals match a recomputation."
+        },
+        {
+          "when": "With a tamper-evident trail",
+          "intent": "Answer the auditor's question directly: for any claim, show the decision as it was made on a past date, with the policy as known then, the rule set then in force and the totals then used, even if all three have changed since.",
+          "check": "The as-decided view of a hand-worked claim on its original date matches the stored original record byte for byte after a later re-adjudication, and the as-known-now view shows the revised outcome."
+        },
+        {
+          "when": "Should a re-adjudication move money both ways",
+          "intent": "Apply an approved batch as adjustments: extra payments where the customer is owed more, a recovery request where less, a write-off below a small threshold, and limits released or used, each linked to the batch and the cause.",
+          "check": "An approved batch creates one adjustment per changed claim with amounts equal to the preview, the totals ledger afterwards equals a from-scratch run under the new rules, and overpayments under the threshold are written off and counted."
+        },
+        {
+          "when": "Where a person overrides the engine",
+          "intent": "Record manual overrides as first-class decisions: who, when, which line, what the engine said, what they decided and why, limited by an authority level, and kept through any later re-adjudication unless explicitly lifted.",
+          "check": "An override above the person's authority level is refused, an accepted one survives re-adjudication with a note that the engine now agrees or still differs, and the override report lists counts by person and reason."
+        },
+        {
+          "when": "Now that changes can be previewed",
+          "intent": "Add impact testing for a proposed rule change before it goes live: run it against last year's claims, and report how many decisions flip each way, the money difference and a sample of affected claims with reasons.",
+          "check": "The impact report for the narrowed exclusion prints flips from deny to approve and the reverse, a money total equal to the sum of the listed differences, and leaves the data folder's checksum unchanged."
+        },
+        {
+          "when": "For keeping records only as long as allowed",
+          "intent": "Add retention rules: after a set number of years from closure, personal details in a claim are blanked while amounts, codes and dates stay, with the trail recording that this was done and still verifying.",
+          "check": "After the retention run, claims past the limit show blanked names and addresses with figures intact, report totals are unchanged, and the trail verifies with a blanking entry for each affected claim."
+        }
+      ]
+    },
+    {
+      "theme": "Batch adjudication at storm-week volumes",
+      "kind": "optimise",
+      "intent": "After a big storm we can get more claims in a week than in a normal year, and a rule correction can mean re-running millions. Measure the engine at that size: intake, decision, money and writing records for five million claims against a book of two million policies, with peak memory, and tell me where the time goes. Then make it faster. Every decision record must come out identical.",
+      "fixtures": "A generated book of 2,000,000 policies with 5,000,000 claims over three years, a 200-rule file, and the stored checksum of every decision record, the totals ledger and the month-end movement report from a run made before any change; the 60,000-claim year for comparison; timings come from an optimised build.",
+      "check": "A table gives time, claims per second and peak memory before and after for intake, decision, money and writing at both sizes; the reply states the share of time in each stage; the five-million run is at least five times faster overall; and all decision record checksums, the ledger and the movement report equal the stored ones.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Rule evaluation probably reads the rule text structure afresh for every line. Turn each rule set into a compact form once, order the cheap and decisive conditions first, and skip rules that cannot apply to a line's cause and section.",
+          "check": "Conditions evaluated per line is printed before and after and falls by at least a factor of four, decision time falls, and the independent evaluator still agrees on the 500,000-line set."
+        },
+        {
+          "when": "Where policy lookups dominate",
+          "intent": "Finding the policy, its year and its cover on the loss date among two million policies with endorsements should be a quick lookup. Measure it, index it, and stop rebuilding the history of a policy for every claim on it.",
+          "check": "Lookup time per claim and endorsements read per claim are printed before and after, both far lower, and the 80 awkward histories and the ten worked policies give the same cover-on-date answers."
+        },
+        {
+          "when": "Should one core do all the deciding",
+          "intent": "Decide claims on several threads while keeping the running totals correct: claims on the same policy year must still be applied in the stated order, and the output must not depend on thread count.",
+          "check": "A table gives total time at one, two, four and eight threads with four faster than one, and decision records and the ledger are identical at every count."
+        },
+        {
+          "when": "Next, duplicate detection",
+          "intent": "Comparing each new claim with every earlier one cannot work at five million. Measure it and bring it down to comparing only against sensible candidates, with the same flagged pairs.",
+          "check": "Pairs compared per claim is printed before and after and falls by orders of magnitude, and the flagged pairs for the month of 8,000 and a sampled 100,000 of the large set are identical."
+        },
+        {
+          "when": "With throughput up",
+          "intent": "Cut memory and disk: stream claims through in batches, write decision records compactly, and make re-adjudication of a subset read only the claims it needs.",
+          "check": "Peak memory and decision store size are printed before and after, both at least a third lower, a re-adjudication of 50,000 claims reads a printed fraction of the store, and records decode to identical content."
+        },
+        {
+          "when": "Before calling it done",
+          "intent": "Check single-claim work did not suffer: deciding one claim, one explain, one as-decided view and verifying a day of the trail should all be near instant on the large book. Fix any that are not.",
+          "check": "Time for the four single operations on the large book is printed before and after, none slower and each under a stated bound, with byte-identical output."
+        }
+      ]
+    },
+    {
+      "theme": "Referral queues, fraud flags and operations reports",
+      "kind": "add",
+      "intent": "The last piece is my adjusters' working day. Referred claims need to land in the right queue with the right person, by skill, authority level and workload, with a summary of what the engine found and what it needs. Suspicious claims need flagging on patterns, not hunches. And I need to see how the operation is running: how much goes straight through, how long things take, where the backlog is, and whether decisions are consistent.",
+      "fixtures": "The two-year history with 22,000 referred claims, a team file of 18 adjusters with skills, authority levels and working days, service targets by claim kind, and a generated set of 300 seeded suspicious patterns: repeated claimants, shared repairers and addresses, and losses just after cover increases.",
+      "check": "Every referred claim sits in exactly one queue; no claim is assigned to an adjuster without the needed skill or with authority below its reserve; workload per adjuster stays within a printed spread; at least 240 of the 300 seeded patterns are flagged with their evidence; and the operations report's straight-through, referred and denied counts sum to all claims decided.",
+      "followups": [
+        {
+          "when": "After every referral lands in one queue",
+          "intent": "Give the adjuster a claim summary to work from: the policy as at loss, the lines and where each stands, the rules that referred it and the facts that would settle it, the reserve, earlier claims on the policy, and any flags.",
+          "check": "The summary for a hand-worked referred claim lists exactly the missing facts from its decision record, earlier claims match the history, and every figure equals the stored record."
+        },
+        {
+          "when": "With summaries to work from",
+          "intent": "Let adjusters record their decision through the engine: supply facts, approve or deny lines within authority, send up to a senior when above it, with the claim leaving the queue and the money steps run on what they approved.",
+          "check": "An adjuster's approval within authority produces a payable by the same steps as an automatic one, one above authority moves to the senior queue, and the trail shows the person, the facts supplied and the result."
+        },
+        {
+          "when": "Should the queues back up",
+          "intent": "Track time against service targets: the age of each open referral in working days, those close to and past target, pending time waiting on the customer counted separately, and reassignment when someone is away.",
+          "check": "The ageing report for a hand-built queue matches worked working-day ages with weekends and listed holidays left out, time waiting on the customer is excluded, and an absent adjuster's claims are redistributed within skill and authority."
+        },
+        {
+          "when": "Where patterns suggest something is wrong",
+          "intent": "Build the suspicion scoring from stated indicators with weights, and link analysis that finds clusters of claims sharing a phone number, bank account, repairer or address. Each flag must list its evidence and never deny by itself.",
+          "check": "A seeded ring of nine claims sharing a repairer and two addresses comes out as one cluster with its links listed, each flag shows its indicators and score, and flagged claims are referred, none denied by the flag."
+        },
+        {
+          "when": "Now that people and engine both decide",
+          "intent": "Measure consistency: take a sample of automatically decided claims and of adjuster decisions, re-decide them with the current rules, and report where the outcome differs, by rule, by adjuster and by reason code.",
+          "check": "On a history with 200 seeded inconsistent adjuster decisions, the report finds at least 180 with the rule each departs from, automatic decisions show zero differences, and the sample is repeatable by seed."
+        },
+        {
+          "when": "Given a director who wants one page",
+          "intent": "Produce the monthly operations report: claims received and decided, straight-through rate, average and 90th percentile days to decision and to payment, backlog by queue, top denial reasons, flags raised and confirmed, and re-adjudication adjustments.",
+          "check": "For a hand-built month every figure matches worked values, each figure equals the detailed report it summarises as a test confirms, and producing the report twice gives byte-identical text."
+        }
+      ]
+    }
+  ]
+}

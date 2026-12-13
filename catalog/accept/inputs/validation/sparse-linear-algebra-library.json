@@ -1,0 +1,62 @@
+{
+  "idea": "sparse-linear-algebra-library",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, spsolve, prints its name and runs a first smoke check: it builds the 5 by 5 matrix with 2 on the diagonal and -1 beside it in compressed form, multiplies it by the vector of ones and prints nonzeros=13 product=1,0,0,0,1 with the word verified. Use only the Rust standard library, no outside crates and no network. Generated matrix files, right-hand sides, solutions and timing tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Generated grid matrices from a 100-point line up to a 300 by 300 plane grid with 90,000 unknowns and a 40 by 40 by 40 block with 64,000, plus 50 small random sparse matrices of size 20 to 60 whose products are checked against a plain full-matrix multiply inside the tests.",
+      "expected": "For the 50 small matrices the sparse product equals the full-matrix product to rounding, the plane grid matrix reports 448,800 nonzeros and is symmetric, and writing any matrix to a file and reading it back gives identical arrays."
+    },
+    {
+      "n": 2,
+      "fixtures": "The plane grid of 90,000 unknowns and the block of 64,000 with right-hand sides manufactured from a known smooth solution, and a generated non-symmetric flow-like matrix of 90,000 unknowns with a sideways drift term.",
+      "expected": "Conjugate gradients brings the relative residual of the plane grid below 1e-10 in a printed iteration count of a few hundred with the true error printed beside it, both general methods solve the drift matrix to 1e-8, and each residual history file has one line per iteration."
+    },
+    {
+      "n": 3,
+      "fixtures": "The line, plane and block grid matrices at sizes from 1,000 to 90,000 unknowns with manufactured solutions, and 100 small random symmetric positive matrices checked against a plain full-matrix factorisation inside the tests.",
+      "expected": "The 100 small factors equal the full-matrix ones to rounding, the predicted nonzero count from the analysis stage equals the count actually produced for every grid, and solving the 90,000-unknown plane grid gives a relative residual below 1e-12 and an error against the manufactured solution near rounding level."
+    },
+    {
+      "n": 4,
+      "fixtures": "Generated matrices of 1,000,000 unknowns for the plane and block cases with manufactured right-hand sides, and stored solutions and iteration counts at 250,000 unknowns taken before any change; timings come from an optimised build.",
+      "expected": "A table gives time and peak memory before and after for build, product, iterative solve and both factorisation stages on both matrices, the reply names what dominated each, products per second and solve time are measurably better, and the 250,000-unknown solutions match the stored ones to a stated number of digits with the same iteration counts."
+    },
+    {
+      "n": 5,
+      "fixtures": "The plane and block grids at 40,000 to 1,000,000 unknowns, the random mesh-like matrices of 200,000 unknowns, and a 15 by 15 grid whose best-known fill figures under each ordering are worked out and stored in the tests.",
+      "expected": "A table lists factor nonzeros, analysis time and numeric time for natural order and the three reorderings on every matrix, the dissection ordering cuts the 64,000-unknown block grid's fill by a printed factor of at least 5 against natural order, and solving with any ordering returns the manufactured solution to the same accuracy."
+    },
+    {
+      "n": 6,
+      "fixtures": "The plane grid of 1,000,000 unknowns, the jump-coefficient grids of 250,000 unknowns with contrasts of 1e3 and 1e6, and the drift matrix of 90,000 unknowns, all with manufactured solutions.",
+      "expected": "A table per matrix lists iterations, set-up time and solve time for no preconditioner and each kind, the incomplete factorisation cuts iterations on the 1e6-contrast grid by a printed factor of at least 10, and every run reaches a true relative residual below 1e-8 with the error against the manufactured solution printed."
+    },
+    {
+      "n": 7,
+      "fixtures": "Sixty saved solves from earlier sessions covering every method, ordering and preconditioner on matrices up to 250,000 unknowns, with their stored solutions, residual histories, iteration counts and fill reports taken before the reshaping.",
+      "expected": "The whole test suite passes, all sixty saved solves reproduce their residual histories and solutions byte for byte, timings on the million-unknown cases are within a stated small margin, and the notes on how the library is organised describe the operator interface and the shared solve path."
+    },
+    {
+      "n": 8,
+      "fixtures": "The drift matrices at 90,000 and 250,000 unknowns, a generated circuit-like matrix of 100,000 unknowns with zero diagonal entries, 100 small random general matrices checked against a plain full-matrix LU in the tests, and a family of matrices with known condition numbers from 1e2 to 1e14.",
+      "expected": "The 100 small cases match the full-matrix solutions to rounding, the circuit-like matrix with zero diagonals factors and solves to a backward error near rounding level, and the condition estimates for the known family are within a factor of 10 of the true values."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded generator of 3,000 small sparse systems of size 5 to 200 in six classes (symmetric positive, symmetric indefinite, general, singular, nearly singular, badly scaled by factors up to 1e200), each with a manufactured solution and a full-matrix reference; and a set of 40 hand-written awkward inputs with the expected outcome of each.",
+      "expected": "The reply lists each fault found with its cause and fix, every fix has a named test that fails on the old code, every solver on every one of the 3,000 systems either matches the reference within a bound tied to the condition number or reports failure with a reason, and the 40 awkward inputs each end as written with no panic."
+    },
+    {
+      "n": 10,
+      "fixtures": "Plane grids of 62,500, 250,000, 1,000,000 and 4,000,000 unknowns, block grids up to 1,000,000, the jump-coefficient grids with contrast 1e6 and the stretched grids, all with manufactured solutions.",
+      "expected": "With multigrid as the preconditioner, conjugate gradient iteration counts on the plane grid stay within a printed narrow range from 62,500 to 4,000,000 unknowns, total time grows roughly in proportion to size, the hierarchy's levels and sizes are printed, and each solve reaches a true relative residual below 1e-8."
+    }
+  ]
+}

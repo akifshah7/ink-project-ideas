@@ -297,3 +297,7 @@ Milestones: Mesh file formats · Topology structure · Speed and memory pass on 
 ### 70. Grid puzzle studio — Python
 For a puzzle magazine editor. Generates, solves and grades several kinds of number and logic grid puzzles.
 Milestones: Puzzle definition format · Fast solver and uniqueness checking · Human-style solving steps · Generator and difficulty grading · Hardening round on files, solvers and the generator (hardening round) · Tidy-up so the rules are described once (tidy-up) · More puzzle families and variant rules · Puzzle book assembly to text · Speed pass on making and grading puzzles (speed pass) · Quality and duplication reports
+
+## 50 more, all in Rust
+
+Ideas 71 to 120 are in [RUST_50.md](RUST_50.md): 50 Rust projects, ranked 271 to 320.

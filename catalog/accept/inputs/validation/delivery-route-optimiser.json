@@ -1,0 +1,62 @@
+{
+  "idea": "delivery-route-optimiser",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, routeplan, prints its name and runs a first smoke check: it places one depot and four stops on the corners of a 3 by 4 rectangle, visits them in order and prints route length 14 with the word feasible. Use only the Rust standard library, no outside crates and no network. Generated stop lists, distance tables, saved plans and route sheets all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator that writes a day of 200 stops with weights of 1 to 40 kilograms around one depot and 12 vans of 600 kilograms each, plus a small hand-worked case of 6 stops and 2 vans whose best plan is written out in a comment.",
+      "expected": "The plan command prints 12 or fewer routes covering all 200 stops exactly once, every route's load is at or under 600, the printed total equals the sum of the route distances, and the 6-stop case gives the hand-worked distance."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated day of 300 stops where 40 percent have a two-hour window, 20 percent a one-hour window and the rest are open all day, with service times of 3 to 12 minutes; the generator first lays out 15 hidden routes that meet every window so a feasible plan is known to exist.",
+      "expected": "The plan covers all 300 stops, the timetable for every route shows arrival, wait, start of service and departure, no service starts outside its window, and the plan uses no more than a stated number of vans above the 15 hidden routes."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 300-stop time-window day; a generated ring day of 120 stops spread evenly on four circles around the depot with vans sized to hold exactly one circle, so the best total is known from geometry; and 200 tiny days of 7 stops for comparison against trying every order.",
+      "expected": "Improve lowers the total on the 300-stop day by a printed percentage with zero rule breaks, reaches within 1 percent of the known best on the ring day, and matches the try-every-order answer on at least 190 of the 200 tiny days."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generator of awkward days: stops on top of each other, a stop at the depot, zero-weight parcels, windows one minute wide, windows that close before the depot opens, a single stop, no stops at all, 1,000 stops with one van, and distance tables with zeros and very large entries; plus 500 seeded random days of 20 to 150 stops.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the checker passes all 500 random plans with totals matching the planner's to a stated tolerance; and every awkward day ends in a valid plan or a clear message, never a crash."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated day of 400 stops with windows and a fleet of 6 small vans, 10 medium vans and 4 lorries with different limits and costs, some starting at 06:00 and some at 10:00; and a hand-worked route of 9 stops where the break must fall between the fourth and fifth stop.",
+      "expected": "Every route in the plan is within its own vehicle's limits and shift, each timetable shows a 45-minute break placed before 4.5 hours of driving accumulate, the hand-worked route places the break where expected, and the report prints fixed and running cost per vehicle summing to the total."
+    },
+    {
+      "n": 6,
+      "fixtures": "A seeded generated day of 2,000 stops with windows, 120 mixed vehicles and a full distance table, a fixed budget of search rounds, and the stored plan and total that the present code reaches from seed 7; timings from an optimised build.",
+      "expected": "A table gives moves evaluated per second, time to finish the round budget and peak memory before and after; the reply says where the time went; the after figures are clearly better; and the plan from seed 7 is identical to the stored one and passes the independent checker."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated day of 350 plain deliveries plus 80 pickup-and-delivery pairs across three depots with 10, 8 and 6 vehicles; and a small hand-worked case with 3 pairs and one van where only one order of the six visits is feasible.",
+      "expected": "Every pair is on one vehicle with the pickup before the delivery, the load along each route rises and falls correctly and never exceeds the limit, each vehicle starts and ends at its own depot, and the hand-worked case gives its one feasible order."
+    },
+    {
+      "n": 8,
+      "fixtures": "Twelve saved days covering every feature so far (plain, windows, soft windows, mixed fleet, breaks, two trips, pairs, three depots, crates, ride limits, 2,000 stops, and the awkward set), each with its stored plan, timetable and report from a fixed seed and round budget.",
+      "expected": "The whole test suite passes; all twelve days give byte-identical plans, timetables and reports before and after; search speed on the 2,000-stop day is within a stated small margin; and the notes on how the program is organised describe the rule model and how to add a rule."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated 400-stop day with its morning plan and a seeded event script: at 10:30 thirty new orders arrive, at 11:15 one van breaks down with 14 stops left, at 12:00 ten stops cancel, and two drivers report 25 minutes behind.",
+      "expected": "After each event the adjusted plan keeps every finished stop where it was, serves every remaining and new stop that can still be served within the rules, passes the independent checker from the current time onward, and prints how many stops changed vehicle."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 400-stop mixed-fleet day and a scenario file describing five variations of it: one van fewer, one lorry swapped for two vans, all one-hour windows widened to two, overtime banned, and the third depot closed.",
+      "expected": "A route sheet is written per vehicle with stops in order, arrival times and a loading list in reverse delivery order; the summary's costs sum to the plan total; and the scenario table prints vehicles, distance, cost, late stops and unserved stops for the base day and all five variations."
+    }
+  ]
+}

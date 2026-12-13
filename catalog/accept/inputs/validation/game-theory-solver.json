@@ -1,0 +1,62 @@
+{
+  "idea": "game-theory-solver",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, payoff, prints its name and runs a first smoke check: it builds the two-player matching-coins game, in which one player wins on a match and the other on a mismatch, and prints mixed equilibrium 1/2 1/2 with value 0. Use only the Rust standard library, no outside crates and no network. Generated game files, exercise sets, solutions and tournament tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Eight classroom games written by hand with their answers in comments (a dilemma, a coordination game, a chicken game, matching coins and four others); and a seeded generator of 500 games from 2 by 2 to 8 by 8 that plants a chosen number of pure equilibria and dominated strategies and records them.",
+      "expected": "The eight classroom games give the answers in their comments, all 500 generated games report exactly the planted pure equilibria, the dominated strategies removed match the generator's record, and payoffs such as 7/3 print as fractions."
+    },
+    {
+      "n": 2,
+      "fixtures": "Hand-worked 2 by 2 and 3 by 3 games with mixed answers in comments; a generator of 300 zero-sum games up to 10 by 10 built so the value and one best mixture are known; and 200 general games up to 5 by 5 with a planted fully mixed equilibrium.",
+      "expected": "The hand-worked answers match as fractions, all 300 zero-sum games give the known value exactly, every planted equilibrium appears among those found, and each reported equilibrium passes a separate check that no player can gain by switching to any pure strategy."
+    },
+    {
+      "n": 3,
+      "fixtures": "The eight classroom games, the 500 pure-strategy games, the 300 zero-sum and 200 general games, each with its stored full output including worked steps, tableaux and equilibrium lists.",
+      "expected": "The whole test suite passes; all stored outputs are reproduced byte for byte; a search finds no decimal arithmetic in any solving routine; time to solve the 200 general games is within a stated small margin; and the notes on how the program is organised describe the number type and the game model."
+    },
+    {
+      "n": 4,
+      "fixtures": "Five classroom trees by hand with answers in comments (an entry game, an ultimatum game with four offers, a centipede of six steps, a take-away game, and one with a chance move); and a generator of 300 random trees of up to 2,000 nodes with distinct payoffs so the backward solution is unique and recorded.",
+      "expected": "The five classroom trees give the answers in their comments, all 300 generated trees match the recorded solution at every decision point, the expected payoff at the chance tree's root is the exact fraction, and the path of play is printed from root to end."
+    },
+    {
+      "n": 5,
+      "fixtures": "Hand-worked cases with answers in comments: a simultaneous-move game written as a tree, a tiny bluffing card game with two cards and one bet, and a signalling game with two types and two messages; plus a generator of 100 small hidden-information trees whose table form is solved separately for comparison.",
+      "expected": "The bluffing game gives the hand-worked bluffing and calling frequencies as fractions and its value, the signalling game lists its separating and pooling equilibria with beliefs, and for all 100 generated trees the equilibria found on the tree match those of the table form."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generator of awkward games: all payoffs equal, duplicated rows and columns, a 1 by 1 game, 1 by n games, games where every cell is an equilibrium, games with a continuum of equilibria, trees of one node, trees with zero-probability chance moves, and trees 5,000 moves deep; plus 1,000 seeded random games small enough to solve by brute force over a fine grid.",
+      "expected": "The reply lists each fault with its cause; every fix has a named test that fails on the old code; the strategy-set search, the path method and the linear program agree wherever more than one applies across the 1,000 games; and every awkward game ends in a checked answer or a clear message."
+    },
+    {
+      "n": 7,
+      "fixtures": "The dilemma game with a strategy file of 12 named machines; hand-worked discounted payoffs for four pairings; and a generator of random machines with up to 6 states.",
+      "expected": "The four hand-worked discounted payoffs match as fractions, a 200-round tournament prints a ranked table whose pairwise scores match a slow move-by-move replay, and a population run from equal shares prints each strategy's share per generation, summing to one."
+    },
+    {
+      "n": 8,
+      "fixtures": "Settings for 2 to 10 bidders with values drawn evenly between 0 and 100 from a seed, the hand-derived equilibrium bid rules and expected revenues for those settings, and 200,000 simulated auctions per setting.",
+      "expected": "For each format and bidder count the simulated average revenue is within half a percent of the hand-derived expectation, the four standard formats give the same average revenue within that margin, and bidding one's true value is shown never to lose against any alternative in the second-price format."
+    },
+    {
+      "n": 9,
+      "fixtures": "Seeded generated games of those three sizes, plus the stored exact answers from the present code on smaller versions (100 by 100, 10 by 10 and 500,000 nodes); timings from an optimised build.",
+      "expected": "A table gives time and peak memory for the three cases before and after; the reply says where the time went in each; the after figures are clearly better; and the answers on the smaller versions are identical to the stored ones, fraction for fraction."
+    },
+    {
+      "n": 10,
+      "fixtures": "Hand-worked cases with answers in comments: a three-player game with two pure equilibria, a three-player prize-sharing game with its fair shares, and a weighted vote of four parties; and a request for an exercise sheet of 12 questions at three difficulty levels from seed 2026.",
+      "expected": "The three-player game's pure equilibria match, the fair shares equal the hand-worked fractions and sum to the whole prize, the voting power figures match, and the exercise sheet and its solution sheet are written with 12 questions whose answers the solver confirms."
+    }
+  ]
+}

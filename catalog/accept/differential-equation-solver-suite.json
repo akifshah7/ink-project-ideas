@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "id": "differential-equation-solver-suite",
+  "title": "Differential equation solver suite",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
+  "about": "I am a numerical analyst and I need a suite of solvers for ordinary differential equations that I can trust, driven from the command line by plain problem files. The hard part is that a solver can return smooth, plausible numbers that are simply wrong, so every method has to prove its accuracy against problems whose true solution is known and hold the error it was asked to hold, on stiff systems and across sudden events as well as on easy ones. It needs a problem file format with an expression reader, fixed-step methods, adaptive methods with error control, continuous output and event location, implicit methods for stiff systems, variable-order multistep methods with automatic switching, structure-preserving methods for long runs, parameter sensitivities and boundary-value solving by shooting, and a library of test problems with convergence studies.",
+  "persona": "Numerical analyst who tries each change on test problems with known solutions and reports what the commands printed, error figures and step counts included.",
+  "stack": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, odesuite, prints its name and runs a first smoke check: it integrates y' = -y from y(0) = 1 to t = 1 with 1,000 classical fourth-order steps and prints the result beside exp(-1) with the absolute error, which must be below 1e-12, and the word verified. Use only the Rust standard library, no outside crates and no network. Generated problem files, solution tables and convergence results all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Problem files and fixed-step methods",
+      "kind": "add",
+      "intent": "I want to describe a system of equations in a plain text file, the variables, their right-hand sides as formulas, parameters, starting values and the time span, and have it solved with a fixed step by a method I choose from a first set of explicit one-step methods of orders one to four. The output should be a table of time and values, and when the true solution is known I want the error printed beside it.",
+      "fixtures": "A built-in library of eight test problems with known closed-form solutions, including linear decay, a harmonic oscillator, a logistic curve and a three-variable linear system, written out as problem files by a generate command.",
+      "check": "Each of the eight problems solves with each method, the classical fourth-order method reaches a final error below 1e-8 with 1,000 steps on all eight, and the printed table for the oscillator matches the closed form to the stated error at every tenth row.",
+      "followups": [
+        {
+          "when": "After all eight problems solve with every method",
+          "intent": "Add a convergence study command: solve at a series of halved step sizes, print the error at each and the observed order between successive rows, so each method's order can be read off.",
+          "check": "The observed order printed for the four methods on the oscillator settles within 0.1 of 1, 2, 3 and 4 over six halvings, until rounding takes over."
+        },
+        {
+          "when": "With observed orders matching theory",
+          "intent": "Make formula mistakes easy to find: an unknown name, a variable without an equation, unbalanced brackets, division written wrongly. Report the line and column and what was expected, before any solving starts.",
+          "check": "Fifteen problem files with one mistake each are refused with the right line and column, and a file using an undefined parameter names it."
+        },
+        {
+          "when": "Once problem files are checked",
+          "intent": "Widen the formula language: the usual mathematical functions, powers, conditionals written as a choice between two formulas, named intermediate quantities, and equations written in higher-order form that are turned into first-order ones.",
+          "check": "A pendulum written as one second-order equation gives the same table as its two first-order equations, and a test evaluates forty formulas against hand-worked values."
+        },
+        {
+          "when": "Should I want a method that is not built in",
+          "intent": "Let me define any explicit one-step method by its table of coefficients in a small file, check the table for the order it claims by the algebraic order conditions up to order four, and run it like the built-in ones.",
+          "check": "A third-order method supplied as a coefficient file reports order 3 by the conditions and by the convergence study, and a table with one wrong coefficient reports a lower order."
+        },
+        {
+          "when": "Next, for the output",
+          "intent": "Let me choose which variables and derived quantities are written, at every step or on a regular time grid, in delimited text, and summarise each run: steps, function evaluations, final values, largest error if known.",
+          "check": "A run writing two of three variables every 0.1 time units has exactly the expected rows and columns, and the summary's count of function evaluations equals steps times the method's stages."
+        },
+        {
+          "when": "Given a summary of work done",
+          "intent": "Add Richardson extrapolation as an option: run at two step sizes and combine them to gain an order and to estimate the error without knowing the true solution.",
+          "check": "On four test problems the extrapolated fourth-order result shows observed order 5, and the estimated error is within a factor of 2 of the true error."
+        }
+      ]
+    },
+    {
+      "theme": "Adaptive steps and error control",
+      "kind": "add",
+      "intent": "Choosing a step size by hand is guesswork. Add methods that estimate their own error at every step from a built-in pair of formulas and adjust the step to meet tolerances I give, relative and absolute. I ask for an accuracy and get it, with as little work as the method can manage, and the summary tells me how many steps were accepted and rejected.",
+      "fixtures": "The eight known-solution problems plus four harder ones written out by the generator: an orbit with a close approach, a rapidly switching oscillator, a problem with a sharp front and a slowly decaying one over a very long span.",
+      "check": "For relative tolerances from 1e-3 to 1e-11 a printed table per problem shows the true final error falling in step with the tolerance, within a factor of 10 of it for the smooth problems, with accepted and rejected step counts for two embedded pairs of different order.",
+      "followups": [
+        {
+          "when": "After error falls in step with tolerance",
+          "intent": "Pick the first step size automatically from the problem and the tolerances, so I never supply one, and show the solver recovering when the guess is far too large.",
+          "check": "On all twelve problems the automatic first step is accepted within three tries, and a forced starting step 1,000 times too large is cut down with the rejected count printed."
+        },
+        {
+          "when": "With the first step chosen automatically",
+          "intent": "Steady the step-size choice: use the last two error estimates rather than one, limit how fast the step may grow or shrink, and compare rejected steps against the plain rule on the switching problem.",
+          "check": "On the switching oscillator the smoother rule shows fewer rejected steps than the plain rule in a printed table, at equal or better final error."
+        },
+        {
+          "when": "Where components differ hugely in size",
+          "intent": "Let tolerances be given per variable, and choose the error norm, largest component or root mean square. Show a problem where one tiny variable would otherwise be ignored.",
+          "check": "A two-variable problem with sizes 1 and 1e-8 holds six correct digits in the small variable with a per-variable absolute tolerance and loses them with a single loose one."
+        },
+        {
+          "when": "Should the step size shrink toward nothing",
+          "intent": "Stop with a clear report rather than grind on: say at what time the step fell below the smallest meaningful size and what that suggests, a singularity or a tolerance tighter than the arithmetic allows.",
+          "check": "A problem whose solution blows up at t = 1 stops just before 1 with a message giving the time, and a tolerance of 1e-18 is refused or reported as unreachable."
+        },
+        {
+          "when": "Next, for comparing methods fairly",
+          "intent": "Add a work-precision command: for each method and a range of tolerances, record function evaluations against achieved error, and print the table so the cheapest method for a given accuracy can be read off.",
+          "check": "The table for the orbit problem shows the higher-order pair needing fewer evaluations below a printed crossover error and the lower-order pair fewer above it."
+        },
+        {
+          "when": "Given a higher-order pair",
+          "intent": "Add an eighth-order pair for tight tolerances and check its order and its error estimate the same way as the others.",
+          "check": "The convergence study shows observed order near 8 on the oscillator, and at tolerance 1e-12 it reaches the target with fewer evaluations than the fifth-order pair."
+        }
+      ]
+    },
+    {
+      "theme": "Continuous output and event location",
+      "kind": "add",
+      "intent": "Two things I need on top of adaptive steps. First, values at times I choose without forcing the solver to step there, by interpolating inside each step to an accuracy matching the method. Second, events: stop or act at the exact time some condition I write crosses zero, such as a ball reaching the ground, and optionally change the state and carry on.",
+      "fixtures": "A falling-and-bouncing ball problem with a restitution factor whose bounce times follow a known geometric series, a pendulum whose zero crossings are known from its period, and an oscillator sampled on a grid of 10,000 output times.",
+      "check": "Interpolated values on the 10,000-point grid differ from the closed form by no more than a small multiple of the tolerance while the solver takes its own much larger steps, and the first ten bounce times match the series to within 1e-9.",
+      "followups": [
+        {
+          "when": "After bounce times match the series",
+          "intent": "Let an event be limited to rising or falling crossings, be terminal or not, and carry a rule that changes the state when it fires. Log each event with time, state and which condition fired.",
+          "check": "A rising-only event on the pendulum fires once per period, and the event log for twenty bounces has twenty lines with the speeds reversed and scaled as the rule says."
+        },
+        {
+          "when": "With event rules applied",
+          "intent": "Two events inside one step, or the same condition crossing twice, must both be found and handled in time order. Test with conditions that cross twice within a single large step.",
+          "check": "A condition built to cross zero twice within one step is found at both known times, and two different events 1e-6 apart are logged in the right order."
+        },
+        {
+          "when": "Where bounces pile up without limit",
+          "intent": "The bouncing ball has infinitely many bounces in finite time. Detect that events are accumulating and stop with a report giving the estimated limit time, instead of looping.",
+          "check": "The run stops with a message naming the accumulation and an estimated limit time within 1e-6 of the sum of the series, after a printed number of events."
+        },
+        {
+          "when": "Should the right-hand side itself jump at known times",
+          "intent": "Let a problem file list times at which a parameter or formula changes, and make the solver land exactly on them and restart, rather than stepping across and losing accuracy.",
+          "check": "A problem with a forcing term switched on at t = 2 and off at t = 5 meets its tolerance with breakpoints declared and shows a visibly larger error or many rejected steps without them."
+        },
+        {
+          "when": "Next, for the quality of interpolation",
+          "intent": "Measure the interpolation error on its own, between steps, for each method, and confirm its order by a convergence study at mid-step points.",
+          "check": "The mid-step convergence table shows the interpolant's order within 0.2 of the stated one for each method on three problems."
+        },
+        {
+          "when": "Given accurate values between steps",
+          "intent": "Add derived outputs that use them: the time and value of each local maximum and minimum of a chosen variable, and the measured period of an oscillation.",
+          "check": "The measured period of the small-angle pendulum agrees with the closed form to 1e-8, and the listed maxima of a damped oscillator decay by the known ratio."
+        }
+      ]
+    },
+    {
+      "theme": "Implicit methods for stiff systems",
+      "kind": "add",
+      "intent": "Some of my systems have fast and slow parts together, and the explicit methods take millions of tiny steps on them for no gain in accuracy. Add implicit methods that stay stable with large steps: the equations at each step solved by Newton's method, with the matrix of partial derivatives worked out by differencing or from the formulas, and the linear systems solved by your own factorisation.",
+      "fixtures": "Five stiff test problems written out by the generator: a linear system with rates 1 and 1e6 and a known solution, a three-species reaction with rates spanning nine orders of magnitude, a relaxation oscillator with a large stiffness parameter, and two more with reference solutions computed at very tight tolerance by a different method.",
+      "check": "On all five problems the implicit methods meet the tolerance with a printed step count hundreds of times lower than the explicit adaptive method's, the linear problem's error against its closed form is within the tolerance, and the reaction's three concentrations sum to 1 throughout.",
+      "followups": [
+        {
+          "when": "After the stiff problems solve in few steps",
+          "intent": "Work out the derivative matrix exactly from the formulas in the problem file by differentiating them symbolically, and compare it with the differenced one.",
+          "check": "On the five problems the symbolic and differenced matrices agree to seven digits at ten sampled states, and the symbolic one saves a printed number of function evaluations."
+        },
+        {
+          "when": "With an exact derivative matrix",
+          "intent": "Do not rebuild and refactor the matrix at every step. Reuse it while Newton converges well and refresh it when convergence slows or the step changes much, and count how often each happens.",
+          "check": "The summary prints matrix evaluations and factorisations far below the step count on the reaction problem, with the same final values to within the tolerance."
+        },
+        {
+          "when": "Where Newton fails to converge",
+          "intent": "Handle it deliberately: cut the step and retry, refresh the matrix, and if it still fails stop with a message that says where and what was tried.",
+          "check": "A problem with a deliberately wrong supplied derivative matrix still completes with a printed count of convergence failures, and a truly unsolvable step stops with the time and the residual."
+        },
+        {
+          "when": "Should the fast parts ring instead of dying out",
+          "intent": "Add a higher-order implicit method that damps the fastest parts completely, and show the difference from the simpler second-order one on a problem with a very fast transient.",
+          "check": "With a step far larger than the fast time scale the damped method's output is smooth while the second-order one oscillates by a printed amplitude, and both show their stated order on a mild problem."
+        },
+        {
+          "when": "Next, for a cheaper kind of implicit step",
+          "intent": "Add a linearly implicit method that needs one factorisation and a few solves per step and no Newton loop, with its own error estimate, and put it in the work-precision table.",
+          "check": "The work-precision table for the relaxation oscillator lists the new method with evaluations, factorisations and error, and it meets tolerances from 1e-3 to 1e-8."
+        },
+        {
+          "when": "Given several stiff methods",
+          "intent": "Print each method's stability region as a table of sampled points in the complex plane marked stable or not, and report for a given problem and step whether its fastest rate lies inside.",
+          "check": "The sampled regions for forward Euler and backward Euler match the known discs, and for the linear stiff problem the tool says the explicit method needs a step below 2e-6 as theory gives."
+        }
+      ]
+    },
+    {
+      "theme": "Large systems from space-discretised models",
+      "kind": "optimise",
+      "intent": "My real problems are equations in space cut into thousands of cells, so the system has tens of thousands of unknowns that each touch only their neighbours. Measure the stiff solver on a diffusion-reaction line of 20,000 cells, tell me where time and memory go, and then make it fast enough to be usable. The answers must stay the same to within the tolerance.",
+      "fixtures": "A generated diffusion problem on 20,000 cells with a known series solution, a two-species reaction-diffusion problem on 10,000 cells, and stored solution tables for both at reduced size taken before any change; timings come from an optimised build.",
+      "check": "A table gives run time, peak memory, steps, factorisations and time per stage before and after for both problems, the reply says where the time went, the full-size diffusion run finishes in seconds rather than hours, its error against the series solution is within tolerance, and the reduced-size tables match the stored ones to a stated number of digits.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "The derivative matrix is zero except near the diagonal. Detect the band from the formulas, store only the band and factor it as a banded matrix.",
+          "check": "Memory for the matrix drops from order n squared to n times the band width as printed, factor time falls accordingly, and solutions agree with the dense path to rounding on a 500-cell case."
+        },
+        {
+          "when": "With banded storage",
+          "intent": "Building the matrix by differencing one variable at a time costs n function evaluations. Group variables that cannot interfere and perturb each group at once.",
+          "check": "Function evaluations per matrix build fall from 20,000 to a printed handful, and the matrix equals the one-at-a-time result to rounding."
+        },
+        {
+          "when": "Where the formulas are evaluated cell by cell",
+          "intent": "Look at the cost of evaluating the right-hand side through the formula reader. Turn each formula into a flat list of operations once, share repeated sub-formulas, and avoid allocating during evaluation.",
+          "check": "Right-hand-side evaluations per second are printed before and after, several times higher after, with values identical to the old evaluator on 10,000 random states."
+        },
+        {
+          "when": "Should a problem file for 20,000 cells be unwieldy",
+          "intent": "Let a problem file declare an indexed family of variables with a rule for the interior and the two ends, so a line of cells is a few lines of text.",
+          "check": "The 20,000-cell diffusion problem is described in under twenty lines, expands to the same system as the written-out file at 200 cells, and solves to the same table."
+        },
+        {
+          "when": "Next, for patterns that are not a band",
+          "intent": "A two-dimensional grid gives a matrix that is sparse but wide. Add a general sparse factorisation with a reordering that keeps fill low, and compare it with the banded path.",
+          "check": "On a 150 by 150 grid problem the sparse path prints fill-in, time and memory below the banded path's, with solutions agreeing to rounding."
+        },
+        {
+          "when": "Before leaving speed, given matching solutions",
+          "intent": "Use several threads for the right-hand side of large systems where cells are independent, and report the speed at one, two, four and eight threads.",
+          "check": "A table gives evaluations per second at four thread counts, rising with threads on the 10,000-cell problem, and the solution table is identical at every count."
+        }
+      ]
+    },
+    {
+      "theme": "Variable-order multistep methods and switching",
+      "kind": "add",
+      "intent": "Add the other main family: methods that reuse several past steps, in a non-stiff form and a stiff form, changing both step size and order as they go. Then let the suite decide for itself whether a problem is stiff, and switch between the explicit and implicit families during a run when the character of the problem changes.",
+      "fixtures": "The twelve non-stiff and five stiff test problems, and a generated problem that is mild until t = 50, then stiff until t = 150, then mild again, with a reference solution from a tight-tolerance run of an independent one-step method.",
+      "check": "The multistep methods meet tolerances from 1e-4 to 1e-10 on all seventeen problems with a printed history of order used, the switching solver changes family within a few steps of t = 50 and t = 150, and its total function evaluations are below either family used alone.",
+      "followups": [
+        {
+          "when": "After the switching solver changes at the right times",
+          "intent": "Show the order selection working: print the share of steps taken at each order, and confirm on a smooth problem that tight tolerances drive the order up.",
+          "check": "On the oscillator at tolerance 1e-10 most steps are at order 5 or above, at 1e-3 most are at order 2 or 3, and the shares sum to 100 per cent."
+        },
+        {
+          "when": "With order selection reported",
+          "intent": "Multistep methods need past values they do not have at the start or after an event. Start and restart cleanly, building up order from one, and show accuracy is not lost across a restart.",
+          "check": "The bouncing ball solved with the multistep method gives bounce times within the tolerance of the series, with order dropping to 1 after each bounce in the printed history."
+        },
+        {
+          "when": "Where the step size changes",
+          "intent": "Past values on an uneven grid need care. Carry the history in a form that makes step changes exact and test a run where the step is forced to change every step.",
+          "check": "A run with the step forced to alternate between two sizes still shows the stated order in a convergence study."
+        },
+        {
+          "when": "Should stiffness be misjudged",
+          "intent": "Explain the stiffness test in the output: print the estimate of the fastest rate and the step the explicit method could afford, each time a switch is considered, and avoid flapping back and forth.",
+          "check": "The switch log for the three-phase problem shows two switches only, each with the rate estimate and the two candidate step sizes that justified it."
+        },
+        {
+          "when": "Next, for continuous output from these methods",
+          "intent": "Give the multistep methods the same output-at-any-time and event location as the one-step ones, from their own interpolating polynomial.",
+          "check": "The 10,000-point oscillator grid and the pendulum zero crossings meet the same accuracy as with the one-step methods."
+        },
+        {
+          "when": "Given every family in place",
+          "intent": "Add an auto choice that picks family, order range and tolerances scaling from the problem alone, and a recommendation command that runs a short trial of each family and reports which is cheapest.",
+          "check": "For each of the seventeen problems the recommendation names the method with the fewest evaluations in the full work-precision table in at least fifteen cases."
+        }
+      ]
+    },
+    {
+      "theme": "Catching smooth but wrong solutions",
+      "kind": "reliability",
+      "intent": "A solver that returns a smooth wrong curve is worse than one that stops. Go looking for the cases where this suite does that, and fix them. Try awkward problems: solutions that blow up, right-hand sides that jump or are not defined everywhere, extreme tolerances, huge and tiny scales, very long spans. Compare every method against an independent one on a broad generated set, and tell me what you found, with a test for each fix.",
+      "fixtures": "A seeded generator of 2,000 random linear systems of size 2 to 8 with known solutions through their eigenvalues, 500 random nonlinear problems with solutions manufactured by adding a forcing term, and a hand-written set of 40 awkward problems with the expected behaviour of each written beside it.",
+      "check": "The reply lists each fault found with its cause and fix; each fix has a named test that fails on the old code; every method meets its tolerance within a stated factor on the 2,500 generated problems or reports honestly that it could not; and the 40 awkward problems each end as written, with no not-a-number in any output table.",
+      "followups": [
+        {
+          "when": "After the generated problems are all within tolerance or honestly reported",
+          "intent": "Cross-check methods against each other where no true solution exists: run each stiff and non-stiff problem with three unrelated methods at tight tolerance and flag any pair that disagrees by more than their combined tolerances.",
+          "check": "A table of pairwise differences for the hard problems shows every pair within the combined tolerance, and any that was not is listed with the cause found and the fix."
+        },
+        {
+          "when": "Next, for values that are not numbers",
+          "intent": "A square root of a negative number or a division by zero inside a formula must not flow silently into the table. Catch it at the step where it appears, try a smaller step, and otherwise stop with the time and the formula.",
+          "check": "Six problems that leave the valid region each stop or recover with a message naming the variable, time and formula, and no output file contains a not-a-number."
+        },
+        {
+          "when": "Where the error estimate can be fooled",
+          "intent": "Look for problems where the built-in estimate is zero or tiny although the error is not, such as a right-hand side that vanishes at the sampled points, and add a safeguard.",
+          "check": "A constructed problem that makes the plain estimate vanish no longer takes one giant wrong step, and its final error is within a stated factor of the tolerance."
+        },
+        {
+          "when": "Should the time span be extreme",
+          "intent": "Test spans of 1e-12 and 1e12, integration backwards in time, a zero-length span, and start times so large that adding a small step changes nothing.",
+          "check": "Each case gives a correct result or a clear refusal, backward integration of the oscillator returns to the start within tolerance, and a step too small to change the time is reported."
+        },
+        {
+          "when": "Given events near step ends and near each other",
+          "intent": "Hunt in event location: a condition that touches zero without crossing, one that is zero at the start, one that crosses exactly at a step end, and an event that fires again immediately after its own state change.",
+          "check": "A table-driven test covers each shape with the expected number of firings, and none fires twice for one crossing or is missed."
+        },
+        {
+          "when": "Before moving on, assuming the hunt has gone quiet",
+          "intent": "Check that results do not depend on things they should not: the order of equations in the file, the names of variables, the output grid requested, or the number of threads.",
+          "check": "For fifty problems, reordering equations, renaming variables and changing the output grid leave the step sequence and final values identical to the last digit or within a stated rounding bound."
+        }
+      ]
+    },
+    {
+      "theme": "Conserved quantities over very long runs",
+      "kind": "add",
+      "intent": "For orbits and oscillators run over thousands of periods, ordinary methods slowly gain or lose energy even at tight tolerance. Add methods built for systems given by an energy function, which keep the energy error bounded for ever, and tools to declare a quantity that should stay constant and watch how far it drifts.",
+      "fixtures": "A two-body orbit with known period and energy, a pendulum, a chain of 32 coupled oscillators and a three-body figure with a known repeating path, each run for 10,000 periods.",
+      "check": "Over 10,000 periods the energy error of the structure-preserving methods stays within a fixed printed band while the classical fourth-order method at the same step drifts steadily, and the orbit returns to its starting point after each period within an error that grows no faster than linearly.",
+      "followups": [
+        {
+          "when": "After the energy error stays in its band",
+          "intent": "Add higher-order versions built by composing the basic step with chosen sub-step lengths, of orders four and six, and confirm their orders.",
+          "check": "The convergence study on the pendulum shows observed orders within 0.2 of 2, 4 and 6, and the energy band narrows accordingly at a fixed step."
+        },
+        {
+          "when": "With higher orders in place",
+          "intent": "Let a problem file state invariants as formulas, energy, angular momentum, a sum of concentrations, and report the largest drift of each for any method.",
+          "check": "The orbit run prints drift in energy and angular momentum for five methods, with angular momentum held to rounding by the structure-preserving ones."
+        },
+        {
+          "when": "Where an invariant must hold exactly",
+          "intent": "Add an option that pulls the state back onto the invariant after each step for ordinary methods, and show what it does and does not fix.",
+          "check": "With projection on, the fifth-order adaptive method holds energy to 1e-13 on the orbit, and the printed phase error is still reported honestly as growing."
+        },
+        {
+          "when": "Should the energy not split into a motion part and a position part",
+          "intent": "Add an implicit structure-preserving method that works for any energy function, using the Newton solver from the stiff methods.",
+          "check": "On a system whose energy mixes positions and momenta in one term the implicit method keeps the energy error bounded over 10,000 periods where the split method cannot be applied."
+        },
+        {
+          "when": "Next, for seeing structure in the output",
+          "intent": "Add a section map: record the state each time the path crosses a chosen plane, using event location, and write the points to a file.",
+          "check": "For the pendulum the recorded section points all lie on one closed curve to within a printed tolerance, and their count equals the number of periods."
+        },
+        {
+          "when": "Given long runs of chaotic systems",
+          "intent": "Estimate how fast nearby paths separate by integrating a small difference alongside the state, and report the largest growth rate.",
+          "check": "The estimated rate is zero within a printed error for the oscillator chain at low energy and matches the known positive value for a classic three-variable chaotic system to two digits."
+        }
+      ]
+    },
+    {
+      "theme": "Step control shared across all methods",
+      "kind": "refactor",
+      "intent": "Sensitivities and boundary problems come next and they have to work with every method, but by your account each family carries its own copy of the step-size logic, the event search, the output interpolation and the counting of work, and the implicit methods each drive the Newton and matrix code their own way. Reshape this so a method is a small piece that proposes a step and an error estimate, and one driver owns step control, events, output and statistics. Adding a method should not mean touching the driver. Results must not change.",
+      "fixtures": "Saved runs of every method on the seventeen test problems and the long-run problems at three tolerances each, with their output tables, event logs, step histories and summaries stored before the reshaping.",
+      "check": "The whole test suite passes, every stored table, event log and step history is reproduced byte for byte, timings on the 20,000-cell problem are within a stated small margin, and the notes on how the program is organised describe the method interface and the driver.",
+      "followups": [
+        {
+          "when": "With the stored runs reproduced exactly",
+          "intent": "Move step-size control into one component with the rule chosen by setting, used by every adaptive method, and delete the per-method copies.",
+          "check": "A search finds the step-size rules in one module, the accepted and rejected step counts for all saved runs are unchanged, and the reply states how many duplicated lines went."
+        },
+        {
+          "when": "Next, for the nonlinear solve",
+          "intent": "Give all implicit methods one shared Newton and linear-solver service that owns the matrix, its reuse policy and the choice of dense, banded or sparse storage.",
+          "check": "Each implicit method calls the shared service, the factorisation and matrix counts in the saved summaries are unchanged, and the stiff tables match."
+        },
+        {
+          "when": "Where output and events are handled per family",
+          "intent": "Have each method supply only an interpolant for its last step, and let the driver do output grids, event search, breakpoints and restarts for all of them.",
+          "check": "The event logs and the 10,000-point grids for one-step and multistep methods are byte-identical to the stored ones, and the event search exists in one place."
+        },
+        {
+          "when": "Once methods are small pieces",
+          "intent": "Prove it by adding one new explicit pair and one new implicit method each as a single file with a registration line, and run them through the convergence and work-precision commands.",
+          "check": "The two new methods show their stated orders in the convergence study, appear in the work-precision table, and the change touches no driver file."
+        },
+        {
+          "when": "Should settings be scattered among commands",
+          "intent": "Gather tolerances, step limits, method choice, output choices and safety factors into one settings value that is checked once and printed in every summary.",
+          "check": "A nonsense setting gives one clear message naming it, every summary prints the settings in force, and stored tables are unchanged."
+        },
+        {
+          "when": "Before sensitivities, provided no table has moved",
+          "intent": "Lay the code out in modules by job, formula reader, problem description, methods, driver, linear algebra, events and output, test-problem library and commands, and bring the notes up to date.",
+          "check": "The build and tests pass with no warnings, the test count is the same or higher, and the notes list each module with a line on what it owns."
+        }
+      ]
+    },
+    {
+      "theme": "Sensitivities, fitting and boundary problems",
+      "kind": "add",
+      "intent": "Finish with the questions I am usually asked. How much does the solution change when a parameter or starting value changes; which parameter values make the model match measured points; and how do I solve a problem where conditions are given at both ends of the interval rather than at the start. Each should work with any of the methods.",
+      "fixtures": "The logistic and decay problems whose sensitivities have closed forms, a generated set of 200 noisy measurements from a three-parameter reaction model with known true parameters, and two boundary-value problems with known solutions, one linear and one nonlinear.",
+      "check": "Computed sensitivities match the closed forms to six digits, the fit recovers the three true parameters within their printed uncertainty ranges, and the boundary-value solutions meet both end conditions to 1e-8 and match the known curves.",
+      "followups": [
+        {
+          "when": "After sensitivities match the closed forms",
+          "intent": "Compute sensitivities by solving the extra equations alongside the state, built automatically from the symbolic derivatives, and compare with plain differencing of two runs for accuracy and cost.",
+          "check": "On a five-parameter model both ways agree to five digits, and a table shows the cost of each as the number of parameters grows from 1 to 5."
+        },
+        {
+          "when": "With sensitivities from the extra equations",
+          "intent": "Build the fitting on them: a damped least-squares search with bounds on parameters, reporting the fitted values, their uncertainties and how strongly they depend on each other.",
+          "check": "On the 200 measurements the fit converges from five different starting guesses to the same values, the true values lie inside the printed ranges, and the residual size is close to the noise level."
+        },
+        {
+          "when": "Where a parameter cannot be determined from the data",
+          "intent": "Say so instead of returning a number: detect directions in which the fit is flat and name the parameters or combinations involved.",
+          "check": "For a model where only the product of two parameters matters, the report names that pair as not separately determined and still gives the product within its range."
+        },
+        {
+          "when": "Should shooting from one end be too sensitive",
+          "intent": "Add multiple shooting: split the interval, solve the pieces together with matching conditions, and show it succeeding where single shooting fails.",
+          "check": "A boundary problem with a sharp layer fails with single shooting and solves with eight segments to 1e-8, with the matching gaps printed as below tolerance."
+        },
+        {
+          "when": "Next, for sweeps",
+          "intent": "Add a sweep command that solves over a grid or a random sample of parameter values using several threads and writes one summary row per run, with any chosen output quantity.",
+          "check": "A sweep of 10,000 runs over two parameters writes 10,000 rows, is identical for one and eight threads, and the period column for the pendulum follows the known formula."
+        },
+        {
+          "when": "Given every piece in place",
+          "intent": "Add a self-test command that runs the whole test-problem library with every method at three tolerances and prints one pass or fail line per combination with the achieved error.",
+          "check": "The self-test prints a line for every method and problem combination, each within its stated factor of the tolerance, and the totals at the end show zero failures."
+        }
+      ]
+    }
+  ]
+}

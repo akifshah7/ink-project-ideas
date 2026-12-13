@@ -1,0 +1,17 @@
+# deduplicating-backup-vault fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | A seeded generated tree of 3,000 files in 200 folders totalling 400 megabytes, with 30 percent of files being exact copies of others and several files sharing long identical stretches at block-aligned offsets; and the hash's standard test vectors for the empty input, a three-letter input and a million repeated letters, written into a test. |
+| 2 | Ten generated files of 50 megabytes each with a second version made by seeded edits (a few bytes inserted at the start, 20 scattered insertions and deletions, a block moved), where the generator records how many bytes are truly new; and a hand-checked rolling hash over a 20-byte window in a test. |
+| 3 | A generated tree of 20,000 files and 1 gigabyte, put through 14 simulated days in which the generator edits, adds, removes and renames a recorded set of files each day; 14 snapshots, one per day; and the generator's record of each day's changes. |
+| 4 | The 14-day vault converted from loose chunk files, a generated tree of 200 megabytes of compressible text-like and table-like data, one of 100 megabytes of random data, and hand-worked small inputs for the compressor with their expected output bytes. |
+| 5 | A harness that kills backup at 300 seeded points and checks the vault afterwards; a damage tool that flips bytes in, truncates, empties, deletes and duplicates each kind of vault file; a generated tree of awkward entries (names with spaces, newlines and non-text bytes, 250-character names, 60-level nesting, a 6-gigabyte sparse file, 200,000 empty files); and a separate plain reader of under 300 lines that extracts a snapshot without sharing code with restore. |
+| 6 | A vault with 400 simulated daily snapshots of an evolving 300-megabyte tree, each stamped with its simulated date; a hand-worked calendar of 30 dates with the expected kept set for one rule combination; and a harness that kills prune at 200 seeded points. |
+| 7 | A seeded generated tree of 1,000,000 files totalling 8 gigabytes, a tree of 200 files totalling 20 gigabytes with half the content repeating across files, and each tree's edited second version; the list of chunk hashes per file recorded before any change; timings from an optimised build with the disk cache state noted. |
+| 8 | A vault of 3 gigabytes with recovery data set to 10 percent, on which a damage tool flips bytes in and wipes stretches of chosen packs at seeded places up to and beyond the recoverable share; and hand-worked small examples of the recovery arithmetic with four data blocks and two recovery blocks. |
+| 9 | Six saved vaults from earlier sessions (loose chunks, packed, compressed, with recovery data, pruned, repaired) with stored outputs of list, compare, usage and verify for each; a seeded single-threaded backup script whose resulting vault files were checksummed before the tidy-up; and the timing table from the speed session. |
+| 10 | Two vaults on separate folders, the 400-day source vault and an empty destination with a different compression level; a second destination that already holds half the snapshots; a slow storage implementation that counts and delays every operation, standing in for storage that is far away; and a test that runs four backup processes and a prune against one vault. |

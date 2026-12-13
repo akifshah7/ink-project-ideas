@@ -1,0 +1,62 @@
+{
+  "idea": "object-file-linker-and-loader",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, olink, prints its name and runs a first smoke check: it builds one object in memory holding a 12-byte code section and the symbol start, places it at address 0x1000 and prints start=0x1000 size=12. Use only the Rust standard library, no outside crates and no network. Generated source files, objects, libraries, images and map files all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generator that writes assembly programs from a seed and works out in plain Rust what each must print: 40 single-file programs of 50 to 2,000 instructions with loops, calls and data tables; plus a hand-written 9-instruction program whose object file bytes are written out in a test.",
+      "expected": "All 40 generated programs assemble, run on the machine and print exactly the values the generator worked out; the hand-written program assembles to the byte sequence in the test; and a dump command lists each object's sections with sizes, its symbols and its unpatched places."
+    },
+    {
+      "n": 2,
+      "fixtures": "Generated multi-file programs with known printed results: 30 programs of 5 to 60 object files each with 20 to 400 cross-file references, including absolute data references and relative jumps and calls; and a hand-worked two-file case with four patches whose final bytes are written out in a test.",
+      "expected": "All 30 programs link and print exactly the generator's values; the two-file case produces the hand-worked bytes at the four patched places; a program with one definition removed reports the undefined name and each file that uses it; and a duplicated definition reports both defining files."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated library of 500 member objects with a dependency chain up to 12 deep, where the generator records for each of 25 test programs exactly which members are needed; and a second library that overlaps the first on 20 symbol names.",
+      "expected": "For each of the 25 programs the linker pulls exactly the recorded member set, no more and no fewer, as shown by its printed member list; the programs print the generator's values; and the image for a program needing 3 members is far smaller than one linked against all 500."
+    },
+    {
+      "n": 4,
+      "fixtures": "The objects, libraries, images, link logs and dump outputs for 60 saved programs from the first three sessions, stored with checksums before the tidy-up, plus the full set of stored error messages for the faulty inputs.",
+      "expected": "The whole test suite passes; all 60 programs relink to byte-identical images, logs and dumps; every stored error message is reproduced word for word; a search finds the object layout read and written in one module only; and the notes on how the program is organised list the passes in order with what each takes and leaves behind."
+    },
+    {
+      "n": 5,
+      "fixtures": "Ten generated programs of 30 to 200 files with code, read-only data, writable data and zero sections, three layout scripts (code low and data high, data first, and a tight layout with two small regions), and a hand-worked three-file layout with every address written out in a test.",
+      "expected": "Each program prints the generator's values under all three scripts; the map file's addresses for the hand-worked case equal the test's; the pieces listed in each map section are contiguous apart from stated alignment gaps and their sizes sum to the section size; and every symbol address in the map equals what the machine reports when asked for that symbol."
+    },
+    {
+      "n": 6,
+      "fixtures": "Twelve generated programs in which the generator plants 30 to 70 percent unused functions and data and records exactly which are used; and a hand-drawn case of eight sections with a dead cycle of two that refer only to each other.",
+      "expected": "Every program prints the same values with removal on as with it off; the set of dropped sections equals the generator's unused set exactly; the hand-drawn dead cycle is dropped; and the printed saving in bytes equals the difference between the two image sizes."
+    },
+    {
+      "n": 7,
+      "fixtures": "A mutation tool that takes the 60 saved objects and 3 libraries and produces 20,000 damaged variants from seeds (flipped bytes, cut-off tails, swapped fields, enormous counts); generated programs sitting at layout extremes; and a separate slow reference linker of a few hundred lines, written without sharing code, for images of up to 20 files.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; all 20,000 damaged inputs end in either a correct link or a message naming the file, with zero panics and none taking more than a stated time; and the reference linker's images equal the real linker's byte for byte on 200 seeded small programs."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated programs split into a main image and 2 to 8 modules with known printed results, 20 in all, each loaded at five different seeded base addresses; and a hand-worked case of one module with three load-time patches and their expected bytes at two bases.",
+      "expected": "Every program prints the generator's values at all five base addresses; the hand-worked module's patched bytes equal the test's at both bases; the loader prints where it placed each module and which module supplied each bound name; and a module that needs a name nobody offers fails to load with that name."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded generated program of 5,000 objects, 2,000,000 symbols and 5,000,000 patches with a 20,000-member library, and a mid-size one of 500 objects; the image, map file and link log of each stored with checksums before any change; timings from an optimised build.",
+      "expected": "A table gives time per pass, total time and peak memory before and after for both programs; the reply says where the time and memory went; total link time for the large program is measurably lower; and the images, maps and logs have the stored checksums."
+    },
+    {
+      "n": 10,
+      "fixtures": "Fifteen generated multi-file programs that each trap on purpose at a line the generator records, inside a call chain 3 to 10 deep whose functions and call lines are also recorded; and a hand-worked two-file case with its line table written out in a test.",
+      "expected": "For all 15 programs the trap report names the recorded file and line of the fault and every caller in the recorded chain in order; the hand-worked line table matches; and the reports stay correct with removal, folding and relaxation switched on and with the program loaded as modules at a shifted base."
+    }
+  ]
+}

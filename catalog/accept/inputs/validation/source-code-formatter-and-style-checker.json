@@ -1,0 +1,62 @@
+{
+  "idea": "source-code-formatter-and-style-checker",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, neat, prints its name and runs a first smoke check: it takes the built-in one-line program fn main(){let x=1;} and prints it as three lines, fn main() { then let x = 1; indented by four spaces then a closing brace. Use only the Rust standard library, no outside crates and no network. Generated source files, formatted results and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A written grammar in the notes; a seeded generator of valid programs driven by that grammar (500 files of 50 to 3,000 lines) with a scrambler that re-spaces a file at random without touching its tokens; and a hand-written 30-line program whose tree is written out in a test.",
+      "expected": "All 500 generated files and their scrambled twins parse and print back byte-identical to their input; the hand-written program produces the tree in the test; a dump command prints the tree with each node's kind and source span; and the tokens of a file and of its scrambled twin are equal when spacing is ignored."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 800 generated files from the first session without comments, each with three scrambled twins (everything on one line, random indentation, a line break after every token); and a hand-written style sample of 60 lines that is already in house style.",
+      "expected": "Every file and its three twins format to one identical output; formatting that output again leaves it byte-identical; each output compares equal by meaning to its input; and the hand-written style sample comes out unchanged."
+    },
+    {
+      "n": 3,
+      "fixtures": "The formatted outputs of all 800 generated files and their 2,400 scrambled twins, the 60-line style sample and the per-rule test files, stored with checksums before the rework.",
+      "expected": "The whole test suite passes; all stored outputs are reproduced byte for byte; a search finds no direct writing of spaces, line ends or indentation in the tree walk; the layout engine has its own tests that build descriptions by hand; and the notes on how the program is organised explain the layout description and its building blocks."
+    },
+    {
+      "n": 4,
+      "fixtures": "A new generated set of 600 files with deep expressions, long calls, method chains of up to 15 links and nested literals, each with three scrambled twins; widths of 40, 80, 100 and 120 columns; and a hand-written file of 40 cases with expected output at width 80.",
+      "expected": "At every width no output line is longer than the width except where a single token such as a long string cannot be split, and each such line is listed; twins format identically; formatting twice changes nothing; the meaning check passes for all files; and the 40 hand-written cases match their expected output."
+    },
+    {
+      "n": 5,
+      "fixtures": "A comment-inserting generator that takes the 600 expression-heavy files and places 5 to 200 comments each at random legal positions, recording for each comment the token before and after it; three scrambled twins of each; and a hand-written file of 50 awkward placements with expected output.",
+      "expected": "In every output the comments are all present, in the original order, each still between the same two tokens the generator recorded or in a documented normalised position; formatting twice changes nothing; twins agree; the meaning check with comments included passes; and the 50 hand-written placements match."
+    },
+    {
+      "n": 6,
+      "fixtures": "One hundred thousand small generated programs with comments at seeded positions, each formatted at four widths; a mutation set of 30,000 files made by deleting, duplicating and swapping tokens and bytes in valid files; extreme inputs (a 500,000-line file, one line of 5 megabytes, nesting 5,000 deep, a 50,000-element literal, a width of 1 and of 10,000); and a shrinker that cuts a failing file down to a small one.",
+      "expected": "The reply lists each fault found with a shrunk example and its cause; every fix has a named test that fails on the old code; all 400,000 format runs pass the meaning check with comments, are unchanged by a second run and stay within width except for listed unsplittable tokens; all 30,000 mutated files give either a formatted result or a positioned error with zero panics; and each extreme input finishes within a stated time and memory."
+    },
+    {
+      "n": 7,
+      "fixtures": "A defect-planting generator that takes clean generated files and inserts a recorded set of problems, 2,000 across 200 files and twelve rules, with file, line, column and rule noted for each; the same 200 files clean; and a settings file exercising every option.",
+      "expected": "On the planted files the checker reports every recorded problem at its recorded position with the right rule name and reports nothing else; on the clean files it reports nothing; switching a rule off in the settings file removes exactly that rule's findings; and the exit status is zero only when nothing is found."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 200 defect-planted files, of which the generator marks 1,200 problems as safely fixable and records the fixed text; a generated project tree of 3,000 files in 150 folders, 400 of them not yet formatted; and hand-written difference listings for three small files.",
+      "expected": "Applying fixes turns each planted file into the generator's recorded fixed text for the fixable problems, leaves the rest reported, and the result still parses and passes the meaning check where the fix is layout-neutral; verify mode on the tree lists exactly the 400 unformatted files with their differences, changes no file and exits non-zero; and the three hand-written difference listings match."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded generated tree of 8,000 files totalling 2,000,000 lines with comments, plus single files of 500 and 50,000 lines; the formatted output of every file and the full findings list stored with checksums before any change; timings from an optimised build.",
+      "expected": "A table gives lines per second and peak memory before and after for format and for check on the tree and both single files; the reply says where the time went; the worst three stages are measurably faster; and every output file checksum and the findings list equal the stored ones."
+    },
+    {
+      "n": 10,
+      "fixtures": "Six hundred unformatted generated files with 5 seeded line ranges each; a breakage tool that plants one to three recorded syntax errors (a missing bracket, a stray token, an unfinished statement) into 500 files; and hand-written expected output for eight range cases and eight recovery cases.",
+      "expected": "For every range run, lines outside the reported changed span are byte-identical to the input and the lines inside equal the corresponding lines of the fully formatted file; for every broken file each planted error is reported within two lines of its recorded position, items before and after the damaged one are formatted exactly as in the unbroken file, and the damaged stretch is copied through byte for byte; and the sixteen hand-written cases match."
+    }
+  ]
+}

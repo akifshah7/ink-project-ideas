@@ -1,0 +1,62 @@
+{
+  "idea": "ecosystem-evolution-sandbox",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, evo, prints its name and runs a first smoke check: it seeds an 8 by 8 meadow with three grazers, steps it ten ticks and prints the seed, the tick number, the grazer count and the total plant energy on one line. Use only the Rust standard library, no outside crates and no network. Saved worlds, generated experiment files, report tables and map pictures all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated 100 by 100 world from seed 7 with 400 grazers and plant cover on every cell, a second world from seed 8 with the same settings, and a hand-worked 3 by 3 world with one grazer whose position, energy and the plant energy of each cell are written out for five ticks.",
+      "expected": "Stepping seed 7 for 500 ticks twice prints the same census line and the same checksum of the whole world both times, seed 8 prints a different checksum, and a test steps the 3 by 3 world and matches the hand-worked positions and energies at each of the five ticks."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated 150 by 150 world from seed 11 with 1,000 grazers whose traits start at the same middle values, run for 20,000 ticks with sparse plants; the same world with plentiful plants; and a hand-worked cross of two parents with a fixed list of random draws giving a known child genome.",
+      "expected": "A test reproduces the hand-worked child genome exactly; the sparse-plant run prints mean sense range at tick 20,000 clearly above its starting value while the plentiful run's mean stays within a stated small band of the start; and the same seed gives the same trait means twice."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated 200 by 200 world from seed 21 with 3,000 grazers and 150 hunters run for 30,000 ticks with a census every 50 ticks; the same world with no hunters; and a hand-worked chase on a 6 by 1 strip with one hunter and one grazer of stated speeds.",
+      "expected": "A test matches the hand-worked chase tick by tick including the catch; the saved census table shows at least five full cycles in which the hunter peak follows the grazer peak; neither kind dies out in 30,000 ticks; and the energy account balances with catches counted as transfers."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 600 by 600 world from seed 31 holding about 250,000 creatures of four kinds, the stored whole-world checksums at ticks 500, 1,000 and 2,000 taken before any change, and smaller worlds of 100 by 100 and 300 by 300 from the same settings; timings come from an optimised build.",
+      "expected": "A table gives ticks per second and peak memory before and after at the three sizes, the reply states the share of time in each part of a tick before the work, ticks per second on the large world is at least three times higher after, and the checksums at ticks 500, 1,000 and 2,000 equal the stored ones."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated 150 by 150 world from seed 41 with 500 founders run for 25,000 ticks producing roughly 2,000,000 births, and a hand-built family of 15 named creatures over four generations with known ancestors, cousins and founder shares.",
+      "expected": "On the hand-built family the tree command prints the known ancestors of each creature, the common-ancestor command gives the known answer for six stated pairs, and founder shares equal the hand-worked fractions; on seed 41 the lineage file holds one record per birth and the count equals the census's total births."
+    },
+    {
+      "n": 6,
+      "fixtures": "Twelve saved runs from earlier sessions covering grazers only, hunters, the five-kind food web, both breeding modes and both edge settings, each with its stored census table, lineage file checksum and whole-world checksum at three ticks.",
+      "expected": "The whole test suite passes; all twelve saved runs reproduce byte-identical census tables, the same lineage file checksums and the same world checksums at each tick; ticks per second on the 600 by 600 world is within a stated small margin of before; and the notes on how the program is organised describe the step sequence and where a new rule goes."
+    },
+    {
+      "n": 7,
+      "fixtures": "A saved 20,000-tick run of seed 11 with sparse plants, a saved run of seed 21 with hunters, and a hand-built population of 40 creatures with stated traits, ages, offspring counts and deaths for which every report figure has been worked out by hand.",
+      "expected": "On the hand-built population every report prints the hand-worked figures; on seed 11 the trait table's band counts sum to the census count at each reporting tick, births minus deaths equals the change in numbers over every interval, and the comma-separated files hold the same figures as the text reports."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated 200 by 200 five-kind world from seed 51 saved at 40 random ticks during a 10,000-tick run; a set of 60 damaged save, history and lineage files made by cutting, flipping bytes, emptying and mixing versions; and 30 generated settings files at the extremes, such as one creature, zero plants, a 1 by 1 world and mutation rate 1.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; resuming from each of the 40 saves ends at tick 10,000 with the same checksum as the unbroken run; each of the 60 damaged files gives a message naming the file and the trouble with no crash; and every extreme settings file either runs with a balanced energy account or is refused with a clear message."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated 240 by 120 world from seed 61 with 4,000 two-parent grazers, a mountain line that closes at tick 5,000 splitting the map in half with different soils each side, run to tick 60,000; a control with no barrier; and a seasonal world with a 400-tick year.",
+      "expected": "In the seasonal world plant energy and grazer numbers rise and fall with a measured period of 400 ticks; in the barrier world no lineage record after tick 5,000 has parents from both sides, the two sides' mean diet and size genes differ by more than a stated amount at tick 60,000, and the control's two halves differ by less than a tenth of that."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated experiment file varying plant growth over 4 levels and hunter presence over 2, with 25 seeds each on a 100 by 100 world for 10,000 ticks, so 200 runs; and a 60 by 40 world with known counts of each terrain and creature kind for the picture check.",
+      "expected": "The run command completes 200 runs and writes a results table of 8 rows with mean, spread and seed count for each measure; repeating it gives a byte-identical table; one run picked from the table reproduces its row's figures when run alone; and the picture of the 60 by 40 world, at 4 pixels per cell, is 240 by 160 with pixel counts per colour equal to 16 times the known cell counts."
+    }
+  ]
+}
