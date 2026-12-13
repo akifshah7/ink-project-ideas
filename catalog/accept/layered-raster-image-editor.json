@@ -2,6 +2,7 @@
   "version": 1,
   "id": "layered-raster-image-editor",
   "title": "Layered raster image editor",
+  "name": "glaze",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a photo retoucher and I need an image editor I can drive entirely from written scripts, so that the same edit can be repeated on hundreds of pictures and checked by numbers. The hard part is that every step must be exact and reversible: layers must mix by the right arithmetic, soft selection edges must not leave fringes, filters must behave at the borders, and an edit undone must restore the picture to the last bit. It needs readers and writers for plain image files, a script language, layers with opacity and blend modes, selections and masks, filters and tone adjustments, a saved document format with full undo history, retouching tools such as cloning and healing, fast work on very large pictures, and batch runs with measured reports.",

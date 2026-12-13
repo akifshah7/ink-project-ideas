@@ -2,6 +2,7 @@
   "version": 1,
   "id": "command-shell",
   "title": "Command shell",
+  "name": "vesh",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a systems programmer and I want my own command shell with its own scripting language, one I understand all the way down. The hard part is the interplay of quoting, expansion order, pipes, open files, signals and background jobs, where small mistakes leave stuck processes, leaked file handles or wrongly split arguments. The product needs a line parser and program launcher, pipelines and redirection, variables and quoting, conditionals and loops, functions and scripts, job control, wildcard expansion, history and line editing, built-in commands with startup files, and a script test harness with clear error reports.",

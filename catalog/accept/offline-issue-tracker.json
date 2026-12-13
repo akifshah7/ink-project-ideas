@@ -2,6 +2,7 @@
   "version": 1,
   "id": "offline-issue-tracker",
   "title": "Offline issue tracker",
+  "name": "trk",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I lead a small team that often works with no connection at all, and I need an issue tracker that lives entirely in local files inside our project folder. The hard part is that each of us changes our own copy and the copies must later merge without losing comments, state changes or history, even when two people edited the same issue. It also has to stay quick with thousands of issues and never damage its files if it is stopped halfway through a save. The product needs issues with comments, workflows, labels and saved searches, plain-text boards and sprints, links between issues, full history with undo, merging of copies, time tracking, reports, and import, export and archive.",

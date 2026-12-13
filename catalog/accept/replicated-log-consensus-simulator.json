@@ -2,6 +2,7 @@
   "version": 1,
   "id": "replicated-log-consensus-simulator",
   "title": "Replicated log consensus simulator",
+  "name": "quorum",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a distributed-systems engineer and I need a simulator in which a cluster of nodes elects a leader and keeps a replicated log in agreement, all inside one process with a scripted, seeded network so every run can be repeated exactly. The hard part is that agreement must hold under any mix of lost, delayed and reordered messages, partitions and crashes, and a mistake may only show up in one schedule out of a million. It needs a simulated clock and network, leader election, log replication and commit, a simulated disk with crash and restart, clients with exactly-once requests, a checker for safety rules and for consistent client histories, snapshots that trim the log, membership changes, a scenario script language, and a search that finds failing schedules and shrinks them.",

@@ -1,5 +1,6 @@
 {
-  "project": "deck-building-card-game",
+  "project": "decktool",
+  "idea": "deck-building-card-game",
   "about": "I design card games and I need a tool on my own machine to try out an original deck-building game before I print anything. The hard part is that cards change the rules as they are played: effects chain into other effects, some last for several turns, and the order they resolve in can decide who wins. I need card and set files I can edit by hand, a rules engine that plays full games exactly, a market for buying cards, computer players of different strength, and thousands of simulated games that tell me which cards are too strong or never bought. Games must be saved as logs that replay move for move, and I want tournament reports I can read at the end.",
   "persona": "Card game designer who tries each change on a realistic card set and reports what happened.",
   "empty": "The folder starts as a small Python project: a pyproject.toml, src/main.py and a tests folder run with unittest. The command is called decktool, and its first smoke check loads a three-card set written inside the test and prints the three card names with their costs. Use only the Python standard library, with no network access. Card sets live in sets/, and generated sample sets, move scripts, game logs and reports go in scratch/, which is not kept in the repository.",

@@ -10,7 +10,7 @@ Technical illustrator who tries each change on generated drawings with known are
 - Build: cargo build --offline
 - Test: cargo test --offline
 - Marker: Cargo.toml
-- Starter: The starting folder is a Cargo binary with src/main.rs whose command, quill, prints its name and runs a first smoke check: it builds a square of side 10 in memory and prints area 100 and perimeter 40. Use only the Rust standard library, no outside crates and no network. Generated drawings, exported image files and measurement reports all go under scratch/, which is not kept in the repository.
+- Starter: The starting folder is a Cargo binary with src/main.rs whose command, vecdraw, prints its name and runs a first smoke check: it builds a square of side 10 in memory and prints area 100 and perimeter 40. Use only the Rust standard library, no outside crates and no network. Generated drawings, exported image files and measurement reports all go under scratch/, which is not kept in the repository.
 
 ## Product thinking
 

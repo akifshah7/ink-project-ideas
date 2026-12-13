@@ -2,6 +2,7 @@
   "version": 1,
   "id": "memory-allocator-and-collector-laboratory",
   "title": "Memory allocator and collector laboratory",
+  "name": "heaplab",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a runtime developer and I need a laboratory where I can run different memory allocators and tracing garbage collectors over the same recorded allocation traces and compare them fairly. The hard part is that every strategy must manage one simulated heap of plain bytes exactly, never losing or overlapping a block or freeing an object that is still reachable, while the measurements stay repeatable from run to run. It needs a trace format with a seeded trace generator, free-list, size-class and buddy allocators, mark-sweep, copying, compacting, generational and incremental collectors, a heap checker, fragmentation and pause reports, heap map pictures, and a comparison and tuning tool.",

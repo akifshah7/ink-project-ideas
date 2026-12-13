@@ -2,6 +2,7 @@
   "version": 1,
   "id": "binary-file-inspector-with-structure-templates",
   "title": "Binary file inspector with structure templates",
+  "name": "hexlay",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I work on file formats and I need a terminal tool that shows me the raw bytes of a file and decodes them according to a layout I describe in a small template language. Binary formats are awkward: byte order changes between fields, lengths and offsets point elsewhere in the file, arrays are sized by earlier fields, checksums cover odd ranges, and files can be far bigger than memory. The product needs a paged hex view driven by typed commands, editing with undo, searching, the template language with nested structures and computed fields, structural comparison of two files, large-file handling, a library of templates with validation, and annotated reports.",

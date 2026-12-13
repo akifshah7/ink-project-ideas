@@ -2,6 +2,7 @@
   "version": 1,
   "id": "procedural-world-and-map-generator",
   "title": "Procedural world and map generator",
+  "name": "atlas",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a tabletop game master and I need a tool that builds a whole world for a campaign from a single seed, so I can prepare a setting in an evening and get the same one back whenever I type that seed again. The hard part is that every layer has to follow from the one before in a way that holds up to questions from players: rivers must run downhill to the sea, deserts must sit where the rain does not reach, towns must stand where people could live, and roads must go where travel is cheapest. It needs continents and sea, climate and biomes, rivers and lakes, settlements with names from invented languages, realms and borders, roads with travel times, a written history of events, and maps and gazetteers saved as plain image and text files.",

@@ -1,5 +1,6 @@
 {
-  "project": "modular-sound-synthesiser",
+  "project": "tonewire",
+  "idea": "modular-sound-synthesiser",
   "about": "I am a sound designer and I need a synthesiser I can describe in a text file, wiring modules together the way cables join hardware, and render to sound files without ever having to listen to check it. The hard part is that sound must be right by measurement: pitches accurate to a fraction of a hertz, no false tones from sharp-edged waves, filters that cut where they say, and no clicks or runaway feedback. It needs a writer and reader for plain sound files, oscillators and noise, a patch language with modules and connections, envelopes and a note sequencer, filters with resonance, modulation and many voices at once, effects such as delay, reverb, chorus and distortion, and an analysis suite that reports pitch, level and spectrum for every render.",
   "persona": "Sound designer who tries each change by rendering generated patches to sound files and reports the measured pitches, levels and spectrum peaks the commands printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, tonewire, prints its name and runs a first smoke check: it makes one second of a 440 hertz sine in memory at 48,000 samples a second, counts the upward zero crossings and prints 440. Use only the Rust standard library, no outside crates and no network. Generated patches, rendered sound files and measurement reports all go under scratch/, which is not kept in the repository.",

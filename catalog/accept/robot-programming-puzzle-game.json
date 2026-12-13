@@ -2,6 +2,7 @@
   "version": 1,
   "id": "robot-programming-puzzle-game",
   "title": "Robot programming puzzle game",
+  "name": "gridbot",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a programming teacher and I need a puzzle game for my classes in which pupils write small programs that steer robots around a grid to collect crates, open doors and reach targets, run entirely from the command line so it works on our locked-down school machines. The hard part is that pupils will write every kind of broken and never-ending program, so the game must stay in control and explain mistakes kindly, and that I need to know each level can be solved and how hard it is before I set it. It needs a small teaching language with loops, conditions, sensors and procedures, an interpreter with step limits and traces, levels in files with goals and scoring by steps and program size, several robots acting together, a solver that finds the shortest solutions, a level editor and a generator of new levels, and classroom tools for marking, hints and progress reports.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "production-planning-system",
   "title": "Production planning system",
+  "name": "shopplan",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a factory planner and I need a system that takes what customers have ordered and what we expect them to order, and tells me week by week what to make and what to buy so that nothing runs short and nothing piles up. The hard part is that one finished product needs hundreds of parts through several levels of assembly, each with its own lead time, batch size and scrap, a change in one order ripples down through all of them, and a plan that ignores how many hours the machines really have is no plan at all. It needs items and bills of materials, stock and open orders, a time-phased plan through every level, batch-size and safety-stock rules, forecasts and customer orders with tracing of where each requirement comes from, routings and capacity checks, action messages and what-if runs, and suppliers with costs and purchase proposals.",

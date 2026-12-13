@@ -1,5 +1,6 @@
 {
-  "project": "rigid-body-physics-engine",
+  "project": "rigid2d",
+  "idea": "rigid-body-physics-engine",
   "about": "I am a game-physics programmer and I need my own 2D rigid-body engine that runs without any display and is judged by numbers, not by eye. The hard problems are well known: stacks that jitter or sink, fast objects that pass through thin walls, joints that drift apart, and results that differ from one run to the next. Everything has to be checkable from printed traces and saved files: positions, speeds, energy and depth of overlap. The product needs bodies and integration, collision detection for several shapes, contact resolution with friction and bounce, joints and motors, stable stacking, a broad phase for thousands of bodies, sleeping and continuous collision, scene files with replay, and determinism and energy reports.",
   "persona": "Game-physics programmer who asks for each change to be tried on small scenes with known answers and judges it by the numbers that are reported back.",
   "empty": "The folder starts as a CMake C++ executable called `rigid2d` with a CTest smoke test. The smoke test runs `rigid2d info`, which opens no display and prints the name, a version number and the line `world: 0 bodies, step 1/240 s, gravity 9.81 m/s^2 down`. Use only the C++ standard library, with no network access at any point. Scene files written along the way are kept in `scenes/`; traces, recordings, saved states and benchmark results go in `scratch/`, which is not kept in the repository.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "epidemic-modelling-workbench",
   "title": "Epidemic modelling workbench",
+  "name": "epi",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a public-health analyst and I need a workbench on my own machine for studying outbreaks in invented populations and for fitting models to real published case counts. Outbreaks are hard to model because spread depends on who meets whom, chance matters enormously when numbers are small, reported cases arrive late and incomplete, and many different settings can fit the same curve. The product needs compartment and person-by-person models, repeated random runs with ranges, interventions with timing, fitting to case counts, reporting delays, travel between places, scenario comparison and study files that re-run to the same answer.",

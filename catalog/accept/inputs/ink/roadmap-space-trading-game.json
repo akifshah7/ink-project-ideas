@@ -1,5 +1,6 @@
 {
-  "project": "space-trading-game",
+  "project": "startrade",
+  "idea": "space-trading-game",
   "about": "I like games where the economy feels alive, and I want my own original space trading and exploration game that runs in a terminal. The hard part is the market: prices have to follow supply and demand in each star system, react to what I and other traders do, recover over time, and never offer a money loop that can be milked forever. I need a generated star map with travel and fuel, goods and prices, a ship with cargo and upgrades, missions, encounters, factions with reputation, save files, and a way to run the economy for years of game time and report whether it stays healthy. Everything is played through typed commands or command files and printed text.",
   "persona": "Player who enjoys economies, tries each feature in a realistic play session and reports what happened.",
   "empty": "The folder starts as a Go module with a main package and one test file. The program is called startrade, and its first smoke check makes a five-system star map from seed 1 and prints the five invented system names with the number of jump links between them. Use only the Go standard library, with no network access. Tables of goods, ships and equipment live in data/, and generated command files, saved games, logs and economy reports go in scratch/, which is not kept in the repository.",

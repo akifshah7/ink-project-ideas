@@ -2,6 +2,7 @@
   "version": 1,
   "id": "insurance-claims-adjudication-engine",
   "title": "Insurance claims adjudication engine",
+  "name": "adjudge",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a claims operations lead at an insurer of homes and cars and I need an engine that decides the straightforward claims on its own and hands the rest to my adjusters with the groundwork done. The hard part is that every decision must give its reasons in terms of the policy wording, the money must respect excesses and limits that add up across a whole policy year, the rules change by date and by endorsement, and I must be able to show an auditor years later exactly why a claim was paid what it was. It needs policies with cover rules and dated versions, claims intake with checks and duplicate detection, a rule language for automatic decisions with reason codes, limits and excesses with running totals, reserves and payments over a claim's life, referral queues with authority levels, re-adjudication when rules or facts change, and a complete audit trail.",

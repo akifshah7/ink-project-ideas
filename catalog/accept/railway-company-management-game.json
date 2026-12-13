@@ -2,6 +2,7 @@
   "version": 1,
   "id": "railway-company-management-game",
   "title": "Railway company management game",
+  "name": "railco",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a strategy game player and I need a turn-based railway game of my own that I can play from the keyboard by typing commands, against companies run by the computer. The hard part is making many moving parts add up month after month: trains sharing track without passing through each other, cargo that is produced, carried and paid for without a single wagonload or coin appearing from nowhere, and rivals clever enough to be a threat. It needs a generated map with towns and industries, track building with terrain costs, trains with routes and orders, a cargo economy with prices that react, company finances with loans and shares, computer-run companies, signals and track capacity, breakdowns and events, scenarios with goals and a score table, saved games and command scripts that replay exactly, and enough speed to run a century on a large map.",

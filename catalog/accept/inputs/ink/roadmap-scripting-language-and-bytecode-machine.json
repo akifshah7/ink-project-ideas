@@ -1,5 +1,6 @@
 {
-  "project": "scripting-language-and-bytecode-machine",
+  "project": "quill",
+  "idea": "scripting-language-and-bytecode-machine",
   "about": "I design small languages as a hobby and this time I want a complete one of my own: a scripting language that is compiled to compact instructions and run by a virtual machine. The difficult parts are the ones that separate a toy from a real language: functions that remember the variables around them, reclaiming memory while the program is still running, clear error messages with line numbers, and keeping it fast enough for real scripts. The product needs a reader for source text, a compiler, the virtual machine, automatic memory management, tables and strings, classes, error handling, modules with file access, and a step debugger with a profiler.",
   "persona": "Language hobbyist who writes realistic test scripts for every feature and reports the exact output and error messages.",
   "empty": "The starting folder is a CMake C executable with a CTest smoke test. The command, quill, prints its name and runs a first smoke check that pushes the numbers 2 and 3 through a three-instruction program on an empty virtual machine and prints 5. Use only the C standard library, no outside code and no network. Test scripts with their expected output live under tests/scripts/; large generated scripts and benchmark texts go under scratch/, which is not kept in the repository.",

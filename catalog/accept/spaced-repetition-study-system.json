@@ -2,6 +2,7 @@
   "version": 1,
   "id": "spaced-repetition-study-system",
   "title": "Spaced repetition study system",
+  "name": "recall",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am learning two languages and need a terminal study system for many thousands of vocabulary cards. The difficulty is in the scheduling: showing each card just before I would forget it, coping with missed days and backlogs, and learning from my own review history rather than fixed numbers. I need cards and decks stored in files, a scheduling method, timed review sessions, templates that make several cards from one note, import and export, statistics, tuning of the scheduler from my history, detection of troublesome and duplicate cards, merging of two copies of a collection, and simulations of future workload and retention.",

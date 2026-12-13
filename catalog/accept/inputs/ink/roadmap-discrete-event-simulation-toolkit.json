@@ -1,5 +1,6 @@
 {
-  "project": "discrete-event-simulation-toolkit",
+  "project": "desim",
+  "idea": "discrete-event-simulation-toolkit",
   "about": "I am an operations analyst and I need a toolkit on my own machine for modelling queues, resources and processes such as clinics, warehouses and call centres. The hard parts are keeping simultaneous events in a fair and repeatable order, describing processes that wait, get interrupted and resume, and above all getting results that are statistically sound rather than one lucky run. The product needs an event calendar, resources and queues, a small modelling language, independent random streams, warm-up handling, replications with confidence ranges, priorities and interruption, breakdowns and shift schedules, experiment grids, a model library and reports.",
   "persona": "Operations analyst who tests each feature on realistic invented models and reports the waiting times and counts that came out.",
   "empty": "The folder starts as a Go module with a main package for a command called `desim`; the first smoke check schedules three events out of order and prints them fired in time order with the final clock value. Use only the Go standard library, no outside modules and no network. Generated models, traces, results and timing files go in scratch/, which is not kept in the repository, and the ready-made models that ship with the toolkit will live in models/.",

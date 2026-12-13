@@ -2,6 +2,7 @@
   "version": 1,
   "id": "log-analysis-workbench",
   "title": "Log analysis workbench",
+  "name": "logbench",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an operations engineer and when something breaks I end up digging through gigabytes of log files on a machine with no outside connection. The logs are a mess: several formats in one folder, timestamps in different styles and time zones, multi-line error dumps, and one request scattered over five services' files. I need a workbench with parsers for mixed formats, a query language, a time index so I can jump straight to the bad hour, field extraction rules, totals and histograms, joining across files by request id, grouping of similar lines, spotting unusual time windows, and saved investigations I can rerun and turn into a report.",

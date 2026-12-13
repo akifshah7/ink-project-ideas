@@ -2,6 +2,7 @@
   "version": 1,
   "id": "file-system-in-a-file",
   "title": "File system in a file",
+  "name": "imgfs",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a systems student and I want to understand how a file system really works by building a complete small one that lives inside a single image file and is driven from the command line. The hard part is that every operation touches several structures at once, a crash halfway must never leave the image inconsistent, and the space accounting has to stay exact after hundreds of thousands of creates and deletes. The product needs an on-disk layout with block allocation, files and directories, reads, writes and truncation, links and renames, permissions and timestamps, a journal with crash replay, a checker that can repair damage, a defragmenter, snapshots, and stress tests with space reports.",

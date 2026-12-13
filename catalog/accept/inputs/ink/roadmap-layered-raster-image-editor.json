@@ -1,5 +1,6 @@
 {
-  "project": "layered-raster-image-editor",
+  "project": "glaze",
+  "idea": "layered-raster-image-editor",
   "about": "I am a photo retoucher and I need an image editor I can drive entirely from written scripts, so that the same edit can be repeated on hundreds of pictures and checked by numbers. The hard part is that every step must be exact and reversible: layers must mix by the right arithmetic, soft selection edges must not leave fringes, filters must behave at the borders, and an edit undone must restore the picture to the last bit. It needs readers and writers for plain image files, a script language, layers with opacity and blend modes, selections and masks, filters and tone adjustments, a saved document format with full undo history, retouching tools such as cloning and healing, fast work on very large pictures, and batch runs with measured reports.",
   "persona": "Photo retoucher who tries each change by running edit scripts on generated test pictures and reports the pixel counts, histograms and checksums the commands printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, glaze, prints its name and runs a first smoke check: it makes a 4 by 4 picture in memory, paints the top half white over black and prints 8 white pixels and 8 black pixels. Use only the Rust standard library, no outside crates and no network. Generated test pictures, edit scripts, saved documents and reports all go under scratch/, which is not kept in the repository.",

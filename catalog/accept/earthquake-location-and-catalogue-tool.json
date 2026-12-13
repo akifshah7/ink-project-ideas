@@ -2,6 +2,7 @@
   "version": 1,
   "id": "earthquake-location-and-catalogue-tool",
   "title": "Earthquake location and catalogue tool",
+  "name": "seisloc",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a seismologist and I need a command-line tool that turns the arrival times read at a network of stations into located, sized earthquakes kept in a bulletin I can query. The hard part is that depth and origin time trade off against each other, a single mistimed arrival can drag a location many kilometres, and the answer is worthless without an honest statement of how uncertain it is. It needs a layered earth model with travel times for the main wave types, a generator of synthetic networks and events, a locator that iterates to the best position and time, uncertainty ellipsoids and robust handling of bad readings, magnitudes from amplitudes with station corrections, grouping of a raw stream of arrivals into events, an event bulletin with merging, duplicate detection, queries and statistics, and relative relocation of clusters.",

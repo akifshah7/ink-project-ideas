@@ -1,5 +1,6 @@
 {
-  "project": "toy-cpu-toolchain",
+  "project": "sixteen",
+  "idea": "toy-cpu-toolchain",
   "about": "I teach computer architecture and I want a complete teaching toolchain for a 16-bit processor I am inventing for my course: an assembler, a linker, a loader and a simulator that counts cycles. It is hard because every piece has to agree exactly with the others and with the written instruction set, and the timing model has to give believable numbers for pipeline stalls and cache misses so students learn the right lessons. The product needs the instruction set and simulator, an assembler with macros, object files with linking and libraries, interrupts and devices, a cycle-level timing model, a debugger, and exercise packs that grade student programs automatically.",
   "persona": "Computer-architecture teacher who runs each feature on realistic student-style programs and reports the registers, memory and cycle counts the tool printed.",
   "empty": "The starting folder is a CMake C executable with a CTest smoke test. The command, sixteen, prints its name and runs a first smoke check that adds 0x7FFF and 1 in a 16-bit register and prints 0x8000 with the overflow flag set. Use only the C standard library, no outside code and no network. Assembly samples with their expected registers and images live under tests/programs/; generated bulk inputs such as random programs and batches of student submissions go under scratch/, which is not kept in the repository.",

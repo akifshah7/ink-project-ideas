@@ -2,6 +2,7 @@
   "version": 1,
   "id": "space-trading-game",
   "title": "Space trading game",
+  "name": "startrade",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I like games where the economy feels alive, and I want my own original space trading and exploration game that runs in a terminal. The hard part is the market: prices have to follow supply and demand in each star system, react to what I and other traders do, recover over time, and never offer a money loop that can be milked forever. I need a generated star map with travel and fuel, goods and prices, a ship with cargo and upgrades, missions, encounters, factions with reputation, save files, and a way to run the economy for years of game time and report whether it stays healthy. Everything is played through typed commands or command files and printed text.",

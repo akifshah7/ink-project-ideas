@@ -2,6 +2,7 @@
   "version": 1,
   "id": "ecosystem-evolution-sandbox",
   "title": "Ecosystem evolution sandbox",
+  "name": "evo",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a biology teacher and I need a simulated world my classes can run experiments in: creatures with heritable traits that forage, hunt and breed, so that selection shows up in numbers the pupils can argue about. The hard part is that every run must repeat exactly from its seed, the energy books must balance so nothing lives for free, and it has to stay quick with hundreds of thousands of creatures over thousands of generations. It needs a world of terrain and growing plants, grazers and hunters with genomes and mutation, seasons, barriers and islands, family trees, population and trait reports, saved runs that resume, experiment files that run many seeds and compare them, and map pictures written as plain image files.",

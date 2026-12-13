@@ -2,6 +2,7 @@
   "version": 1,
   "id": "workflow-engine",
   "title": "Workflow engine",
+  "name": "procrun",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a business analyst automating approval processes such as expense claims, purchase requests and leave requests, and I need an engine that runs them on one machine from the command line. These processes last days or weeks, wait on people and on timers, and must pick up exactly where they left off after the program stops or crashes. The difficult parts are parallel branches that must join correctly, undoing completed steps when something later fails, and changing a process definition while older instances are still running. The product needs a definition language, an instance runner, human tasks, timers, parallel branches, durable state, compensation, versioned definitions, simulation, and audit and bottleneck reports.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "warehouse-robot-fleet-coordinator",
   "title": "Warehouse robot fleet coordinator",
+  "name": "fleetplan",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a warehouse automation engineer and I need a planner I can run at my desk that routes a fleet of floor robots through a grid of aisles without collisions. One robot is easy; fifty robots sharing narrow one-lane aisles is not: they block each other, swap-through moves must be forbidden, batteries run down, aisles get closed mid-shift, and a bad plan can freeze the whole floor in a deadlock. The product needs a floor map and task format, single and multi-robot route planning, task assignment, charging, replanning around blockages, deadlock handling, priorities with deadlines, throughput experiments, and replay files with reports.",

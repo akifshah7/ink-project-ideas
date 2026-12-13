@@ -6,6 +6,8 @@ Each idea lists: starter language, who it is for, what it is, and 10 milestones.
 
 Every plan has three or four milestones that are not new features: a hardening round, a speed pass and a tidy-up, placed where they fit that product. 23 of the ideas use real public sample data, staged before the first session; see [SAMPLE_DATA.md](SAMPLE_DATA.md).
 
+Each card has a short `name`, the command name its starter text gives the program; the exported roadmap uses it as the project name, so the project and the program are called the same thing.
+
 All 70 are now accepted catalog cards in [catalog/accept](../catalog/accept/), ranked 201 to 270 in the shortlist index, with Ink roadmaps, validation plans and Greenfield files generated from the cards like the other ideas.
 
 ## Systems and developer tools (26)

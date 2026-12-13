@@ -2,6 +2,7 @@
   "version": 1,
   "id": "dungeon-exploration-game",
   "title": "Dungeon exploration game",
+  "name": "deepdelve",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I love games with procedural worlds and I want an original dungeon exploration game for the terminal, where every run has freshly generated levels, items and monsters. Getting it right takes care: generated levels must always be connected and beatable, what the hero can see has to be worked out around walls, monsters need to behave believably, and with this much randomness the game is only fair if runs can be repeated from a seed and measured. The product needs a text map display with keyboard commands that can also come from a script file, a level generator, field of view, combat, items and inventory, magic, monster behaviour, varied levels with bosses, save files with high scores, and seeded replays with balance tests.",

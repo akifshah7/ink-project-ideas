@@ -2,6 +2,7 @@
   "version": 1,
   "id": "colony-survival-simulation-game",
   "title": "Colony survival simulation game",
+  "name": "settle",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a simulation game fan and I need a colony game of my own that I play by typing commands: a handful of settlers land on a generated map and must feed, house and warm themselves through the seasons while I set priorities and plans. The hard part is that dozens of settlers each decide what to do next from their needs and my orders, every log, loaf and plank has to be tracked from the tree to the table without vanishing or doubling, and the whole thing must replay exactly from a seed. It needs a generated map with resources, settlers with needs and moods, jobs with priorities, stockpiles and hauling, building, seasons with weather and farming, workshops and crafting chains with skills, illness, wildlife and disasters, saved games and command scripts, scenarios with scores, a computer governor that can run a colony unaided, and a chronicle of each colony's story.",

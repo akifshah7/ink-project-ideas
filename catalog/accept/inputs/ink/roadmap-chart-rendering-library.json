@@ -1,5 +1,6 @@
 {
-  "project": "chart-rendering-library",
+  "project": "chartmaker",
+  "idea": "chart-rendering-library",
   "about": "I am a data analyst and I need to turn tables of numbers into chart pictures on a machine where I cannot install anything. I want to describe a chart in a short text file and get an image file back that I can drop into a report. The hard parts are writing a correct compressed image file by hand, choosing tick marks that read well for any range of data, drawing clean lines and readable letters with no font files, and fitting titles, legends and several panels without anything overlapping. The product needs a drawing surface, scales and axes, the chart kinds I use every week, its own lettering, a layout step, themes, a chart description format with batch rendering, and a way to prove the pictures have not changed by accident.",
   "persona": "Data analyst who renders charts from real public tables and realistic made-up ones, and reports the measured numbers and any errors that came back.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder for unittest. src/main.py is the entry point of the chartmaker command, and its first smoke check draws a 4 by 4 picture in memory and prints the project name, the picture size and the colour of one pixel. Use only the Python standard library, with no network access. samples/ already holds the real tables: country indicator series and a yearly temperature series. Generated tables and rendered pictures go in scratch/, which is not kept in the repository.",

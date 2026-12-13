@@ -2,6 +2,7 @@
   "version": 1,
   "id": "computer-algebra-system",
   "title": "Computer algebra system",
+  "name": "chalk",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a mathematics teacher and I want a tool that does algebra and calculus exactly, the way I would on the board, and shows its working so I can set and mark exercises. The hard parts are that 'simplify' has no single right answer, that two expressions which look different can be the same, that answers must stay exact with fractions and roots rather than decimals, and that the shown steps must be ones a pupil would recognise. The product needs a parser and printer for expressions, simplification, polynomial arithmetic, differentiation, rule-based integration, equation solving, exact numbers, matrices, step-by-step explanations and worksheet files that check pupils' answers.",

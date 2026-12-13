@@ -1,5 +1,6 @@
 {
-  "project": "tiling-and-tessellation-designer",
+  "project": "tessera",
+  "idea": "tiling-and-tessellation-designer",
   "about": "I am a pattern designer and I need a program that builds tilings from written rules and hands me exact coordinates, counts and pictures for floors, walls and printed fabric. The hard part is exactness: tiles must meet edge to edge with no gap or overlap anywhere across thousands of pieces, symmetries must be identified correctly, and patterns that never repeat must still be grown reliably to any size. It needs regular and mixed-polygon periodic tilings, all the repeating symmetry groups of the plane, non-periodic tilings from substitution rules, reshaping of tile edges into interlocking outlines, colourings that respect neighbours and symmetry, cut lists for a room with a waste estimate, and output as coordinate files and plain image files checked by numbers.",
   "persona": "Pattern designer who tries each change by generating patches of tiling at several sizes and reports the tile counts, areas, symmetry names and image pixel counts the commands printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, tessera, prints its name and runs a first smoke check: it lays a 3 by 3 patch of unit squares in memory and prints 9 tiles, 16 corners and 24 edges. Use only the Rust standard library, no outside crates and no network. Generated rule files, coordinate files, images and cut lists all go under scratch/, which is not kept in the repository.",

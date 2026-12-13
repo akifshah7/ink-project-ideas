@@ -1,5 +1,6 @@
 {
-  "project": "tournament-and-league-organiser",
+  "project": "tourney",
+  "idea": "tournament-and-league-organiser",
   "about": "I am a club tournament director and I need one command-line program that runs my events from the entry list to the final archive. The hard part is that pairings must be fair and provably follow the rules, with nobody meeting the same opponent twice, byes shared out properly and ties split the same way every time, even when players withdraw or results are corrected mid-event. It needs a player register, knockout brackets with seeding and byes, round-robin leagues, Swiss pairings, a full set of tie-breaks, a rating system updated from results, schedules that fit matches into venues and time slots without clashes, and a results archive with season reports that can be searched and checked.",
   "persona": "Club tournament director who tries each change on generated entry lists and whole seeded events of several sizes and reports what the commands printed and what the saved event files contained.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, tourney, prints its name and runs a first smoke check: it seeds four made-up players into a knockout and prints the two semi-final pairings as 1 v 4 and 2 v 3. Use only the Rust standard library, no outside crates and no network. Generated entry lists, event files, schedules and archives all go under scratch/, which is not kept in the repository.",

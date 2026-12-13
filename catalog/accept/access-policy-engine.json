@@ -2,6 +2,7 @@
   "version": 1,
   "id": "access-policy-engine",
   "title": "Access policy engine",
+  "name": "maydo",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a security administrator and I need a tool that decides who may do what to which resource from policies I write as text. The difficulty is that rules interact: denies override allows, roles inherit from roles, groups nest, and conditions depend on attributes like department, time of day and resource owner, so a small edit can silently open or close access. I must be able to ask why a decision came out the way it did and test changes before they go live, against a directory of tens of thousands of people. The product needs a policy language, an evaluator, roles and groups, attribute conditions, explanations, policy tests, conflict detection, what-if comparison, large-directory speed, and audit and review reports.",

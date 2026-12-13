@@ -2,6 +2,7 @@
   "version": 1,
   "id": "population-genetics-simulator",
   "title": "Population genetics simulator",
+  "name": "driftsim",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am an evolutionary biologist and I need a simulator that carries whole populations forward generation by generation, so I can ask what patterns of genetic variation a given history would leave behind. The hard part is that every outcome is random, so correctness can only be judged by running thousands of replicates and comparing their averages with what theory predicts, and a realistic run means hundreds of thousands of individuals with long genomes over tens of thousands of generations. It needs scenario files, random mating with drift, mutation, selection with dominance, recombination along a genome, several populations linked by migration, size changes, splits and mixing over time, a full set of summary statistics, recorded ancestry with family trees of sampled genomes, and replicate runs checked against theory.",

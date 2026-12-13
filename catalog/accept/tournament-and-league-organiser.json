@@ -2,6 +2,7 @@
   "version": 1,
   "id": "tournament-and-league-organiser",
   "title": "Tournament and league organiser",
+  "name": "tourney",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a club tournament director and I need one command-line program that runs my events from the entry list to the final archive. The hard part is that pairings must be fair and provably follow the rules, with nobody meeting the same opponent twice, byes shared out properly and ties split the same way every time, even when players withdraw or results are corrected mid-event. It needs a player register, knockout brackets with seeding and byes, round-robin leagues, Swiss pairings, a full set of tie-breaks, a rating system updated from results, schedules that fit matches into venues and time slots without clashes, and a results archive with season reports that can be searched and checked.",

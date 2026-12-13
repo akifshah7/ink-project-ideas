@@ -2,6 +2,7 @@
   "version": 1,
   "id": "election-tally-and-audit-system",
   "title": "Election tally and audit system",
+  "name": "tally",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an elections clerk and need a tool that counts ballots under the several voting methods my district uses and stands up to an audit. Counting is hard because every method has exact rules for transfers, quotas, exhausted ballots and ties, a single rounding choice can change a winner, and I must be able to show step by step how each result was reached. I need a ballot file format, plurality and runoff counts, ranked-choice counting, proportional seat allocation, tie-breaking, invalid ballot handling, precinct roll-ups, sample-based audits, recount comparison, and certified result reports.",

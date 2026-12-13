@@ -1,5 +1,6 @@
 {
-  "project": "durable-message-queue",
+  "project": "mq",
+  "idea": "durable-message-queue",
   "about": "I am a backend developer and I need a dependable way to hand work from one local program to another without losing or repeating messages. The hard parts are keeping messages safe when a program dies halfway through a write, remembering exactly where each reader left off, and redelivering work that was taken but never finished without breaking the order people rely on. The product needs topics kept in append-only files, producers and consumers on the command line, consumer groups with saved positions, acknowledgements with redelivery and a dead-letter area, clean-up of old data, recovery after a crash, and reports that tell me how fast and how healthy the queue is.",
   "persona": "Backend developer who wants each change proven on realistic batches of thousands of messages and asks to be told exactly what the commands printed.",
   "empty": "The starting folder is a Go module with a main package that builds one command, mq; its smoke check creates a throwaway topic, appends one message, reads it back by number 0 and prints the body with \"mq smoke ok\". Use only the Go standard library, with no network access and no outside packages. Data folders, generated message files and load-test output go under scratch/, which is not kept in the repository; tests sit beside the code they cover.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "particle-fluid-sandbox",
   "title": "Particle fluid sandbox",
+  "name": "tanklab",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I teach simulation and I need a 2D particle-based liquid sandbox that students run from the command line, with results judged from numbers and saved files rather than by watching. Particle liquids are touchy: they blow up when the time step is too big, lose volume, leak through walls and clump at the surface. I need tens of thousands of particles at a reasonable speed, and measurements such as depth, pressure at a point and flow rate that can be compared with textbook answers. The product needs neighbour search, pressure and viscosity, boundaries and obstacles, stable time-stepping, two liquids of different density, surface tension, inflow and outflow, measurement probes, scenario files with replay, and scale and conservation reports.",

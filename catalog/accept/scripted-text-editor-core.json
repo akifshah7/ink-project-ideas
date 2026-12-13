@@ -2,6 +2,7 @@
   "version": 1,
   "id": "scripted-text-editor-core",
   "title": "Scripted text editor core",
+  "name": "edcore",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am an editor developer and I need the engine of a text editor with no screen at all: something that loads a file, takes a script of keystrokes and commands, and leaves behind the edited text and a report of where the cursors ended up. The hard part is that it must stay instant on files of several gigabytes and millions of lines, while every edit, by one cursor or a thousand at once, can be undone and redone along any branch of history without a single character going astray. It needs a buffer structure for huge files with a line index, a keystroke script language with key bindings, an undo tree, multiple cursors and selections, literal and pattern search with replace, registers, macros and repeat, marks that follow the text, a recovery journal and safe saving.",

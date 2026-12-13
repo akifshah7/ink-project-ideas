@@ -1,5 +1,6 @@
 {
-  "project": "network-protocol-simulator",
+  "project": "linksim",
+  "idea": "network-protocol-simulator",
   "about": "I am a networking student and I want to learn how reliable delivery really works by building a transport protocol myself and running it over a pretend link on my own machine, with no real network involved. The hard part is that everything interacts: loss, reordering, duplication and delay all happen at once, timers fire at awkward moments, and a result is only trustworthy if the same seed gives the same run every time. The product needs a simulated link with a virtual clock, packets with checksums, stop-and-wait and sliding-window delivery, adaptive retransmission timers, congestion control, connection setup and teardown, scripted faults, several flows sharing one link, and a trace recorder with fairness reports.",
   "persona": "Networking student who asks for each feature to be run on realistic lossy-link scenarios and studies the numbers the written replies report.",
   "empty": "The starting folder holds a CMake project that builds one C++ executable, plus a CTest smoke test. The command is called linksim, and its first smoke check sends three numbered messages across a loss-free pretend link with a 50 ms delay and prints their arrival times on the virtual clock. Use only the C++ standard library, and never open a real socket or touch the network. Generated files, logs and traces go under scratch/, which is not kept in the repository; scenario scripts that belong to the test suite live in scenarios/.",

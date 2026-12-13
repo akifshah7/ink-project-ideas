@@ -1,5 +1,6 @@
 {
-  "project": "abstract-board-game-framework",
+  "project": "boardkit",
+  "idea": "abstract-board-game-framework",
   "about": "I invent abstract board games and I need a tool where I describe a game's rules in a text file and can then play it, face a strong computer opponent and get an analysis of the game. The hard part is that one description language has to cover very different games (placing pieces, sliding, jumping captures, surrounding, connecting sides) and still be fast enough for deep search. I need a rules language, strict rule checking, play in a terminal, a search opponent with a tunable evaluation, opening and endgame tables, game records, comparison of rule variants, self-play tournaments and written analysis reports. The whole point is to learn whether a new game is fair, deep and free of dead-end draws before I show it to anyone.",
   "persona": "Board game inventor who tries each change on a few original sample games and reports what happened.",
   "empty": "The folder starts as a CMake C++ executable with one CTest smoke test. The program is called boardkit, and its smoke check reads a tiny game description written inside the test (a 3 by 3 board with one stepping piece per side) and prints the board and the number of legal first moves. Use only the C++ standard library, with no network access. Game description files and their variants live in games/, and generated positions, move files, game records, tables and reports go in scratch/, which is not kept in the repository.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "laboratory-sample-tracking-system",
   "title": "Laboratory sample tracking system",
+  "name": "labtrack",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a laboratory manager and I need a system that knows where every sample in my testing laboratory is, what has been done to it and by whom, and what the results were. The hard part is that a sample is split into tubes and plate wells that must all trace back to it, a position in a freezer can hold only one thing, every hand-over has to be on record with nothing able to be altered afterwards, and a result may only be released when the batch it was measured in passed its quality checks. It needs sample registration with labels, tubes, boxes, plates, racks and freezers, chain of custody, test orders and worklists, results with units, review and amendment, batch quality control with control charts, stability and disposal rules, user permissions and signatures, and audit reports an inspector can follow from a result back to the tube.",

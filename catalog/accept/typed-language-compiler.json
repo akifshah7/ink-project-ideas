@@ -2,6 +2,7 @@
   "version": 1,
   "id": "typed-language-compiler",
   "title": "Typed language compiler",
+  "name": "minnowc",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a language designer and I want a small statically typed language of my own, compiled to a simple stack machine that I can also run, so I can try design ideas end to end. The hard part is that type errors must be precise and readable, generics and pattern checks have to be sound, and every optimisation must leave program behaviour exactly the same. The product needs a parser with good syntax errors, a type checker, functions and recursion, records and variants, pattern matching with coverage checks, generics, code generation with a machine to run the result, optimisation passes, modules with separate compilation, and a standard library with a test runner.",

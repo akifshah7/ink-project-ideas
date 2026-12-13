@@ -1,5 +1,6 @@
 {
-  "project": "molecular-dynamics-simulator",
+  "project": "mdsim",
+  "idea": "molecular-dynamics-simulator",
   "about": "I am a chemistry teacher and I need a simulator on my own machine that moves atoms under simple force laws so my students can measure energies and structure. The difficulties are real: forces grow enormous when atoms get close, energy drifts unless the stepping is done carefully, the work grows with the square of the atom count unless neighbours are tracked, and results only mean something if they match known values. The product needs a repeating box, pair and bonded forces, careful stepping, temperature control, neighbour lists, pressure and structure measures, trajectory files with restart, use of several processor cores, and validation.",
   "persona": "Chemistry teacher who tests each feature on realistic invented samples and reports the energies and measurements that came out.",
   "empty": "The folder starts as a CMake C executable called `mdsim` with one CTest smoke test; the smoke check places two atoms near opposite faces of a repeating box of side 10 and prints their nearest-copy distance across the edge. Use only the C standard library, no outside packages and no network. Generated samples, trajectories, energy logs and timing files go in scratch/, which is not kept in the repository, and the small hand-placed arrangements the tests need live in tests/data/.",

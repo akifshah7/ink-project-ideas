@@ -2,6 +2,7 @@
   "version": 1,
   "id": "binary-delta-and-patch-toolkit",
   "title": "Binary delta and patch toolkit",
+  "name": "deltakit",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a release engineer and I need a toolkit that works out a compact difference between two versions of a large binary file and applies it on the other side to rebuild the new version exactly. The hard part is doing both well at once: finding matching stretches in gigabyte files that have had data inserted, moved and rewritten without using gigabytes of memory, and never leaving a half-patched or wrongly patched file behind, whatever the patch file contains or whenever the power goes. It needs a patch format with copy and insert steps, fast and thorough matchers, check values on source and result, safe and in-place applying that can resume, compression of its own, joining of patch chains and choice of the cheapest upgrade route, whole directory trees with renames, and inspection tools.",

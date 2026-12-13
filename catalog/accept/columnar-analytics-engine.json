@@ -2,6 +2,7 @@
   "version": 1,
   "id": "columnar-analytics-engine",
   "title": "Columnar analytics engine",
+  "name": "colq",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a data engineer and I need an engine that stores tables column by column on disk and answers analytical questions over them, filters, grouped totals and joins, from the command line. The hard part is doing it over hundreds of millions of values on one machine: the columns have to be compressed tightly yet read at memory speed, most of the data a query does not need must never be touched, and every answer must still be exactly what a plain row-by-row calculation would give, nulls and overflow included. It needs typed column files with compression encodings, a loader, a query language with a planner and explain output, block statistics for skipping, batch-at-a-time execution on several cores, joins, appends and deletes with table versions, sorting and grouping that spill to disk, window calculations and approximate counts.",

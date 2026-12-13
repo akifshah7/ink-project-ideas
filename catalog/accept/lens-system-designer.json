@@ -2,6 +2,7 @@
   "version": 1,
   "id": "lens-system-designer",
   "title": "Lens system designer",
+  "name": "lensdesign",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an optics hobbyist who designs small camera and telescope lenses at home, and I need a command-line tool that traces rays through a lens prescription and helps me improve the design. The hard parts are real: rays that miss a surface or reflect totally inside the glass, colours that focus at different places, the stop that decides which rays get through at all, and an optimiser that must improve image sharpness without producing lenses too thin to make. The product needs a prescription format, an exact ray tracer, first-order and aberration calculations, a glass catalogue with dispersion, spot and vignetting analysis, an optimiser, tolerance runs, design files with variants, and written performance reports.",

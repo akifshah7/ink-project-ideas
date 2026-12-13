@@ -1,5 +1,6 @@
 {
-  "project": "warehouse-inventory-system",
+  "project": "stock",
+  "idea": "warehouse-inventory-system",
   "about": "I am a stock controller for a mid-sized warehouse and I need a terminal system that knows what is where and why. Stock is hard because the same item sits in many locations in different lots, quantities are promised to orders before they are picked, units change between pallet, case and each, and the books must still add up after a count finds a difference. I need items and locations, receiving against expected deliveries, putaway rules, order allocation and picking, lots and expiry, counts and adjustments, replenishment, returns, a complete audit history, and performance and accuracy reports.",
   "persona": "Stock controller who asks for each feature to be shown on a generated warehouse with realistic volumes and goes by the figures the reply reports.",
   "empty": "The starting folder is a Go module with a main package for a command called `stock`. Its first smoke check loads a tiny built-in warehouse and prints `stock: 2 items, 3 locations, 40 units on hand, books balance`. Use only the Go standard library, with no network access. Generated warehouses, delivery files and scan files go under `scratch/`, which is not kept in the repository, and tests sit beside the code in `_test.go` files.",

@@ -1,5 +1,6 @@
 {
-  "project": "time-series-store",
+  "project": "tsdb",
+  "idea": "time-series-store",
   "about": "I am a monitoring engineer and I need a local store for the measurements my machines produce, millions of points a day, that stays small on disk and answers questions quickly. The difficult parts are squeezing timestamps and values down without losing accuracy, coping with points that arrive late or out of order, and keeping range and roll-up queries fast when there are thousands of separate series. The product needs ingest with a series index, compressed storage blocks, a query language with functions, filtering and grouping by labels, retention rules, alert checks, and backup with proof that it holds up at scale.",
   "persona": "Monitoring engineer who wants each change tested on realistic generated measurements from hundreds of machines and on real long-running weather station records, and asks for the numbers that came back.",
   "empty": "The starting folder is a Cargo binary with src/main.rs that builds one command, tsdb; its smoke check stores three points for one labelled series in memory, reads them back in time order and prints them with \"tsdb smoke ok\". Use only the Rust standard library: no outside crates and no network. samples/ghcn-daily/ already holds real daily weather station records and their station list, staged before the first session. Generated measurement files and data folders go under scratch/, which is not kept in the repository.",

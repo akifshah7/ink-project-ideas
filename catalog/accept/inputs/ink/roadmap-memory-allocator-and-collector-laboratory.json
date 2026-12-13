@@ -1,5 +1,6 @@
 {
-  "project": "memory-allocator-and-collector-laboratory",
+  "project": "heaplab",
+  "idea": "memory-allocator-and-collector-laboratory",
   "about": "I am a runtime developer and I need a laboratory where I can run different memory allocators and tracing garbage collectors over the same recorded allocation traces and compare them fairly. The hard part is that every strategy must manage one simulated heap of plain bytes exactly, never losing or overlapping a block or freeing an object that is still reachable, while the measurements stay repeatable from run to run. It needs a trace format with a seeded trace generator, free-list, size-class and buddy allocators, mark-sweep, copying, compacting, generational and incremental collectors, a heap checker, fragmentation and pause reports, heap map pictures, and a comparison and tuning tool.",
   "persona": "Runtime developer who replays the same seeded traces through each allocator and collector, and reports the fragmentation figures, pause tables and checker lines that the commands printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, heaplab, prints its name and runs a first smoke check: on a simulated heap of 1,024 bytes it allocates blocks of 16, 32 and 64 bytes, frees the middle one and prints live=80 free=944 holes=2. Use only the Rust standard library, no outside crates and no network. Generated traces, reports and heap map pictures all go under scratch/, which is not kept in the repository.",

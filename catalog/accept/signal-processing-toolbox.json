@@ -2,6 +2,7 @@
   "version": 1,
   "id": "signal-processing-toolbox",
   "title": "Signal processing toolbox",
+  "name": "sigtool",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an audio measurement engineer and I need a command-line toolbox that works on sound files I generate, and on a set of real heart signal recordings I keep for testing on messy data, with every result given as numbers I can check. The hard parts are the subtle ones: sample formats and clipping, energy leaking between frequency bins, filters that are unstable or ring, resampling that folds high tones back into the audible range, and measuring distortion 100 decibels below the signal without the tool's own errors showing up. The product needs sound file reading and writing, generators and mixing, spectra, window functions, filter design, resampling, spectrogram data export, distortion and noise measures, batch scripts and measurement reports.",

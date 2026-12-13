@@ -2,6 +2,7 @@
   "version": 1,
   "id": "loan-servicing-system",
   "title": "Loan servicing system",
+  "name": "loanbook",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a credit union officer and I need a system that looks after our members' loans from the day the money goes out to the day the last cent comes back. The hard part is that every balance must be exact to the cent and reproducible on any past date, interest runs daily on rates that can change, payments arrive early, late, short, over and sometimes backdated, and a member in difficulty needs their loan reshaped without the books losing track of what was owed. It needs loan accounts with repayment schedules, daily interest, payment posting in a set order, variable rates, arrears and fees, collections follow-up, restructuring with payment holidays and write-offs, payoff quotes, statements and yearly interest certificates, an end-of-day run, and portfolio, provision and ledger reports that reconcile.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "machine-learning-toolkit",
   "title": "Machine learning toolkit",
+  "name": "learnkit",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a data science teacher and I want a toolkit of the classic learning methods written from scratch, so my students can read how each one works and trust the scores it reports. The hard parts are honesty and speed: information leaking from the test rows into training, scores that look good only because the classes are unbalanced, trees and neighbour searches that crawl on tens of thousands of rows in plain code, and experiments nobody can repeat a month later. I check every method on generated data where the right answer is known, and on three small well-known real tables kept on the machine. The product needs data splitting and scaling, neighbour and linear models, decision trees, forests and boosting, clustering, cross-validation and metrics, feature pipelines, saved model files with versions, experiment tracking and comparison reports.",

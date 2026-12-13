@@ -1,5 +1,6 @@
 {
-  "project": "greenhouse-climate-controller",
+  "project": "greenctl",
+  "idea": "greenhouse-climate-controller",
   "about": "I am a controls technician and I need controller logic for a greenhouse that I can test at my desk against a simulated house before it goes anywhere near real equipment. The difficulty is that everything is coupled and slow: heating dries the air, opening vents to cool also dumps humidity and heat, the sun swings the load through the day, sensors drift, stick and drop out, and actuators have limits and wear out if switched too often. The product needs a greenhouse and weather model with a simulated clock, sensor reading and filtering, heating, vent, humidity and irrigation control, daily schedules, fault handling, energy accounting, tuning tools, season-long runs, and event logs with reports.",
   "persona": "Controls technician who runs each feature against simulated days with known conditions and reports the numbers the run produced.",
   "empty": "The starting folder is a CMake C executable named greenctl with one CTest smoke test: `greenctl selfcheck` steps a small built-in house through one simulated hour with no sun and no heat and prints the inside temperature at the start and at the end, which must have moved towards the outside value. Use only the C standard library, with no network access. Generated weather tables, fault files, schedules, logs and timing data go in scratch/, which is not kept in the repository; the few short fixed days that tests rely on live in tests/data/.",

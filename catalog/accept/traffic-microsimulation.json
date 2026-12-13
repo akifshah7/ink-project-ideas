@@ -2,6 +2,7 @@
   "version": 1,
   "id": "traffic-microsimulation",
   "title": "Traffic microsimulation",
+  "name": "trafficsim",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a transport planner and I need a simulator on my own machine that moves individual vehicles through an invented town's road network. The hard parts are that drivers react to the car ahead with a delay, queues spill back through junctions and block each other, lane changes and signals interact, and results swing from run to run unless randomness is handled with care. The product needs a network file layout, driving and lane-change behaviour, signals and priority rules, demand and route choice, incidents, buses, signal timing search, scenario comparison and calibration against counts.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "cellular-automata-laboratory",
   "title": "Cellular automata laboratory",
+  "name": "calab",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a complexity researcher and I need a laboratory on my own machine for running and studying grid-based rule systems. The difficulties are that interesting patterns grow without limit so the grid cannot have edges, runs of billions of steps need a clever shortcut that reuses repeated regions, rules come in many families, and finding and classifying moving and repeating patterns is a search problem of its own. The product needs a rule language, a sparse unbounded grid, a fast repeated-pattern algorithm, pattern files and a library, detection of repeating and travelling patterns, multi-state and other neighbourhood variants, rule search, statistics over many runs and experiment records.",

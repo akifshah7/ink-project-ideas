@@ -1,5 +1,6 @@
 {
-  "project": "warehouse-robot-fleet-coordinator",
+  "project": "fleetplan",
+  "idea": "warehouse-robot-fleet-coordinator",
   "about": "I am a warehouse automation engineer and I need a planner I can run at my desk that routes a fleet of floor robots through a grid of aisles without collisions. One robot is easy; fifty robots sharing narrow one-lane aisles is not: they block each other, swap-through moves must be forbidden, batteries run down, aisles get closed mid-shift, and a bad plan can freeze the whole floor in a deadlock. The product needs a floor map and task format, single and multi-robot route planning, task assignment, charging, replanning around blockages, deadlock handling, priorities with deadlines, throughput experiments, and replay files with reports.",
   "persona": "Warehouse automation engineer who tries each feature on realistic floor layouts and task lists and reports what the planner printed.",
   "empty": "The starting folder is a CMake C++ executable named fleetplan with one CTest smoke test: `fleetplan selfcheck` loads a built-in open floor of 5 by 5 cells and prints its cell count of 25 and the shortest route between opposite corners, which must be 8 steps. Use only the C++ standard library, with no network access. Generated floors, task lists, event files, replay files and timing data go in scratch/, which is not kept in the repository; the few small floors that tests rely on live in tests/data/.",

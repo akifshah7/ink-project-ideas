@@ -2,6 +2,7 @@
   "version": 1,
   "id": "bayesian-network-inference-engine",
   "title": "Bayesian network inference engine",
+  "name": "bnq",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a reliability analyst and I need an engine for reasoning about systems where causes and effects are uncertain: given that an alarm has gone off and a pressure reading is low, how likely is each possible fault. The hard part is that the exact answer needs sums over every combination of states, which explodes unless the structure of the network is exploited cleverly, and approximate answers from sampling go badly wrong on exactly the rare events I care about. It needs a network file format with thorough checking, exact queries by elimination and by a join tree, independence tests on the graph, sampling methods with error estimates, learning of probability tables from records including incomplete ones, fault trees and many-cause gates, most likely explanations and ranked diagnoses, structure learning, and sensitivity and value-of-information analysis.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "pattern-matching-engine-and-debugger",
   "title": "Pattern matching engine and debugger",
+  "name": "patmatch",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I build text tools for a living and I need my own pattern matching engine that can also show me why a pattern matched or failed. Text patterns look simple but hide hard problems: nested repetition that takes forever on the wrong input, greedy versus lazy choices, capture groups inside loops, and letters outside plain English that have several cases. The product needs a pattern reader with clear error messages, two matching methods that must agree with each other, a step-by-step explainer, a checker for dangerous patterns, search and replace over big files, and a way to keep suites of pattern tests with reports.",

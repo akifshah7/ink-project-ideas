@@ -1,5 +1,6 @@
 {
-  "project": "packet-capture-analyser",
+  "project": "capscan",
+  "idea": "packet-capture-analyser",
   "about": "I am a network engineer and I need a command-line tool that reads saved traffic captures and tells me what happened on the wire without my paging through millions of frames. The hard part is that real captures are messy: frames arrive cut short, out of order, duplicated or split into fragments, and the tool still has to rebuild each conversation correctly and say exactly which packets were resent or lost. It needs a capture file reader and writer with a traffic generator, decoders for the link, network and transport layers, a conversation table, stream reassembly, retransmission and timing analysis, a filter language, name-lookup decoding and an anomaly report.",
   "persona": "Network engineer who tries each change on generated captures with known contents and reports what the commands printed, frame numbers and byte counts included.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, capscan, prints its name and runs a first smoke check: it builds one 60-byte frame in memory, wraps it in a capture file header and record header, reads it back and prints frames=1 bytes=60 with the word verified. Use only the Rust standard library, no outside crates and no network; captures are never taken from a live interface. Generated capture files, expected-answer files and reports all go under scratch/, which is not kept in the repository.",

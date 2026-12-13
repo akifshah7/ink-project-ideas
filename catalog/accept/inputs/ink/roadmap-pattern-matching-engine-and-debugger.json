@@ -1,5 +1,6 @@
 {
-  "project": "pattern-matching-engine-and-debugger",
+  "project": "patmatch",
+  "idea": "pattern-matching-engine-and-debugger",
   "about": "I build text tools for a living and I need my own pattern matching engine that can also show me why a pattern matched or failed. Text patterns look simple but hide hard problems: nested repetition that takes forever on the wrong input, greedy versus lazy choices, capture groups inside loops, and letters outside plain English that have several cases. The product needs a pattern reader with clear error messages, two matching methods that must agree with each other, a step-by-step explainer, a checker for dangerous patterns, search and replace over big files, and a way to keep suites of pattern tests with reports.",
   "persona": "Tools developer who wants each change tried on realistic patterns, on generated files with known answers and on the real book texts in samples/, and who wants to be told exactly what the command printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, patmatch, prints its name and runs a first smoke check that matches the pattern a.c against the text abc and prints the span 0..3. Use only the Rust standard library, no outside crates and no network. The folder samples/ already holds real data: samples/gutenberg/ has about a dozen public-domain book texts as plain text files. Generated sample files go under scratch/, which is not kept in the repository.",

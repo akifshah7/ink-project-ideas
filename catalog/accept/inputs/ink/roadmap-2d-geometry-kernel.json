@@ -1,5 +1,6 @@
 {
-  "project": "2d-geometry-kernel",
+  "project": "flatgeom",
+  "idea": "2d-geometry-kernel",
   "about": "I build drawing and design tools and I need a flat-shape geometry core I can trust. It has to combine, cut, grow and triangulate polygons and never crash or give nonsense when the input is awkward. The hard parts are rounding errors that make a point seem to be on both sides of a line, shapes that touch at a single point or share an edge, edges that overlap exactly, and thin slivers; these break simple methods. The product needs exact yes-or-no tests, a polygon model with holes, intersection finding, the combining operations, offsetting, triangulation, hulls and nearest queries, arcs and curves, careful handling of broken input, and a test collection with accuracy reports.",
   "persona": "CAD tool builder who tests on real map outlines and on realistic and deliberately awkward shapes, and reports the measured numbers and any errors that came back.",
   "empty": "The starting folder holds a CMake project for one C++ executable, flatgeom, with a CTest smoke test. The smoke check prints the project name and whether three built-in points turn left, turn right or are in line. Use only the C++ standard library, with no network access. samples/ already holds real map outlines: country and coastline rings as plain text. Generated shapes, saved results and reports go in scratch/, which is not kept in the repository.",

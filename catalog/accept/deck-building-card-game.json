@@ -2,6 +2,7 @@
   "version": 1,
   "id": "deck-building-card-game",
   "title": "Deck-building card game",
+  "name": "decktool",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I design card games and I need a tool on my own machine to try out an original deck-building game before I print anything. The hard part is that cards change the rules as they are played: effects chain into other effects, some last for several turns, and the order they resolve in can decide who wins. I need card and set files I can edit by hand, a rules engine that plays full games exactly, a market for buying cards, computer players of different strength, and thousands of simulated games that tell me which cards are too strong or never bought. Games must be saved as logs that replay move for move, and I want tournament reports I can read at the end.",

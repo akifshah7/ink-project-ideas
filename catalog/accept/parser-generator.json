@@ -2,6 +2,7 @@
   "version": 1,
   "id": "parser-generator",
   "title": "Parser generator",
+  "name": "gramgen",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a tools author and I need a parser generator: I write a grammar file, it builds parse tables and a working parser, and when the grammar is ambiguous it explains why in terms I can act on. The hard part is that table construction is subtle, conflicts are hard to explain without a concrete example input, and error recovery and tree building must work for any grammar, not just the easy ones. The product needs a grammar file format with its own checks, first and follow set calculation, table construction, a generated parser that runs without the generator, conflict reports with examples, precedence handling, error recovery, syntax tree building, grammar test corpora, and table size and speed tuning.",

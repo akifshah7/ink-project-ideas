@@ -2,6 +2,7 @@
   "version": 1,
   "id": "modular-sound-synthesiser",
   "title": "Modular sound synthesiser",
+  "name": "tonewire",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a sound designer and I need a synthesiser I can describe in a text file, wiring modules together the way cables join hardware, and render to sound files without ever having to listen to check it. The hard part is that sound must be right by measurement: pitches accurate to a fraction of a hertz, no false tones from sharp-edged waves, filters that cut where they say, and no clicks or runaway feedback. It needs a writer and reader for plain sound files, oscillators and noise, a patch language with modules and connections, envelopes and a note sequencer, filters with resonance, modulation and many voices at once, effects such as delay, reverb, chorus and distortion, and an analysis suite that reports pitch, level and spectrum for every render.",

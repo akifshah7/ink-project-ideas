@@ -1,5 +1,6 @@
 {
-  "project": "control-systems-designer",
+  "project": "loopdesign",
+  "idea": "control-systems-designer",
   "about": "I am a controls engineer and I need a design tool for feedback loops that runs on my own machine with nothing else installed. The hard parts are numerical and practical: finding roots of high-order polynomials reliably, phase that wraps and misleads, poles sitting close to the stability boundary, models that change when sampled, and actuators that hit their limits so the neat linear answer no longer holds. I check results against cases with known hand-worked answers. The product needs transfer functions and block diagrams, time responses, frequency responses, stability margins, controller tuning, state-space models, discrete-time conversion, nonlinear limits, disturbance and noise tests, and design files with reports.",
   "persona": "Controls engineer who wants each change proven on realistic loops, with the numbers written out in the reply.",
   "empty": "The folder starts with pyproject.toml, src/main.py and a tests/ folder of unittest cases for a command called `loopdesign`; its first smoke check takes the transfer function 1 over s plus 1 and prints its single pole at -1 and its steady gain of 1. Use only the Python standard library, with no outside packages and no network. Generated models, response tables and reports go in `scratch/`, which is not kept in the repository, and worked cases with hand-checked answers live in `cases/`.",

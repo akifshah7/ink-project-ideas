@@ -1,5 +1,6 @@
 {
-  "project": "supply-chain-inventory-simulator",
+  "project": "stocksim",
+  "idea": "supply-chain-inventory-simulator",
   "about": "I am a supply planner and I need a simulator I can trust for deciding how much stock to hold and when to reorder across suppliers, warehouses and shops. The hard parts are the real ones: demand that is lumpy and seasonal, lead times that slip, orders that arrive in part, stock that sits at the wrong level of the chain, and shortages that push customers onto substitute items. Small bookkeeping slips, such as counting stock on order twice, ruin every result. The product needs a supply network and item model, demand generation, reorder policies, lead times and delays, multi-level stocking, shortage and substitution handling, cost and service measures, a policy search, disruption scenarios and comparison reports.",
   "persona": "Supply planner who wants each change proven on realistic networks, with the figures written out in the reply.",
   "empty": "The folder starts with pyproject.toml, src/main.py and a tests/ folder of unittest cases for a command called `stocksim`; its first smoke check steps a one-shop, one-item network through three days and prints the closing stock balance. Use only the Python standard library, with no outside packages and no network. Generated networks, demand files and run results go in `scratch/`, which is not kept in the repository, and small worked examples with hand-checked answers live in `examples/`.",

@@ -1,5 +1,6 @@
 {
-  "project": "plain-text-accounting-ledger",
+  "project": "books",
+  "idea": "plain-text-accounting-ledger",
   "about": "I am a freelancer and I keep my books in plain text files, so I need a command-line tool that reads them and gives me balances, budgets and reports I can trust. The hard parts are exactness and time: amounts must never pick up rounding errors, foreign-currency invoices change value between the day I bill and the day I am paid, bank statements never quite match what I typed, and a closed year must not change afterwards. I need a journal format with clear error messages, an accounts tree, several currencies with gains and losses, budgets, recurring entries, statement import with matching, balance assertions, period closing, a set of reports, and a yearly archive with an audit trail.",
   "persona": "Freelancer who tries each change on a realistic year of bookkeeping, valued with real published exchange rates, and reports what happened.",
   "empty": "The folder starts as a Cargo binary with src/main.rs and one test. The program is called books, and its first smoke check reads a two-entry journal written inside the test and prints the entry count and a total of exactly 0.00. Use only the Rust standard library, no outside crates and no network access. The folder samples/ecb-rates/ already holds real data: the European Central Bank's daily euro reference exchange rates from 1999 on. Generated journals, statements, budgets and report output go in scratch/, which is not kept in the repository.",

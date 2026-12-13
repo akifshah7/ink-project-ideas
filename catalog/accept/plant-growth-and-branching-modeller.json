@@ -2,6 +2,7 @@
   "version": 1,
   "id": "plant-growth-and-branching-modeller",
   "title": "Plant growth and branching modeller",
+  "name": "sprout",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a botanical illustrator and I need a program that grows plants from written rules, so that I can study how a species branches and produce accurate reference drawings of it at any age. The hard part is that a few small rules applied over and over must yield a structure of hundreds of thousands of branches that is still botanically right: the branching angles, the thinning of stems, the spiral arrangement of leaves and the way a crown bends to gravity and light all have to come out as measurable numbers. It needs a rule language with rewriting, parameters, conditions, randomness and awareness of neighbours, growth into two and three dimensional branch structures with thickness, leaves and flowers, responses to gravity, light and pruning, botanical measurements, and drawings written to plain image files checked by numbers.",

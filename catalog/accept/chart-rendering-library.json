@@ -2,6 +2,7 @@
   "version": 1,
   "id": "chart-rendering-library",
   "title": "Chart rendering library",
+  "name": "chartmaker",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a data analyst and I need to turn tables of numbers into chart pictures on a machine where I cannot install anything. I want to describe a chart in a short text file and get an image file back that I can drop into a report. The hard parts are writing a correct compressed image file by hand, choosing tick marks that read well for any range of data, drawing clean lines and readable letters with no font files, and fitting titles, legends and several panels without anything overlapping. The product needs a drawing surface, scales and axes, the chart kinds I use every week, its own lettering, a layout step, themes, a chart description format with batch rendering, and a way to prove the pictures have not changed by accident.",

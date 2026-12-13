@@ -2,6 +2,7 @@
   "version": 1,
   "id": "text-typesetting-and-pagination-engine",
   "title": "Text typesetting and pagination engine",
+  "name": "galley",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a book designer and I need a program that takes a marked-up manuscript and sets it into finished pages, placing every word at an exact position that I can check by numbers. The hard part is quality under constraints: lines must be justified without rivers of space or ladders of hyphens, footnotes must land on the page that calls them, figures must float near their mention, and no page may start or end with a stranded line, all at once across a whole book. It needs a manuscript format and font width tables, paragraph breaking that weighs the whole paragraph, hyphenation by patterns, pagination with running heads, footnotes and floats, tables, lists and columns, a contents page, cross-references and an index, and output as page files plus plain proof images.",

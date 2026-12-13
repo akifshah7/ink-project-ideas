@@ -1,5 +1,6 @@
 {
-  "project": "radio-modem-laboratory",
+  "project": "modembench",
+  "idea": "radio-modem-laboratory",
   "about": "I am a radio amateur and I want a bench on my own computer for trying out digital signalling modes without going on the air. It should turn messages into sound files, turn sound files back into messages, and let me add noise and fading in between to see what breaks. The hard parts are finding a weak tone in noise, working out where each symbol starts when the two ends do not share a clock, coping with a signal that is slightly off frequency, and measuring error rates fairly. The product needs tone tools, dot-and-dash keying, frequency-shift and phase-shift modes, message framing, error correction, a channel simulator, synchronisation, a many-carrier mode, and experiments that write reports.",
   "persona": "Radio amateur who tests on realistic messages and noise levels and reports the measured numbers and any errors that came back.",
   "empty": "The starting folder holds a CMake project for one C executable, modembench, with a CTest smoke test. The smoke check prints the project name and the number of samples in a two-second tone at 8000 samples per second, which must come out as 16000. Use only the C standard library, with no network access. Generated sound files, channel settings and experiment tables go in scratch/, which is not kept in the repository.",

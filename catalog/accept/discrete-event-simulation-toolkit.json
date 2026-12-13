@@ -2,6 +2,7 @@
   "version": 1,
   "id": "discrete-event-simulation-toolkit",
   "title": "Discrete-event simulation toolkit",
+  "name": "desim",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an operations analyst and I need a toolkit on my own machine for modelling queues, resources and processes such as clinics, warehouses and call centres. The hard parts are keeping simultaneous events in a fair and repeatable order, describing processes that wait, get interrupted and resume, and above all getting results that are statistically sound rather than one lucky run. The product needs an event calendar, resources and queues, a small modelling language, independent random streams, warm-up handling, replications with confidence ranges, priorities and interruption, breakdowns and shift schedules, experiment grids, a model library and reports.",

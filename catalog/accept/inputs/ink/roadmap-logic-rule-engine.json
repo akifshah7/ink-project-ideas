@@ -1,5 +1,6 @@
 {
-  "project": "logic-rule-engine",
+  "project": "rulecheck",
+  "idea": "logic-rule-engine",
   "about": "I am a compliance analyst and I want to write our policies as rules rather than ask a programmer every time one changes. The hard parts are rules that refer to themselves, such as ownership chains, rules with 'unless' conditions and totals that must be worked out in a safe order, and above all being able to show an auditor exactly why a conclusion was reached or why it was not. The product needs a rule language with facts and rules in plain text files, an evaluator that handles recursion, negation and totals, why and why-not explanations, quick updates when facts change, rule files with their own tests, speed on large fact sets, and a report of what a rule change would alter.",
   "persona": "Compliance analyst who wants rules proven on realistic made-up records of accounts, owners and transactions and asks to be told what was concluded and why.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder run with unittest; main.py is the start of one command, rulecheck, whose smoke check reads the fact owns(alice, acme) from a line of text held in the code and prints it back with \"rulecheck smoke ok\". Use only the Python standard library: nothing installed from outside and no network. Generated companies, owners, accounts and transfers go under scratch/, which is not kept in the repository; small example rule files that the tests rely on live under tests/data/.",

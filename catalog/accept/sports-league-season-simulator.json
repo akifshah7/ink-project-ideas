@@ -2,6 +2,7 @@
   "version": 1,
   "id": "sports-league-season-simulator",
   "title": "Sports league season simulator",
+  "name": "kessel",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a fantasy league organiser and I need a simulator for an invented seven-a-side ball game, which I call kessel, that can run whole seasons of a made-up league so my group has matches, tables and player statistics to follow all year. The hard part is making results believable and fair: better teams should win more often but not always, numbers must add up from every player's line to the league table, and a seeded season must replay exactly so nobody can accuse me of fiddling. It needs a match engine that plays minute by minute, generated players and clubs, fixture lists, league tables with tie-breaks, player ageing, form, fatigue, injuries and suspensions, transfers and contracts run by computer club managers, cups, play-offs and promotion between divisions, a fantasy points competition with weekly reports and match odds, and season archives with records that can be searched.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "packet-capture-analyser",
   "title": "Packet capture analyser",
+  "name": "capscan",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a network engineer and I need a command-line tool that reads saved traffic captures and tells me what happened on the wire without my paging through millions of frames. The hard part is that real captures are messy: frames arrive cut short, out of order, duplicated or split into fragments, and the tool still has to rebuild each conversation correctly and say exactly which packets were resent or lost. It needs a capture file reader and writer with a traffic generator, decoders for the link, network and transport layers, a conversation table, stream reassembly, retransmission and timing analysis, a filter language, name-lookup decoding and an anomaly report.",

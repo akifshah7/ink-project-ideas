@@ -1,5 +1,6 @@
 {
-  "project": "dungeon-exploration-game",
+  "project": "deepdelve",
+  "idea": "dungeon-exploration-game",
   "about": "I love games with procedural worlds and I want an original dungeon exploration game for the terminal, where every run has freshly generated levels, items and monsters. Getting it right takes care: generated levels must always be connected and beatable, what the hero can see has to be worked out around walls, monsters need to behave believably, and with this much randomness the game is only fair if runs can be repeated from a seed and measured. The product needs a text map display with keyboard commands that can also come from a script file, a level generator, field of view, combat, items and inventory, magic, monster behaviour, varied levels with bosses, save files with high scores, and seeded replays with balance tests.",
   "persona": "Player who tries each feature with scripted runs from fixed seeds and reports what the game printed.",
   "empty": "The starting folder is a CMake C executable named deepdelve with one CTest smoke test: `deepdelve selfcheck` prints a built-in room of 10 by 4 cells as four lines of text with one hero mark, then the hero's position after two scripted steps to the east. Use only the C standard library, with no network access. Monster, item and spell definitions go in data/ and hand-built test levels in levels/; generated levels, command scripts, saves, replays and timing output go in scratch/, which is not kept in the repository.",

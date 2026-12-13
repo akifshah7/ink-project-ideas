@@ -2,6 +2,7 @@
   "version": 1,
   "id": "power-grid-load-flow-simulator",
   "title": "Power grid load-flow simulator",
+  "name": "gridflow",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a grid planning engineer and I need a tool on my own machine that solves power flows on invented networks and on the standard published test cases, and tests what happens when equipment is lost. The hard parts are that the full equations are not straight-line and can fail to settle near voltage collapse, networks are large and sparse, limits on generators change the problem while it is being solved, and an outage can split the network in two. The product needs a network data layout, a quick approximate solver and a full one, limit checks, generator dispatch, outage screening, transformer and compensation control, island detection, scenario comparison and planning reports.",

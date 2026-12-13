@@ -2,6 +2,7 @@
   "version": 1,
   "id": "object-file-linker-and-loader",
   "title": "Object file linker and loader",
+  "name": "olink",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a toolchain developer and I need a linker and loader for a small virtual machine of our own, so that programs can be written as many separate object files and combined into one runnable image. The hard part is getting every address right: each reference between files has to be patched to exactly the right place after sections are laid out, and one wrong byte gives a program that runs and quietly computes nonsense. It needs an object file format with an assembler to produce it, the virtual machine itself, symbol resolution with weak and local symbols, relocations, static libraries, a layout script, a map file, removal of unused sections, loadable modules bound at load time, line tables for symbolised crash reports, and inspection tools.",

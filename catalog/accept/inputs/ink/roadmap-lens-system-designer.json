@@ -1,5 +1,6 @@
 {
-  "project": "lens-system-designer",
+  "project": "lensdesign",
+  "idea": "lens-system-designer",
   "about": "I am an optics hobbyist who designs small camera and telescope lenses at home, and I need a command-line tool that traces rays through a lens prescription and helps me improve the design. The hard parts are real: rays that miss a surface or reflect totally inside the glass, colours that focus at different places, the stop that decides which rays get through at all, and an optimiser that must improve image sharpness without producing lenses too thin to make. The product needs a prescription format, an exact ray tracer, first-order and aberration calculations, a glass catalogue with dispersion, spot and vignetting analysis, an optimiser, tolerance runs, design files with variants, and written performance reports.",
   "persona": "Optics hobbyist who tries each feature on realistic lens prescriptions with known answers and reports the numbers that came back.",
   "empty": "The starting folder is a CMake C++ executable named lensdesign with one CTest smoke test: `lensdesign selfcheck` sends a single ray along the axis of a built-in one-element lens and prints the surface count and the ray's height at the image plane, which must be zero. Use only the C++ standard library, with no network access. Generated prescriptions, glass catalogues and timing data go in scratch/, which is not kept in the repository; the small saved designs that tests compare against live in tests/data/.",

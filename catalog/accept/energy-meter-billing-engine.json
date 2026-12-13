@@ -2,6 +2,7 @@
   "version": 1,
   "id": "energy-meter-billing-engine",
   "title": "Energy meter billing engine",
+  "name": "meterbill",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a utility billing analyst and I need an engine that turns the quarter-hour readings from electricity meters into bills my customers can check and my auditors can trace. The hard part is that readings arrive with gaps, repeats and late corrections, tariffs charge by tiers of use, by time of day, by season and by peak demand and change on stated dates, the clocks go forward and back twice a year, and when a reading is corrected months later the old bill must be withdrawn and reissued without losing track of a cent. It needs a store of interval readings with validation, tariffs with tiers and time-of-day periods, estimates for missing data, demand and standing charges, export credits, taxes and rebates, corrections and rebilling with bill versions, customer accounts with payments and statements, billing cycles with exception review, and revenue reports that reconcile energy and money.",

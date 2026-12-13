@@ -2,6 +2,7 @@
   "version": 1,
   "id": "network-protocol-simulator",
   "title": "Network protocol simulator",
+  "name": "linksim",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a networking student and I want to learn how reliable delivery really works by building a transport protocol myself and running it over a pretend link on my own machine, with no real network involved. The hard part is that everything interacts: loss, reordering, duplication and delay all happen at once, timers fire at awkward moments, and a result is only trustworthy if the same seed gives the same run every time. The product needs a simulated link with a virtual clock, packets with checksums, stop-and-wait and sliding-window delivery, adaptive retransmission timers, congestion control, connection setup and teardown, scripted faults, several flows sharing one link, and a trace recorder with fairness reports.",

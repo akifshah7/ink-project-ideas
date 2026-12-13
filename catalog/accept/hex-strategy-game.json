@@ -2,6 +2,7 @@
   "version": 1,
   "id": "hex-strategy-game",
   "title": "Hex strategy game",
+  "name": "hexrealm",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I play a lot of strategy games and I want my own original empire game on a hex map that runs in a terminal. The hard parts are the ones players never see: hex distances and paths over mixed terrain, an economy where food, production and research pull against each other, opponents that plan instead of wandering, and each side seeing only what its units can see. I need map generation, units and cities, a technology tree, combat, diplomacy, computer opponents, fog of war, scenarios with victory rules, and save files with replays that give the same game every time. Everything must be driven by typed commands or command files and print text I can read.",

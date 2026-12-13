@@ -1,5 +1,6 @@
 {
-  "project": "access-policy-engine",
+  "project": "maydo",
+  "idea": "access-policy-engine",
   "about": "I am a security administrator and I need a tool that decides who may do what to which resource from policies I write as text. The difficulty is that rules interact: denies override allows, roles inherit from roles, groups nest, and conditions depend on attributes like department, time of day and resource owner, so a small edit can silently open or close access. I must be able to ask why a decision came out the way it did and test changes before they go live, against a directory of tens of thousands of people. The product needs a policy language, an evaluator, roles and groups, attribute conditions, explanations, policy tests, conflict detection, what-if comparison, large-directory speed, and audit and review reports.",
   "persona": "Security administrator who asks for each change to be tried on a realistic made-up company directory and judges it by what the commands are reported to have printed.",
   "empty": "The folder starts as a Cargo binary with src/main.rs that builds a command called `maydo`. Its first smoke check, `maydo status`, prints the name, a version number and the line `rules: 0, people: 0, answer when no rule applies: deny`. Use only the Rust standard library, with no outside crates and no network access at any point. The sample policy set and the policy tests written along the way are kept in `policies/`; generated directories, question files and decision logs go in `scratch/`, which is not kept in the repository.",

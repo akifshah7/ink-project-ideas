@@ -1,5 +1,6 @@
 {
-  "project": "cellular-automata-laboratory",
+  "project": "calab",
+  "idea": "cellular-automata-laboratory",
   "about": "I am a complexity researcher and I need a laboratory on my own machine for running and studying grid-based rule systems. The difficulties are that interesting patterns grow without limit so the grid cannot have edges, runs of billions of steps need a clever shortcut that reuses repeated regions, rules come in many families, and finding and classifying moving and repeating patterns is a search problem of its own. The product needs a rule language, a sparse unbounded grid, a fast repeated-pattern algorithm, pattern files and a library, detection of repeating and travelling patterns, multi-state and other neighbourhood variants, rule search, statistics over many runs and experiment records.",
   "persona": "Complexity researcher who tests each feature on realistic invented patterns and rules and reports the counts and outcomes that came out.",
   "empty": "The folder starts as a Cargo binary with src/main.rs for a command called `calab`; the first smoke check steps a three-cell blinker twice under birth on 3 and survival on 2 or 3 and prints that it is back where it started. Use only the Rust standard library, no outside crates and no network. Generated grids, big pattern files, search results and timing files go in scratch/, which is not kept in the repository, and the original rules and patterns that ship with the laboratory live in rules/ and patterns/.",

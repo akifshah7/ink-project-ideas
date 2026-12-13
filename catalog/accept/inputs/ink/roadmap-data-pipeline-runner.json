@@ -1,5 +1,6 @@
 {
-  "project": "data-pipeline-runner",
+  "project": "flowrun",
+  "idea": "data-pipeline-runner",
   "about": "I am a data engineer and I need a local tool that runs pipelines of steps over files, each step turning input tables into output tables. The difficult parts are running only what actually changed, surviving a failure halfway without leaving half-written outputs, and being able to say exactly which inputs and which version of a step produced any output. Real data is messy, so types, bad rows and late-arriving days all have to be handled rather than assumed away. The product needs a pipeline file format, built-in table transforms, a dependency graph, change detection, data checks with quarantine, lineage, retry and resume, parallel running, backfills over date ranges, and run history with audit reports.",
   "persona": "Data engineer who wants each change tried on real taxi trip records as well as on made-up tables with known answers, and judges it by what the run is reported to have printed.",
   "empty": "The folder starts as a Go module with a main package that builds a command called `flowrun`. Its first smoke check, `flowrun version`, prints the name, a version number and the line `steps: 0 planned, 0 ran, 0 skipped`. Use only the Go standard library, with no network access at any point. `samples/` already holds the real data, one month of New York City taxi trip records cut down and saved as comma-separated text; generated tables, step outputs and run state go in `scratch/`, which is not kept in the repository.",

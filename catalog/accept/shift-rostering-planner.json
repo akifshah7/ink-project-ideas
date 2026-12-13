@@ -2,6 +2,7 @@
   "version": 1,
   "id": "shift-rostering-planner",
   "title": "Shift rostering planner",
+  "name": "roster",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I manage a hospital ward and need a tool that builds staff rosters I can defend to my team. Rostering is hard because legal rest rules, skill cover on every shift, contracted hours, leave and personal preferences pull against each other, and often not everything can be met at once, so I need to know exactly which rule is in the way. I need staff, skills and shift definitions, a rule checker, an automatic builder, fairness measures, leave handling, explanations when no roster exists, swap requests, quick repair after sickness, repeating multi-week patterns, and printed rosters and hours reports.",

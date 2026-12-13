@@ -2,6 +2,7 @@
   "version": 1,
   "id": "crossword-construction-studio",
   "title": "Crossword construction studio",
+  "name": "xword",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I set crosswords for a small magazine and need a terminal studio to build them from start to finish. Filling a grid is a hard search problem, since every letter sits in two words at once and one poor choice in a corner can make the rest impossible, and a fill that is technically complete but full of obscure words is worthless to me. I need a grid model with symmetry rules, scored word lists, an automatic filler, fill quality scoring, theme entry placement, a clue database, numbering and text layout, checks that the puzzle is fairly solvable, file formats for saving and exchange, and reports across a collection.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "tile-map-editor-and-level-toolkit",
   "title": "Tile map editor and level toolkit",
+  "name": "tilekit",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I design levels for a tile-based game and need a toolkit that builds and checks maps from commands and files, so my work can be scripted and repeated. Tile maps look simple but the hard parts are real: edges and corners that must pick the right tile from their neighbours, very large maps that cannot all sit in memory, an undo history that must restore exactly, and proving that a level can actually be finished. I need map and tileset file formats, layers with editing commands, undo, auto-tiling rules, objects with properties, collision and path checks, chunked large maps, procedural fill tools, several export formats, and level validation reports.",

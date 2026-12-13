@@ -1,5 +1,6 @@
 {
-  "project": "signal-processing-toolbox",
+  "project": "sigtool",
+  "idea": "signal-processing-toolbox",
   "about": "I am an audio measurement engineer and I need a command-line toolbox that works on sound files I generate, and on a set of real heart signal recordings I keep for testing on messy data, with every result given as numbers I can check. The hard parts are the subtle ones: sample formats and clipping, energy leaking between frequency bins, filters that are unstable or ring, resampling that folds high tones back into the audible range, and measuring distortion 100 decibels below the signal without the tool's own errors showing up. The product needs sound file reading and writing, generators and mixing, spectra, window functions, filter design, resampling, spectrogram data export, distortion and noise measures, batch scripts and measurement reports.",
   "persona": "Audio measurement engineer who wants each change proven on generated signals with known answers and on real heart recordings, with the numbers written out in the reply.",
   "empty": "The folder starts as a CMake C executable called `sigtool` with a CTest smoke test; the smoke check builds one cycle of a sine wave in memory and prints its peak and average level in decibels. Use only the C standard library, with no outside packages and no network. `samples/mitdb/` already holds real two-channel heart signal recordings with their headers and beat annotations, staged before the first session; generated sound files and results go in `scratch/`, which is not kept in the repository.",

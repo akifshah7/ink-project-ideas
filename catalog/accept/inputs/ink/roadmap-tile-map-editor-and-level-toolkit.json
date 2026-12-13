@@ -1,5 +1,6 @@
 {
-  "project": "tile-map-editor-and-level-toolkit",
+  "project": "tilekit",
+  "idea": "tile-map-editor-and-level-toolkit",
   "about": "I design levels for a tile-based game and need a toolkit that builds and checks maps from commands and files, so my work can be scripted and repeated. Tile maps look simple but the hard parts are real: edges and corners that must pick the right tile from their neighbours, very large maps that cannot all sit in memory, an undo history that must restore exactly, and proving that a level can actually be finished. I need map and tileset file formats, layers with editing commands, undo, auto-tiling rules, objects with properties, collision and path checks, chunked large maps, procedural fill tools, several export formats, and level validation reports.",
   "persona": "Game level designer who asks for each feature to be shown on generated sample maps and goes by the command output and file checks the reply reports.",
   "empty": "The starting folder is a CMake project that builds one C++ executable called `tilekit`, with a CTest smoke test. The smoke check makes a 4 by 3 map in memory, sets one tile, undoes it and prints `tilekit: 4x3 map, 1 layer, 12 cells, 1 edit undone ok`. Use only the C++ standard library, with no network access. Generated maps, tilesets, scripts and worlds go under `scratch/`, which is not kept in the repository.",

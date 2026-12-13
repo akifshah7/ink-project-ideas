@@ -1,5 +1,6 @@
 {
-  "project": "road-routing-engine",
+  "project": "waypath",
+  "idea": "road-routing-engine",
   "about": "I build delivery planning tools and I need a routing engine of my own that answers quickly on a large road network. It has to respect one-way streets and banned turns, allow for rush-hour speeds, and plan a tour through many stops. The hard parts are answering in thousandths of a second on a map of hundreds of thousands of junctions, modelling turns without making the map too large, keeping answers exactly right after the speed-up tricks, and producing tours that are good but do not take forever to find. The product needs a map file format with a generator for invented cities, several search methods, restrictions, time-of-day speeds, a preprocessing step, alternative routes, distance tables, a tour planner and scale reports.",
   "persona": "Logistics developer who tests on real road maps and realistic generated networks and reports the measured numbers and any errors that came back.",
   "empty": "The starting folder holds a CMake project for one C++ executable, waypath, with a CTest smoke test. The smoke check prints the project name and the shortest distance between opposite corners of a built-in square of four junctions. Use only the C++ standard library, with no network access. samples/ already holds the real maps: a road extract of one small city and a benchmark road graph of a US region. Generated cities, converted maps and reports go in scratch/, which is not kept in the repository.",

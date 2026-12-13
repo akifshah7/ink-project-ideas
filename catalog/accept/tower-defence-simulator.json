@@ -2,6 +2,7 @@
   "version": 1,
   "id": "tower-defence-simulator",
   "title": "Tower defence simulator",
+  "name": "towersim",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I design levels for an original tower defence game and I need a simulator that plays a level without anyone at the controls and tells me whether it is fair. The difficulty is that everything interacts: enemy speed against tower range, slowing and splash effects stacking, money arriving just in time or one wave too late, and flying or splitting enemies that break a layout built for walkers. I need maps and paths, waves, towers with targeting rules, upgrades and an economy, a wave editor driven by text commands, a solver that searches for a winning build, a difficulty grade for each level, and level packs with replays. Runs must be exact and repeatable so two results can be compared number for number.",

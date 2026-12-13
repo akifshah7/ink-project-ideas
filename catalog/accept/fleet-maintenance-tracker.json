@@ -2,6 +2,7 @@
   "version": 1,
   "id": "fleet-maintenance-tracker",
   "title": "Fleet maintenance tracker",
+  "name": "garage",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a vehicle fleet supervisor and I need a program that tells me which of my vans, trucks and trailers need what work and when, and what keeping each one on the road really costs. The hard part is that services fall due by distance, by time or by engine hours, whichever comes first, odometer readings arrive late, wrong or after a meter has been replaced, and a part taken off the shelf has to be charged to the right job at the right price. It needs a vehicle register with meter readings, service schedules and due lists, work orders with labour and parts, a parts store with reordering and stock counts, workshop planning with bays and mechanics, downtime and availability figures, inspections with defects and legal checks, warranty and recall tracking, and cost reports down to cost per kilometre with a repair-or-replace view.",

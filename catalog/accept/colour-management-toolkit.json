@@ -2,6 +2,7 @@
   "version": 1,
   "id": "colour-management-toolkit",
   "title": "Colour management toolkit",
+  "name": "swatch",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a print production specialist and I need a command-line toolkit that carries colours faithfully from screens to presses and tells me, in numbers, what will be lost on the way. The hard part is that every device shows a different range of colours and the arithmetic between them is full of traps: curves that must be undone before mixing, white points that differ, round trips that drift, and vivid colours that a press simply cannot print and must be brought into range without wrecking the picture. It needs conversions between screen, measurement, perceptual and ink colour spaces, colour difference measures, device descriptions in its own file format, mapping of out-of-range colours, palette building and matching, contrast checks, simulation of colour-vision deficiencies, and proofing of whole images with ink coverage and job reports.",

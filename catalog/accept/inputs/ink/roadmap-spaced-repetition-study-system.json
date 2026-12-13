@@ -1,5 +1,6 @@
 {
-  "project": "spaced-repetition-study-system",
+  "project": "recall",
+  "idea": "spaced-repetition-study-system",
   "about": "I am learning two languages and need a terminal study system for many thousands of vocabulary cards. The difficulty is in the scheduling: showing each card just before I would forget it, coping with missed days and backlogs, and learning from my own review history rather than fixed numbers. I need cards and decks stored in files, a scheduling method, timed review sessions, templates that make several cards from one note, import and export, statistics, tuning of the scheduler from my history, detection of troublesome and duplicate cards, merging of two copies of a collection, and simulations of future workload and retention.",
   "persona": "Language learner who asks for each feature to be shown on a generated collection of realistic cards and review history and goes by what the reply says was printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs for a command called `recall`. Its first smoke check grades one built-in card good three times and prints `recall: 1 card, 3 reviews, intervals growing` followed by the three intervals in days. Use only the Rust standard library, with no outside crates and no network access. Generated collections, word lists and review histories go under `scratch/`, which is not kept in the repository.",

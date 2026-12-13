@@ -2,6 +2,7 @@
   "version": 1,
   "id": "music-harmony-analyser",
   "title": "Music harmony analyser",
+  "name": "cadenza",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a music theory teacher and I need a program that reads scores written as text, tells me what the harmony is doing, and marks part-writing the way I would with a red pen. The hard part is that music is ambiguous: the same notes can be spelled or heard several ways, passing notes must not be mistaken for chords, keys change gradually, and every rule about how voices move has exceptions that depend on context. It needs a text notation for scores with several parts, interval and chord naming with inversions, key finding that follows changes of key, analysis by scale degree with cadences, a full set of voice-leading checks, a generator of exercises with worked answers including four-part harmonisation, and marking of student work with class reports.",

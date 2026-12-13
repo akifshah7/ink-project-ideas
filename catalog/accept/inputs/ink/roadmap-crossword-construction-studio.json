@@ -1,5 +1,6 @@
 {
-  "project": "crossword-construction-studio",
+  "project": "xword",
+  "idea": "crossword-construction-studio",
   "about": "I set crosswords for a small magazine and need a terminal studio to build them from start to finish. Filling a grid is a hard search problem, since every letter sits in two words at once and one poor choice in a corner can make the rest impossible, and a fill that is technically complete but full of obscure words is worthless to me. I need a grid model with symmetry rules, scored word lists, an automatic filler, fill quality scoring, theme entry placement, a clue database, numbering and text layout, checks that the puzzle is fairly solvable, file formats for saving and exchange, and reports across a collection.",
   "persona": "Puzzle setter who asks for each feature to be shown on generated grids and on real English word lists, and goes by what the reply says the command printed.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests folder of unittest cases for a command called `xword`. Its first smoke check makes a 5 by 5 grid with black corners and prints `xword: 5x5 grid, 4 black squares, 10 slots, half-turn symmetry ok`. Use only the Python standard library, with no network access. `samples/` already holds the real data: English word lists (the Moby lists and SCOWL). Generated grids, lists and puzzles go under `scratch/`, which is not kept in the repository.",

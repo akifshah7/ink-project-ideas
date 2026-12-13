@@ -2,6 +2,7 @@
   "version": 1,
   "id": "trick-taking-card-game-engine",
   "title": "Trick-taking card game engine",
+  "name": "tricks",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a card game designer and I need a rules engine for a family of trick-taking games of my own, played with a five-suit deck I call Harrow, so that I can try rule changes by having the computer play thousands of hands. The hard part is that the rules must be exact and changeable from a file, while the computer players must be strong enough that their results tell me something about the design and not about their own blunders. It needs the deck, dealing and trick play, bidding and scoring, variants described in rule files, computer players from simple to searching ones that reason about hidden cards, a solver for hands with all cards known, tournaments with repeated deals and ratings, game records that replay exactly, play by typed commands with hints, and reports on how balanced each variant is.",

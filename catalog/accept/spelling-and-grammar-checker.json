@@ -2,6 +2,7 @@
   "version": 1,
   "id": "spelling-and-grammar-checker",
   "title": "Spelling and grammar checker",
+  "name": "mscheck",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an editor who checks book-length manuscripts on a machine with no connection, and I need a checker I can run from the command line. Good suggestions are hard: the right word has to come first among hundreds of near misses, word forms multiply the dictionary, and mistakes such as their for there are real words that only the surrounding words reveal. It also has to cope with quotes, abbreviations, numbers and invented names without drowning me in false alarms, and get through a 200,000-word manuscript in seconds. The product needs dictionaries with word-form rules, ranked suggestions, sentence splitting, a grammar rule language, context checks, house style lists, personal dictionaries, batch runs, and correction reports with safe apply and undo.",

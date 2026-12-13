@@ -2,6 +2,7 @@
   "version": 1,
   "id": "control-systems-designer",
   "title": "Control systems designer",
+  "name": "loopdesign",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a controls engineer and I need a design tool for feedback loops that runs on my own machine with nothing else installed. The hard parts are numerical and practical: finding roots of high-order polynomials reliably, phase that wraps and misleads, poles sitting close to the stability boundary, models that change when sampled, and actuators that hit their limits so the neat linear answer no longer holds. I check results against cases with known hand-worked answers. The product needs transfer functions and block diagrams, time responses, frequency responses, stability margins, controller tuning, state-space models, discrete-time conversion, nonlinear limits, disturbance and noise tests, and design files with reports.",

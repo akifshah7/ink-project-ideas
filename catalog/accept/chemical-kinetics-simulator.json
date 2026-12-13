@@ -2,6 +2,7 @@
   "version": 1,
   "id": "chemical-kinetics-simulator",
   "title": "Chemical kinetics simulator",
+  "name": "kinsim",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a process chemist and I need a command-line simulator that takes a reaction mechanism written as plain text and tells me how every concentration changes over time. The hard part is that real mechanisms mix reactions a million times faster than others, so naive stepping either crawls or blows up, and at low molecule counts the smooth equations stop being true at all and each reaction has to be treated as a random event. It needs a mechanism file reader with a balance checker for atoms and charge, a deterministic integrator that copes with stiff systems, a stochastic simulator that fires reactions one event at a time, temperature-dependent and reversible reactions with equilibrium checks, reactor models with feeds and heat, fitting of rate constants to measured curves, and sensitivity, pathway and mechanism-reduction analysis.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "toy-cpu-toolchain",
   "title": "Toy CPU toolchain",
+  "name": "sixteen",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I teach computer architecture and I want a complete teaching toolchain for a 16-bit processor I am inventing for my course: an assembler, a linker, a loader and a simulator that counts cycles. It is hard because every piece has to agree exactly with the others and with the written instruction set, and the timing model has to give believable numbers for pipeline stalls and cache misses so students learn the right lessons. The product needs the instruction set and simulator, an assembler with macros, object files with linking and libraries, interrupts and devices, a cycle-level timing model, a debugger, and exercise packs that grade student programs automatically.",

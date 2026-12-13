@@ -2,6 +2,7 @@
   "version": 1,
   "id": "satisfiability-solver-and-puzzle-modeller",
   "title": "Satisfiability solver and puzzle modeller",
+  "name": "satsolve",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an operations researcher and I need a logic solver of my own to answer yes-or-no planning questions: can these shifts be staffed, can this timetable work, does this grid puzzle have a solution. The hard parts are that plain trial and error collapses on anything beyond toy size, that a 'no solution' answer is worthless unless it can be proved and explained, and that nobody wants to write problems as thousands of raw true-or-false clauses. The product needs a fast search core that learns from dead ends, proof output with an independent checker, a readable modelling language for scheduling and puzzles, counting and arithmetic constraints, explanations of why a model cannot be satisfied, best-solution search, and a benchmark suite with reports.",

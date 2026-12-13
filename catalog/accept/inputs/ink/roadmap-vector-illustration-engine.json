@@ -1,8 +1,9 @@
 {
-  "project": "vector-illustration-engine",
+  "project": "vecdraw",
+  "idea": "vector-illustration-engine",
   "about": "I am a technical illustrator and I need a program that turns drawings written as text into exact, repeatable image files, so that a diagram can be kept under version control and rebuilt at any size. The hard part is the geometry: curves must be measured and filled accurately, thick outlines must turn corners cleanly, and joining or cutting two shapes must give a correct new outline even when edges touch or overlap. It needs its own text format for shapes and paths with curves, transforms and nested groups, a filler with smooth edges, strokes with joins, caps and dashes, joining, intersecting and cutting of shapes, gradients, opacity and clipping, and export to plain image files at any scale with measured results I can check.",
   "persona": "Technical illustrator who tries each change on generated drawings with known areas and lengths and reports the pixel counts, checksums and measurements the commands printed.",
-  "empty": "The starting folder is a Cargo binary with src/main.rs whose command, quill, prints its name and runs a first smoke check: it builds a square of side 10 in memory and prints area 100 and perimeter 40. Use only the Rust standard library, no outside crates and no network. Generated drawings, exported image files and measurement reports all go under scratch/, which is not kept in the repository.",
+  "empty": "The starting folder is a Cargo binary with src/main.rs whose command, vecdraw, prints its name and runs a first smoke check: it builds a square of side 10 in memory and prints area 100 and perimeter 40. Use only the Rust standard library, no outside crates and no network. Generated drawings, exported image files and measurement reports all go under scratch/, which is not kept in the repository.",
   "marker": "Cargo.toml",
   "total": 10,
   "min_turns": 4,

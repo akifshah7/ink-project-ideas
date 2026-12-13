@@ -2,6 +2,7 @@
   "version": 1,
   "id": "log-structured-key-value-store",
   "title": "Log-structured key-value store",
+  "name": "kvstore",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I write applications and I need a fast store for keys and values that lives inside my program, with a command-line tool to drive and inspect it. The hard part is that it must never lose a write it has confirmed, even if the power goes mid-write, while staying quick with millions of keys and not letting old data pile up on disk. It needs a write-ahead log, sorted files on disk, reads by key and by range, background merging of files into levels, filters and a cache for speed, snapshots, grouped writes, crash-recovery testing, statistics for tuning, and a backup and verify tool.",

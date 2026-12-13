@@ -1,5 +1,6 @@
 {
-  "project": "tracker-music-sequencer",
+  "project": "gridsong",
+  "idea": "tracker-music-sequencer",
   "about": "I am a hobby musician and I want to write songs as grids of notes in text files and have them turned into sound files I can play anywhere. I cannot listen while I test, so every result has to be backed by numbers measured from the sound file: pitch, level, length and timing. The hard parts are keeping timing exact to the sample, avoiding clicks when notes start and stop, making pitch slides and other note effects behave the same at any tempo, and mixing many channels without distortion. The product needs a song format, built-in sound sources, a player that writes sound files, note effects, recorded-sound instruments, mixing, filters and echo, song arrangement, a compact binary song file, and reports that prove the render is right.",
   "persona": "Hobby musician who tests on short realistic songs and reports the measured numbers and any errors that came back.",
   "empty": "The starting folder holds a CMake project for one C executable, gridsong, with a CTest smoke test. The smoke check prints the project name and the number of samples in one row at 125 beats per minute, four rows per beat and 44100 samples per second, which must come out as 5292. Use only the C standard library, with no network access. Generated songs, sample sounds and rendered WAV files go in scratch/, which is not kept in the repository.",

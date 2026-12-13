@@ -1,5 +1,6 @@
 {
-  "project": "computer-algebra-system",
+  "project": "chalk",
+  "idea": "computer-algebra-system",
   "about": "I am a mathematics teacher and I want a tool that does algebra and calculus exactly, the way I would on the board, and shows its working so I can set and mark exercises. The hard parts are that 'simplify' has no single right answer, that two expressions which look different can be the same, that answers must stay exact with fractions and roots rather than decimals, and that the shown steps must be ones a pupil would recognise. The product needs a parser and printer for expressions, simplification, polynomial arithmetic, differentiation, rule-based integration, equation solving, exact numbers, matrices, step-by-step explanations and worksheet files that check pupils' answers.",
   "persona": "Mathematics teacher who wants each feature tried on the kind of exercises set in class and asks for the answers that were printed.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder run with unittest; main.py is the start of one command, chalk, whose smoke check adds 1/2 and 1/3 exactly and prints \"5/6\" followed by \"chalk smoke ok\". Use only the Python standard library: nothing installed from outside and no network. Generated exercise lists, timing tables and worksheet output go under scratch/, which is not kept in the repository; small expected-answer files the tests rely on live under tests/data/.",

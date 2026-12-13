@@ -2,6 +2,7 @@
   "version": 1,
   "id": "lock-manager-and-transaction-scheduler",
   "title": "Lock manager and transaction scheduler",
+  "name": "txlab",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a database developer and I need a transaction engine I can reason about: several transactions reading and writing the same rows, with the engine deciding who waits, who goes and who is rolled back. The hard part is that concurrency faults only show under particular orderings, so every ordering has to be something I can write down, replay exactly and have judged by an independent checker. It needs a script language for interleavings, row, range and table locks with wait queues, deadlock detection and timeouts, the standard isolation levels, multi-version reads with snapshots, a history checker that names anomalies, an explorer that tries every ordering of a small script, a threaded workload runner, and a commit log with recovery.",

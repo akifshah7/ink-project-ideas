@@ -2,6 +2,7 @@
   "version": 1,
   "id": "project-scheduling-engine",
   "title": "Project scheduling engine",
+  "name": "planner",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a project manager and I need a scheduling tool I can run on my own machine that works out dates from tasks, dependencies, calendars and people, and explains why the end date is what it is. The hard parts are the ones spreadsheets get wrong: dependencies with lags and fixed dates, working days that differ between teams, people booked on two things at once, and estimates that are really ranges. I need a task file format, critical path analysis with a plain explanation, calendars and holidays, resource assignment and levelling, baselines and progress tracking, uncertain durations, what-if scenarios, several projects sharing one pool of people, and text charts and reports I can paste into an update.",

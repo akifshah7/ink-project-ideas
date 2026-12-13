@@ -2,6 +2,7 @@
   "version": 1,
   "id": "rigid-body-physics-engine",
   "title": "Rigid-body physics engine",
+  "name": "rigid2d",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a game-physics programmer and I need my own 2D rigid-body engine that runs without any display and is judged by numbers, not by eye. The hard problems are well known: stacks that jitter or sink, fast objects that pass through thin walls, joints that drift apart, and results that differ from one run to the next. Everything has to be checkable from printed traces and saved files: positions, speeds, energy and depth of overlap. The product needs bodies and integration, collision detection for several shapes, contact resolution with friction and bounce, joints and motors, stable stacking, a broad phase for thousands of bodies, sleeping and continuous collision, scene files with replay, and determinism and energy reports.",

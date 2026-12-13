@@ -2,6 +2,7 @@
   "version": 1,
   "id": "delivery-route-optimiser",
   "title": "Delivery route optimiser",
+  "name": "routeplan",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a logistics planner and I need a command-line tool that turns a day's list of several hundred delivery stops into routes for our vans. The hard part is that every rule has to hold at once, load limits, the hours each customer will accept a delivery, driver shift length and breaks, while the total distance stays close to the best possible and the answer comes back in seconds. It needs a reader for stops, vehicles and a distance table, a first plan builder, local search that keeps improving the plan, time windows, driver hours and a mixed fleet, pickups paired with deliveries and several depots, an independent plan checker, re-planning during the day when orders arrive or a van breaks down, and printed route sheets with cost breakdowns and side-by-side scenario comparison.",

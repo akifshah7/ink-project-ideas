@@ -1,5 +1,6 @@
 {
-  "project": "particle-fluid-sandbox",
+  "project": "tanklab",
+  "idea": "particle-fluid-sandbox",
   "about": "I teach simulation and I need a 2D particle-based liquid sandbox that students run from the command line, with results judged from numbers and saved files rather than by watching. Particle liquids are touchy: they blow up when the time step is too big, lose volume, leak through walls and clump at the surface. I need tens of thousands of particles at a reasonable speed, and measurements such as depth, pressure at a point and flow rate that can be compared with textbook answers. The product needs neighbour search, pressure and viscosity, boundaries and obstacles, stable time-stepping, two liquids of different density, surface tension, inflow and outflow, measurement probes, scenario files with replay, and scale and conservation reports.",
   "persona": "Simulation teacher who asks for each change to be tried on small tank setups with textbook answers and judges it by the numbers that are reported back.",
   "empty": "The folder starts as a CMake C++ executable called `tanklab` with a CTest smoke test. The smoke test runs `tanklab info`, which opens no display and prints the name, a version number and the line `tank: 0 particles, 0 walls, time 0.000 s`. Use only the C++ standard library, with no network access at any point. Lesson scenario files written along the way are kept in `lessons/`; generated particle layouts, result folders, saved states and recordings go in `scratch/`, which is not kept in the repository.",

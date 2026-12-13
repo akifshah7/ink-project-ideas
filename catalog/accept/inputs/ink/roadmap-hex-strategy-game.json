@@ -1,5 +1,6 @@
 {
-  "project": "hex-strategy-game",
+  "project": "hexrealm",
+  "idea": "hex-strategy-game",
   "about": "I play a lot of strategy games and I want my own original empire game on a hex map that runs in a terminal. The hard parts are the ones players never see: hex distances and paths over mixed terrain, an economy where food, production and research pull against each other, opponents that plan instead of wandering, and each side seeing only what its units can see. I need map generation, units and cities, a technology tree, combat, diplomacy, computer opponents, fog of war, scenarios with victory rules, and save files with replays that give the same game every time. Everything must be driven by typed commands or command files and print text I can read.",
   "persona": "Strategy player who tries each feature on a realistic map and reports what happened.",
   "empty": "The folder starts as a CMake C++ executable with one CTest smoke test. The program is called hexrealm, and its smoke check builds a 6 by 4 hex map from seed 1 and prints it as rows of terrain letters, which the test compares with the expected text. Use only the C++ standard library, with no network access. Unit, building and technology tables live in data/, scenario files in scenarios/, and generated maps, command files, saves and replays go in scratch/, which is not kept in the repository.",

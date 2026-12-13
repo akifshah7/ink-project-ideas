@@ -1,5 +1,6 @@
 {
-  "project": "epidemic-modelling-workbench",
+  "project": "epi",
+  "idea": "epidemic-modelling-workbench",
   "about": "I am a public-health analyst and I need a workbench on my own machine for studying outbreaks in invented populations and for fitting models to real published case counts. Outbreaks are hard to model because spread depends on who meets whom, chance matters enormously when numbers are small, reported cases arrive late and incomplete, and many different settings can fit the same curve. The product needs compartment and person-by-person models, repeated random runs with ranges, interventions with timing, fitting to case counts, reporting delays, travel between places, scenario comparison and study files that re-run to the same answer.",
   "persona": "Public-health analyst who asks for each model to be shown on realistic invented outbreaks and on the real regional case counts, and goes by the numbers in the written output.",
   "empty": "The folder starts with pyproject.toml, src/main.py and a tests/ folder of unittest cases for a command called `epi`; the first smoke check runs a 100-person, 10-day outbreak and prints that susceptible, infected and recovered still add up to 100. Use only the Python standard library, no outside packages and no network. samples/ already holds real data staged before the first session: daily case counts by region for 2020 to 2023 from the JHU CSSE COVID-19 data. Generated towns, run outputs and timing files go in scratch/, which is not kept in the repository.",

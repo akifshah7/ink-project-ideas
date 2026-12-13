@@ -2,6 +2,7 @@
   "version": 1,
   "id": "pipe-network-hydraulics-solver",
   "title": "Pipe network hydraulics solver",
+  "name": "pipesolve",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a water utility engineer and I need a command-line tool that works out the flow in every pipe and the pressure at every junction of a town's water network, hour by hour through a day of changing demand. The hard part is that flows and pressures depend on each other through curved friction and pump laws, so the whole network has to be solved at once, and it must still settle when pumps switch, tanks fill and empty, and valves open and shut. It needs a network file reader, a steady-state solver for looped networks, pumps with curves, tanks and a full-day run with demand patterns, several kinds of valve, rule-based controls with pump energy cost, water age and chlorine tracking, a fast solver for networks of tens of thousands of junctions, and studies for fire flow, pipe breaks and calibration against field readings, with printed reports.",

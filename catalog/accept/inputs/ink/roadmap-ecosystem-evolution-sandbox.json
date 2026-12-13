@@ -1,5 +1,6 @@
 {
-  "project": "ecosystem-evolution-sandbox",
+  "project": "evo",
+  "idea": "ecosystem-evolution-sandbox",
   "about": "I am a biology teacher and I need a simulated world my classes can run experiments in: creatures with heritable traits that forage, hunt and breed, so that selection shows up in numbers the pupils can argue about. The hard part is that every run must repeat exactly from its seed, the energy books must balance so nothing lives for free, and it has to stay quick with hundreds of thousands of creatures over thousands of generations. It needs a world of terrain and growing plants, grazers and hunters with genomes and mutation, seasons, barriers and islands, family trees, population and trait reports, saved runs that resume, experiment files that run many seeds and compare them, and map pictures written as plain image files.",
   "persona": "Biology teacher who plans each lesson's experiment on a small seeded world, asks for runs at class scale, and reports what the commands printed and what the saved tables contained.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, evo, prints its name and runs a first smoke check: it seeds an 8 by 8 meadow with three grazers, steps it ten ticks and prints the seed, the tick number, the grazer count and the total plant energy on one line. Use only the Rust standard library, no outside crates and no network. Saved worlds, generated experiment files, report tables and map pictures all go under scratch/, which is not kept in the repository.",

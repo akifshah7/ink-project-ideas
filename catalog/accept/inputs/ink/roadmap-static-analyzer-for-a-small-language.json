@@ -1,5 +1,6 @@
 {
-  "project": "static-analyzer-for-a-small-language",
+  "project": "scriptcheck",
+  "idea": "static-analyzer-for-a-small-language",
   "about": "I lead a small team that writes hundreds of automation scripts in our own small in-house scripting language, and I need a tool that reads those scripts and reports real defects with the evidence behind each one. The hard part is being right: a checker that cries wolf gets switched off, so it has to follow values through branches, loops and calls across files, and keep going on half-broken scripts. The product needs a parser with good error messages, name and type checks, flow analysis for unreachable code, unset variables, missing values and out-of-range numbers, cross-file call tracking, configurable rules with suppressions, suggested fixes, and baselines with trend reports.",
   "persona": "Team lead responsible for script quality who asks for each check to be proven on realistic generated sample scripts and goes by exactly what the written replies report.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder for unittest. The command is called scriptcheck, and its first smoke check reads a three-line script written inside the test and prints how many statements it found. Use only the Python standard library, with no network access. Generated sample scripts and their answer files go under scratch/, which is not kept in the repository; small expected-output files for the tests live in tests/data/.",

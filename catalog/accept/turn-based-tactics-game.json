@@ -2,6 +2,7 @@
   "version": 1,
   "id": "turn-based-tactics-game",
   "title": "Turn-based tactics game",
+  "name": "squadline",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a game designer and I want an original turn-based squad tactics game that plays in the terminal, with tools I can use to build maps and judge balance. Tactics rules are fiddly to get right: movement costs over mixed ground, who can see whom around corners, cover that depends on direction, effects that last several turns, and a computer opponent that must play a sensible game without cheating. The product needs the rules engine, a text display and command input that can also be driven from a script file, a computer opponent, mission objectives, a map editor, a campaign with progression, saving and replays, and a simulator that plays thousands of matches to report on balance.",

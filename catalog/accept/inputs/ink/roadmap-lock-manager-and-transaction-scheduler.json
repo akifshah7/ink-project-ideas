@@ -1,5 +1,6 @@
 {
-  "project": "lock-manager-and-transaction-scheduler",
+  "project": "txlab",
+  "idea": "lock-manager-and-transaction-scheduler",
   "about": "I am a database developer and I need a transaction engine I can reason about: several transactions reading and writing the same rows, with the engine deciding who waits, who goes and who is rolled back. The hard part is that concurrency faults only show under particular orderings, so every ordering has to be something I can write down, replay exactly and have judged by an independent checker. It needs a script language for interleavings, row, range and table locks with wait queues, deadlock detection and timeouts, the standard isolation levels, multi-version reads with snapshots, a history checker that names anomalies, an explorer that tries every ordering of a small script, a threaded workload runner, and a commit log with recovery.",
   "persona": "Database developer who tries each change on written-out interleavings and generated workloads and reports what the commands printed, step by step, including who waited and who was rolled back.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, txlab, prints its name and runs a first smoke check: two built-in transactions each add 1 to the same row one after the other, and it prints row=2 commits=2 aborts=0 with the word verified. Use only the Rust standard library, no outside crates and no network. Generated scripts, workloads, history files and log files all go under scratch/, which is not kept in the repository.",

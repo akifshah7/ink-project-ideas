@@ -1,5 +1,6 @@
 {
-  "project": "shift-rostering-planner",
+  "project": "roster",
+  "idea": "shift-rostering-planner",
   "about": "I manage a hospital ward and need a tool that builds staff rosters I can defend to my team. Rostering is hard because legal rest rules, skill cover on every shift, contracted hours, leave and personal preferences pull against each other, and often not everything can be met at once, so I need to know exactly which rule is in the way. I need staff, skills and shift definitions, a rule checker, an automatic builder, fairness measures, leave handling, explanations when no roster exists, swap requests, quick repair after sickness, repeating multi-week patterns, and printed rosters and hours reports.",
   "persona": "Ward manager who asks for each feature to be shown on a generated ward of realistic size and goes by what the reply says the tool printed.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests folder of unittest cases for a command called `roster`. Its first smoke check sets up a three-person, one-week ward in memory and prints `roster: 3 staff, 21 shifts needed, 0 breaches`. Use only the Python standard library, with no network access. Generated wards, wishes files and rosters go under `scratch/`, which is not kept in the repository.",

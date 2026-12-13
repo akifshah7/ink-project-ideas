@@ -2,6 +2,7 @@
   "version": 1,
   "id": "software-3d-rasteriser",
   "title": "Software 3D rasteriser",
+  "name": "raster",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a graphics engineer and I want a complete triangle-drawing pipeline of my own that turns meshes into image files with no graphics hardware involved. The difficulty is in the exact rules: which pixels on a shared edge belong to which triangle, depth values that fight each other, triangles that cross behind the camera, and texture values that swim unless they are corrected for perspective. I check everything from pixel counts, checksums and stored reference images. The product needs line and triangle drawing, a depth buffer, a camera, clipping, lighting, texturing, replaceable per-corner and per-pixel shading steps, shadow maps, mesh and scene loading, and frame statistics with regression images.",

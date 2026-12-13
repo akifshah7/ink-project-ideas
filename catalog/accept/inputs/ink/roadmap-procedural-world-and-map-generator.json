@@ -1,5 +1,6 @@
 {
-  "project": "procedural-world-and-map-generator",
+  "project": "atlas",
+  "idea": "procedural-world-and-map-generator",
   "about": "I am a tabletop game master and I need a tool that builds a whole world for a campaign from a single seed, so I can prepare a setting in an evening and get the same one back whenever I type that seed again. The hard part is that every layer has to follow from the one before in a way that holds up to questions from players: rivers must run downhill to the sea, deserts must sit where the rain does not reach, towns must stand where people could live, and roads must go where travel is cheapest. It needs continents and sea, climate and biomes, rivers and lakes, settlements with names from invented languages, realms and borders, roads with travel times, a written history of events, and maps and gazetteers saved as plain image and text files.",
   "persona": "Tabletop game master who generates small worlds from chosen seeds to test each layer, asks for campaign-sized ones once it holds, and reports what the commands printed and what the saved files contained.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, atlas, prints its name and runs a first smoke check: it raises a 16 by 8 height grid from seed 1 and prints the seed, the share of cells above sea level and the position and height of the highest cell. Use only the Rust standard library, no outside crates and no network. World files, map images, gazetteers and timing tables all go under scratch/, which is not kept in the repository.",

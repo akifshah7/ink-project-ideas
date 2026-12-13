@@ -2,6 +2,7 @@
   "version": 1,
   "id": "graph-database",
   "title": "Graph database",
+  "name": "linkdb",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am an analyst who explores connected records, people, companies, accounts and the links between them, and I need a local store built for following connections rather than joining tables. The hard parts are keeping millions of links on disk so that hopping from one record to its neighbours stays fast, answering 'how are these two connected' without wandering the whole graph, and keeping the data correct when changes are interrupted halfway. The product needs nodes and edges with properties, files that reopen safely, a pattern and path query language, indexes, totals and grouping, all-or-nothing changes, import and export, a query planner that explains itself, and proof that it holds up at a million edges.",

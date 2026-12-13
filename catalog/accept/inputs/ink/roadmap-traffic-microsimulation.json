@@ -1,5 +1,6 @@
 {
-  "project": "traffic-microsimulation",
+  "project": "trafficsim",
+  "idea": "traffic-microsimulation",
   "about": "I am a transport planner and I need a simulator on my own machine that moves individual vehicles through an invented town's road network. The hard parts are that drivers react to the car ahead with a delay, queues spill back through junctions and block each other, lane changes and signals interact, and results swing from run to run unless randomness is handled with care. The product needs a network file layout, driving and lane-change behaviour, signals and priority rules, demand and route choice, incidents, buses, signal timing search, scenario comparison and calibration against counts.",
   "persona": "Transport planner who tests each feature on a realistic invented network and reports the travel times and queues that came out.",
   "empty": "The folder starts as a CMake C++ executable called `trafficsim` with one CTest smoke test; the smoke check builds a two-junction, one-section road in memory and prints its junction count, section count and total lane length. Use only the C++ standard library, no outside packages and no network. Generated towns, trip tables, logs and timing files go in scratch/, which is not kept in the repository, and the few small hand-written networks the tests need live in tests/data/.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "test-case-generator-and-shrinker",
   "title": "Test case generator and shrinker",
+  "name": "shrinkit",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a library author and I need a tool that makes random structured inputs from shapes I declare, runs them against properties I state, and when one fails hands me the smallest input that still fails. The hard part is the shrinking: a failing case found at random is usually huge and noisy, and cutting it down must keep it valid for the shape, must still fail for the same reason, and must finish in reasonable time. It needs a shape description language with numbers, text, lists, records, choices and recursive shapes, a property language, seeded and replayable runs, shrinking built on recorded choices, testing of outside programs with time limits, command-sequence testing against a model, distribution statistics, a store of saved failures, and a usable report.",

@@ -1,5 +1,6 @@
 {
-  "project": "command-shell",
+  "project": "vesh",
+  "idea": "command-shell",
   "about": "I am a systems programmer and I want my own command shell with its own scripting language, one I understand all the way down. The hard part is the interplay of quoting, expansion order, pipes, open files, signals and background jobs, where small mistakes leave stuck processes, leaked file handles or wrongly split arguments. The product needs a line parser and program launcher, pipelines and redirection, variables and quoting, conditionals and loops, functions and scripts, job control, wildcard expansion, history and line editing, built-in commands with startup files, and a script test harness with clear error reports.",
   "persona": "Systems programmer who asks for the shell to be fed realistic scripts and scripted terminal sessions and goes by the output and exit statuses the replies report.",
   "empty": "The starting folder holds a CMake project that builds one C executable, plus a CTest smoke test. The command is called vesh, and its first smoke check feeds it a one-line script that runs a helper printing 'hello' and confirms the reported exit status is 0. Use only the C standard library together with the operating system's own calls for processes, files and terminals; no other libraries and no network. Generated scripts, helper programs and large test folders go under scratch/, which is not kept in the repository; the harness tests will live in suite/.",

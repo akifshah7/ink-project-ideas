@@ -1,5 +1,6 @@
 {
-  "project": "tower-defence-simulator",
+  "project": "towersim",
+  "idea": "tower-defence-simulator",
   "about": "I design levels for an original tower defence game and I need a simulator that plays a level without anyone at the controls and tells me whether it is fair. The difficulty is that everything interacts: enemy speed against tower range, slowing and splash effects stacking, money arriving just in time or one wave too late, and flying or splitting enemies that break a layout built for walkers. I need maps and paths, waves, towers with targeting rules, upgrades and an economy, a wave editor driven by text commands, a solver that searches for a winning build, a difficulty grade for each level, and level packs with replays. Runs must be exact and repeatable so two results can be compared number for number.",
   "persona": "Level designer who tries each change on a realistic level and reports what happened.",
   "empty": "The folder starts as a Cargo binary with src/main.rs and one test. The program is called towersim, and its first smoke check reads a 5 by 3 level grid written inside the test and prints the enemy path from the entry to the base with its length in squares. Use only the Rust standard library, no outside crates and no network access. Hand-written levels go in levels/ and tower and enemy tables in data/, while generated levels, wave files, build lists and run results go in scratch/, which is not kept in the repository.",

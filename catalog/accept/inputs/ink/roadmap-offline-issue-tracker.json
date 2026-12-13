@@ -1,5 +1,6 @@
 {
-  "project": "offline-issue-tracker",
+  "project": "trk",
+  "idea": "offline-issue-tracker",
   "about": "I lead a small team that often works with no connection at all, and I need an issue tracker that lives entirely in local files inside our project folder. The hard part is that each of us changes our own copy and the copies must later merge without losing comments, state changes or history, even when two people edited the same issue. It also has to stay quick with thousands of issues and never damage its files if it is stopped halfway through a save. The product needs issues with comments, workflows, labels and saved searches, plain-text boards and sprints, links between issues, full history with undo, merging of copies, time tracking, reports, and import, export and archive.",
   "persona": "Team lead of a small software team who asks for each change to be tried on a realistic made-up backlog and judges it by what the commands are reported to have printed.",
   "empty": "The folder starts as a Go module with a main package that builds a command called `trk`. Its first smoke check, `trk version`, prints the name `trk`, a version number and the line `tracker folder: none found` when it is run outside a tracker folder. Use only the Go standard library, with no network access at any point. Generated backlogs and timing data go in `scratch/`, which is not kept in the repository; the tracker keeps its own files in a `.trk/` folder inside whatever project it is started in.",

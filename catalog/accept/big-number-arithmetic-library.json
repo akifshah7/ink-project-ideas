@@ -2,6 +2,7 @@
   "version": 1,
   "id": "big-number-arithmetic-library",
   "title": "Big number arithmetic library",
+  "name": "bigcalc",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a cryptography student and I need a library for integers and fractions of any size, with a calculator command on top, so I can work through the number theory in my course with real key-sized and far larger numbers. The hard part is that one wrong carry anywhere poisons everything built above it, and the simple methods become hopeless at a million digits, so each fast method has to be proven against a slow obvious one. It needs whole numbers and signed integers with base conversion, division with remainders and greatest common divisors, exact fractions, fast multiplication for huge sizes, modular powers and inverses, primality tests and prime generation, integer roots, factoring of moderate numbers, and a small script language with worked public-key exercises.",

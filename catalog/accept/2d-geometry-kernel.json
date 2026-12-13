@@ -2,6 +2,7 @@
   "version": 1,
   "id": "2d-geometry-kernel",
   "title": "2D geometry kernel",
+  "name": "flatgeom",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I build drawing and design tools and I need a flat-shape geometry core I can trust. It has to combine, cut, grow and triangulate polygons and never crash or give nonsense when the input is awkward. The hard parts are rounding errors that make a point seem to be on both sides of a line, shapes that touch at a single point or share an edge, edges that overlap exactly, and thin slivers; these break simple methods. The product needs exact yes-or-no tests, a polygon model with holes, intersection finding, the combining operations, offsetting, triangulation, hulls and nearest queries, arcs and curves, careful handling of broken input, and a test collection with accuracy reports.",

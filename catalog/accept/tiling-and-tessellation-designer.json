@@ -2,6 +2,7 @@
   "version": 1,
   "id": "tiling-and-tessellation-designer",
   "title": "Tiling and tessellation designer",
+  "name": "tessera",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a pattern designer and I need a program that builds tilings from written rules and hands me exact coordinates, counts and pictures for floors, walls and printed fabric. The hard part is exactness: tiles must meet edge to edge with no gap or overlap anywhere across thousands of pieces, symmetries must be identified correctly, and patterns that never repeat must still be grown reliably to any size. It needs regular and mixed-polygon periodic tilings, all the repeating symmetry groups of the plane, non-periodic tilings from substitution rules, reshaping of tile edges into interlocking outlines, colourings that respect neighbours and symmetry, cut lists for a room with a waste estimate, and output as coordinate files and plain image files checked by numbers.",

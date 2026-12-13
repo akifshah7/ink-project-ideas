@@ -1,5 +1,6 @@
 {
-  "project": "software-3d-rasteriser",
+  "project": "raster",
+  "idea": "software-3d-rasteriser",
   "about": "I am a graphics engineer and I want a complete triangle-drawing pipeline of my own that turns meshes into image files with no graphics hardware involved. The difficulty is in the exact rules: which pixels on a shared edge belong to which triangle, depth values that fight each other, triangles that cross behind the camera, and texture values that swim unless they are corrected for perspective. I check everything from pixel counts, checksums and stored reference images. The product needs line and triangle drawing, a depth buffer, a camera, clipping, lighting, texturing, replaceable per-corner and per-pixel shading steps, shadow maps, mesh and scene loading, and frame statistics with regression images.",
   "persona": "Graphics engineer who wants each change proven on realistic meshes, with the pixel counts and checksums written out in the reply.",
   "empty": "The folder starts as a CMake C++ executable called `raster` with a CTest smoke test; the smoke check fills one triangle into an 8 by 8 picture in memory and prints its filled pixel count. Use only the C++ standard library, with no outside packages and no network. Generated meshes, textures and rendered frames go in `scratch/`, which is not kept in the repository, and the small regression scenes with their stored reference pictures live in `regress/`.",

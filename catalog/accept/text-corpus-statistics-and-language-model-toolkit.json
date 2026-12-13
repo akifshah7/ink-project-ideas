@@ -2,6 +2,7 @@
   "version": 1,
   "id": "text-corpus-statistics-and-language-model-toolkit",
   "title": "Text corpus statistics and language model toolkit",
+  "name": "ngram",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a computational linguist and I need a command-line toolkit that takes text collections of tens of millions of words and gives me dependable numbers about them. The hard part is doing this at scale without running out of memory, while keeping the probability arithmetic exactly right: a language model whose probabilities do not sum to one is useless, and so is a count that is off by a few. It needs a tokeniser and sentence splitter that cope with awkward text, counting of word sequences up to five long with counts kept on disk, several smoothing methods, compact model files, scoring of new text with perplexity, text generation and next-word prediction, collocation and keyword measures, concordance and frequency profiles, character-level models for telling languages apart, and model pruning, mixing and tuning on held-out text with an evaluation report.",

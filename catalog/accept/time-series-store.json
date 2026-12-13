@@ -2,6 +2,7 @@
   "version": 1,
   "id": "time-series-store",
   "title": "Time-series store",
+  "name": "tsdb",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a monitoring engineer and I need a local store for the measurements my machines produce, millions of points a day, that stays small on disk and answers questions quickly. The difficult parts are squeezing timestamps and values down without losing accuracy, coping with points that arrive late or out of order, and keeping range and roll-up queries fast when there are thousands of separate series. The product needs ingest with a series index, compressed storage blocks, a query language with functions, filtering and grouping by labels, retention rules, alert checks, and backup with proof that it holds up at scale.",

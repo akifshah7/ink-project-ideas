@@ -2,6 +2,7 @@
   "version": 1,
   "id": "linked-notes-knowledge-base",
   "title": "Linked notes knowledge base",
+  "name": "notes",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a researcher with several thousand notes kept as plain text files, and I need a terminal tool that treats them as one connected body of knowledge. The hard parts are that notes link to each other by title, titles change, the same title can exist in two folders, and files get edited by hand so the tool can never assume its own index is up to date. I need a note store with a header block and body, links and backlinks, fast full-text search, a small query language over tags and fields, safe renames that repair links, templates, graph analysis, attachments, merging of two collections, and export with health reports.",

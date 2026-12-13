@@ -1,5 +1,6 @@
 {
-  "project": "graph-database",
+  "project": "linkdb",
+  "idea": "graph-database",
   "about": "I am an analyst who explores connected records, people, companies, accounts and the links between them, and I need a local store built for following connections rather than joining tables. The hard parts are keeping millions of links on disk so that hopping from one record to its neighbours stays fast, answering 'how are these two connected' without wandering the whole graph, and keeping the data correct when changes are interrupted halfway. The product needs nodes and edges with properties, files that reopen safely, a pattern and path query language, indexes, totals and grouping, all-or-nothing changes, import and export, a query planner that explains itself, and proof that it holds up at a million edges.",
   "persona": "Data analyst who wants each feature tried on generated networks of people, companies and payments and on real tables of airports and flight routes, and asks what the queries returned.",
   "empty": "The starting folder is a Cargo binary with src/main.rs that builds one command, linkdb; its smoke check makes two nodes and one edge in memory, walks from the first to its neighbour and prints that neighbour's label with \"linkdb smoke ok\". Use only the Rust standard library: no outside crates and no network. samples/openflights/ already holds two real tables, airports and the routes between them, staged before the first session. Generated networks, data folders and timing reports go under scratch/, which is not kept in the repository.",

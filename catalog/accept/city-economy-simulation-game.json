@@ -2,6 +2,7 @@
   "version": 1,
   "id": "city-economy-simulation-game",
   "title": "City economy simulation game",
+  "name": "townloop",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a simulation fan and I want an original city-building game for the terminal where I zone land, lay roads, set taxes and keep services running while a simulated population reacts. The interest is in the feedback loops: people move in only if there are jobs, jobs appear only if there are workers and customers, traffic chokes growth, services cost money, and a careless tax change can empty the city a year later. The product needs a map with zones and roads, a population and job model, commerce, a budget, power and water networks, traffic, services with happiness, disasters, scenarios with goals, and save files with statistics, all driven by typed commands or script files so a city can be replayed exactly.",

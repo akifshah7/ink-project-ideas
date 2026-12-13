@@ -1,5 +1,6 @@
 {
-  "project": "workflow-engine",
+  "project": "procrun",
+  "idea": "workflow-engine",
   "about": "I am a business analyst automating approval processes such as expense claims, purchase requests and leave requests, and I need an engine that runs them on one machine from the command line. These processes last days or weeks, wait on people and on timers, and must pick up exactly where they left off after the program stops or crashes. The difficult parts are parallel branches that must join correctly, undoing completed steps when something later fails, and changing a process definition while older instances are still running. The product needs a definition language, an instance runner, human tasks, timers, parallel branches, durable state, compensation, versioned definitions, simulation, and audit and bottleneck reports.",
   "persona": "Business analyst who asks for each change to be tried on realistic made-up approval cases and judges it by what the commands are reported to have printed.",
   "empty": "The folder starts as a Go module with a main package that builds a command called `procrun`. Its first smoke check, `procrun status`, prints the name, a version number and the line `definitions: 0, instances: 0, engine clock: not set`. Use only the Go standard library, with no network access at any point. The example process definitions written along the way are kept in `examples/`; generated cases, organisation files and the engine's saved state go in `scratch/`, which is not kept in the repository.",

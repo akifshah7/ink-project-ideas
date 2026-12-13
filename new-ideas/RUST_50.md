@@ -4,6 +4,8 @@ All are non-web, product-sized, and buildable with only the Rust standard librar
 
 Each idea lists: who it is for, what it is, and 10 milestones. Every plan has three or four milestones that are not new features (a hardening round, a speed pass, a tidy-up), placed where they fit that product.
 
+Each card has a short `name`, the command name its starter text gives the program; the exported roadmap uses it as the project name, so the project and the program are called the same thing.
+
 They continue the numbering of [the first 70](README.md) and are accepted catalog cards in [catalog/accept](../catalog/accept/), ranked 271 to 320 in the shortlist index, with Ink roadmaps, validation plans and Greenfield files generated from the cards.
 
 ## Systems and developer tools (12)

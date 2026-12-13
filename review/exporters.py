@@ -32,7 +32,10 @@ def ink_roadmap(card, runtime):
         if not PurePosixPath(runtime["folder"]).is_absolute():
             raise ValueError("folder must be the absolute VM project path")
     roadmap = {
-        "project": card["id"],
+        # the card's short name when it has one: the program's own command name, so the project and the
+        # program are called the same thing in every message (the id stays as "idea")
+        "project": card.get("name") or card["id"],
+        **({"idea": card["id"]} if card.get("name") else {}),
         "about": card["about"],
         "persona": card["persona"],
         "empty": card["stack"]["starter"],

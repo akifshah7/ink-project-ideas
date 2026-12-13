@@ -2,6 +2,7 @@
   "version": 1,
   "id": "sparse-linear-algebra-library",
   "title": "Sparse linear algebra library",
+  "name": "spsolve",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a simulation engineer and I need a library, with a command-line tool around it, for solving the huge, mostly empty systems of linear equations my models produce. The hard part is scale: with millions of unknowns nothing may ever be stored or touched as a full matrix, a poor ordering of the unknowns can make a factorisation run out of memory, and an iterative method can stall or quietly return a poor answer unless it is well preconditioned and honestly checked. It needs sparse storage formats with a matrix file format and generators, iterative solvers for symmetric and general systems, a sparse Cholesky and a pivoting LU factorisation, fill-reducing reorderings, preconditioners from simple scaling up to incomplete factorisation and algebraic multigrid, accuracy and condition estimates, and a command that recommends a solver for a given matrix.",

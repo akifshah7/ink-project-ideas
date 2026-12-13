@@ -2,6 +2,7 @@
   "version": 1,
   "id": "abstract-board-game-framework",
   "title": "Abstract board game framework",
+  "name": "boardkit",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I invent abstract board games and I need a tool where I describe a game's rules in a text file and can then play it, face a strong computer opponent and get an analysis of the game. The hard part is that one description language has to cover very different games (placing pieces, sliding, jumping captures, surrounding, connecting sides) and still be fast enough for deep search. I need a rules language, strict rule checking, play in a terminal, a search opponent with a tunable evaluation, opening and endgame tables, game records, comparison of rule variants, self-play tournaments and written analysis reports. The whole point is to learn whether a new game is fair, deep and free of dead-end draws before I show it to anyone.",

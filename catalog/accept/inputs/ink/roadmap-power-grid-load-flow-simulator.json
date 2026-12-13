@@ -1,5 +1,6 @@
 {
-  "project": "power-grid-load-flow-simulator",
+  "project": "gridflow",
+  "idea": "power-grid-load-flow-simulator",
   "about": "I am a grid planning engineer and I need a tool on my own machine that solves power flows on invented networks and on the standard published test cases, and tests what happens when equipment is lost. The hard parts are that the full equations are not straight-line and can fail to settle near voltage collapse, networks are large and sparse, limits on generators change the problem while it is being solved, and an outage can split the network in two. The product needs a network data layout, a quick approximate solver and a full one, limit checks, generator dispatch, outage screening, transformer and compensation control, island detection, scenario comparison and planning reports.",
   "persona": "Grid planning engineer who asks for each feature to be shown on realistic invented networks and on the published test cases, and goes by the flows and voltages in the written output.",
   "empty": "The folder starts as a CMake C++ executable called `gridflow` with one CTest smoke test; the smoke check solves a two-substation, one-line case and prints the flow on the line and the voltage at the far end. Use only the C++ standard library, no outside packages and no network. samples/ already holds real data staged before the first session: the IEEE 14, 30, 57 and 118 bus test cases with their published solutions. Generated networks, results files and timing files go in scratch/, which is not kept in the repository.",

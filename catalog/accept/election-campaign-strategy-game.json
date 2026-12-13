@@ -2,6 +2,7 @@
   "version": 1,
   "id": "election-campaign-strategy-game",
   "title": "Election campaign strategy game",
+  "name": "hustings",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a civics teacher and I need a turn-based election game set in an invented country, played by typing commands, in which my pupils each run a party's campaign over the twelve weeks before polling day against each other and computer-run parties. The hard part is making it teach the right lessons: voters must respond believably to issues and effort, polls must be uncertain the way real polls are, no single trick may always win, and every vote and coin must be accounted for. It needs a generated country of regions and voter groups, a model of how voters choose, weekly campaign actions paid from a budget with fundraising, opinion polls with sampling error, news events, scandals and debates, computer rivals with different styles, several voting systems with seat counting and coalition talks, saved games, classroom scenarios for several players, and a debrief report explaining the result.",

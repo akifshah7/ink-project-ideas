@@ -2,6 +2,7 @@
   "version": 1,
   "id": "game-theory-solver",
   "title": "Game theory solver",
+  "name": "payoff",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am an economics lecturer and I need a command-line tool that solves the games I set in class and in exams, and shows its working so students can follow. The hard part is exactness and completeness: answers must come out as fractions, not rounded decimals, every equilibrium has to be found and not just one, and awkward games with ties must not be quietly mishandled. It needs a file format for matrix and tree games, removal of dominated strategies, pure and mixed equilibria, a linear programming solver for zero-sum games, backward induction and games with hidden information, repeated games with strategy tournaments and population dynamics, auctions with simulated bidders, games with many players and coalitions, a generator of exercises with known answers, and step-by-step written solutions.",

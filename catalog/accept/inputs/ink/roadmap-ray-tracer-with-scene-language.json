@@ -1,5 +1,6 @@
 {
-  "project": "ray-tracer-with-scene-language",
+  "project": "raytrace",
+  "idea": "ray-tracer-with-scene-language",
   "about": "I am a graphics student and I need my own ray tracer that reads a scene written in a small text language and writes the picture to an image file. The hard parts are the ones that quietly go wrong: rays that hit their own surface, speckled shadows, mirrors that bounce forever, meshes with tens of thousands of triangles that take all night, and noise from sampled lighting that never quite settles. Since I judge results from numbers, every picture has to be checkable by pixel statistics and by comparison with stored reference images. The product needs a scene language with clear error messages, shapes and meshes, materials, lights and textures, a speed-up structure, sampled soft lighting, a tiled renderer that can stop and resume, and comparison and noise reports.",
   "persona": "Graphics student who wants each change proven on realistic scenes, with the numbers written out in the reply.",
   "empty": "The folder starts as a Cargo binary with src/main.rs for a command called `raytrace`; its first smoke check traces a 4 by 4 picture of one sphere in memory and prints how many pixels the sphere covers. Use only the Rust standard library, no outside crates and no network. Generated scenes, meshes and rendered pictures go in `scratch/`, which is not kept in the repository, and the small reference scenes with their stored pictures live in `reference/`.",

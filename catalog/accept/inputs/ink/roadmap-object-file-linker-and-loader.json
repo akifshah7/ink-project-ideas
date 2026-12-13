@@ -1,5 +1,6 @@
 {
-  "project": "object-file-linker-and-loader",
+  "project": "olink",
+  "idea": "object-file-linker-and-loader",
   "about": "I am a toolchain developer and I need a linker and loader for a small virtual machine of our own, so that programs can be written as many separate object files and combined into one runnable image. The hard part is getting every address right: each reference between files has to be patched to exactly the right place after sections are laid out, and one wrong byte gives a program that runs and quietly computes nonsense. It needs an object file format with an assembler to produce it, the virtual machine itself, symbol resolution with weak and local symbols, relocations, static libraries, a layout script, a map file, removal of unused sections, loadable modules bound at load time, line tables for symbolised crash reports, and inspection tools.",
   "persona": "Toolchain developer who links generated programs of known result, runs the images on the virtual machine, and reports the map files, the linker messages and what each program printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, olink, prints its name and runs a first smoke check: it builds one object in memory holding a 12-byte code section and the symbol start, places it at address 0x1000 and prints start=0x1000 size=12. Use only the Rust standard library, no outside crates and no network. Generated source files, objects, libraries, images and map files all go under scratch/, which is not kept in the repository.",

@@ -1,5 +1,6 @@
 {
-  "project": "typed-language-compiler",
+  "project": "minnowc",
+  "idea": "typed-language-compiler",
   "about": "I am a language designer and I want a small statically typed language of my own, compiled to a simple stack machine that I can also run, so I can try design ideas end to end. The hard part is that type errors must be precise and readable, generics and pattern checks have to be sound, and every optimisation must leave program behaviour exactly the same. The product needs a parser with good syntax errors, a type checker, functions and recursion, records and variants, pattern matching with coverage checks, generics, code generation with a machine to run the result, optimisation passes, modules with separate compilation, and a standard library with a test runner.",
   "persona": "Language designer who asks for each feature to be tried on realistic sample programs, including deliberately wrong ones, and goes by the messages and results the replies report.",
   "empty": "The starting folder holds a Cargo binary with src/main.rs. The command is called minnowc, and its first smoke check reads the one-line program '1 + 2 * 3' from text held in the test and prints the five tokens it found. Use only the Rust standard library, no outside crates and no network. Hand-written sample programs will live in programs/ beside their expected messages and outputs; generated programs and build outputs go under scratch/, which is not kept in the repository.",

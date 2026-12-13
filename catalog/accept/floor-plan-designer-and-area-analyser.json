@@ -2,6 +2,7 @@
   "version": 1,
   "id": "floor-plan-designer-and-area-analyser",
   "title": "Floor plan designer and area analyser",
+  "name": "storey",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am an interior architect and I need a program that reads a floor plan written as text and answers the questions I am asked on every job: how big is each room, does the furniture fit with room to move, and can everyone get out in an emergency. The hard part is that a plan is geometry with meaning: rooms must be found from the walls that enclose them, areas measured to the right wall face, door swings and furniture kept clear of each other, and the walking distance to an exit traced around every obstacle. It needs a plan format for rooms, walls, doors, windows, stairs and furniture, room detection, area schedules by several measuring rules, clearance and accessibility checks, escape-route and occupancy checks across storeys, comparison of design options, and scaled drawings written to plain image files.",

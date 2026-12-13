@@ -1,5 +1,6 @@
 {
-  "project": "music-harmony-analyser",
+  "project": "cadenza",
+  "idea": "music-harmony-analyser",
   "about": "I am a music theory teacher and I need a program that reads scores written as text, tells me what the harmony is doing, and marks part-writing the way I would with a red pen. The hard part is that music is ambiguous: the same notes can be spelled or heard several ways, passing notes must not be mistaken for chords, keys change gradually, and every rule about how voices move has exceptions that depend on context. It needs a text notation for scores with several parts, interval and chord naming with inversions, key finding that follows changes of key, analysis by scale degree with cadences, a full set of voice-leading checks, a generator of exercises with worked answers including four-part harmonisation, and marking of student work with class reports.",
   "persona": "Music theory teacher who tries each change on generated scores whose chords and keys are known from how they were built and reports the labels, rule findings and marks the commands printed.",
   "empty": "The starting folder is a Cargo binary with src/main.rs whose command, cadenza, prints its name and runs a first smoke check: it takes the three notes C, E and G in memory and prints C major, root position. Use only the Rust standard library, no outside crates and no network. Generated scores, exercise sheets, answer files and marking reports all go under scratch/, which is not kept in the repository.",

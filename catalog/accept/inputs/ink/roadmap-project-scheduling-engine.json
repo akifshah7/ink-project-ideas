@@ -1,5 +1,6 @@
 {
-  "project": "project-scheduling-engine",
+  "project": "planner",
+  "idea": "project-scheduling-engine",
   "about": "I am a project manager and I need a scheduling tool I can run on my own machine that works out dates from tasks, dependencies, calendars and people, and explains why the end date is what it is. The hard parts are the ones spreadsheets get wrong: dependencies with lags and fixed dates, working days that differ between teams, people booked on two things at once, and estimates that are really ranges. I need a task file format, critical path analysis with a plain explanation, calendars and holidays, resource assignment and levelling, baselines and progress tracking, uncertain durations, what-if scenarios, several projects sharing one pool of people, and text charts and reports I can paste into an update.",
   "persona": "Project manager who tries each change on a realistic plan of a few hundred tasks and reports what happened.",
   "empty": "The folder starts as a small Python project: a pyproject.toml, src/main.py and a tests folder run with unittest. The command is called planner, and its first smoke check schedules a three-task chain written inside the test (2, 3 and 1 days) and prints a project length of 6 days. Use only the Python standard library, with no network access. Calendars and holiday files live in calendars/, and generated plans, resource files, progress files, scenarios and report output go in scratch/, which is not kept in the repository.",

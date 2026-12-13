@@ -2,6 +2,7 @@
   "version": 1,
   "id": "deduplicating-backup-vault",
   "title": "Deduplicating backup vault",
+  "name": "bvault",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a system administrator and I need a backup tool that takes snapshots of folders into a vault where every piece of data is stored once, however many files, snapshots or machines it appears in. The hard part is trust: a vault holding years of snapshots must give back every byte exactly, must survive a backup or clean-up being cut off at any moment, and must be able to tell me what is damaged and save the rest when a disk goes bad. It needs a content-addressed store with a hash written here, chunking at content-defined boundaries, snapshots with file details and fast unchanged-file skipping, pack files with an index and compression, restore of whole trees or single paths, verify, retention rules with prune, repair with recovery data, copying between vaults, and locks for shared use.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "orbital-mission-planner",
   "title": "Orbital mission planner",
+  "name": "orbit",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a space-systems student and I need a planner I can run on my own machine to work through mission design exercises for an invented planetary system, with published positions of the real planets and real satellite orbit sets on hand to prove the sums. Orbits are hard to get right: small step errors pile up over hundreds of revolutions, angles wrap, near-circular and near-flat orbits break the usual formulas, and the pull of several bodies at once has no neat answer. The product needs an orbit propagator, conversions between position-and-speed and orbit shape, transfer and launch-window search, swing-bys, a fuel and staging budget, saved mission files, and reports that say how sensitive a plan is to small errors.",

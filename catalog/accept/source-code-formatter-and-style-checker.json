@@ -2,6 +2,7 @@
   "version": 1,
   "id": "source-code-formatter-and-style-checker",
   "title": "Source code formatter and style checker",
+  "name": "neat",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a language maintainer and I need a formatter and style checker for our small curly-brace language, so that every source file in every project is laid out one way and common mistakes are flagged before review. The hard part is that the formatter may change only layout, never meaning: it has to fit code inside a line width by choosing where to break, keep every comment attached to the thing it was about, and give the same result when run on its own output. It needs a parser that loses nothing, a layout engine that breaks lines to fit, comment and blank-line handling, switch-off regions, style checks with settings per project, automatic fixes and suppressions, a check mode with differences shown for whole folder trees, formatting of a range of lines, and recovery from syntax errors.",

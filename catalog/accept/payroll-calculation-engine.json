@@ -2,6 +2,7 @@
   "version": 1,
   "id": "payroll-calculation-engine",
   "title": "Payroll calculation engine",
+  "name": "payrun",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a payroll administrator and I need an engine that works out pay runs for the staff of a company in Tavrenia, an invented country with its own tax bands, social contributions and labour rules, paid in crowns and cents. The hard part is that every figure must be exact to the cent and explainable line by line, the rules change on stated dates, and a late timesheet or a backdated rise means going back over closed months and paying only the difference. It needs contracts and pay frequencies, dated rule tables, gross-to-net calculation, timesheets with overtime and leave, pension and court-ordered deductions with a protected minimum, back pay, year-end forms and employer returns that reconcile, payslips, a bank payment file and ledger postings, and locked periods with an audit trail.",

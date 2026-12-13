@@ -2,6 +2,7 @@
   "version": 1,
   "id": "radio-modem-laboratory",
   "title": "Radio modem laboratory",
+  "name": "modembench",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a radio amateur and I want a bench on my own computer for trying out digital signalling modes without going on the air. It should turn messages into sound files, turn sound files back into messages, and let me add noise and fading in between to see what breaks. The hard parts are finding a weak tone in noise, working out where each symbol starts when the two ends do not share a clock, coping with a signal that is slightly off frequency, and measuring error rates fairly. The product needs tone tools, dot-and-dash keying, frequency-shift and phase-shift modes, message framing, error correction, a channel simulator, synchronisation, a many-carrier mode, and experiments that write reports.",

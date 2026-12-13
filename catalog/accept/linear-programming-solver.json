@@ -2,6 +2,7 @@
   "version": 1,
   "id": "linear-programming-solver",
   "title": "Linear programming solver",
+  "name": "planlp",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a planner who has to decide how much to make, ship and store at the lowest cost, and I need a solver of my own that I can understand and trust. The hard parts are numbers that drift through thousands of arithmetic steps, models that have no answer or no limit and must say why, whole-number decisions that multiply the work enormously, and large models where nearly every entry is zero. The product needs a readable model language, a solver for ordinary and whole-number problems, diagnosis of broken models, sensitivity figures, tightening and clean-up steps, scenario comparison, speed on large sparse models and reports that explain the answer in plain words.",

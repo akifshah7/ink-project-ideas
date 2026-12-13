@@ -2,6 +2,7 @@
   "version": 1,
   "id": "configuration-language-with-schemas",
   "title": "Configuration language with schemas",
+  "name": "cfgc",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/RUST_50.md",
   "about": "I am a platform engineer and I need a small typed language for writing configuration, so that settings for hundreds of services can share common parts, be checked before they ship, and come out as plain data files the services already read. The hard part is the errors: when a port is a string, a required field is missing three imports deep or two layers disagree, the message has to point at the exact line that is wrong and say why, and evaluation must always finish and always give the same result. It needs a parser and evaluator for records, lists and expressions, static types, functions and comprehensions, imports with layered overrides, schemas with constraints and defaults, several output forms, outside parameters, an explanation of where each value came from, comparison of results, and a formatter.",

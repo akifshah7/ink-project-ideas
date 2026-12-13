@@ -2,6 +2,7 @@
   "version": 1,
   "id": "sequence-alignment-and-assembly-toolkit",
   "title": "Sequence alignment and assembly toolkit",
+  "name": "strandkit",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I teach biology and need a command-line toolkit my students can use to align and assemble DNA sequences, both a few small real genomes and made-up ones with a known answer, and then see how good the result is. The difficulty is real: reads contain errors, genomes contain repeats that tangle an assembly, either strand may be read, and a naive comparison of everything with everything is far too slow. The product needs readers and writers for sequence files, pairwise alignment with proper gap scoring, a search index, read mapping, an overlap graph, an assembler, error correction, variant calling, a generator of invented genomes and reads, and scoring against the known truth.",

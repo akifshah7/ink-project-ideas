@@ -2,6 +2,7 @@
   "version": 1,
   "id": "statistics-package",
   "title": "Statistics package",
+  "name": "statpack",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a researcher with no statistics software on my machine, and I need a package that takes me from raw data tables to tests, regression and a report I can rerun. The hard parts are the unglamorous ones: messy files with mixed types and missing values, tail probabilities that must be accurate to many digits, regression on columns that nearly repeat each other, fits that fail to settle, and results that change because a step was done in a different order. I check everything against small cases with hand-worked answers against simulated data where the truth is known, and against published reference datasets with certified results. The product needs table import with types, summaries and grouping, distributions and random numbers, hypothesis tests, linear and logistic regression, resampling methods, missing data handling, analysis scripts that rerun, and text and chart-data reports.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "version-control-system",
   "title": "Version control system",
+  "name": "keep",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a developer and I want a small history tool for my local folders that I can fully understand, with its own way of storing things on disk. The hard parts are real: saving thousands of file versions without wasting space, merging two lines of work that touched the same file, noticing renames, and never losing data when a command is interrupted halfway. The product needs a content store, a staging step, commits with a history log, line-by-line differences, branches, three-way merging with conflicts, a shelf for unfinished work, packed storage with clean-up, a single-file way to move history between folders, and a checker that finds and repairs damage.",

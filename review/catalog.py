@@ -28,6 +28,9 @@ def validate_card(card, slug):
     if card.get("collection") not in COLLECTIONS:
         raise ValueError("unknown collection")
     require_text(card, "title", "source", "about", "persona")
+    # optional short project name: the command the starter text names; the exported roadmap's project
+    if "name" in card and (not isinstance(card["name"], str) or not re.fullmatch(r"[a-z][a-z0-9]{1,15}", card["name"])):
+        raise ValueError("name must be a short lower-case word (the program's command name)")
     source = urlsplit(card["source"])
     allowed_sources = {"github.com", "product-idea-shortlist.parichaymago.chatgpt.site"}
     if source.scheme != "https" or source.hostname not in allowed_sources:

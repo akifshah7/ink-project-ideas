@@ -2,6 +2,7 @@
   "version": 1,
   "id": "durable-message-queue",
   "title": "Durable message queue",
+  "name": "mq",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a backend developer and I need a dependable way to hand work from one local program to another without losing or repeating messages. The hard parts are keeping messages safe when a program dies halfway through a write, remembering exactly where each reader left off, and redelivering work that was taken but never finished without breaking the order people rely on. The product needs topics kept in append-only files, producers and consumers on the command line, consumer groups with saved positions, acknowledgements with redelivery and a dead-letter area, clean-up of old data, recovery after a crash, and reports that tell me how fast and how healthy the queue is.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "compression-and-archive-suite",
   "title": "Compression and archive suite",
+  "name": "packbox",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a packaging engineer and I need our own compressor and archive format for shipping large bundles of files, built from first principles so we control every byte. The hard part is that output must decode bit for bit on any input, including empty, tiny, already-compressed and multi-gigabyte files, while staying fast and using bounded memory, and that a damaged archive must be detected and salvaged instead of quietly producing garbage. The product needs dictionary and entropy coding stages, a checksummed block format, streaming, an archive holding many files with listing and partial extraction, solid and per-file modes, recovery records, parallel compression, and benchmark reports.",

@@ -2,6 +2,7 @@
   "version": 1,
   "id": "warehouse-inventory-system",
   "title": "Warehouse inventory system",
+  "name": "stock",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a stock controller for a mid-sized warehouse and I need a terminal system that knows what is where and why. Stock is hard because the same item sits in many locations in different lots, quantities are promised to orders before they are picked, units change between pallet, case and each, and the books must still add up after a count finds a difference. I need items and locations, receiving against expected deliveries, putaway rules, order allocation and picking, lots and expiry, counts and adjustments, replenishment, returns, a complete audit history, and performance and accuracy reports.",

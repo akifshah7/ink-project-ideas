@@ -1,5 +1,6 @@
 {
-  "project": "parser-generator",
+  "project": "gramgen",
+  "idea": "parser-generator",
   "about": "I am a tools author and I need a parser generator: I write a grammar file, it builds parse tables and a working parser, and when the grammar is ambiguous it explains why in terms I can act on. The hard part is that table construction is subtle, conflicts are hard to explain without a concrete example input, and error recovery and tree building must work for any grammar, not just the easy ones. The product needs a grammar file format with its own checks, first and follow set calculation, table construction, a generated parser that runs without the generator, conflict reports with examples, precedence handling, error recovery, syntax tree building, grammar test corpora, and table size and speed tuning.",
   "persona": "Tools author who asks for each feature to be tried on realistic grammars for arithmetic, a data notation and a small programming language, and goes by what the replies say the tool printed.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder for unittest. The command is called gramgen, and its first smoke check loads a two-rule grammar held in the test and prints its rule and token counts. Use only the Python standard library, with no network access; the token pattern matcher is our own, and a generated parser must need nothing beyond the standard library either. Sample grammars live in grammars/; generated inputs, tables and parser files go under scratch/, which is not kept in the repository.",

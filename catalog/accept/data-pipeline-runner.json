@@ -2,6 +2,7 @@
   "version": 1,
   "id": "data-pipeline-runner",
   "title": "Data pipeline runner",
+  "name": "flowrun",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a data engineer and I need a local tool that runs pipelines of steps over files, each step turning input tables into output tables. The difficult parts are running only what actually changed, surviving a failure halfway without leaving half-written outputs, and being able to say exactly which inputs and which version of a step produced any output. Real data is messy, so types, bad rows and late-arriving days all have to be handled rather than assumed away. The product needs a pipeline file format, built-in table transforms, a dependency graph, change detection, data checks with quarantine, lineage, retry and resume, parallel running, backfills over date ranges, and run history with audit reports.",

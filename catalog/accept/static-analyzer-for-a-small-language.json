@@ -2,6 +2,7 @@
   "version": 1,
   "id": "static-analyzer-for-a-small-language",
   "title": "Static analyzer for a small language",
+  "name": "scriptcheck",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I lead a small team that writes hundreds of automation scripts in our own small in-house scripting language, and I need a tool that reads those scripts and reports real defects with the evidence behind each one. The hard part is being right: a checker that cries wolf gets switched off, so it has to follow values through branches, loops and calls across files, and keep going on half-broken scripts. The product needs a parser with good error messages, name and type checks, flow analysis for unreachable code, unset variables, missing values and out-of-range numbers, cross-file call tracking, configurable rules with suppressions, suggested fixes, and baselines with trend reports.",

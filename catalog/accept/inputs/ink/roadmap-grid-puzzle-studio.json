@@ -1,5 +1,6 @@
 {
-  "project": "grid-puzzle-studio",
+  "project": "gridsmith",
+  "idea": "grid-puzzle-studio",
   "about": "I edit a puzzle magazine and I need a steady supply of number and logic grid puzzles that are fair, graded and never repeated. I want one tool that makes puzzles, solves them the way a person would, tells me how hard they are, and lays out a whole issue as text. The hard parts are proving a puzzle has exactly one answer, solving by named human steps instead of blind guessing, making generated puzzles hit a chosen difficulty, and spotting two puzzles that are the same under rotation, mirroring or renaming of digits. The product needs a puzzle file format, a fast solver, a step-by-step solver, uniqueness checks, a generator, a grader, three puzzle families with variants, book assembly, and quality reports.",
   "persona": "Puzzle magazine editor who tests on realistic batches of puzzles and reports what came back, including any errors.",
   "empty": "The starting folder holds a pyproject.toml, src/main.py and a tests/ folder for unittest. src/main.py is the entry point of the gridsmith command, and its first smoke check prints the project name and a built-in four by four puzzle drawn with its box dividers and its count of givens. Use only the Python standard library, with no network access. Generated puzzles, stock files and books go in scratch/, which is not kept in the repository.",

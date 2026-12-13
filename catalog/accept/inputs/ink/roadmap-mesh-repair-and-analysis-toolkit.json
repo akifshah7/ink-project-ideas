@@ -1,5 +1,6 @@
 {
-  "project": "mesh-repair-and-analysis-toolkit",
+  "project": "meshmend",
+  "idea": "mesh-repair-and-analysis-toolkit",
   "about": "I prepare 3D models for printing and far too many of the files I get are broken: holes, flipped faces, surfaces that pass through each other, walls too thin to print. I need a tool that loads a triangle mesh, tells me exactly what is wrong, fixes what it can, and measures the result. The hard parts are meshes that are only a loose pile of triangles with no shared corners, edges shared by three or more faces, filling holes that are not flat, and finding intersecting triangles among millions without checking every pair. The product needs readers and writers for common text and binary mesh layouts, a connected structure, defect detection, hole filling, self-intersection repair, simplification, smoothing, thickness and overhang checks, volume and mass figures, and batch reports.",
   "persona": "3D printing technician who tests on realistic generated meshes with planted defects and reports the measured numbers and any errors that came back.",
   "empty": "The starting folder holds a Cargo binary project, meshmend, with src/main.rs. Its first smoke check prints the project name and the triangle count and bounding box of a built-in unit cube: 12 triangles and 1 by 1 by 1. Use only the Rust standard library, with no outside crates and no network access. Generated meshes, damaged copies and reports go in scratch/, which is not kept in the repository.",

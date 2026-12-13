@@ -2,6 +2,7 @@
   "version": 1,
   "id": "logic-rule-engine",
   "title": "Logic rule engine",
+  "name": "rulecheck",
   "collection": "long-horizon",
   "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/README.md",
   "about": "I am a compliance analyst and I want to write our policies as rules rather than ask a programmer every time one changes. The hard parts are rules that refer to themselves, such as ownership chains, rules with 'unless' conditions and totals that must be worked out in a safe order, and above all being able to show an auditor exactly why a conclusion was reached or why it was not. The product needs a rule language with facts and rules in plain text files, an evaluator that handles recursion, negation and totals, why and why-not explanations, quick updates when facts change, rule files with their own tests, speed on large fact sets, and a report of what a rule change would alter.",
