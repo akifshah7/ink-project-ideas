@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "embroidery-stitch-digitiser",
+  "title": "Embroidery stitch digitiser",
+  "name": "satin",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am a machine embroidery designer and I need a command-line program that takes artwork drawn as outlined shapes and works out every needle point a machine must sew to stitch it, the job I now do by hand one shape at a time. The hard part is that thread and fabric are not ink and paper: stitches that are too long snag, too short break needles, dense areas pucker, fabric pulls in along the stitch direction, and a careless sewing order leaves jump threads everywhere. It needs a shape file reader with curves, running stitches, satin columns, patterned fills with holes, underlay, pull compensation, an ordering step with thread changes, trims and lock stitches, built-in lettering, a compact stitch file with a reader to check it, hoop fitting, a rendered picture of the result and a production report of counts, lengths and sewing time.",
+  "persona": "Machine embroidery designer who tries each change on generated badge, lettering and patch designs and reports the stitch counts, lengths and checker results the commands printed.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, satin, prints its name and runs a first smoke check: it sews a 10 mm straight line at 2.5 mm stitch length and prints '5 points, 4 stitches, 10.00 mm' with the word verified. Use only the C++ standard library, no outside code and no network. Generated shape files, stitch files, pictures and reports all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Shape files and running stitches",
+      "kind": "add",
+      "intent": "My artwork is a set of outlined shapes with straight and curved edges, each with a colour and a note saying how it should be sewn. I want satin to read a plain text shape file, sew every outline as a line of running stitches of a length I set, and print the stitch list with counts and total thread path length.",
+      "fixtures": "A generator command that writes 50 seeded shape files in millimetres: lines, rectangles, circles, stars and curved blobs from 3 mm to 250 mm across, with straight segments, circular arcs and cubic curves, each with a side file giving the true outline length from the generator's formulas.",
+      "check": "satin run on the 50 files prints per shape the stitch count, shortest and longest stitch and path length; path length is within 0.5 percent of the side file; no stitch is longer than the set 2.5 mm, and no stitch is shorter than 0.5 mm except a closing stitch that is reported; circles of 10 mm radius give the hand-worked count of 26 stitches.",
+      "followups": [
+        {
+          "when": "After path lengths match the generator's formulas",
+          "intent": "Flatten curves by a tolerance, not a fixed number of pieces, and space stitches evenly along the true curve so that tight bends get shorter stitches and sharp corners always get a needle point.",
+          "check": "A test on a star with 10 sharp points finds a needle point within 0.01 mm of every corner; on a 2 mm radius arc the stitches shorten to the printed length while the chord error stays under 0.1 mm."
+        },
+        {
+          "when": "With corners pinned",
+          "intent": "Add the heavier outline stitches: a triple stitch that goes forward, back and forward along each step, and a backstitched bean with a repeat count I choose, with exact stitch counts.",
+          "check": "A 30 mm line at 3 mm step sews 10 stitches as running and 30 as triple, ending at the far end; path lengths print as 30.00 and 90.00 mm; an even repeat count is refused with a reason."
+        },
+        {
+          "when": "When a shape file has mistakes in it",
+          "intent": "Give clear messages for malformed files: unknown commands, unclosed shapes, curves missing control points, numbers that are not numbers, with the line number, and continue to list every problem in one run.",
+          "check": "A file with 6 planted faults prints 6 messages each with its line number and exits nonzero; the 50 good files print none."
+        },
+        {
+          "when": "Should units and placement need changing",
+          "intent": "Let a file declare millimetres or inches, and add scale, rotate, mirror and move for a whole design from the command line, with the stitch length staying fixed while the shapes change size.",
+          "check": "Scaling a 40 mm circle by 2 doubles its path length and roughly doubles its stitch count at the same 2.5 mm stitch; rotating by 90 degrees four times returns points within 0.001 mm; an inch file of 1 by 1 equals a 25.4 mm one."
+        },
+        {
+          "when": "Given designs that can be moved and scaled",
+          "intent": "Write a stitch list text format of my own that holds every needle point in tenths of a millimetre with the stitch kind and colour, and a reader for it, so later steps and tests have something exact to compare.",
+          "check": "Saving and reloading the stitch lists of all 50 designs gives identical point lists; coordinates are whole tenths of a millimetre; the file's stated count equals its number of lines."
+        },
+        {
+          "when": "Now that stitch lists can be saved",
+          "intent": "Add a stats command that reads any stitch list and prints the numbers I check by: count, total length, a histogram of stitch lengths in half-millimetre bins, bounding box and the count of stitches outside limits.",
+          "check": "The histogram's bins sum to the stitch count, the bounding box of the 250 mm blob is within 0.1 mm of the generator's, and a list with one planted 14 mm stitch reports exactly 1 over the limit."
+        }
+      ]
+    },
+    {
+      "theme": "Satin columns",
+      "kind": "add",
+      "intent": "Borders and letters are sewn as satin: the thread zigzags from one edge of a narrow column to the other, close enough together to cover the fabric. I want to describe a column by its two edges, set the spacing between passes, and have it follow curves and changing width without gaps on the outside of a bend or pile-ups on the inside.",
+      "fixtures": "A generator of 40 seeded columns: straight bars 1 to 12 mm wide, tapered bars, rings, S-bends with inner radius down to 1 mm, and letter-like strokes, each with the true centre-line length and area from the generator.",
+      "check": "For a straight 40 mm by 4 mm bar at 0.4 mm spacing the output has 100 passes and thread length within 1 percent of the hand-worked zigzag length; across the 40 columns the spacing measured along the outer edge never exceeds 0.4 mm by more than 10 percent; every needle point lies within 0.05 mm of an edge.",
+      "followups": [
+        {
+          "when": "After the straight bar gives 100 passes",
+          "intent": "On tight bends the inside edge gets too many needle points in one place. Shorten alternate stitches on the inside so points there stay at least a minimum distance apart, while the outside stays covered.",
+          "check": "On a ring of 1 mm inner radius and 5 mm width, the smallest distance between inside-edge points rises from the printed before value to at least 0.3 mm, and outer spacing still meets the limit."
+        },
+        {
+          "when": "With bends eased",
+          "intent": "A satin stitch longer than about 7 mm is loose and snags. Split wide columns with intermediate needle points placed in a staggered pattern that does not form a visible line down the middle.",
+          "check": "A 12 mm wide bar has no stitch over 7 mm; the split points' positions across the column take at least 3 distinct offsets in rotation, counted from the stitch list; a 6 mm bar is unchanged."
+        },
+        {
+          "when": "When the two edges have different numbers of points",
+          "intent": "Pair the edges sensibly when they are drawn with different point counts or run in opposite directions, by matching along their lengths, and let me add rungs across the column to fix the stitch angle where I want.",
+          "check": "A column whose edges run in opposite directions is detected and sewn correctly with zero crossing passes; with 3 rungs placed at 30 degrees the measured stitch angle at each rung is within 2 degrees of the rung."
+        },
+        {
+          "when": "Should a stroke be given as a centre line and width",
+          "intent": "Let me draw a single line with a width, constant or varying along it, and build the column edges from it, with square, round or pointed ends.",
+          "check": "A 50 mm line of width 3 mm gives a column of area 150 square mm within 1 percent, measured from the edges; a round end adds half a disc of the right area; a taper from 4 to 1 mm sews passes whose lengths fall steadily."
+        },
+        {
+          "when": "Given columns from either description",
+          "intent": "Add the satin variations I use: an angled slant, a zigzag with open spacing for appliqué edges, and an E-shaped stitch for blanket edging, each with predictable counts.",
+          "check": "On the 40 mm bar the open zigzag at 2 mm spacing has 20 passes, the E-stitch has one prong per 2 mm on the stated side counted as 20, and slanted satin's passes measure 15 degrees off square."
+        },
+        {
+          "when": "Next, for columns that close on themselves",
+          "intent": "Rings and closed borders must start and end at the same place without a gap or a double-thick patch. Overlap the join by a small number of passes and report it.",
+          "check": "On 8 closed rings the first and last passes overlap by the set 3 passes, the gap test finds no outer-edge spacing over the limit at the join, and the density there is at most 1.3 times the average as printed."
+        }
+      ]
+    },
+    {
+      "theme": "Patterned fills with holes",
+      "kind": "add",
+      "intent": "Large areas are filled with rows of stitches laid side by side at an angle I choose, with the needle points staggered from row to row so they make a woven-looking texture, not ridges. I want any closed shape filled, including shapes with holes and narrow necks, sewn as one continuous path wherever that is possible.",
+      "fixtures": "A generator of 40 seeded fill shapes from 5 mm to 200 mm: rectangles, discs, rings, letters with holes, combs with narrow teeth and blobs with 1 to 6 holes, each with its true area from the generator; and 4 rectangles small enough for the stitch count to be worked by hand.",
+      "check": "For a 50 by 30 mm rectangle at 0.4 mm row spacing, 3.5 mm stitch and angle 0 the output has 75 rows and the hand-worked stitch count within 2; across the 40 shapes every needle point lies inside the shape or within 0.05 mm of its edge, no point falls in a hole, and rows counted times spacing equals the shape's extent across the fill angle within one row.",
+      "followups": [
+        {
+          "when": "After the rectangle gives 75 rows",
+          "intent": "Stagger the needle points by a pattern: each row's points shifted by a fraction of the stitch length in a repeating cycle I can set, with a few named patterns, so that points never line up in neighbouring rows.",
+          "check": "With a cycle of 4, points in row n and row n plus 4 share the same offset and points in adjacent rows differ by a quarter stitch within 0.05 mm, measured on the rectangle; three named patterns give three different offset tables."
+        },
+        {
+          "when": "With staggering measured",
+          "intent": "Shapes with holes and bays cannot be sewn in one sweep. Split the shape into sections that can, sew them in an order that needs no jump, and travel between sections with running stitches hidden under rows not yet sewn.",
+          "check": "For a ring and a letter with two holes the fill is one continuous path with zero jumps over 7 mm; travel stitches all lie inside the shape; the count of sections is printed and matches the hand-drawn split for 3 cases."
+        },
+        {
+          "when": "When a shape has a neck narrower than a stitch",
+          "intent": "Handle thin parts and sharp tips: rows shorter than a minimum are merged or dropped with a report of area left unsewn, and no stitch under the minimum length is made at row ends.",
+          "check": "On the comb shapes no stitch is shorter than 0.5 mm, the unsewn area reported is under 2 percent of the shape, and a tooth 0.3 mm wide is reported as too narrow for fill with its position."
+        },
+        {
+          "when": "Should the stitch direction need to follow the shape",
+          "intent": "Add a fill whose rows bend along a guide line I draw, so that a leaf can be filled with rows curving from its base to its tip, with spacing kept between limits.",
+          "check": "On a leaf shape with a curved guide, the spacing between neighbouring rows measured at 50 places stays between 0.3 and 0.55 mm, and the rows' direction at the guide is within 3 degrees of the guide's direction."
+        },
+        {
+          "when": "Given straight and curved fills",
+          "intent": "Add fills made of outlines going inward, each ring inset from the last, sewn as one spiral where the shape allows, for the look I use on petals.",
+          "check": "On a 40 mm disc at 0.5 mm spacing the fill has 40 rings joined into one spiral path with no jump; total thread length is within 2 percent of the hand-worked sum of circumferences."
+        },
+        {
+          "when": "Now that areas fill in several ways",
+          "intent": "Let me choose where the fill starts and ends, since the next shape begins where this one stops, and report the thread length and stitch count per square centimetre so I can compare settings.",
+          "check": "With start at the left tip and end at the right tip of a blob, the first and last points are within 1 mm of the requested places; the density report for the rectangle prints the hand-worked stitches per square centimetre."
+        }
+      ]
+    },
+    {
+      "theme": "Self-touching and zero-size shapes stitched safely",
+      "kind": "reliability",
+      "intent": "Before anything gets layered on top, please go looking for faults yourself in the outline, satin and fill code and fix what you find, each with a test that would have caught it. Shapes that touch themselves, zero-size shapes, huge and tiny designs and near-parallel edges are where I expect trouble. Tell me what turned up.",
+      "fixtures": "A seeded generator of 3,000 awkward shapes: self-crossing outlines, repeated points, zero-area slivers, holes touching the outer edge, holes outside the shape, shapes 0.05 mm and 2,000 mm across, edges that are parallel to the fill angle exactly, and columns whose edges cross each other.",
+      "check": "All 3,000 shapes end with a valid stitch list or a one-line message naming the shape and the reason, with no crash, hang over 5 seconds, not-a-number coordinate or stitch outside the shape by more than 0.05 mm; the reply lists each fault found with its fix and test.",
+      "followups": [
+        {
+          "when": "After all 3,000 awkward shapes are handled",
+          "intent": "Write an independent checker that knows nothing about how stitches were made: it takes a shape and a stitch list and measures coverage by sampling a fine grid, reporting uncovered area and area sewn more than twice.",
+          "check": "Run over the 130 good shapes so far, the checker reports uncovered area under 1 percent and double-sewn area under 3 percent for each, with any shape over the limit fixed and listed in the reply."
+        },
+        {
+          "when": "With coverage measured independently",
+          "intent": "Compare shape areas and outline lengths computed by the program against the generator's exact formulas and against a second method, counting grid cells, to catch mistakes in curve flattening and hole handling.",
+          "check": "For 90 shapes the three area figures agree within 0.5 percent, and a test with a hole wound in the same direction as its outer edge is still treated as a hole."
+        },
+        {
+          "when": "Where the fill angle lines up with an edge",
+          "intent": "Look closely at fill rows that run exactly along an edge or pass exactly through a corner, at every angle that makes this happen for rectangles and regular polygons, since rows can be lost or doubled there.",
+          "check": "A test sweeps fill angle over 720 half-degree steps on 5 polygons and finds the row count changing by at most 1 between neighbouring angles, with zero rows outside the shape."
+        },
+        {
+          "when": "Should numbers get very large or very small",
+          "intent": "Check the arithmetic: designs placed far from the origin, coordinates near the limit of tenths of a millimetre in the stitch list, and stitch counts in the millions.",
+          "check": "A design moved 5 metres from the origin sews to the same stitches as at the origin after moving back, within 0.001 mm; a 2-million-stitch fill saves and reloads with an equal count and length."
+        },
+        {
+          "when": "For stitch lists saved under interruption",
+          "intent": "Make saved files appear whole or not at all, and make the reader detect a cut-off or altered list by a count and check value in the file's last line.",
+          "check": "A test cuts a saved list at 100 different lengths and each is refused with a message; an interrupted save leaves the previous file untouched, shown by an unchanged checksum."
+        },
+        {
+          "when": "Having checked geometry, numbers and files",
+          "intent": "Run a long randomised test that builds random shapes, sews them with random settings and applies the checker and the length limits, printing a seed and shrinking any failure to a small shape.",
+          "check": "The run covers 20,000 shape and setting pairs with 0 failures after fixes; a planted off-by-one in row clipping is caught and shrunk to a shape of at most 5 points."
+        }
+      ]
+    },
+    {
+      "theme": "Underlay and pull compensation",
+      "kind": "add",
+      "intent": "Top stitching alone sinks into the fabric and pulls it out of shape. I want a foundation sewn first under each satin column and fill, and I want shapes widened along the stitch direction to make up for the fabric drawing in, with settings bundled by fabric type so I do not have to remember numbers.",
+      "fixtures": "The 40 columns and 40 fill shapes from earlier; a generated set of 6 fabric presets from stable woven to stretchy knit with underlay kinds, density and pull allowance; and 5 hand-worked cases of simple bars and rectangles with the expected underlay stitch counts.",
+      "check": "With underlay on, every shape's stitch list begins with its underlay and the 5 hand-worked counts match; all underlay points lie at least the set 0.4 mm inside the shape edge; with pull allowance 0.3 mm a 4 mm column measures 4.6 mm across its top stitches while its length is unchanged; switching preset changes the counts in the printed direction.",
+      "followups": [
+        {
+          "when": "After underlay sits inside every edge",
+          "intent": "Give satin columns their three usual foundations: a centre run, an edge run just inside both edges, and a wide zigzag, chosen by column width, each ending where the top stitching starts.",
+          "check": "A 2 mm column gets a centre run only, a 5 mm column an edge run and zigzag, by the printed width rules; the last underlay point is within 0.5 mm of the first top stitch for all 40 columns."
+        },
+        {
+          "when": "With column foundations chosen by width",
+          "intent": "Give fills a foundation at a different angle from the top rows, more open, and optionally a second one crossing it, plus an edge run round the outline, all travelling without jumps.",
+          "check": "On the 50 by 30 rectangle the foundation at 90 degrees to the top and 2 mm spacing has 25 rows; the angle between foundation and top rows measures 90 degrees; zero jumps over 7 mm are made."
+        },
+        {
+          "when": "When stitches push outward at the ends",
+          "intent": "Fabric pulls in along the stitches but pushes out at the ends of a column. Shorten column ends by a push allowance and make pull allowance direction-aware for fills, widening only along the row direction.",
+          "check": "A fill at angle 0 with pull 0.3 mm grows by 0.6 mm in width and 0 in height, measured from the top stitches' bounding box; a column with push 0.4 mm is 0.8 mm shorter between its end passes."
+        },
+        {
+          "when": "Should two shapes meet edge to edge",
+          "intent": "Where neighbouring shapes touch, gaps open up when sewn. Add an overlap allowance that extends the earlier-sewn shape under the later one, and report every pair of touching shapes with the overlap given.",
+          "check": "On a generated two-tone badge the report lists 6 touching pairs; the first-sewn shape of each extends 0.5 mm under its neighbour, measured by the independent checker as a double-covered band of that width."
+        },
+        {
+          "when": "Given allowances for pull, push and overlap",
+          "intent": "Lower the density where layers stack up: thin the top rows over heavy underlay by a set percentage and cap the total thread per square millimetre, warning where the cap is hit.",
+          "check": "A density map sampled on a 1 mm grid prints maximum and mean thread per square mm; a design with a satin border over a fill exceeds the cap in the border band before and is under it after, with stitch count reduced by the printed number."
+        },
+        {
+          "when": "Now that foundations and allowances exist",
+          "intent": "Make presets real files: fabric and thread together decide stitch length limits, spacing, underlay and allowances, a design can name its preset, and any single value can be overridden per shape.",
+          "check": "Printing the resolved settings for 3 shapes shows each value with where it came from, preset, design or shape; an unknown preset name is refused with the list of 6 known ones."
+        }
+      ]
+    },
+    {
+      "theme": "Outlines, satins and fills on common ground",
+      "kind": "refactor",
+      "intent": "Outlines, satin columns, fills and their underlays have each grown their own way of holding settings, making points and reporting numbers, and adding a new stitch type means copying a lot. Please reorganise them around one shared idea of a sewn object so a new stitch type is a single small unit, without changing any output, and bring the notes on how the program is organised up to date.",
+      "fixtures": "A saved set of 180 stitch lists made before the tidy-up from the 130 good shapes under 3 presets and assorted settings, with their stats output and checker results, plus the 3,000 awkward shapes' messages.",
+      "check": "All 180 stitch lists are byte-identical before and after, the 3,000 messages are unchanged, the whole test suite passes, and a new stitch type, a cross-hatch fill of two open layers, is added in one new source file and one registration line, with its own tests; the organisation notes describe the shared object and its stages.",
+      "followups": [
+        {
+          "when": "After the 180 saved lists come out identical",
+          "intent": "Geometry helpers, offsetting, clipping a line to a shape, measuring along a curve, are duplicated between fill and satin with small differences. Bring them into one geometry part with its own tests.",
+          "check": "Each helper exists once, checked by a symbol-count test; the saved lists are identical; the geometry tests cover each helper with at least 5 hand-worked cases."
+        },
+        {
+          "when": "With geometry in one place",
+          "intent": "Settings are read in each stitch type separately. Make one settings structure with named, typed, range-checked entries used by all types and by the preset reader.",
+          "check": "An out-of-range value such as spacing 0 is refused with the same message wherever it is given, tested for 4 stitch types; satin settings prints every entry with its unit, default and range."
+        },
+        {
+          "when": "When the limits are enforced in several places",
+          "intent": "Minimum and maximum stitch length are applied by each stitch type in its own way. Move them to one final pass every stitch list goes through, which splits, merges and reports.",
+          "check": "The saved lists remain identical, proving the single pass reproduces the old behaviour; a test feeds it 1,000 random point lists and finds no stitch outside limits afterwards."
+        },
+        {
+          "when": "Should error handling differ between parts",
+          "intent": "Some parts throw, some return codes and some print directly. Choose one way of reporting a problem with shape name, stage and reason, and use it everywhere.",
+          "check": "The 3,000 awkward-shape messages are unchanged in text; a search test finds no direct printing outside the reporting unit; every message carries all three parts."
+        },
+        {
+          "when": "Given one way to make and report stitches",
+          "intent": "Separate the making of stitches from the command-line layer so the whole thing can be driven as a library from tests, and move the tests that currently run the program and read its text onto that.",
+          "check": "The executable's main file is under 150 lines, at least 60 tests now call the library directly, and the test run time printed falls against the earlier figure."
+        },
+        {
+          "when": "Now that a new stitch type is cheap",
+          "intent": "Prove the shape of it by adding two more types as single units: a motif run that repeats a small figure along a line, and a stipple fill made of one wandering line that never crosses itself.",
+          "check": "The motif run places 12 copies of a 5 mm figure along a 60 mm line; the stipple fill of a 40 mm square is one path with zero self-crossings found by a crossing test and coverage spacing between 1.5 and 3 mm."
+        }
+      ]
+    },
+    {
+      "theme": "Sewing order, thread changes and trims",
+      "kind": "add",
+      "intent": "A whole design is many objects in several colours. I want satin to decide the order of sewing so each colour is used as few times as layering allows, travel between objects is short, the thread is trimmed where a jump would show, and every start and stop is locked with small securing stitches so nothing unravels.",
+      "fixtures": "A generator of 30 seeded full designs of 20 to 400 objects in 2 to 12 colours, with layering rules saying which objects must be sewn before which; and 3 small designs of 6 objects where the best order is worked out by hand.",
+      "check": "satin plan prints the sewing order with colour blocks, jumps and trims; all layering rules are respected on the 30 designs; the 3 hand-worked designs get the known best number of thread changes; total jump length is at least 40 percent lower than sewing in file order; every trim is preceded and followed by lock stitches within 1 mm.",
+      "followups": [
+        {
+          "when": "After the hand-worked designs reach the best change count",
+          "intent": "Within one colour block, order the objects and choose each one's start and end points together so the travel between them is short, improving the first answer by trying swaps and reversals.",
+          "check": "On a 400-object design the printed travel after improvement is lower than the nearest-neighbour start by at least 10 percent; a brute-force search on 8-object cases agrees with the result in at least 45 of 50 cases, with the gap stated."
+        },
+        {
+          "when": "With travel shortened",
+          "intent": "Short hops between nearby objects of one colour should be sewn as hidden running stitches under later work, not jumped. Decide hop by hop whether a hidden run is possible, and fall back to a jump with trim.",
+          "check": "The plan reports hops converted to hidden runs and those left as jumps; every hidden run lies entirely under an object sewn later in the same or a later block, confirmed by the independent checker."
+        },
+        {
+          "when": "When a thread is cut",
+          "intent": "Add proper tie-in and tie-off stitches: a few tiny stitches in a small pattern at each start after a trim and before each trim or colour change, placed where top stitching will cover them.",
+          "check": "Each of the counted starts and stops has 3 or 4 lock stitches of 0.4 to 0.8 mm within 1 mm of the point; the number of lock groups equals trims times 2 plus colour changes times 2 plus 2."
+        },
+        {
+          "when": "Should the colour order be mine to set",
+          "intent": "Let me pin parts of the order: this object last, these two colours never merged, a stop for placing appliqué fabric after a given object, while the rest is still arranged for me.",
+          "check": "With 3 pins on a 12-colour design the plan honours all 3, prints the cost in extra thread changes against the free plan, and a contradictory pair of pins is refused naming both."
+        },
+        {
+          "when": "Given an order I can steer",
+          "intent": "Add a thread table: each colour has a name, a number and a red-green-blue value in a thread chart file, design colours are matched to the nearest chart thread, and the plan lists the threads in sewing order.",
+          "check": "Against a generated chart of 300 threads each design colour gets its nearest thread by the printed colour difference; exact matches print 0.0; the thread list shows each change with its position in the stitch count."
+        },
+        {
+          "when": "Next, limits of the machine",
+          "intent": "Respect what a machine can do: a maximum jump per move so long jumps are broken into several, a maximum number of colours per run, and a count of trims so I can see when a design is fussy.",
+          "check": "No single move exceeds 12.1 mm in the final list; a 14-colour design on a 12-needle limit is split into two runs at the printed place; the trim count is shown per colour block."
+        }
+      ]
+    },
+    {
+      "theme": "Jacket-back designs processed in seconds",
+      "kind": "optimise",
+      "intent": "Jacket-back designs run to hundreds of thousands of stitches and I want them to process in seconds. Please measure a very large design from shape file to final ordered stitch list, tell me where the time and memory go, and make it faster with no change to the stitches produced.",
+      "fixtures": "A generated jacket-back design 300 by 350 mm with 1,200 objects in 9 colours, including 40 large fills with holes and 300 satin columns, about 520,000 stitches; a second design that is one fill of 200 by 200 mm with 500 holes; and the 30 earlier designs with their saved stitch lists.",
+      "check": "A before-and-after table of time per stage, reading, fills, satin, underlay, ordering and saving, with peak memory, shows the whole run at least five times faster; the stitch lists of both big designs and all 30 earlier designs are byte-identical before and after.",
+      "followups": [
+        {
+          "when": "After the stage table shows where time goes",
+          "intent": "Fill rows are found by testing every row against every edge. Sort edges and sweep across the shape so each row only looks at the edges it can cross.",
+          "check": "On the 500-hole fill the row-finding time falls by the printed factor of at least 10, and the count of edge tests per row falls from the full edge count to under 20 on average."
+        },
+        {
+          "when": "With rows found by sweeping",
+          "intent": "The ordering step compares all pairs of objects repeatedly. Use a spatial grid for nearest-object lookups and update travel costs incrementally when two objects are swapped.",
+          "check": "Ordering time for 1,200 objects is printed before and after, the chosen order is identical, and a 5,000-object generated design orders in under the printed number of seconds."
+        },
+        {
+          "when": "Should memory be spent on many small lists",
+          "intent": "Stitch points are held in many small containers that are copied between stages. Hold them in a few large blocks, pass views, and reserve sizes from estimates.",
+          "check": "The count of allocations for the jacket back, measured by a counting allocator in a test build, falls by at least 90 percent, peak memory by the printed amount, and output is unchanged."
+        },
+        {
+          "when": "When objects do not depend on each other",
+          "intent": "Make stitches for separate objects on several threads, then join the results in the planned order, with output that never depends on thread count.",
+          "check": "Times with 1, 2, 4 and 8 threads are printed for the stitch-making stages; 4 threads is at least 2.5 times faster than 1; all four runs produce the same list checksum."
+        },
+        {
+          "when": "Given a quick full run",
+          "intent": "Most of my runs change one object. Keep a store of finished objects keyed by a checksum of their shape and resolved settings, so that unchanged objects are reused.",
+          "check": "Changing one fill's angle and rerunning recomputes 1 object and reuses 1,199 as printed, taking under a tenth of the full time, with a list identical to a cold run."
+        },
+        {
+          "when": "Now that big designs are fast",
+          "intent": "Speed up the independent checker as well, since it now takes longer than the sewing, by bucketing stitches on its sampling grid, without changing its verdicts.",
+          "check": "The checker's time on the jacket back is printed before and after, at least 8 times faster, and its coverage and double-sewn figures for 50 shapes are the same to the last printed digit."
+        }
+      ]
+    },
+    {
+      "theme": "The stitch file and hoop fitting",
+      "kind": "add",
+      "intent": "Machines read a compact binary file of small relative needle moves with marks for jumps, trims, colour changes and the end. I want a format of that kind defined and written by satin, a reader that turns a file back into a stitch list so I can prove it, and a check that the design fits a chosen hoop.",
+      "fixtures": "The 30 full designs and the jacket back; a generated table of 8 hoop sizes from 100 by 100 mm to 360 by 200 mm; and 3 tiny designs of under 20 stitches whose file bytes are worked out by hand from the format description.",
+      "check": "The 3 tiny designs produce exactly the hand-worked bytes; for every design, writing the file and reading it back gives the same needle positions within the format's 0.1 mm unit, the same counts of stitches, jumps, trims and colour changes, and total length within 0.1 percent; a design larger than its hoop is refused with the overhang per side in millimetres.",
+      "followups": [
+        {
+          "when": "After the hand-worked bytes are reproduced",
+          "intent": "A relative move in the file has a largest size. Break longer stitches and jumps into several records correctly, and make sure rounding to 0.1 mm never accumulates, so the last point lands where it should.",
+          "check": "For the jacket back the final needle position read back differs from the stitch list's by 0 units, the largest single record is within the limit, and a test of 100,000 random moves shows zero drift."
+        },
+        {
+          "when": "With no drift over half a million stitches",
+          "intent": "Give the file a header with the design name, stitch count, colour count, extents either side of the start, and a check value, and have the reader verify every one of them against the body.",
+          "check": "Header fields for all 31 designs equal the values recomputed from the body; changing any single byte in a file is detected by the reader, tested at 500 positions."
+        },
+        {
+          "when": "When a design sits off-centre in the hoop",
+          "intent": "Centre the design in the hoop, or place it by a named anchor, and choose the smallest hoop from the table that holds it with a safety margin; offer rotation by 90 degrees if that makes it fit.",
+          "check": "For each of 30 designs the chosen hoop is the smallest whose inner area contains the extents plus 5 mm margin; a 190 by 120 mm design is fitted into a 130 by 200 hoop by rotation, as printed."
+        },
+        {
+          "when": "Should a design be too big for any hoop",
+          "intent": "Split a large design across two or more hoopings along a line that cuts as few objects as possible, with alignment stitches sewn first in each part so the pieces can be lined up.",
+          "check": "The jacket back is split into the printed number of parts, each fitting the hoop; every object is in exactly one part or cut cleanly in two with a 1 mm overlap; each part begins with the same 3 alignment crosses in shared positions."
+        },
+        {
+          "when": "Given files that prove themselves",
+          "intent": "Add a second, simpler output: a plain text machine listing with one move per line and absolute positions, and a converter in both directions between it and the binary file.",
+          "check": "Converting binary to text and back gives byte-identical files for all 31 designs; the text listing's line count equals the record count in the header plus the fixed header lines."
+        },
+        {
+          "when": "Next, reading files made elsewhere in this format",
+          "intent": "Make the reader forgiving of what other writers might do within the format: missing end mark, trailing padding, zero-length moves and repeated trims, repairing with warnings but never guessing.",
+          "check": "12 generated variant files each load with the warnings listed and the right stitch count; a file with an unknown record kind is refused with its byte offset."
+        }
+      ]
+    },
+    {
+      "theme": "Lettering, pictures and the production sheet",
+      "kind": "add",
+      "intent": "To finish, I want three things for a complete job. Built-in lettering, so a name can be typed and sewn in satin along a line or an arc; a picture of the sewn result saved as an image file so I have something to attach to an order; and a production sheet with thread amounts, bobbin thread, sewing time and the order of colours.",
+      "fixtures": "A built-in alphabet of capital letters, small letters and digits described as column strokes in the program's own shape format; 20 generated names and mottoes of 3 to 40 characters; the 30 designs and jacket back; and a 20 by 20 mm single-colour square whose picture pixel counts are worked out by hand.",
+      "check": "satin text sews the 20 phrases with every letter a set of satin columns passing the earlier coverage and length checks, at heights from 6 to 50 mm, with the measured text width matching the sum of letter advances; the picture of the hand-worked square has the expected count of thread-coloured pixels within 2 percent; the production sheet's thread length per colour sums to the stats total.",
+      "followups": [
+        {
+          "when": "After the 20 phrases pass the stitch checks",
+          "intent": "Set text along a baseline that can be a straight line, an arc or any curve, with letter spacing, pair adjustments for awkward neighbours, and centred, left or right alignment along the path.",
+          "check": "On an arc of 60 mm radius each letter's base point lies on the arc within 0.05 mm and its upright is within 1 degree of the arc's normal; centred text has equal leftover path at both ends within 0.1 mm."
+        },
+        {
+          "when": "With text on curves",
+          "intent": "Small lettering needs different treatment: below a height I set, drop the edge underlay, reduce density, widen thin strokes to a minimum column width and join letters by hidden runs, not trims.",
+          "check": "At 6 mm height no column is narrower than 1 mm in the stitch list, trims between letters fall to 0 for joined text, and the stitch count per letter is lower than the scaled-down large version by a printed share."
+        },
+        {
+          "when": "When the picture should look like thread",
+          "intent": "Draw each stitch as a short stroke of thread width with a lighter centre and darker edges, later stitches over earlier ones, on a fabric-coloured ground at a scale I choose, written by a hand-written lossless image writer.",
+          "check": "A picture at 10 pixels per mm of a 100 mm design is 1,000 pixels plus margins on its long side; drawing a single 10 mm stitch of 0.4 mm thread gives a stroke of 100 by 4 pixels counted exactly; the file reads back with a verified check value."
+        },
+        {
+          "when": "Should I want to see the sewing order",
+          "intent": "Add pictures of the sewing in progress: one image per colour block showing what has been sewn so far, plus a picture with jumps and trims marked in a warning colour.",
+          "check": "A 5-colour design gives 5 numbered images whose thread-pixel counts rise from each to the next and the last equals the full picture; the marked picture's warning-colour pixel count is nonzero only when jumps exist."
+        },
+        {
+          "when": "Given pictures and text",
+          "intent": "Fill in the production sheet properly: top thread per colour with a slack factor, bobbin thread as a share by stitch type, time from stitch count at a machine speed plus seconds per trim and per colour change, and cones needed.",
+          "check": "For a hand-worked design of 10,000 stitches, 4 trims and 3 changes at 800 stitches per minute the sheet prints 12.5 minutes plus the stated allowances; bobbin thread is the stated fraction of top thread per stitch type."
+        },
+        {
+          "when": "Now that a whole job can be produced",
+          "intent": "Add a job command that takes a shape file, text lines, a preset and a hoop and writes everything in one go, stitch file, picture, production sheet and a checker report, refusing to finish if any check fails.",
+          "check": "Running it on 5 generated jobs writes 4 files each under scratch/ with matching design names and stitch counts across them; a job with a 15 mm stitch forced in by settings stops with the failed check named and writes no stitch file."
+        }
+      ]
+    }
+  ]
+}

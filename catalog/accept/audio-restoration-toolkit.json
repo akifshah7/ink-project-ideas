@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "audio-restoration-toolkit",
+  "title": "Audio restoration toolkit",
+  "name": "declick",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am a sound archivist and I need a command-line toolkit that cleans up transfers of old discs and tapes: clicks and crackle, mains hum, tape hiss, dropouts, clipped peaks and unsteady speed. The hard part is knowing whether a repair helped or quietly damaged the music, since nobody will be listening during the work, so every repair has to be measured against generated recordings whose damage was put there on purpose and written down. It ends up with its own sound file reader and writer, a generator of clean recordings and recorded damage, click detection and repair, hum removal, hiss reduction built on its own frequency transform, dropout and clipping repair, speed and level correction, restoration recipes for whole batches, scored reports with an audit trail of every change, and processing of hours-long recordings in bounded memory.",
+  "persona": "Sound archivist who tries each change on generated recordings with known damage and reports what the commands printed about detections, error against the clean original and file checksums.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. The command, declick, prints its name and runs a first smoke check: it makes one second of a 440-hertz tone, adds a single click at sample 22050, finds it and prints 1 click found at 22050 and repaired. Use only the C++ standard library, no outside code and no network. Generated recordings, damage lists, repaired sound files and score tables all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Sound files and recordings with known damage",
+      "kind": "add",
+      "intent": "Two things first. I need to read and write uncompressed sound files reliably, mono and stereo, at the usual bit depths and sample rates, without losing a single value. And I need test material: a generator that makes clean recordings that behave like music, then damages copies of them in ways it writes down exactly, so that later every repair can be scored.",
+      "fixtures": "Generated clean recordings of 10 seconds and 5 minutes at 44,100 and 96,000 samples per second in mono and stereo, made of seeded notes with harmonics, attack and decay, slow sweeps and a quiet shaped-noise bed; and for each a damaged copy with a damage list naming every fault put in (kind, start sample, length, strength).",
+      "check": "Every generated file written at 16, 24 and 32-bit depths and read back returns identical sample values; the info command prints rate, channels, depth, length in samples and seconds, peak and average level; the same seed gives byte-identical files on two runs; and subtracting each clean file from its damaged copy leaves non-zero samples only inside the ranges named in the damage list.",
+      "followups": [
+        {
+          "when": "After round trips are exact at every depth",
+          "intent": "Read the files that real transfers produce, not only our own: extra information chunks before and after the sound data, odd chunk sizes with padding, floating-point samples, the extended header form, and a length field that is wrong because recording was stopped abruptly.",
+          "check": "A generated set of 40 variant files all load with the right sample count, a file whose stated length exceeds its real length loads what is there with a notice of the samples missing, and unknown chunks are kept and written back unchanged."
+        },
+        {
+          "when": "With variant files loading",
+          "intent": "Make the clean generator more like real programme material: several instrument-like voices with different brightness, a spoken-voice-like source with pauses, loud and quiet passages, sharp percussive starts, and silence between pieces.",
+          "check": "The generator's report lists each passage with its kind, start and level, percussive starts have a rise time under 5 milliseconds measured from the file, and the loudest and quietest passages differ by at least 30 decibels."
+        },
+        {
+          "when": "When damage is written into a copy",
+          "intent": "Cover every kind of damage the later sessions will repair, each with settings and a seed: clicks of 1 to 100 samples, dense crackle, hum with harmonics, broadband hiss, dropouts, clipping, slow speed wobble and a constant offset.",
+          "check": "Each of the eight kinds can be applied alone or together, the damage list has one line per event with enough detail to reproduce it, and applying a list to a clean file a second time gives a byte-identical damaged file."
+        },
+        {
+          "when": "Given the full set of damage kinds",
+          "intent": "Write the scoring tools now so every later session uses the same ones: error between two recordings in decibels over a whole file and over stated ranges, matching of detected events against a damage list with hits, misses and false alarms, and a per-second table.",
+          "check": "Scoring a clean file against itself gives no error, scoring the damaged copy gives a figure that matches a hand-worked case of one click in silence within 0.1 decibels, and matching a detection list with 3 deliberate omissions reports 3 misses."
+        },
+        {
+          "when": "Should bit depth be reduced on writing",
+          "intent": "Convert between depths properly: add shaped rounding noise when going down to 16 bits instead of truncating, make it seeded and optional, and warn on any sample that would exceed full scale.",
+          "check": "A very quiet tone below one 16-bit step survives conversion with the rounding noise on and vanishes with it off, shown by measuring its level in the transform of the output, and a file with 12 over-range samples reports 12."
+        },
+        {
+          "when": "Now that files and scoring exist",
+          "intent": "Add simple editing needed everywhere later: cut a range, join files, change level, mix or split channels, convert sample rate with a properly filtered resampler, and fade in and out.",
+          "check": "Halving the rate of a file with tones at 1,000 and 30,000 hertz keeps the first within 0.1 decibels and removes the second by at least 80 decibels, cut and join restore the original exactly, and a level change of 6.02 decibels doubles every sample."
+        }
+      ]
+    },
+    {
+      "theme": "Finding and mending clicks",
+      "kind": "add",
+      "intent": "Clicks and crackle are the first thing to deal with on disc transfers. Find them without mistaking drum hits or sharp consonants for damage, and replace the damaged samples with what the music around them says should have been there. Then score it: how many of the recorded clicks were found, how many false alarms, and how close the repaired recording is to the clean one.",
+      "fixtures": "Twenty generated 60-second recordings of mixed material, each damaged with 500 clicks of 1 to 60 samples at strengths from barely above the music to full scale, plus the same recordings with dense crackle of 5,000 tiny clicks, and control copies with no damage but plenty of percussive starts.",
+      "check": "At the default setting at least 95 percent of the recorded clicks longer than 2 samples and stronger than the local music are found, false alarms on the undamaged control copies are fewer than 5 per minute, and error against the clean recording inside the damaged ranges improves by at least 20 decibels after repair, printed per file and overall.",
+      "followups": [
+        {
+          "when": "After the first scores are printed",
+          "intent": "Predict each sample from the ones before it with a model fitted to the nearby music, and treat samples the model cannot explain as suspect; compute the model yourself and show how the detection threshold trades misses against false alarms.",
+          "check": "A table gives hits, misses and false alarms at eight threshold settings on the twenty recordings, the default sits at the printed best balance, and the fitted model predicts a steady tone with an error more than 40 decibels below the tone."
+        },
+        {
+          "when": "With detection tuned",
+          "intent": "Mend each click by filling the gap from both sides using the same model, so the repair continues the music in from the left and from the right and the two meet, instead of drawing a straight line across.",
+          "check": "For gaps of 5, 20 and 60 samples on tonal material the model repair beats straight-line filling by at least 10 decibels in error against the clean original, and repaired samples outside the detected ranges are bit-identical to the input."
+        },
+        {
+          "when": "When clicks come in dense bursts",
+          "intent": "Handle crackle, where clicks are so frequent that there is little clean signal between them: fit the model across the bad samples iteratively, treating all flagged samples as unknown at once.",
+          "check": "On the crackle recordings the error against the clean original over the whole file improves by at least 12 decibels, at least 85 percent of the 5,000 recorded events are found, and the control copies change by less than one part in 10,000 of their samples."
+        },
+        {
+          "when": "Given long clicks and scratches",
+          "intent": "Treat long damage of 100 to 2,000 samples, such as a scratch thump with a ringing tail, separately: find the low-frequency thump shape and subtract it, then mend the sharp start as a click.",
+          "check": "Thirty generated thumps with decaying tails recorded in the damage list are each found within 50 samples of their start, the error inside their ranges improves by at least 15 decibels, and the level of low tones in the music nearby changes by less than 0.5 decibels."
+        },
+        {
+          "when": "Should stereo channels disagree",
+          "intent": "Use both channels of a disc transfer: a click usually appears in both at the same instant while the music differs, so detect on the sum and difference of the channels as well and repair each channel consistently.",
+          "check": "On stereo recordings with clicks recorded as common to both channels the hit rate rises by a printed amount over channel-by-channel detection at the same false alarm rate, and a click recorded in one channel only leaves the other channel untouched."
+        },
+        {
+          "when": "Next, so I can check the work",
+          "intent": "Write out what was done: a detection list in the same form as the damage list, a file containing only what was removed, and a mode that marks detections without repairing them.",
+          "check": "The removed-only file added back to the repaired file gives the input exactly, the detection list scored against the damage list reproduces the hit and miss counts printed by the repair run, and mark-only mode leaves the sound file's checksum unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Removing mains hum",
+      "kind": "add",
+      "intent": "Many transfers carry a steady hum from the mains and its harmonics. Find the hum frequency without being told, since it may be near 50 or near 60 hertz and a tape that ran slightly off speed moves it, and take out the hum and its harmonics while leaving the bass notes of the music alone. Score it against the clean recording.",
+      "fixtures": "Thirty generated 60-second recordings with hum added at fundamentals between 48.5 and 61.5 hertz, 8 to 20 harmonics of recorded strengths, at hum levels from 10 to 40 decibels below the music; ten of them with the hum frequency drifting slowly by up to half a hertz; and five whose music contains a held bass note within 3 hertz of the hum.",
+      "check": "The estimated fundamental is within 0.02 hertz of the recorded one for all steady cases; the hum's measured level at each recorded harmonic falls by at least 30 decibels; error against the clean recording over the whole file improves in every case, with the figures printed; and in the five bass-note cases the note's level after repair is within 1 decibel of the clean recording.",
+      "followups": [
+        {
+          "when": "After the fundamental is found in the steady cases",
+          "intent": "Write the frequency analysis you need for this yourself: a transform for block sizes that are powers of two, windowing, and a way to locate a peak between two bins precisely.",
+          "check": "The transform followed by its inverse returns the input within one part in a million for sizes from 64 to 1,048,576, a tone at 440.37 hertz is located within 0.01 hertz, and timing for the largest size is printed."
+        },
+        {
+          "when": "With precise peaks",
+          "intent": "Remove hum by narrow notches at each harmonic, with a width I can set, and show the cost: how much of the music either side of each notch is lost and how long the notch rings after a sudden sound.",
+          "check": "A printed table gives, for three notch widths, the hum reduction and the level change of test tones placed 2, 5 and 10 hertz from a harmonic, and the response to a single click dies below 60 decibels down within a printed time that shortens as width grows."
+        },
+        {
+          "when": "When the hum drifts",
+          "intent": "Follow a hum whose frequency moves: track the fundamental over time and steer the removal with it, staying locked through loud passages and silences.",
+          "check": "On the ten drifting cases the tracked frequency stays within 0.05 hertz of the recorded path for at least 95 percent of the time, hum reduction is at least 25 decibels, and a fixed notch on the same files scores worse by a printed margin."
+        },
+        {
+          "when": "Given tracking",
+          "intent": "Offer a second method that subtracts a hum estimate instead of notching: learn the hum's exact shape over many cycles from a quiet passage and take it away throughout, which leaves music at the same frequencies in place.",
+          "check": "In the five bass-note cases the subtraction method keeps the bass note within 0.3 decibels where notching loses more, hum reduction is still at least 25 decibels, and the tool reports which passage it learned the hum from."
+        },
+        {
+          "when": "Should the hum change in strength partway",
+          "intent": "Cope with hum whose level or harmonic mix changes during the recording, as when a tape was spliced from two sources, by letting the estimate adapt and reporting the places where it changed abruptly.",
+          "check": "A generated recording whose hum doubles at 30 seconds has the change reported within half a second, reduction either side of it is at least 25 decibels, and a steady-hum recording reports no change points."
+        },
+        {
+          "when": "Finally for hum",
+          "intent": "Detect whether there is hum at all and how bad, so the step can be skipped safely: report the fundamental, the harmonic levels and a verdict, and do nothing to recordings without hum.",
+          "check": "The thirty hum recordings all get a verdict of present with levels within 2 decibels of the recorded ones, twenty clean recordings all get absent, and running removal on those twenty leaves their checksums unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Reducing hiss",
+      "kind": "add",
+      "intent": "Tape hiss and surface noise are spread across all frequencies, so they cannot be notched out. Learn what the noise looks like from a passage where there is no music, then reduce it across the recording, frequency band by frequency band, without leaving the watery, twinkling artefacts that crude noise reduction produces and without dulling the music. Measure both the noise removed and the damage done.",
+      "fixtures": "Thirty generated 60-second recordings with hiss added at 10, 20 and 30 decibels below the music, with flat, rising and tape-like recorded noise shapes, each starting with two seconds of noise alone; the clean recordings; and separate files of the exact noise that was added.",
+      "check": "For each recording the report prints noise level before and after in the music-free passage, with a reduction of at least 12 decibels; error against the clean recording over the whole file improves in every case at the default setting; and the level of the music's own partials above 8,000 hertz falls by less than 1 decibel on average.",
+      "followups": [
+        {
+          "when": "After the first reductions are scored",
+          "intent": "Build the block-by-block machinery carefully: overlapping windowed blocks that add back up to the original exactly when nothing is changed, so that the method itself adds no error.",
+          "check": "With reduction set to zero the output equals the input within one part in a million for block sizes of 1,024, 2,048 and 4,096 at overlaps of one half and three quarters, and the first and last blocks of the file are handled without a fade."
+        },
+        {
+          "when": "With exact rebuilding",
+          "intent": "Deal with the twinkling artefacts: smooth the gain applied to each band over time and across neighbouring bands, with separate attack and release, and measure the artefacts by how much isolated short-lived energy is left in the music-free passage.",
+          "check": "The count of isolated residual peaks per second in the noise-only passage is printed for the crude and the smoothed method, the smoothed figure is at least ten times lower, and percussive starts in the music keep a rise time within 1 millisecond of the clean recording."
+        },
+        {
+          "when": "When no music-free passage is marked",
+          "intent": "Find the noise profile without being told where: locate the quietest stretches automatically, or estimate the noise floor in each band from the lowest levels seen over time, and report which was used.",
+          "check": "With no passage given, the estimated noise shape is within 2 decibels of the recorded shape in every band for at least 27 of the 30 recordings, and the reduction achieved is within 2 decibels of that obtained with the passage marked by hand."
+        },
+        {
+          "when": "Given automatic profiles",
+          "intent": "Follow noise that changes, such as a tape that gets hissier towards its end or a disc that gets noisier towards the centre, by updating the profile slowly through the recording.",
+          "check": "On ten recordings whose hiss rises by 10 decibels from start to end, error against the clean original in the final quarter is better with the adapting profile than with a fixed one by a printed margin, and a steady-noise recording gives the same result either way within 0.5 decibels."
+        },
+        {
+          "when": "Should the music be quieter than the noise in places",
+          "intent": "Protect quiet music: reduce less where a band holds steady tonal energy even if it is weak, cap the greatest reduction, and let me set how much noise to leave in, since a little remaining hiss sounds more natural than none.",
+          "check": "A tone placed 6 decibels below the noise level in its band survives at within 3 decibels of its clean level, the residual noise floor equals the keep-noise setting within 1 decibel, and the greatest reduction in any band never exceeds the cap."
+        },
+        {
+          "when": "Next, to judge settings without listening",
+          "intent": "Score a sweep of settings: for strength from mild to heavy, print the noise removed, the error against the clean recording and the high-frequency loss, and recommend the setting where error is lowest.",
+          "check": "A table of ten strengths shows noise removed rising steadily while error against clean first falls and then rises, the recommended strength is the row with the lowest error, and it differs between the 10-decibel and 30-decibel hiss recordings."
+        }
+      ]
+    },
+    {
+      "theme": "Repairs proven on recordings with known damage",
+      "kind": "reliability",
+      "intent": "Before adding more kinds of repair, go looking for weaknesses in what is here and fix them, each with a test that would have caught it. I am thinking of sound files that are malformed or cut short, awkward recordings such as pure silence, full-scale noise, a single sample or six hours of sound, repairs interrupted halfway through writing, and above all any case where a repair makes a recording worse than it found it. Check the repairs against independent, simpler ways of computing the same thing, and tell me what you found.",
+      "fixtures": "A generated set of 1,200 damaged sound files (headers cut at every byte, sizes that lie, zero channels, rates of zero, depths of 7 bits, data shorter and longer than stated), 80 awkward recordings (silence, one sample, constant offset, full-scale square wave, white noise only, a click as the first and last sample, six hours of quiet tone), and the 80 clean recordings from earlier sessions with no damage at all.",
+      "check": "All 1,200 damaged files end in a one-line message or a partial load with a notice, never a crash or hang, under a build with the compiler's checking options on; every repair run on the 80 undamaged recordings leaves the error against the clean original below a stated tiny bound; every awkward recording passes through every repair with a valid output of the same length; and the reply lists each fault found with its new test.",
+      "followups": [
+        {
+          "when": "Once malformed files are all handled",
+          "intent": "Make sure a repair can never make things worse without saying so: for every step, on every generated damaged recording at every damage level, compare error against clean before and after and list every case that got worse.",
+          "check": "A table of all repair steps by all damage levels shows the count of recordings improved and worsened, every worsened case is either fixed or explained and guarded by a refusal or warning, and a test fails if a new one appears."
+        },
+        {
+          "when": "Where repairs meet the ends of a file",
+          "intent": "Go over every step's behaviour in the first and last moments of a recording and at the joins between processing blocks, where there is no context on one side.",
+          "check": "Clicks placed in the first 10 and last 10 samples are found and mended, the difference between processing a file whole and in two halves joined afterwards is below one part in 100,000 for every step, and no step changes the file's length."
+        },
+        {
+          "when": "If a run is stopped partway",
+          "intent": "Make output safe: write to a temporary file and rename when complete, never overwrite the input, and refuse to treat a half-written output as finished.",
+          "check": "A test stops each repair at 40 points during writing and finds no output file under the final name unless it is complete and readable, the input's checksum is unchanged in every case, and a rerun cleans up the leftover temporary file."
+        },
+        {
+          "when": "Having secured the writes",
+          "intent": "Compare the clever methods against plain ones on small cases: the fast transform against a direct sum of sines and cosines, the model fit against solving the same equations by straightforward elimination, and the overlap rebuilding against a single whole-file transform.",
+          "check": "The transform agrees with the direct sum within one part in a million for 50 random blocks of 256, the model coefficients agree with elimination to six significant digits on 100 seeded passages, and all three comparisons are permanent tests."
+        },
+        {
+          "when": "For numbers that misbehave",
+          "intent": "Hunt for arithmetic trouble: division by zero in silent passages, logarithms of zero in level reports, models that cannot be fitted to constant signals, and values that are not numbers spreading through a file.",
+          "check": "Every step run on pure silence and on a constant signal produces an output with no value that is not a number and levels reported as a floor value instead of an error, checked by a scan added to the test helper that every repair test now uses."
+        },
+        {
+          "when": "Then, the settings themselves",
+          "intent": "Try every setting at its extremes and in nonsense combinations, thresholds of zero and infinity, block sizes of 1 and of ten million, notch widths wider than the spacing of harmonics, and give each a clear refusal or a defined result.",
+          "check": "A table-driven test feeds 14 extreme values to each of 31 settings and every case gives either a valid output or a message naming the setting and its allowed range, with none taking more than ten times the normal run time."
+        }
+      ]
+    },
+    {
+      "theme": "Dropouts and clipped peaks",
+      "kind": "add",
+      "intent": "Two more kinds of damage. Tapes have dropouts, where the level sags or vanishes for a few milliseconds, sometimes in the high frequencies only; and some transfers were made too hot, so the tops of loud peaks are cut flat. Find both, repair them from the surrounding music, and score the results against the clean recordings as before.",
+      "fixtures": "Twenty generated recordings with 100 dropouts each of 2 to 80 milliseconds (full loss, partial level sag with a recorded depth, and loss of high frequencies only), and twenty recordings clipped at recorded levels so that between 0.1 and 5 percent of samples are flattened, with the true peak values known from the clean copies.",
+      "check": "At least 90 percent of the recorded dropouts longer than 5 milliseconds are found with fewer than 3 false alarms per minute on undamaged copies; error inside the dropout ranges improves by at least 10 decibels; and for clipped recordings the rebuilt peaks are within 1 decibel of the true peak values on average, with error against clean improved in every file.",
+      "followups": [
+        {
+          "when": "After both kinds are scored",
+          "intent": "Repair partial dropouts by restoring level instead of replacing the sound: estimate how far the level sagged over the dropout from the bands either side in time, and apply the inverse gain smoothly.",
+          "check": "For sags with recorded depths of 6, 12 and 20 decibels the estimated depth is within 1.5 decibels on average, error against clean inside those ranges improves by at least 12 decibels, and the gain applied outside the detected ranges is exactly 1."
+        },
+        {
+          "when": "With level sags restored",
+          "intent": "Fill complete gaps too long for the click method, 20 to 80 milliseconds, by continuing the steady partials of the music through the gap and cross-fading, and say honestly when a gap is too long to fill convincingly.",
+          "check": "On held-note material gaps of 40 milliseconds are filled with error at least 10 decibels better than leaving silence, gaps over the stated limit are reported as left unrepaired or attenuated instead of invented, and the filled ranges are listed."
+        },
+        {
+          "when": "When only the top of the spectrum drops out",
+          "intent": "Detect and repair loss confined to high frequencies, as with a tape losing contact with the head, by comparing each block's high-band energy with what its lower bands and its neighbours predict.",
+          "check": "At least 85 percent of the recorded high-frequency dropouts are found, energy above 6,000 hertz inside them is restored to within 3 decibels of the clean recording, and passages that are naturally dull, recorded as such by the generator, are not flagged."
+        },
+        {
+          "when": "Given clipped peaks",
+          "intent": "Rebuild clipped peaks so that the result is consistent with what is known: the rebuilt samples must lie beyond the clipping level in the right direction and join smoothly to the unclipped samples either side, and overall level is lowered to make room.",
+          "check": "In a test of 2,000 clipped runs no rebuilt sample lies inside the clipping level, the level reduction applied is printed and equals the largest rebuilt peak's excess within 0.1 decibels, and runs of 1 to 40 samples improve error against clean by at least 8 decibels."
+        },
+        {
+          "when": "Should clipping have been softened by later copying",
+          "intent": "Find clipping that no longer sits at exactly full scale or exactly flat, because the clipped recording was later copied at a lower level or through a filter, from the shape of the sample value histogram and the flatness of peak tops.",
+          "check": "For 20 recordings clipped and then lowered by 3 to 9 decibels and gently filtered, the detected clipping level is within 0.5 decibels of the recorded one for at least 17, and unclipped loud recordings are reported as unclipped."
+        },
+        {
+          "when": "Next, for order of work",
+          "intent": "Work out how these repairs interact with the earlier ones and settle a default order: mending clicks before or after rebuilding clipped peaks, dropouts before or after hiss reduction, with scores for each order on recordings carrying several kinds of damage.",
+          "check": "A table gives overall error against clean for six orderings on 20 recordings carrying all damage kinds, the default order is the best row, and the worst order is worse by a printed number of decibels."
+        }
+      ]
+    },
+    {
+      "theme": "Speed, pitch and level correction",
+      "kind": "add",
+      "intent": "The last family of faults is about the machine that played the recording. Speed that wobbles slowly or flutters quickly, a recording transferred at slightly the wrong speed throughout, a constant offset, channels that are out of balance or reversed in polarity, and a tape head that was tilted so one channel lags the other. Measure each and correct it, using a steady tone such as leftover hum or a reference pitch where there is one.",
+      "fixtures": "Twenty generated recordings resampled with recorded speed curves (slow wobble of 0.2 to 2 cycles per second up to 1 percent deep, flutter of 5 to 20 cycles per second up to 0.3 percent, a constant 3 percent speed error), each containing a faint steady tone; and twenty stereo recordings with recorded offset, 1 to 6 decibels of imbalance, reversed polarity in one channel, and inter-channel lags of 0.1 to 5 samples.",
+      "check": "The estimated speed curve follows the recorded one with an average error under a tenth of the wobble depth; after correction the steady tone's frequency varies by less than a fifth of what it did before; the constant speed error is estimated within 0.05 percent; and offset, imbalance, polarity and lag are each reported within stated tolerances (0.1 decibels, 0.05 samples) and corrected, with error against the clean recording improved in every file.",
+      "followups": [
+        {
+          "when": "After the speed curve matches the record",
+          "intent": "Correct speed by resampling along the measured curve with a properly filtered variable-rate resampler written for the purpose, and show that constant-speed material passes through unharmed.",
+          "check": "Resampling a clean recording along a flat curve changes it by less than one part in 100,000, correcting a 1 percent wobble brings error against the clean recording down by at least 20 decibels, and output length equals the clean length within a few samples."
+        },
+        {
+          "when": "With wobble corrected using the reference tone",
+          "intent": "Estimate wobble when there is no steady tone, from the music itself: track the strongest stable partials of held notes and treat the movement they share as the machine's.",
+          "check": "On ten recordings with the reference tone removed, the estimated curve still has an average error under a quarter of the wobble depth during passages with held notes, and passages with nothing to track are reported and left uncorrected."
+        },
+        {
+          "when": "When the whole recording is at the wrong speed",
+          "intent": "Find a constant speed error from a known reference: leftover hum that should be exactly 50 or 60 hertz, or a tuning pitch I state, and offer the correction as a ratio with the resulting change in pitch and duration.",
+          "check": "A recording with hum at 51.5 hertz reports a speed error of 3 percent against a 50-hertz reference, after correction the hum measures 50.00 within 0.02 hertz, and the printed new duration equals the old one times the ratio."
+        },
+        {
+          "when": "Given the stereo faults",
+          "intent": "Correct the lag from a tilted head by shifting one channel by a fraction of a sample, found from how the two channels line up in the high frequencies, and show what it does when the channels are summed to mono.",
+          "check": "For recorded lags from 0.1 to 5 samples the estimate is within 0.05 samples, and after correction the mono sum's level above 8,000 hertz is within 0.5 decibels of the clean recording's where before it was lower by a printed amount."
+        },
+        {
+          "when": "Should levels differ between sides of a disc or reels of a tape",
+          "intent": "Match loudness between several files belonging to one programme: measure each with a loudness figure that weights frequencies roughly as hearing does and gates out silence, and adjust them to a common target without clipping.",
+          "check": "Five generated parts of one programme offset by recorded amounts of up to 8 decibels are brought within 0.3 decibels of each other by measurement, the adjustments printed match the recorded offsets within 0.3, and no output sample exceeds full scale."
+        },
+        {
+          "when": "Finally for playback faults",
+          "intent": "Undo a known playback curve: discs and tapes were recorded with treble boosted and bass cut according to a few standard curves, so apply the inverse of a chosen curve defined by its corner frequencies, or replace one curve with another.",
+          "check": "The measured response of each built-in curve at ten test frequencies is within 0.2 decibels of the values worked from its corner frequencies, applying a curve and then its inverse returns the input within 0.05 decibels, and a custom curve given as three corner frequencies is accepted."
+        }
+      ]
+    },
+    {
+      "theme": "Chaining repairs through common block handling",
+      "kind": "refactor",
+      "intent": "Each repair was written as its own program in miniature: its own way of reading the file, cutting it into blocks, handling stereo, overlapping, reporting and writing. That makes it hard to run several repairs in one pass and impossible to promise they treat block edges alike. I want every repair to be a stage with the same shape, plugged into one chain that does the reading, blocking, overlap, channels and writing once. Results must not change.",
+      "fixtures": "A saved set of 60 damaged recordings covering every damage kind alone and combined, with the output sound file, detection list and printed report of every repair on each stored before the work starts, and the full test suite.",
+      "check": "The whole test suite passes; every stored output file for the 60 recordings is byte-identical after the change and every stored report matches line for line; the reply states how many separate block-cutting and file-writing routines existed and that there is now one of each; and the notes on how the program is organised describe the chain, the stage interface and how a stage declares the context it needs.",
+      "followups": [
+        {
+          "when": "Once every stored output still matches",
+          "intent": "Let stages declare how much sound they need to see before and after the part they are working on and how much delay they add, and have the chain line everything up so that outputs stay aligned with inputs to the sample.",
+          "check": "A chain of click, hum and hiss stages produces output the same length as the input with a single click in the input found at the same sample position as when the click stage runs alone, and each stage's declared context is printed by a describe command."
+        },
+        {
+          "when": "With alignment handled by the chain",
+          "intent": "Run several repairs in one pass through the file and show the result is the same as running them one after another through separate files.",
+          "check": "For the 60 saved recordings the one-pass result of the default order equals the result of separate runs within one part in a million, with identical detection lists, and the one-pass run reads the input file once according to a counter."
+        },
+        {
+          "when": "Where reports are produced",
+          "intent": "Give every stage one way to report what it found and did, events with positions, measurements with units and warnings, so that the detection lists, the removed-only output and the summary all come from the same records.",
+          "check": "The detection lists and printed reports for the 60 recordings are reproduced exactly from the common records, a test confirms the removed-only file is generated by the chain for any stage without stage-specific code, and three old report writers are deleted."
+        },
+        {
+          "when": "Before more is built on it",
+          "intent": "Bring the settings together: every stage's settings described once with names, units, ranges and defaults, used by the command line, the help text and the extreme-value tests alike.",
+          "check": "The table-driven extreme-value test from the hardening session now reads the setting descriptions instead of its own list and still passes, help text is generated from the same descriptions, and a setting given in the wrong unit is refused naming the expected one."
+        },
+        {
+          "when": "Since the frequency work is repeated",
+          "intent": "Pull the transform, windows, band grouping and peak finding used by hum, hiss, dropout and speed work into one shared module with one set of tests, and measure that nothing got slower.",
+          "check": "One module holds the only transform in the source, each of the four repairs is within 3 percent of its earlier run time on a 5-minute recording, and the 60 stored outputs remain byte-identical."
+        },
+        {
+          "when": "Following the move to stages",
+          "intent": "Prove a new repair is now small by adding one as a stage: removal of a steady high-pitched whistle or whine at a frequency found automatically, as left by some tape machines.",
+          "check": "The whistle stage is one source file with its settings description and tests, works in a chain with no changes elsewhere, reduces a generated 15,000-hertz whistle by at least 40 decibels with its frequency found within 1 hertz, and leaves recordings without a whistle unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Restoration recipes, batches and scored reports",
+      "kind": "add",
+      "intent": "I restore collections, not single files. Let me write a recipe that names the stages, their order and their settings, apply it to a whole folder of transfers, and get back for each file a report of what was found and changed, plus one summary for the batch. Because archives must be able to account for every alteration, I also need an audit trail from which anyone can see exactly what was done to which samples, and undo it.",
+      "fixtures": "A generated collection of 200 recordings of 1 to 5 minutes carrying mixed recorded damage in eight different combinations, with their clean originals and damage lists; five recipe files from mild to heavy; and 15 deliberately unreadable or mislabelled files mixed into the folder.",
+      "check": "Applying a recipe to the folder writes 200 restored files, 200 reports and one summary table whose row count is 200 plus the 15 failures listed with reasons; for the generated collection the summary also gives, per file and overall, hits, misses and false alarms against the damage lists and error against clean before and after; and re-running the batch does no work on finished files and reports them as already done.",
+      "followups": [
+        {
+          "when": "After the batch summary is written",
+          "intent": "Make recipes pleasant and safe to write: a plain text form with comments, settings checked against the stage descriptions, recipes that build on another recipe and change a few settings, and a dry run that prints what would be done.",
+          "check": "A recipe with a misspelt setting is refused with its line number and the nearest valid name, a derived recipe that overrides two settings prints its full expanded form, and the dry run on the folder writes no files."
+        },
+        {
+          "when": "With recipes checked",
+          "intent": "Let a recipe adapt to each file: stages that run only when their detector says the fault is present, and settings scaled from measurements such as hiss strength from the measured noise level.",
+          "check": "In the generated collection the hum stage runs on exactly the files whose damage lists include hum, within two files, the conditional recipe's overall error against clean is no worse than the fixed recipe's, and each report states which stages were skipped and why."
+        },
+        {
+          "when": "When several recipes are candidates",
+          "intent": "Compare recipes on the generated collection: run each, score each against the clean originals, and print a ranking overall and per damage combination, so a recipe can be chosen on evidence.",
+          "check": "The comparison of the five recipes prints a table of 5 rows by 8 damage combinations with error against clean in each cell, the best recipe per column is marked, and the heaviest recipe is not the best on lightly damaged files."
+        },
+        {
+          "when": "Given a chosen recipe",
+          "intent": "Write the audit trail: for every restored file, a record of the input's checksum, the recipe with every setting as actually used, the tool's version, and every altered range of samples with the stage responsible, in a documented format.",
+          "check": "The altered ranges in the audit record cover every sample that differs between input and output and no others, checked by a test on 50 files, and the recorded input checksum matches the input file."
+        },
+        {
+          "when": "Should a restoration need to be reversed or redone",
+          "intent": "Use the audit record both ways: rebuild the original from the restored file plus a stored difference, and re-create the restored file from the original plus the record alone, proving the record is complete.",
+          "check": "For 50 files the rebuilt original is byte-identical to the input, the re-created restoration is byte-identical to the restored file, and tampering with one setting in the record makes the verify command report a mismatch."
+        },
+        {
+          "when": "Next, for the people who file the results",
+          "intent": "Produce a readable report per file and per collection as plain text: what the recording had wrong, in ordinary words with times in minutes and seconds, what was done, what was left alone and why, and anything needing a person's decision.",
+          "check": "The report for a file with 312 clicks, hum at 50.2 hertz and two unrepaired long dropouts states those three facts with times, the collection report's totals equal the sums over the file reports, and every time printed falls within the file's duration."
+        }
+      ]
+    },
+    {
+      "theme": "Three-hour reels within bounded time and memory",
+      "kind": "optimise",
+      "intent": "Real transfers are whole reels and whole sides: three hours of stereo at 96,000 samples per second is common. Take a recording of that size carrying every kind of damage, run the default recipe, measure how long each stage takes and how much memory the run needs, tell me where both go, and bring them down so that memory does not grow with the length of the recording and the run is comfortably faster than the recording's own playing time. The restored output must stay the same.",
+      "fixtures": "A generated three-hour stereo recording at 96,000 samples per second and 24 bits (about 2,070,000,000 sample values) with recorded damage of every kind, a 5-minute and a 30-minute version of the same material, and stored checksums of the restored output and detection lists for all three taken before any change; timings from an optimised build with the core count stated.",
+      "check": "A table gives seconds and peak memory per stage and in total for the three lengths before and after; after the work, peak memory for the three-hour run is within 10 percent of the 30-minute run's; total time for three hours is at least four times better than before and under a fifth of the playing time; and the restored output checksums and detection lists are identical.",
+      "followups": [
+        {
+          "when": "After the first measurements are in",
+          "intent": "Make the chain stream: read, process and write block by block with only each stage's declared context held in memory, including the stages that currently want to see the whole file, such as noise profile finding and speed estimation.",
+          "check": "Peak memory is printed for 5 minutes, 30 minutes and three hours and is flat within 10 percent, the whole-file stages now work in a first measuring pass followed by a streaming pass, and outputs match the stored checksums."
+        },
+        {
+          "when": "Next, the slowest stage",
+          "intent": "Take the transform apart: time spent per block size, avoidable recomputation of window and twiddle tables, and memory layout, and make it faster, using a real-input form where only real signals are involved.",
+          "check": "Transforms per second are printed for sizes 1,024, 4,096 and 65,536 before and after, each at least twice as fast, and the transform's agreement with the direct sum in the permanent comparison test is unchanged."
+        },
+        {
+          "when": "With the transform faster",
+          "intent": "Speed up click detection and repair, where a model is fitted afresh for every block: reuse work between overlapping blocks, fit only where the cheap first test raises suspicion, and solve the equations with a method suited to their structure.",
+          "check": "Seconds for the click stage on the 30-minute recording are printed before and after with at least a threefold gain, the number of model fits performed falls by a printed factor, and hits, misses and false alarms are identical."
+        },
+        {
+          "when": "Should the cores be standing idle",
+          "intent": "Process in parallel where results cannot change: channels side by side, independent blocks within a stage, and files within a batch, gathering results in order.",
+          "check": "Seconds for the three-hour run are printed at 1, 2, 4 and 8 threads, 8 threads is at least 4 times the speed of 1, the 200-file batch scales similarly, and output files are byte-identical at every thread count."
+        },
+        {
+          "when": "When reading and writing dominate what is left",
+          "intent": "Measure file reading, sample format conversion and writing on the three-hour file and cut them: larger buffers, conversion of whole blocks at a time, and no second copy of the data between stages.",
+          "check": "Megabytes per second for reading and writing are printed before and after and both improve, bytes copied between stages per second of sound fall by a printed factor, and the round-trip exactness tests from the first session still pass."
+        },
+        {
+          "when": "Before calling it done",
+          "intent": "Check the gains across the board: recordings at 44,100 and 192,000 samples per second, mono files, heavily damaged files with a click every few milliseconds, and nearly clean files, fixing any case that is slower than before or uses more memory.",
+          "check": "A table gives time and peak memory before and after this session for the six cases, no cell is worse than before beyond a stated 3 percent margin, and every case's restored output matches its stored checksum."
+        }
+      ]
+    }
+  ]
+}

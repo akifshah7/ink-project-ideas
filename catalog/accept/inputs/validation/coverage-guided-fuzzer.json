@@ -1,0 +1,62 @@
+{
+  "idea": "coverage-guided-fuzzer",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, fuzzcov, with a CTest smoke test. Its first smoke check assembles a built-in four-instruction program that reads one input byte and traps when it equals 0x41, runs it on the inputs \"A\" and \"B\", and prints trap=abort for the first and exit=0 for the second with the count of instructions executed. Use only the C standard library, no outside code and no network. Generated practice programs, corpora, crash folders and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generator command that writes 30 practice listings of 200 to 2,000 instructions each from a seed, covering every instruction and every trap kind, with a file per program stating the expected outcome and step count for three given inputs, worked out by a second, deliberately simple interpreter written as a plain switch over decoded text.",
+      "expected": "Assembling and running all 30 programs on their three inputs prints 90 outcome lines that equal the expected files exactly, including step counts; every trap kind appears at least once; and the list command prints a listing that assembles back to a byte-identical program file."
+    },
+    {
+      "n": 2,
+      "fixtures": "Twelve generated practice programs, each a small parser with one planted abort behind 2 to 6 nested byte checks; the generator writes the triggering input for each alongside, built in when the program is made. An empty starting corpus and a one-byte starting corpus.",
+      "expected": "With a budget of 2,000,000 runs per program the fuzzer finds the planted abort in at least 10 of the 12, each saved crashing input reproduces the trap when run on its own, the final status prints runs, kept inputs, edges seen and crashes, and two campaigns with the same seed produce byte-identical corpus and crash folders."
+    },
+    {
+      "n": 3,
+      "fixtures": "Twenty generated practice programs with planted faults at depths 3 to 10: length fields, counters that must equal a later byte, values near numeric limits, and two-part inputs that need pieces from different earlier inputs. The generator records the triggering input and which strategy family it is designed to need.",
+      "expected": "With the same seed and a budget of 3,000,000 runs each, at least 17 of 20 planted faults are found against the previous session's count printed beside it; a table lists each strategy with tries, new-coverage finds and crashes found; and each program designed around a strategy family is found only when that family is switched on."
+    },
+    {
+      "n": 4,
+      "fixtures": "Five generated practice programs of 500, 2,000, 8,000, 20,000 and 50,000 instructions; a fixed seed; stored checksums of the corpus folder, crash folder and final coverage map from a 5,000,000-run campaign on each, taken before any change. Timings come from an optimised build with the compiler settings stated.",
+      "expected": "A table gives runs per second and the share of time in each of the five parts, before and after, for the five programs; the reply says where the time went; runs per second is higher on all five; and the corpus, crash and coverage checksums equal the stored ones."
+    },
+    {
+      "n": 5,
+      "fixtures": "Eight generated practice programs each holding 3 to 6 planted faults of different trap kinds, reachable by many different inputs; the generator records the number of distinct faults and a smallest known triggering input for each. A crash folder of about 2,000 saved inputs produced by a long campaign over them.",
+      "expected": "The group command reports exactly the generator's number of distinct faults for all eight programs; each minimised input still gives the same trap at the same address; its length is within 2 bytes of the generator's smallest known input for at least 30 of the 36 faults; and the minimised corpus covers the identical set of jumps with fewer files, both counts printed."
+    },
+    {
+      "n": 6,
+      "fixtures": "Fifteen generated practice programs guarded by 4 and 8 byte magic values, a simple additive checksum over a block, a length field that must equal the real length, and comparisons done after a simple change such as adding a constant or swapping byte order. The generator records the triggering input and the guard kinds for each.",
+      "expected": "With hints on, at least 13 of 15 planted faults are found within 1,000,000 runs each; with hints off and the same seed, the printed count is at most 4; and a log lists each solved comparison with the input offset, the value put in and the jump it opened."
+    },
+    {
+      "n": 7,
+      "fixtures": "A harness that runs a campaign and stops the process at 60 random points chosen from a seed, then resumes; a generated set of 300 damaged files (program files, index files, statistics files, shape files, dictionaries) each broken in one of ten ways; inputs of zero bytes and of 16 megabytes; and the simple second interpreter from the first session extended to record coverage on its own.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; all 60 stop-and-resume rounds end with an index that matches the files present and a final corpus equal to an uninterrupted campaign with the same seed; all 300 damaged files give a clear message and a non-zero exit without a crash; and coverage from the main machine equals the second interpreter's on 5,000 random runs."
+    },
+    {
+      "n": 8,
+      "fixtures": "Six generated practice programs with 10 to 60 functions each and a recorded set of blocks that cannot be reached by any input, built in by the generator; saved corpora from two campaigns of different lengths over each.",
+      "expected": "The report's totals of blocks and jumps equal the blocks command's; every block the generator marks unreachable is listed as never reached; the percentage covered is printed per function and overall; and the longer campaign's coverage is a superset of the shorter one's in the compare output, with the added jumps listed."
+    },
+    {
+      "n": 9,
+      "fixtures": "Forty saved samples from earlier sessions: campaign folders from five seeded 1,000,000-run campaigns, the minimise reports, findings reports, annotated listings and exported files made from them, and the stored standard output of each command that produced them.",
+      "expected": "The whole test suite passes; rerunning the five seeded campaigns and every report command gives output and files byte-identical to the 40 saved samples; runs per second on the five timing programs is within a stated 3 percent of before; and the notes on how the program is organised describe the execution interface and the campaign-folder module."
+    },
+    {
+      "n": 10,
+      "fixtures": "A graded suite of 60 generated practice programs in five levels of difficulty with 150 planted faults in total, each with its recorded triggering input and guard kinds; shard settings for 1, 4 and 8 shards with a total budget of 8,000,000 runs per program.",
+      "expected": "The suite command prints faults found per level for 1, 4 and 8 shards under the same total budget; the merged corpus of the 8-shard campaign covers at least as many jumps as the single campaign on 50 of 60 programs; no input is lost or duplicated in the merge according to the index; and rerunning any shard alone with its seed reproduces its own folder byte for byte."
+    }
+  ]
+}

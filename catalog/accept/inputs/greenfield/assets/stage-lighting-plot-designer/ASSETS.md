@@ -1,0 +1,17 @@
+# stage-lighting-plot-designer fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | A generated fixture library of 40 kinds of light (profile spots at five beam angles, soft-edged spots, floods, wash lights and moving lights, each with wattage, weight, beam and field angle, light output and number of control addresses), and generated show files of 60, 300 and 1,200 lights on 8 to 40 hanging positions, with totals recorded by the generator. |
+| 2 | The generated shows of 60, 300 and 1,200 lights, in which lights use 1, 4, 8 or 24 addresses each, so that the largest needs more than 6,000 addresses across at least 12 universes; plus 100 generated hand-made patches containing recorded faults (overlaps, a light straddling two universes, a channel used twice, an address above 512). |
+| 3 | Generated shows of 300 and 1,200 lights with bars rated between 250 and 750 kilograms and circuits rated at 10 or 16 amperes on a 230-volt three-phase supply, with the generator recording each bar's total weight, each circuit's load and each phase's total, and 30 shows built with recorded overloads (5 bars, 12 circuits and 2 phases over). |
+| 4 | A saved set of 50 show files from 10 to 1,200 lights covering every kind of light, shared addresses, custom kinds and recorded overloads, with the complete output of every existing command on each stored before the work starts, and the full test suite. |
+| 5 | Hand-worked cases with exact answers (a light 6 metres straight above the floor with a 30-degree beam; the same light aimed 45 degrees off vertical) and a generated show of 300 lights each with a focus point, for which the generator records throw distance and the angle from vertical worked out by its own separate formula. |
+| 6 | A hand-worked case of four identical lights over a square stage with a known level at the centre, a generated 300-light show with a 12 by 8 metre acting area gridded at 0.25 metres (1,617 points), and generated shows with recorded gaps: areas of the stage the generator deliberately left without any light. |
+| 7 | A generated set of 1,500 damaged show files (cut off at random points, fields missing or duplicated, numbers replaced by words, negative weights, positions given as not-a-number, lights naming positions that do not exist, 100,000-character lines, mixed line endings), a 20,000-light show, and a slow reference calculator in the tests that recomputes weights, loads and address use straight from the file text. |
+| 8 | A hand-worked show of 6 channels and 5 cues with every level written out, and generated cue lists of 120 and 600 cues over the 300-light and 1,200-light shows, where each cue changes 5 to 60 channels and the generator records the full state after every cue by its own simple replay. |
+| 9 | The generated 1,200-light, 600-cue show with a 24 by 16 metre acting area gridded at 0.1 metres (38,801 points), a 5,000-light, 3,000-cue stress show, and stored checksums of the coverage table, the power report and the full address output taken before any change; timings stated with the Node version and machine core count. |
+| 10 | The generated shows of 60, 300 and 1,200 lights with their cue lists, for which the generator records the row count each document should have and the totals it should show, plus a hand-worked 12-light show with every document written out in full in the tests. |

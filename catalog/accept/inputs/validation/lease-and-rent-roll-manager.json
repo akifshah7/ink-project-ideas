@@ -1,0 +1,62 @@
+{
+  "idea": "lease-and-rent-roll-manager",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder holds a Cargo binary project, rentroll, with src/main.rs. Its first smoke check prints the project name and the first year's charges for one built-in lease at 12,000.00 a year paid monthly from 1 January: 12 lines of 1,000.00. Use only the Rust standard library, with no outside crates and no network access. Generated portfolios, payment files, statements and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated portfolio from a fixed seed of 40 properties, 600 units and 520 leases with start dates on any day of the month, terms of 1 to 15 years and all three payment patterns, plus 5 hand-worked leases with their schedules written in the tests.",
+      "expected": "A lease at 36,500.00 a year from 20 March 2025, paid monthly in advance on the 1st, prints a first charge of 1,200.00 for 12 days at 100.00 a day and then 3,041.67 or 3,041.66 by the stated rounding rule, and for all 520 leases the charges over each full lease year add up to the annual rent exactly."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated monthly index table for 20 years from a fixed seed, rising between 0 and 9 percent a year with two falling years, and 300 generated leases: 100 with fixed steps, 100 with yearly percentage rises and 100 index-linked with caps of 4 percent and floors of 1 percent.",
+      "expected": "A rent of 50,000.00 reviewed against an index moving from 120.0 to 129.6 prints an 8 percent movement capped at 4 percent and a new rent of 52,000.00; a falling index year gives the 1 percent floor, 50,500.00; and a 3 percent yearly rise on 10,000.00 prints 10,300.00, 10,609.00 and 10,927.27."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated property of 24 units totalling 10,000 square metres with a budget of 480,000.00 across 9 headings, 3 units vacant for part of the year and 2 tenants changing mid-year, plus actual spend per heading totalling 512,300.00.",
+      "expected": "A tenant with 500 of 10,000 square metres for the full year is billed 24,000.00 on account and a balancing charge of 1,615.00; the shares of all tenants plus the owner's share for vacant space equal 512,300.00 to the penny; and each statement prints heading by heading."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 3 years of charges for the 520 leases and a payment file of 14,000 lines from a fixed seed: most paid in full on time, 8 percent late, 3 percent part-paid, 40 unidentified references and 12 tenants who stop paying, with the generator's own closing balance per tenant.",
+      "expected": "Every tenant's closing ledger balance equals the generator's figure, the aged report at the end date prints columns for 0 to 30, 31 to 60, 61 to 90 and over 90 days that add up to total arrears, the 12 non-payers head the list, and the 40 unidentified payments sit in a suspense list."
+    },
+    {
+      "n": 5,
+      "fixtures": "20,000 generated leases from seeds, with start and end dates, reviews, concessions and payment patterns chosen to land on month ends, 29 February, quarter days and year ends, plus a slow day-by-day calculator written only for the tests.",
+      "expected": "The output lists each fault found beside the test added for it, and after the fixes all 20,000 schedules agree with the day-by-day calculator to the penny over their whole terms."
+    },
+    {
+      "n": 6,
+      "fixtures": "A fixed set of 70 runs saved in scratch/ before the tidy-up starts, over the generated portfolio: schedules, demands, reviews, back-rent and interest, reconciliations, payment imports, ledgers, aged reports and arrears letters, with every printed output and written file kept.",
+      "expected": "The whole test suite passes, the outputs and files of the 70 runs are byte-identical before and after, and the notes describe one charge route with each stage named."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 520 generated leases with 140 break clauses of 3 to 12 months' notice, 60 renewal options and deposits of 1 to 6 months' rent, and a generated set of 50 events: breaks exercised, early surrenders and expiries.",
+      "expected": "A break on 30 September with 6 months' notice prints a last notice day of 30 March, the diary for a named quarter lists every event the generator planted in it, a break exercised after a quarter was billed in advance raises a credit for the days after the break date, and deposits held add up to the generator's total."
+    },
+    {
+      "n": 8,
+      "fixtures": "The generated portfolio of 40 properties and 600 units with 15 years of lease history including reviews, breaks, renewals and assignments, and the generator's own figures for occupied area and passing rent on 6 chosen dates.",
+      "expected": "On each of the 6 dates the rent roll's occupied area, vacant area and total passing rent equal the generator's figures, every unit appears exactly once, rent-free leases show passing rent of zero with the headline rent beside it, and property totals add up to the portfolio total."
+    },
+    {
+      "n": 9,
+      "fixtures": "12 generated owners holding the 40 properties, 6 of them jointly in shares such as 60/40 and thirds, management fees of 3 to 8 percent of rent received with some minimum fees, 2,400 generated expense invoices over 3 years, and floats of 1,000.00 to 10,000.00.",
+      "expected": "For a hand-worked month with 20,000.00 received, a 5 percent fee, 1,500.00 expenses and no float change, the statement prints a remittance of 17,500.00; joint owners' statements split every line by share and add back to the whole; and for all 36 months owner balances plus deposits plus suspense equal the client account balance."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated portfolio in scratch/ from a fixed seed: 3,000 properties, 55,000 units, 50,000 leases, about 9,000,000 charges and 8,000,000 receipts over 15 years, 400 owners, and checksums of each report from before the speed work.",
+      "expected": "The output prints time and peak memory for the five tasks before and after with a breakdown by part, the worst two are lower after by the stated factor, and the checksums of every report and of the data folder are identical."
+    }
+  ]
+}

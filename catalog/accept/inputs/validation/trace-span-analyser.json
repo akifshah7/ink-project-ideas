@@ -1,0 +1,62 @@
+{
+  "idea": "trace-span-analyser",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package whose command, spanlens, prints its name and runs a first smoke check: it builds a three-span trace in memory, a root of 100 milliseconds with two children of 30 and 50 one after the other, and prints root self time 20ms ok. Use only the Go standard library, no outside code and no network. Generated recordings, stores, reports and chart images all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator that builds 50,000 traces of 3 to 400 spans across 40 services (about 2,000,000 spans) and writes them shuffled, together with a record of each trace's span count, depth and root duration.",
+      "expected": "The summary prints 50,000 traces and the generator's span total, a sample of 1,000 traces has span count, depth and root duration equal to the generator's record, and the tree printed for a chosen trace lists children under parents in start-time order."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 50,000-trace recording, in which the generator records each span's true self time and each trace's true critical path, including traces with parallel fan-out, overlapping children and children that outlive their parent, plus eight hand-worked traces in the tests.",
+      "expected": "Self time equals the generator's value for every span in the recording, self times in each well-formed trace sum to the root's duration, the critical path equals the generator's for all 50,000 traces, and the eight hand-worked traces give the answers written in the tests."
+    },
+    {
+      "n": 3,
+      "fixtures": "A seeded recording of 250,000 traces and 10,000,000 spans in line form and binary form, and the stored summary, per-service table and critical-time table produced from it before any change, with their checksums.",
+      "expected": "A table gives wall time, spans per second, peak memory and allocation count per stage before and after; the reply names the three costliest spots; total time and peak memory are both measurably lower; and the three stored outputs are byte-identical."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded recording of 100,000 traces over a generated six-hour stretch with 25 root endpoints, tags for region and release, a planted slow period of 20 minutes in one service, and the generator's exact percentiles per endpoint worked out by full sorting.",
+      "expected": "Percentiles at 50, 90, 99 and 99.9 per endpoint equal the generator's sorted values, the breakdown for each endpoint sums to its total time, and the time-bucketed table shows the planted service's 99th percentile raised in exactly the planted 20 minutes."
+    },
+    {
+      "n": 5,
+      "fixtures": "The ten-million-span recording imported into a store under scratch/, a list of 10,000 trace numbers to fetch, and the generator's lists of traces per service and per ten-minute window.",
+      "expected": "The store is under a quarter of the line file's size, fetching each of the 10,000 traces returns trees identical to those built from the raw recording, service and time-range lookups return exactly the generator's trace lists, and a single fetch reads a printed number of bytes far below the store size."
+    },
+    {
+      "n": 6,
+      "fixtures": "Thirty saved runs from earlier sessions covering every command on the 50,000-trace, the damaged and the six-hour recordings, from both raw files and the store, each with its stored output checksum taken before the tidy-up.",
+      "expected": "The whole suite passes with GOPROXY=off go test ./...; all thirty saved runs give byte-identical output before and after; the ten-million-span timing is within a stated small margin; and the notes on how the program is organised describe the span model, the walk and how an analysis plugs in."
+    },
+    {
+      "n": 7,
+      "fixtures": "A seeded recording of 60,000 traces across 40 services on 120 machines, where the generator shifts each machine's clock by a known offset of up to 250 milliseconds and adds small network delays, and keeps the true unshifted times.",
+      "expected": "The estimated offset of every machine is within 2 milliseconds of the generator's, after correction no child starts before its parent beyond the network delay, and critical paths on the corrected recording equal those on the true unshifted one for at least 99 percent of traces, with the count printed."
+    },
+    {
+      "n": 8,
+      "fixtures": "Two seeded stores of 150,000 traces each, release A and release B, where the generator plants in B six slowdowns of 5 to 40 percent in named operations, two speed-ups, one new downstream call and one removed call, and leaves the other 200 operations unchanged apart from random variation.",
+      "expected": "The compare command reports the six slowdowns and two speed-ups with estimated sizes within a stated margin of the planted ones, reports the added and removed calls, and flags at most a stated small number of the 200 unchanged operations."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded mutator producing 200,000 damaged recordings and store files (cut-off files, flipped bytes, absurd timestamps, negative and overflowing durations, text in number fields, names of a megabyte), a recording of 40,000,000 spans, 40 seeded pairs of small release stores with one known planted change or none, and a slow reference that computes self time, critical paths and percentiles by brute force on traces of up to 200 spans.",
+      "expected": "The reply lists each fault with its cause; each fix has a named test that fails on the old code; every damaged input ends in a result or a clear message with zero panics and no hang beyond a stated time; and on 100,000 random small traces the fast analyses equal the brute-force reference exactly, while the 40 small release pairs give the planted verdict each time."
+    },
+    {
+      "n": 10,
+      "fixtures": "The six-hour store and the two release stores, 30 generated queries with the generator's exact matching trace lists, the generator's table of the 95 service-to-service edges with call counts, and stored expected pixel checksums for the charts of a small fixed store.",
+      "expected": "All 30 queries return exactly the generator's trace lists, the dependency map lists the 95 edges with the generator's call counts, and the report command writes a text document and chart images whose checksums equal the stored ones for the fixed store."
+    }
+  ]
+}

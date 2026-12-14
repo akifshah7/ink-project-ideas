@@ -1,0 +1,62 @@
+{
+  "idea": "farm-seasons-management-game",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest. The command, fallow, prints its name and runs a first smoke check: it creates a one-field farm from seed 1, sows wheat, advances one season and prints the line \"spring year 1: field A wheat sown, cash 9,640\". Use only the Python standard library, no outside code and no network. Generated weather years, saved farms, ledgers and balance tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated farm from seed 5 with 8 fields between 2 and 14 hectares on three soil types, a decision script covering 6 years (312 weeks) with 140 decisions, and a hand-worked case of one field over one year whose yield and cash are worked out on paper.",
+      "expected": "The hand-worked year prints the yield and closing cash worked out on paper, the 6-year script gives the same closing cash and field states on three runs with seed 5, and the history file holds exactly 312 weekly entries and 24 season summaries."
+    },
+    {
+      "n": 2,
+      "fixtures": "Generated weather for 200 years from seed 9 for a temperate climate table, the 8-field farm on three soil types, and a hand-worked water balance for one sandy field over four weeks with stated rain and evaporation figures.",
+      "expected": "The four-week hand-worked balance prints the paper figures to one millimetre, the 200 years have a mean annual rain within 3 percent of the climate table with the tabled share of dry years, and the same seed gives identical weather on every run."
+    },
+    {
+      "n": 3,
+      "fixtures": "Twelve crops in a table (wheat, barley, oats, maize, potatoes, beet, beans, peas, clover ley, rapeseed, hay grass and a cover crop), the 200 generated weather years, a 12-year rotation trial on four identical fields with four different rotations, and a hand-worked growth case for one wheat field through one season.",
+      "expected": "The hand-worked wheat case prints the paper yield to 0.1 tonne per hectare, wheat yields over 200 years have the tabled mean and spread with dry years below wet ones, and in the 12-year trial continuous wheat ends with lower yield and soil nitrogen than the rotation with beans and ley."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 8-field farm played for 6 years by the decision script (about 1,900 ledger entries), a chart of 40 accounts, and a hand-worked first season of 12 transactions with its profit, balance sheet and cash flow worked out on paper.",
+      "expected": "The hand-worked season prints the paper profit, balance sheet and cash flow exactly, total debits equal total credits in every one of the 24 seasons, and assets equal debts plus owner's capital on every season's balance sheet to the cent."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 300 damaged save, plan and journal files (cut off at many points, fields swapped, wrong versions, impossible values such as negative hectares), 10,000 random decision lines, saves interrupted at 50 points of the write, and 200 farms of 10 years each played by random valid decisions.",
+      "expected": "Each of the 300 damaged files gives a one-line message naming the file and the fault with no traceback, the 10,000 random lines never crash or change the books wrongly, each interrupted save leaves either the old or the new farm loadable, and all 200 random farms balance in every season."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated mixed farm from seed 14 with 60 dairy cows, 200 ewes, 40 sows and 500 hens on 10 fields including 4 of grass, played for 8 years by a decision script, and a hand-worked feed budget for 10 cows over one winter.",
+      "expected": "The hand-worked winter prints the paper feed use to 10 kilograms, herd numbers each season equal the previous number plus births and purchases minus sales and deaths for all five kinds over 8 years, and milk sold appears in the ledger each week at the quantity produced."
+    },
+    {
+      "n": 7,
+      "fixtures": "The saved decision logs, weekly reports and exported journals of 40 farms from seeds 1 to 40 played for 10 years each, recorded before the reorganisation, covering all 12 crops, all five kinds of livestock, every weather event and every ledger report.",
+      "expected": "All 40 farms replay to byte-identical weekly reports and journals before and after, the whole test suite passes, and the notes on how the program is organised describe each data file, its columns and which part of the program reads it."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated price histories for 20 products over 200 years from seed 17 tied to the 200 weather years, a set of loan products (overdraft, 5-year machinery loan, 20-year land mortgage), and the 8-year mixed farm replayed under the new prices.",
+      "expected": "Each product's long-run mean price is within 3 percent of its table value, wheat prices in the driest fifth of years average higher than in the wettest fifth, post-harvest prices are lower than late-spring prices on average, and each loan's printed repayment schedule sums to principal plus interest exactly."
+    },
+    {
+      "n": 9,
+      "fixtures": "Three scripted farmers (a cautious mixed farmer, an all-arable gambler and a livestock keeper) each playing 500 farms of 30 years from seeds 1 to 500, 15,000 farm-years per farmer, with a checksum of every farm's journal taken before any speed work.",
+      "expected": "The time and peak memory for the 15,000 farm-years are printed before and after, the after run is at least six times faster on the same machine, and every journal checksum is identical to the one taken beforehand."
+    },
+    {
+      "n": 10,
+      "fixtures": "Eight scenarios (inherit a run-down farm in debt, start with bare land and a loan, convert an arable farm to dairy, survive a three-year drought, restore worn-out soil, pay off a mortgage in 15 years, build a herd from 10 ewes, feed a village through a blockade), three difficulty settings, and 400 generated scenarios each played 20 times by each scripted farmer.",
+      "expected": "Each of the eight scenarios prints a brief with goal and deadline and ends with a verdict whose score adds up line by line, every generated scenario kept was won at least once by a scripted farmer with the winning decision log stored, and win rates fall from easy to hard on every scenario."
+    }
+  ]
+}

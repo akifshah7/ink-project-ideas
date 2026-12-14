@@ -1,0 +1,62 @@
+{
+  "idea": "orienteering-course-planner",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package whose command, controls, prints its name and runs a first smoke check: it builds a flat 10 by 10 terrain of open ground, places a start and one control 500 metres apart and prints the line \"leg S-1: 500 m, climb 0 m, 2:30 at 5:00 per km\". Use only the Go standard library, no outside code and no network. Generated terrain, map images, course files, start lists and results all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Generated terrains from seeds 1 to 50 at 512 by 512 cells of 5 metres (about 2.5 kilometres square), one terrain at 2,048 by 2,048 cells, and a hand-made 8 by 8 terrain in a text file with every height and cover typed in.",
+      "expected": "The hand-made terrain loads and prints back exactly as typed, each generated terrain's summary reports its height range, share of each cover type and total path length with shares summing to 100 percent, the same seed gives a byte-identical terrain file, and the map image has exactly 512 by 512 pixels with one colour per cover type counted in a test."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 50 generated terrains with 200 random point pairs each between 200 and 1,500 metres apart, and four hand-made terrains of 12 by 12 cells (flat open, a hill between the points, a marsh with a path round it, a fenced block) whose fastest routes and times are worked out by hand.",
+      "expected": "The four hand-made cases print the routes and times worked out by hand to the second, no route in 10,000 pairs enters a forbidden cell, every route's printed time equals the sum of its cell-by-cell times in a test, and a straight line is never faster than the route found."
+    },
+    {
+      "n": 3,
+      "fixtures": "A set of 2,000 small terrains of 24 by 24 cells for exhaustive comparison, 20,000 point pairs on the 50 full terrains, 300 damaged terrain, feature and route files (cut off at many points, wrong sizes, impossible heights), and saves interrupted at 50 points of the write.",
+      "expected": "A separately written plain search agrees with the route finder's fastest time to the second on all 2,000 small terrains, each of the 300 damaged files gives a one-line message naming the file and fault with no crash, each interrupted save leaves either the old or the new file readable, and the reply lists every fault found with its test."
+    },
+    {
+      "n": 4,
+      "fixtures": "A 512 by 512 terrain from seed 4 with its feature list, a hand-set event of 6 courses (white to black standard, 1.5 to 9 kilometres) using a pool of 45 controls, and automatic drafts requested for each of the six standards.",
+      "expected": "Each of the six hand-set courses prints its straight-line length, optimum route length, climb and estimated winning time with each figure equal to the sum over its legs, the course file saves and reloads to identical figures, and each automatic draft lands within 10 percent of its requested length and winning time."
+    },
+    {
+      "n": 5,
+      "fixtures": "The six hand-set courses, 60 automatic drafts, and 40 courses with one planted fault each (10 doglegs, 10 legs through dangerous ground, 10 with excess climb, 10 where two courses follow each other for five controls), on the seed 4 terrain.",
+      "expected": "All 40 planted faults are found and named with the leg or control concerned, the six hand-set courses each get a report with a line per check and an overall verdict, and a course with no fault of a kind prints \"none\" for that check."
+    },
+    {
+      "n": 6,
+      "fixtures": "The saved outputs for 30 events on terrains from seeds 1 to 30 recorded before the reorganisation: course files, exchange files, description sheets, putting-out sheets, quality reports, route alternatives per leg and course images, about 180 courses in all.",
+      "expected": "Every saved file for the 30 events is byte-identical before and after, the image pixel counts match, the whole test suite passes, the count of route calculations for a full event report falls by a printed factor, and the notes on how the program is organised describe the event model and what reads it."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated entry file of 1,200 runners from 45 clubs across 24 age classes mapped to the 6 courses, with 80 early or late requests, 30 late entries to add after the draw, and a hand-made entry file of 20 runners.",
+      "expected": "The start list has every one of the 1,200 runners exactly once, no two runners on a course share a start minute, club mates on the same course are at least the stated number of slots apart wherever the numbers allow, at least 75 of the 80 requests are met, and the hand-made file's draw satisfies each rule checked by hand."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated punch records for the 1,230 starters on the 6 courses, including 40 planted mispunches (missing, wrong order, wrong control from another course), 25 non-finishers, extra punches at controls not on the course, and a hand-made set of 12 records with results worked out by hand.",
+      "expected": "The hand-made results match those worked out by hand, all 40 planted mispunches are disqualified with the missing or misordered control named, extra punches alone never disqualify, every finisher's time equals finish minus start, and the class lists hold each of the 1,230 starters exactly once with a status."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated event on the 2,048 by 2,048 terrain with 40 courses sharing 160 controls, 5,000 entries from 120 clubs, generated punch records for all starters, and checksums of every course file, quality report, start list and results file taken before any speed work.",
+      "expected": "Time and peak memory for the whole event and for each stage are printed before and after, the whole is at least eight times faster on the same machine, and every checksum is identical to the one taken beforehand."
+    },
+    {
+      "n": 10,
+      "fixtures": "The results and punch records of the 1,230-runner event and the 5,000-runner event, with the generator's hidden record of every runner's true mistakes, route choices and following, and a hand-made set of 8 runners over 6 legs with the analysis worked out by hand.",
+      "expected": "The hand-made analysis matches the one worked out by hand, each runner's leg times sum to their total time, leg places are consistent with leg times, and at least 85 percent of the generator's planted mistakes over 60 seconds are flagged on the right leg with fewer than 10 percent false flags."
+    }
+  ]
+}

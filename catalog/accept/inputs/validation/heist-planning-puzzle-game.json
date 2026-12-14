@@ -1,0 +1,62 @@
+{
+  "idea": "heist-planning-puzzle-game",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. The command, nightjob, prints its name and runs a first smoke check: it builds a 5 by 5 room with a thief in one corner and the loot in the opposite one, walks the thief there and prints the line \"floor 1: loot taken on turn 8, not seen\". Use only the C++ standard library, no outside code and no network. Generated floors, plan files, solver reports and rating tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Generated floors from seeds 1 to 300 at 30 by 20 squares with 6 to 10 rooms, one hand-drawn floor of 10 by 8 squares in a text level file, and a move script of 60 turns for the hand-drawn floor with its outcome worked out by hand.",
+      "expected": "The hand-drawn floor's script ends on the turn and square worked out by hand with the loot carried out, every one of the 300 generated floors has a walkable path from entry to loot to exit confirmed by a flood fill test, and the same seed prints the same floor on every run."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 300 generated floors with 2 to 5 guards each on looping routes of 12 to 40 squares, the hand-drawn floor with two guards, and a hand-worked table of which squares one guard sees from three positions and facings on it.",
+      "expected": "The three hand-worked cases print exactly the squares in the table, no guard in 300 floors ever sees through a wall or a closed door in a test of 100,000 sampled sight lines against a second slower line method, and each guard returns to its starting square and facing after its stated route length."
+    },
+    {
+      "n": 3,
+      "fixtures": "A new set of 300 generated floors with 3 to 8 locked doors, 2 to 4 cameras, a safe and 5 to 12 loot items, three hand-built floors that each depend on one mechanism (a key chain, a camera loop, a safe under time pressure), and move scripts that win each of the three.",
+      "expected": "The three winning scripts finish with the loot and the stated scores, a script that tries a locked door without its key is refused with the lock named, every key and keycard in 300 floors can be reached without first needing itself according to a dependency test, and picking a lock takes exactly the turns in the tools table."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 300 generated floors with guards, locks and cameras, the three hand-built mechanism floors, 40 floors made unwinnable on purpose (a key sealed in, a corridor always watched), and 20 tiny floors of 6 by 6 squares small enough to check by trying every move sequence.",
+      "expected": "Every plan the solver produces wins when replayed through the game with zero sightings, all 40 sealed floors are reported unwinnable, and on the 20 tiny floors the solver's plan length equals the shortest found by trying every sequence."
+    },
+    {
+      "n": 5,
+      "fixtures": "A set of 200 generated floors of 60 by 40 squares with 8 guards, 10 locked doors, 4 cameras and 12 loot items, of which 30 are unwinnable, plus the earlier 300 smaller floors, with the verdict, shortest plan length and four-plan table of each recorded before any speed work.",
+      "expected": "Total time and peak memory for the 200 large floors are printed before and after, the after run is at least ten times faster on the same machine, and every verdict, shortest plan length and plan table is identical to the recorded ones."
+    },
+    {
+      "n": 6,
+      "fixtures": "Winning plans for 100 floors exported from the solver in the plan notation, 100 broken variants of each kind (one wait removed, two steps swapped, a wrong door), and five hand-written plans for the hand-built floors.",
+      "expected": "All 100 exported plans replay to a win with the same turn count the solver stated, each broken variant reports its first failing step with the turn, the square and the guard or lock responsible, and the five hand-written plans produce the outcomes worked out by hand."
+    },
+    {
+      "n": 7,
+      "fixtures": "A set of 5,000 generated floors of 12 by 10 squares small enough for a second, separate exhaustive checker, 400 damaged level, plan, save and record files (cut off at many points, wrong sizes, impossible values), saves interrupted at 50 points of the write, and 20,000 random command lines for play and planning sessions.",
+      "expected": "The separate checker and the solver agree on win or no win and on shortest plan length for all 5,000 floors, each of the 400 damaged files gives a one-line message naming file and fault with no crash, each interrupted save leaves the old or new file loadable, and the 20,000 random commands never crash or corrupt a game."
+    },
+    {
+      "n": 8,
+      "fixtures": "The saved outputs for 300 floors recorded before the reorganisation: printed maps, 300 move logs with turn reports, solver verdicts and four-plan tables, slack reports, 100 plan replays with diagnoses, and score records.",
+      "expected": "All saved outputs for the 300 floors are byte-identical before and after, solver time on the 200 large floors is within 10 percent of the earlier figure, the whole test suite passes, and the notes on how the program is organised describe the single engine and the three users of it."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated library of 2,000 floors across four sizes and five difficulty ratings, 200 requests for floors that require a named mechanism, and a simple scripted player that plays by typed moves using only what a player is shown.",
+      "expected": "Every floor in the library is proved winnable with its shortest plan stored beside it, the rating printed for each is built from listed parts that add up, the scripted player's win rate falls steadily from rating 1 to rating 5, and at least 190 of the 200 mechanism requests return a floor unwinnable without that mechanism."
+    },
+    {
+      "n": 10,
+      "fixtures": "A set of 100 generated two- and three-thief floors built so that no single thief can win alone, a 12-job campaign generated from seed 3, and winning plans for all of them from the solver.",
+      "expected": "Each of the 100 crew floors is proved winnable with a crew and unwinnable with any one thief alone, every crew plan replays to a win with all thieves out, and the 12-job campaign played from the solver's plans ends with a ledger of takings, costs and heat that adds up line by line."
+    }
+  ]
+}

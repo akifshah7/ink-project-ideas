@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "room-acoustics-modeller",
+  "title": "Room acoustics modeller",
+  "name": "roomtone",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am an acoustic consultant and I need a program that predicts how a room will sound before it is built: how long sound lingers, how clear speech and music will be at each seat, and what a hand clap there would sound like. The hard part is that nobody can listen to check it, so every result has to be proved by numbers: reflections must arrive at exactly the right times, decay curves must give the right reverberation time, two different methods must agree, and tracing a million rays through a large hall must not take all day. The product ends up with room and material files, the classic reverberation formulas per frequency band, mirror-image reflections for box rooms, ray tracing with scattering for any room, decay curves with reverberation, clarity, strength and speech measures, impulse responses written as sound files, seat maps written as image files, design comparisons and reports.",
+  "persona": "Acoustic consultant who tries each change on generated rooms with hand-worked answers and reports the reverberation times, arrival tables and file measurements the commands printed.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder holds a CMake project for one executable, roomtone, with a CTest smoke test. The first smoke check prints the program name and a built-in box room 10 m by 7 m by 3 m: a volume of 210 cubic metres and a surface area of 242 square metres. Use only the C++ standard library, with no outside code and no network access. Generated rooms, material tables, sound files, image files and reports go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Rooms, materials and reverberation formulas",
+      "kind": "add",
+      "intent": "Start with the quick estimate every job begins with. Let me describe a box room and what each surface is made of in a plain text file, with how much sound each material soaks up, and print the reverberation time from the two classic formulas: the simple one that divides volume by total absorption, and the one that uses the logarithm of the average absorption and behaves better in dead rooms.",
+      "fixtures": "A generated box room 10 m by 7 m by 3 m whose six surfaces all soak up 0.10 of the sound that hits them, and a second copy with a ceiling that soaks up 0.60.",
+      "check": "The first room prints a volume of 210, a surface area of 242, a total absorption of 24.2 square metres, 1.397 seconds from the simple formula and 1.326 seconds from the logarithm formula. The second room prints shorter times from both, with the logarithm formula again the lower of the two.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
+          "intent": "Materials behave differently at low and high pitch. Give each material six values, for the bands centred on 125, 250, 500, 1,000, 2,000 and 4,000 cycles per second, keep them in a material table file, and print the reverberation time per band.",
+          "check": "A generated table of 20 materials loads, the room prints six reverberation times per formula, and with a carpet that soaks up more at high pitch the times fall from the 125 band to the 4,000 band."
+        },
+        {
+          "when": "With bands in",
+          "intent": "At high pitch the air itself soaks up sound in a large room. Add that term, driven by a per-metre value for each band from the settings file.",
+          "check": "With a value of 0.007 per metre in the 4,000 band the box room gains 5.88 square metres of absorption there and its simple-formula time prints 1.124 seconds instead of 1.397, while the 125 band is unchanged."
+        },
+        {
+          "when": "Next, for rooms that are not boxes",
+          "intent": "Let a room be any closed shape made of flat many-cornered surfaces listed by their corner points, and work out its volume and each surface's area from the corners.",
+          "check": "The box room written as six four-cornered surfaces prints 210 and 242 again, an L-shaped room prints the volume of its two blocks added together, and a 10 m by 7 m room whose ceiling slopes from 3 m to 5 m prints 280 cubic metres."
+        },
+        {
+          "when": "Where people and furniture matter",
+          "intent": "Add things that soak up sound without being surfaces: people and seats counted by number with an absorption each, per band, and patches of a different material laid on part of a surface.",
+          "check": "Fifty people at 0.45 square metres each add 22.5 to the absorption and bring the simple-formula time down to 0.724 seconds, and a patch never takes more area than the surface it sits on, which is refused with a message."
+        },
+        {
+          "when": "Once the estimate covers everything in the room",
+          "intent": "Turn the question round: given a target reverberation time per band, tell me how much of a chosen material I would need to swap in for an existing one.",
+          "check": "For a target of 0.8 seconds the room needs 42.26 square metres of absorption, 18.06 more than it has, and swapping wall material of 0.10 for panels of 0.80 prints 25.8 square metres of panels."
+        },
+        {
+          "when": "Should a room file have a mistake in it",
+          "intent": "Give a clear message with the line for each kind of mistake: a surface naming a material that is not in the table, an absorption value above 1 or below 0, a surface with fewer than three corners, corners not lying in one flat plane.",
+          "check": "Six generated files, each with one such mistake, each print a message naming the line and the problem, exit with a failure code, and print no reverberation time."
+        }
+      ]
+    },
+    {
+      "theme": "Mirror-image reflections in box rooms",
+      "kind": "add",
+      "intent": "The formulas say nothing about where I sit. For a box room with a source and a listener position, find every reflection path up to a chosen number of bounces by mirroring the source in the walls, and print each arrival with its time, path length and the walls it touched. Check the first few against values worked by hand.",
+      "fixtures": "The 10 m by 7 m by 3 m box room with the source at 2, 3, 1.5 and the listener at 8, 4, 1.2, the speed of sound at 343 m per second, worked by hand for the direct sound and the floor reflection.",
+      "check": "The direct sound prints a path of 6.090 m arriving at 17.756 thousandths of a second, the floor reflection 6.655 m at 19.403, and the number of arrivals counting the direct sound is 7 with one bounce allowed, 25 with two and 63 with three.",
+      "followups": [
+        {
+          "when": "Given a clean first run",
+          "intent": "Give each arrival its strength in every band: weaker with distance and reduced at each bounce by what that wall soaks up.",
+          "check": "With every wall at 0.10 the floor reflection prints 1.23 decibels below the direct sound in every band, and a second-order arrival's reduction equals the product of its two walls' reflection values times the distance effect, recomputed in a test."
+        },
+        {
+          "when": "With strengths on every arrival",
+          "intent": "Walls differ, and a bounce only counts against the wall it actually hits. Make sure each path uses the right walls in the right order, and show it by making the floor soak up everything.",
+          "check": "With a fully absorbing floor the count of arrivals with non-zero strength at two bounces falls from 25 to 18, and none of the 18 lists the floor among its walls."
+        },
+        {
+          "when": "Next, stopping by time instead of by bounces",
+          "intent": "Let me ask for every arrival within a time window, however many bounces that takes, and write the list to a table file sorted by arrival time.",
+          "check": "For a window of half a second the table holds a number of arrivals within 5 percent of 100,600, which is the volume of a sphere of radius 171.5 m divided by the room volume, and its times never decrease from row to row."
+        },
+        {
+          "when": "Where I need to see the path itself",
+          "intent": "For any arrival list the points where it touches each wall, so I can see which part of a wall a reflection comes from.",
+          "check": "For all 63 arrivals up to three bounces every listed touch point lies on its wall inside the room's edges, and the lengths of the straight pieces add up to the printed path length to within a millionth of a metre."
+        },
+        {
+          "when": "Once touch points are listed",
+          "intent": "A loudspeaker or a voice is not equally loud in all directions. Give the source an aiming direction and a simple direction pattern chosen from a few built-in shapes, and apply it to each path by the direction it leaves in.",
+          "check": "With a heart-shaped pattern aimed at the listener the direct sound is unchanged, an arrival leaving straight backwards prints zero strength, and one leaving sideways is 6.02 decibels down."
+        },
+        {
+          "when": "Having direction patterns",
+          "intent": "Record the direction each arrival reaches the listener from, and report the share of early energy arriving from the sides, which matters for how wide the sound feels.",
+          "check": "A test case with the direct sound from the front and one equal-strength reflection from due sideways within 80 thousandths of a second prints a side share of 0.50, and moving that reflection to the front gives 0."
+        }
+      ]
+    },
+    {
+      "theme": "Decay curves and room measures",
+      "kind": "add",
+      "intent": "From a list of arrivals I want the figures I report to clients. Build the decay curve by adding up the energy still to come at each moment, then read off the reverberation time from the slope, the early decay time, the clarity for speech and for music, the share of energy in the first 50 thousandths of a second, and the centre time. Prove them on a decay whose answers are known exactly.",
+      "fixtures": "A generated ideal decay falling evenly by 60 decibels in exactly 1.000 second, sampled finely, whose measures follow from the formula for such a decay; and the arrival table of the box room over 2 seconds.",
+      "check": "For the ideal decay the output prints a reverberation time of 1.000 second from the stretch between 5 and 35 decibels down, an early decay time of 1.000, a music clarity of 3.05 decibels, an early energy share of 0.499 and a centre time of 72.4 thousandths of a second. For the box room it prints a time within 15 percent of the 1.326 seconds from the logarithm formula.",
+      "followups": [
+        {
+          "when": "After the ideal decay agrees",
+          "intent": "Report the time from several stretches of the curve, the first 10 decibels, 5 to 25 and 5 to 35, each with a figure for how straight that stretch is, and warn when they disagree.",
+          "check": "A generated decay made of a fast part and a slow part prints an early decay time shorter than the 5 to 35 figure by a printed ratio, a straightness figure below the stated limit and a warning, while the ideal decay prints no warning."
+        },
+        {
+          "when": "With straightness reported",
+          "intent": "Measured responses end in background noise, which bends the curve upward. Find where the noise takes over, stop there, and correct for the missing tail.",
+          "check": "For the ideal decay with steady noise added 45 decibels below the start, the time read without the correction is too long by a printed amount and with it is within 2 percent of 1.000 second."
+        },
+        {
+          "when": "Next, for how loud the room makes a source",
+          "intent": "Add strength: the level at the listener compared with what the same source would give at 10 m in the open air.",
+          "check": "A source in the open with the listener at 10 m prints 0.00 decibels, at 5 m it prints 6.02, and in the box room the strength is higher than the open-air figure at the same distance."
+        },
+        {
+          "when": "Where figures are needed per band",
+          "intent": "Compute every measure for each of the six bands from the band strengths of the arrivals, and print the usual single figures as the average of the 500 and 1,000 bands.",
+          "check": "The table has six columns per measure, the single reverberation figure equals the mean of its 500 and 1,000 columns, and a room with a high-pitch absorbing ceiling shows clarity rising towards the 4,000 band."
+        },
+        {
+          "when": "Once the per-band table is right",
+          "intent": "Compare two results and tell me which differences a listener would notice, using smallest noticeable steps from the settings file, such as 5 percent in reverberation time and 1 decibel in clarity.",
+          "check": "Comparing the box room with 0.10 walls against 0.11 walls marks the change in reverberation time as noticeable and the change in clarity as not, with both differences and both thresholds printed."
+        },
+        {
+          "when": "Having comparisons",
+          "intent": "Check the room measures against what the simple theory predicts for an even decay of the measured reverberation time, and report how far each seat departs from it.",
+          "check": "For the ideal decay the departure of every measure prints as zero to 2 decimal places, and for the box room the listener close to the source shows higher clarity than the even-decay prediction by a printed amount."
+        }
+      ]
+    },
+    {
+      "theme": "Rooms, reflection paths and measures checked through",
+      "kind": "reliability",
+      "intent": "Before sound files and ray tracing go on top, go looking for faults yourself in what exists and fix what you find, each with a test that would have caught it. Start with the files: every way a room or material file can be malformed, such as a room that is not closed, a surface listed twice, corners in an order that folds the surface over itself, a material with five band values instead of six, text where a number belongs, or a file cut off halfway. Each must give a clear message with the line, never a crash and never an answer quietly worked out from rubbish. Tell me what you found.",
+      "fixtures": "A generated folder in scratch/ of at least 140 broken room and material files from a fixed seed, each damaged in one named way with the message expected, plus the clean rooms and hand-worked cases from the earlier sessions.",
+      "check": "Every broken file gives a message naming the line and the problem with a failure code and no results, the output lists each fault found next to the test added for it, and the clean rooms still print the same figures.",
+      "followups": [
+        {
+          "when": "After the files hold up",
+          "intent": "Check the geometry itself on hundreds of generated rooms: closed shapes with surfaces listed facing the wrong way, rooms with a gap, a source or listener outside the room or exactly on a wall. Volume must come out positive and right, and impossible positions must be refused.",
+          "check": "Across 300 seeded rooms with randomly flipped surfaces every volume matches the generator's known value to 6 figures, each room with a gap is refused naming the open edge, and each outside position is refused by name."
+        },
+        {
+          "when": "Next, a second way to the reflections",
+          "intent": "Check the mirror-image arrivals against a slow independent method: mirror the source wall by wall, bounce by bounce, and test each path by actually following it, for a few hundred random box rooms and positions.",
+          "check": "On 200 seeded rooms the two lists of arrivals up to four bounces agree in count, and every matched pair agrees in time to a millionth of a second and in strength to 0.001 decibels."
+        },
+        {
+          "when": "With the two methods agreeing",
+          "intent": "Push the awkward positions: source and listener at the same point, on a wall, in a corner, a room 1 mm high, a room 1 km long, absorption of exactly 0 and exactly 1. Each must give a valid result or a clear message.",
+          "check": "A test runs 50 such cases and each returns finite figures or a clear message; with absorption 0 the reverberation time is reported as endless in words, and with absorption 1 only the direct sound arrives."
+        },
+        {
+          "when": "Whenever a table or result file could be cut off halfway",
+          "intent": "Make sure a half-written file never replaces a good one: write under a temporary name and swap it in when complete, and prove it by stopping the write at several points in a test.",
+          "check": "A test stops the write at 5 points for each kind of output file, and each time the earlier file is complete and readable with nothing partial left under the final name."
+        },
+        {
+          "when": "In case the measures break on odd decays",
+          "intent": "Feed the measures the decays nobody plans for: a response shorter than 50 thousandths of a second, one with no energy at all, one that never falls 35 decibels, one that is a single spike. No measure may print not-a-number or a made-up value.",
+          "check": "For 40 generated odd decays every measure prints a finite value or the words not available with the reason, and the ideal decay's figures are unchanged."
+        },
+        {
+          "when": "Having covered files, shapes and measures",
+          "intent": "Make sure nothing depends on the order things are listed in: shuffle the surfaces and the corners' starting point in each room file, and run twice. Results must match and output must be byte for byte the same between runs.",
+          "check": "Each of 60 rooms gives the same volume, arrival table and measures to 9 figures after shuffling, and two runs on one file write byte-identical tables."
+        }
+      ]
+    },
+    {
+      "theme": "Impulse responses as sound files",
+      "kind": "add",
+      "intent": "Clients want to hear the room, and I want something I can load into other tools. Turn the arrival table into an impulse response, the sound of one sharp click at the listener, sampled 48,000 times a second, and write it as an ordinary uncompressed sound file. Since I cannot listen to it here, prove it by reading the file back and measuring it.",
+      "fixtures": "The box room's arrival table over 1.5 seconds with the source and listener from before, and the ideal 1.000 second decay as a second input.",
+      "check": "The 16-bit single-channel file is 144,044 bytes, 72,000 samples after a 44-byte header, its first and largest early peak is at sample 852, and the reverberation time measured from the file read back is within 2 percent of the one from the arrival table.",
+      "followups": [
+        {
+          "when": "After the file reads back correctly",
+          "intent": "An arrival rarely lands exactly on a sample. Place each one between samples properly so that timing is not rounded, and show the timing error before and after.",
+          "check": "For 1,000 test arrivals at random times the arrival time recovered from the file is within a hundredth of a sample after the change against up to half a sample before, and the total energy is preserved to 0.1 percent."
+        },
+        {
+          "when": "With arrivals placed between samples",
+          "intent": "Each arrival has a different strength in each band. Build a set of six band filters, shape every arrival with them, and show that the bands add back to the original when all strengths are equal.",
+          "check": "Filtering a single click into six bands and adding them gives back the click with at most 0.5 decibels of ripple between 100 and 5,000 cycles per second, and a response with only the 1,000 band kept has over 95 percent of its energy between 707 and 1,414."
+        },
+        {
+          "when": "Next, for other tools",
+          "intent": "Write 24-bit and floating-point files as well as 16-bit, scale the level so nothing clips and record the scale used, and read all three kinds back.",
+          "check": "The same response written in the three forms and read back agrees to within each form's step size, no sample sits at the largest value except by the stated scaling, and the scale factor is printed and stored beside the file."
+        },
+        {
+          "when": "Where a client wants to hear speech or music in the room",
+          "intent": "Generate dry test sounds, a click train, a rising tone sweep and a noise burst, and play them through the room by combining them with the impulse response, written as a sound file.",
+          "check": "The click train through the room is as long as the dry sound plus the response minus one sample, its energy in each band equals the dry energy times the response's band energy to within 1 percent, and a single click reproduces the response exactly."
+        },
+        {
+          "when": "Once dry sounds can be played through the room",
+          "intent": "Write a two-channel file for two listener points a head-width apart, so left and right differ the way they would for a person.",
+          "check": "For two points 0.17 m apart with the source due left, the direct sound reaches the left channel 23.8 samples before the right, measured to a tenth of a sample, and with the source straight ahead the two direct arrivals fall on the same sample."
+        },
+        {
+          "when": "Having two-channel files",
+          "intent": "Let the measures command take any impulse response sound file as input, including one recorded elsewhere, find where the direct sound starts, and print the full table of measures.",
+          "check": "A file with 0.3 seconds of silence added in front gives the same measures as the original to 3 figures with the start found at sample 15,252, and the ideal decay written and read back prints 1.000 second and 3.05 decibels."
+        }
+      ]
+    },
+    {
+      "theme": "Ray tracing for rooms of any shape",
+      "kind": "add",
+      "intent": "Mirror images only work for boxes. For any closed room, send out a large number of rays from the source, bounce them off the surfaces losing energy by each material, catch them at a small sphere around the listener, and build the energy over time per band. Show that it agrees with the mirror-image method in the box room, and with the formulas when the sound is well mixed.",
+      "fixtures": "The box room with source and listener as before, traced with 200,000 rays from a fixed seed, and a generated fan-shaped hall of 24 surfaces with a sloping floor.",
+      "check": "In the box room the energy caught in the first 50 thousandths of a second is within 1 decibel of the mirror-image total, the reverberation time from the traced decay is within 10 percent of the mirror-image one, and the same seed gives the same table twice.",
+      "followups": [
+        {
+          "when": "Given a clean first run",
+          "intent": "Real surfaces scatter. Give each material a scattering value per band, and send that share of each bounce off in a random direction instead of the mirror direction.",
+          "check": "In a box room with absorbing floor and ceiling and hard side walls the traced reverberation time with no scattering is much longer than the logarithm formula, and with scattering at 0.5 it comes within 15 percent of it, both printed."
+        },
+        {
+          "when": "With scattering in",
+          "intent": "Tell me how much to trust a traced result: repeat with different seeds, print the spread of each measure, and show how it shrinks with more rays.",
+          "check": "Over 10 seeds the spread of the clarity figure with 400,000 rays is about half that with 100,000, between 0.4 and 0.6 times, and the mean stays within one spread of the mirror-image value."
+        },
+        {
+          "when": "Next, for early reflections in odd-shaped rooms",
+          "intent": "Extend mirror images to any room made of flat surfaces: mirror the source in each surface, and keep only paths that really hit inside each surface and are not blocked by another.",
+          "check": "In the box room the general method returns the same 63 arrivals as the box method, and in an L-shaped room a listener round the corner gets no direct sound and a first-order list that a hand-worked test confirms."
+        },
+        {
+          "when": "Where early detail and late decay both matter",
+          "intent": "Combine the two: exact mirror-image arrivals for the first few bounces and traced energy after that, joined without counting any energy twice.",
+          "check": "For the box room the combined result's total energy is within 0.5 decibels of the pure mirror-image result taken to 2 seconds, and its early arrival times match the mirror-image table exactly."
+        },
+        {
+          "when": "Once the combined result holds together",
+          "intent": "Turn the traced late energy into a sound file tail: shaped noise that follows the traced decay in each band, joined to the exact early part.",
+          "check": "The joined response has no jump in level at the join larger than 1 decibel in any band, and the reverberation time measured from the file is within 5 percent of the traced one in all six bands."
+        },
+        {
+          "when": "Having full responses for any room",
+          "intent": "Handle two rooms joined by an opening, such as a stage house behind a hall, and report the two-part decay it produces.",
+          "check": "For a generated lively room joined to a dead one through a 4 square metre opening, the listener in the dead room gets a decay whose late slope is slower than its early slope, with both times printed and the double-slope warning raised."
+        }
+      ]
+    },
+    {
+      "theme": "Each method returning the same response",
+      "kind": "refactor",
+      "intent": "The mirror-image method, the general mirror method, the ray tracer and the sound file reader each hand over their result in a different form, and the measures, the sound file writer and the comparisons each have code to cope with all of them, with the loop over six bands written out again in each. Next I want grids of hundreds of listeners and speech measures, which would multiply that. Tidy it so every method produces one kind of response and everything downstream takes only that, and so the bands are handled in one place. Nothing may change in the results: save the outputs of a fixed set of runs first, then show the whole test suite passes and the same runs write byte for byte the same files. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A fixed set of 45 runs saved in scratch/ before the tidy-up starts: formula estimates, arrival tables, measures, sound files in three forms, traced and combined responses with fixed seeds, for the box room, the L-shaped room and the fan-shaped hall, with every table and sound file kept.",
+      "check": "The whole test suite passes, the tables and sound files of the 45 runs are byte-identical before and after, the output shows every method producing the one response type, and the organisation notes describe the new layout.",
+      "followups": [
+        {
+          "when": "Given identical files after the first pass",
+          "intent": "Room geometry is questioned in several places in several ways: where a line hits a surface, whether a point is inside a surface, whether a point is inside the room. Bring those into one geometry part used by both mirror methods and the tracer.",
+          "check": "The output shows one routine for each geometric question, and the arrival tables and traced results of the 45 saved runs are byte-identical."
+        },
+        {
+          "when": "With geometry shared",
+          "intent": "Sources and listeners have grown options piecemeal: aiming, direction patterns, sphere size, channel pairs. Describe each once in the room file's own terms and have every method read the same description.",
+          "check": "A source and a listener are each defined by one structure used by all methods, the room files load unchanged, and all saved runs are identical."
+        },
+        {
+          "when": "Where random numbers are drawn",
+          "intent": "Seeds are handled separately in the tracer, the scattering and the noise tail. Derive a separate stream for each ray and each purpose from the one main seed in a single place, so results cannot depend on the order of work.",
+          "check": "The output names the single place where streams are derived, and the traced tables and tail sound files are byte-identical to the saved ones."
+        },
+        {
+          "when": "Now that methods share their parts",
+          "intent": "Reading and writing of tables and sound files is repeated by each command. Put the file forms in one layer with the safe-write step built in.",
+          "check": "Every command writes through the one layer, the interrupted-write tests from the fault hunt still pass, and all saved files are byte-identical."
+        },
+        {
+          "when": "Before the next feature, provided the files still match",
+          "intent": "Hunt for code that is no longer used and helpers that do the same job twice, remove them, and tell me how many lines went and from where.",
+          "check": "The output lists the removed routines with line counts, the test suite passes, and the 45 saved runs are byte-identical."
+        },
+        {
+          "when": "Following the clean-up",
+          "intent": "Do the same for the tests: many build the same box room and repeat the same comparisons with the hand-worked values. Move that into shared helpers without dropping a test, and print the test count before and after.",
+          "check": "The printed test count after is no lower than before, every test passes, and the output names the shared helpers that replaced the repeated code."
+        }
+      ]
+    },
+    {
+      "theme": "Seat maps and speech measures",
+      "kind": "add",
+      "intent": "A room is judged seat by seat. Compute the measures on a grid of listener positions across the audience area, write them as a table and as a plain grey image file I can drop into a report, and add a speech measure that says how well words will be understood at each seat given the reverberation and the background noise.",
+      "fixtures": "The fan-shaped hall with a grid of 400 listener positions at 1.2 m height, a background noise level per band in the settings file, and the ideal 1.000 second decay for checking the speech measure by hand.",
+      "check": "The table has 400 rows with every measure per band, the image is 20 by 20 cells scaled up with its darkest and lightest cell values equal to the table's smallest and largest clarity, and for the ideal decay with no noise the loss of a 2 cycles per second speech rhythm prints as a factor of 0.739.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
+          "intent": "Complete the speech measure: the rhythm factors at a set of speech rhythms in each band, each turned into an apparent signal-to-noise figure limited to plus and minus 15 decibels, averaged with band weights from the settings file into one index from 0 to 1.",
+          "check": "A rhythm factor of 0.739 turns into 4.53 decibels and a contribution of 0.651, a response that is a single spike gives an index of 1.00, and the index never leaves the range 0 to 1 over 200 generated decays."
+        },
+        {
+          "when": "With the index computed",
+          "intent": "Bring in background noise and the level of the talker per band, so a quiet voice in a noisy room scores lower.",
+          "check": "With noise equal to the speech level in every band each rhythm factor is halved compared with the no-noise case, and raising the talker by 10 decibels raises the index by a printed amount without changing the no-noise result."
+        },
+        {
+          "when": "Next, checking level against distance",
+          "intent": "Print the sound level at each grid point for a source of known power and compare it with the simple theory of direct sound plus an even reverberant level.",
+          "check": "For the box room with a source power level of 100 decibels the theory gives 93.59 decibels at 1 m and equal direct and reverberant parts at 0.731 m, and the computed levels at 20 distances along a line are within 2 decibels of the theory."
+        },
+        {
+          "when": "Where the client asks which seats are poor",
+          "intent": "Rank the seats: list the worst 10 by speech index and by clarity with their positions, and print the share of seats that meet thresholds I set.",
+          "check": "The output lists 10 positions for each measure in rising order, and the printed share meeting a speech index of 0.60 equals the count of table rows at or above 0.60 divided by 400."
+        },
+        {
+          "when": "Once seats are ranked",
+          "intent": "Give me the spread across the audience for every measure, smallest, largest, mean and how much seats differ, by zone if the room file names zones such as stalls and balcony.",
+          "check": "For a hall file with two named zones the summary prints a row per zone and one for all seats, the zone counts add up to 400, and the overall mean equals the count-weighted mean of the zone means."
+        },
+        {
+          "when": "Having zone summaries",
+          "intent": "Write one image per measure and band on a fixed scale that I choose, so pictures from different designs can be compared side by side, with a legend strip of known values along one edge.",
+          "check": "Two designs written on the same scale give images in which a cell with the same clarity has the same grey value, the legend strip's first and last cells hold the scale's stated end values, and each file's size matches its header."
+        }
+      ]
+    },
+    {
+      "theme": "Rays by the million in a large hall",
+      "kind": "optimise",
+      "intent": "Seat maps of full-size halls will be slow. Measure tracing one million rays in a hall of 5,000 surfaces with 400 listener positions and print the time and peak memory. Tell me where the time goes, whether on finding which surface a ray hits, on catching rays at listeners or on building the tables, then make it faster and report before and after numbers with the results unchanged.",
+      "fixtures": "A generated concert hall of 5,000 flat surfaces including balcony fronts and ceiling panels, 400 listener positions, one million rays from a fixed seed traced for 2 seconds each, plus the saved traced results of the box room and fan-shaped hall for comparison.",
+      "check": "The output prints trace time and peak memory for the large hall before and after with a breakdown into the three parts, the total is lower after, and the saved box room and fan hall tables are reproduced byte for byte with the same seeds.",
+      "followups": [
+        {
+          "when": "After the worst part is faster",
+          "intent": "Testing every ray against every surface is wasteful. Sort the surfaces into a tree of boxes so that a ray only tests the few near its path, and print how many surface tests a ray makes per bounce before and after.",
+          "check": "The output prints surface tests per bounce before and after, falling from about 5,000 to a few dozen, the trace time falls with it, and every ray hits the same surface at the same point as the every-surface test on a sample of 100,000 bounces."
+        },
+        {
+          "when": "With hits found quickly",
+          "intent": "Catching each ray at each of 400 listener spheres is the next cost. Find the listeners near a ray's path the same way, and print the listener tests per ray segment before and after.",
+          "check": "The output prints listener tests per segment before and after, lower after, and the energy tables at all 400 positions are identical to before."
+        },
+        {
+          "when": "Should one processor core be doing all the work",
+          "intent": "Trace on several threads, with each ray's random stream fixed by its number so that the result does not depend on how many threads there are.",
+          "check": "The output prints trace times with 1, 2, 4 and 8 threads, lower with more, and the tables are byte-identical for every thread count."
+        },
+        {
+          "when": "Next, for memory",
+          "intent": "Say what is held per ray and per listener while tracing, stop keeping anything that can be added straight into the tables, and print peak memory before and after.",
+          "check": "The printed peak memory for the million-ray run is lower after and no longer grows with the number of rays between 250,000 and one million, with the tables unchanged."
+        },
+        {
+          "when": "Where the mirror-image search is slow in complex rooms",
+          "intent": "Time the general mirror method to three bounces in the 5,000-surface hall, where most mirrored sources lead nowhere, and cut the dead ends early.",
+          "check": "The output prints the number of mirrored sources tried and kept and the time before and after, with far fewer tried after and the same arrival table."
+        },
+        {
+          "when": "Provided the tables still match",
+          "intent": "Add a timing command that prints these figures for any room file and ray count, and save today's figures to a file so later work can be compared against them.",
+          "check": "The timing command prints rays per second, surface and listener tests per ray, and peak memory for a named room, and a test reads the saved figures file back and checks its fields."
+        }
+      ]
+    },
+    {
+      "theme": "Design comparisons and client reports",
+      "kind": "add",
+      "intent": "My job is to recommend changes. Let me define a base design and several variants that swap materials or move surfaces, run them all with the same settings, and write a report that puts the variants side by side for each measure against the targets for the room's use, saying which meet them.",
+      "fixtures": "The fan-shaped hall as the base with four generated variants, an absorbing rear wall, an absorbing ceiling, added side-wall scattering and a raised ceiling, and a targets file for a speech room: reverberation time between 0.7 and 1.0 seconds, speech clarity of at least 2 decibels and a speech index of at least 0.60 at 90 percent of seats.",
+      "check": "The report has one column per design and one row per measure with the target beside it, each cell marked as met or missed, the raised-ceiling variant shows a longer reverberation time than the base, the two absorbing variants shorter, and every figure equals the one printed by running that variant alone.",
+      "followups": [
+        {
+          "when": "After the comparison table works",
+          "intent": "Let the program propose the treatment: given the materials I am willing to use and the surfaces I am allowed to change, find the smallest treated area that brings the reverberation time into the target range in every band.",
+          "check": "For the hall the proposal lists surfaces and materials with a total treated area, the formula-based time is inside 0.7 to 1.0 seconds in all six bands, and removing any one treated surface from the proposal takes at least one band out of range."
+        },
+        {
+          "when": "With a proposed treatment",
+          "intent": "Material values are never exact. Vary every absorption value randomly within a tolerance I give, a few hundred times, and report how likely each target is still to be met.",
+          "check": "With a tolerance of 20 percent and 300 seeded trials the output prints the share of trials meeting each target and the 5th to 95th percentile range of the reverberation time, and with a tolerance of zero every trial gives the base result."
+        },
+        {
+          "when": "Next, for different uses of one room",
+          "intent": "A hall may be used for speech one day and music the next. Hold several target sets and report each design against each use, including designs with movable elements in two states.",
+          "check": "A design with curtains drawn and open is reported as two states, the drawn state meets the speech targets and the open state the music targets in the printed table, and each state's figures match a separate run."
+        },
+        {
+          "when": "Where a whole project has many rooms",
+          "intent": "Run a folder of rooms with their targets in one go and write a one-line verdict for each, carrying on past a room whose file is faulty.",
+          "check": "A generated folder of 30 rooms with one faulty file prints 30 lines, 29 verdicts and 1 error with its message, and a final count of rooms meeting all targets."
+        },
+        {
+          "when": "Once folders run",
+          "intent": "Skip rooms whose file, materials and settings have not changed since the last run, and work on several rooms at once.",
+          "check": "A second run over the 30 rooms with 3 changed prints 3 processed and 27 skipped with both run times, and the 3 reports are identical to those from running each alone."
+        },
+        {
+          "when": "Having fast folder runs",
+          "intent": "Each report should say exactly what it came from: checksums of the room and material files, the settings, the seed and the program version, with a command that confirms a report still matches its inputs.",
+          "check": "The confirm command prints a match for an untouched room, and after one material value is edited it reports a mismatch and names the material file."
+        }
+      ]
+    }
+  ]
+}

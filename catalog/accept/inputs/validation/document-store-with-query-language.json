@@ -1,0 +1,62 @@
+{
+  "idea": "document-store-with-query-language",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, docdb, prints its name and runs a first smoke check: it parses the document {\"smoke\": {\"ok\": [1, true, \"x\"]}}, encodes it to bytes, decodes it again, reads the path smoke.ok.2 and prints the value \"x\" with the encoded length in bytes. Use only the Rust standard library, no outside crates and no network. Store folders, generated collections, query scripts and results go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generator command that writes 100,000 order documents from a seed, each with a customer object, 1 to 12 line items in an array, nested address fields, optional fields present in about half, and strings containing quotes, escapes and characters from several scripts; plus a list of 2,000 identifiers with the exact text each should come back as.",
+      "expected": "Loading the 100,000 documents and reopening the collection gives a count of 100,000; the 2,000 listed identifiers come back as text equal to the expected list byte for byte; a round trip of text to binary to text over all documents reports zero differences; and deleting 500 leaves 99,500."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 100,000 generated orders, and a file of 120 queries with expected result counts and, for 40 of them, the expected identifiers in order. The expected answers come from the generator, which writes them from the plain in-memory values it built the documents from, using its own straightforward filtering code.",
+      "expected": "All 120 queries return the expected counts; the 40 ordered ones return the identifiers in exactly the expected order; projections return only the asked-for fields with nesting preserved; and a query with a mistake in it reports the position and what was expected."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated workload of 200,000 inserts, 40,000 replacements and 30,000 deletes with document sizes from 80 bytes to 300 kilobytes, a separate plain record of each confirmed operation, and a harness that stops the process at 40 random moments from a seed.",
+      "expected": "After each of the 40 stops the store reopens and a check against the plain record finds every confirmed write present and nothing half-applied; documents of 300 kilobytes read back exactly; after the deletes and a further 30,000 inserts the file size has grown by less than a printed small margin; and a page dump command shows the header, free space and slots of any page."
+    },
+    {
+      "n": 4,
+      "fixtures": "A fault layer between the store and its files that can tear the last write, drop unflushed writes, fail a read or report a full disk; a generated set of 400 damaged store folders, each with one file changed in one of eight ways; 5,000 generated hostile documents and queries (nesting 10,000 deep, 50-megabyte strings, a million keys in one object, malformed escapes, bytes that are not valid text); and a seeded random workload of 500,000 operations checked against a plain map in memory.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the 500,000-operation run prints zero mismatches against the model with its seed; every damaged folder either opens to correct data, is repaired as documented, or is refused naming the file; and every hostile document and query is accepted and round-tripped exactly or refused with a message stating the limit, with no panic and no runaway memory."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated collection of 1,000,000 orders; index definitions on customer.id, on placed_at, on items.sku through the array, and a compound one on status with placed_at; and 80 queries with the generator's expected counts, each tagged with the index a sensible planner should choose.",
+      "expected": "All 80 queries return the expected counts with and without indexes; explain names the tagged index for at least 72 of them and prints documents examined against documents returned; a point query on customer.id examines under 50 documents where the scan examined 1,000,000; and after stopping the process mid-load and reopening, a check finds every index agreeing with its collection."
+    },
+    {
+      "n": 6,
+      "fixtures": "Sixty saved samples from earlier sessions: the outputs of the 120 filter queries and the 80 planner queries against fixed generated stores, the explain text for each planner query, the page and index dumps of two stores, and a seeded write workload of 200,000 operations whose resulting files were checksummed beforehand.",
+      "expected": "The whole test suite passes; every saved query output and explain text is byte-identical before and after; the seeded workload leaves files with the same checksums; timings for ten chosen queries on the 1,000,000-document store are within a stated 5 percent; and the notes on how the program is organised describe the plan tree, its step kinds and how a step is added."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 1,000,000 generated orders and a second collection of 50,000 customers; 40 aggregation scripts with expected outputs written by the generator from its plain in-memory values, including revenue per customer per month, top 20 products by quantity, and average basket size by region joined through the customer collection.",
+      "expected": "All 40 scripts produce output equal to the expected files, with decimal sums exact to the cent; explain for a chain starting with a filter on an indexed path shows the index used; a grouping with 50,000 groups finishes with peak memory printed; and a script with a mistake names the stage number and the problem."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated accounts collection of 20,000 documents and a transfers script of 100,000 transfers between them run from 8 threads; an update script of 300 partial updates with the expected resulting documents written by the generator; and a rules file for orders with 5,000 generated documents of which 600 break one rule each in a recorded way.",
+      "expected": "The 300 updates leave documents equal to the expected ones; the total balance across accounts is the same before, during (in every snapshot read taken while it runs) and after the 100,000 transfers; a transfer interrupted between its two writes leaves neither applied after reopening; and exactly the 600 rule-breaking documents are refused, each naming the rule and the path."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded generated collection of 2,000,000 orders with four indexes; six timed workloads with fixed query lists; stored checksums of every workload's output and of a full ordered dump of the store taken before any change. Timings come from an optimised build, on a cold and a warm page cache, with the cache size stated.",
+      "expected": "A table gives time, documents per second and peak memory for the six workloads before and after; the reply says where the time went for the worst three; those three are measurably faster; no workload is slower beyond a stated margin; and every output checksum and the full-dump checksum equal the stored ones."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated store of 1,000,000 documents in three collections with seven indexes, aged with 400,000 updates and 300,000 deletes so its files are sparse; a writer thread adding 50,000 documents during the backup; and a copy with five kinds of planted damage at recorded places.",
+      "expected": "Restoring a dump gives a store whose ordered dump is byte-identical to the original's; the backup taken during writes opens and equals a snapshot from the backup moment; compaction shrinks the files by a printed amount with all documents and indexes intact; verify passes on the sound store and reports each of the five planted faults by file, page and kind."
+    }
+  ]
+}

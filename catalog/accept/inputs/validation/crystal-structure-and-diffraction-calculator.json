@@ -1,0 +1,62 @@
+{
+  "idea": "crystal-structure-and-diffraction-calculator",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project that builds one executable, xtal, from src/main.cpp, with a CTest smoke test. Its first smoke check prints the program name and the volume of a built-in cubic cell with an edge of 4 angstroms, which is 64 cubic angstroms. Use only the C++ standard library, with no outside code and no network access. Generated structure files, patterns and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Six generated structure files: a cubic cell with edge 4, a tetragonal, an orthorhombic and a hexagonal cell, a monoclinic cell with one angle of 100 degrees, and a triclinic cell (edges 5, 6, 7 and angles 80, 95, 105) whose volume is worked by hand in the test.",
+      "expected": "The cubic cell prints a volume of 64, the hexagonal cell with edges 3 and 5 prints 38.971, the triclinic volume matches the hand-worked figure to 6 digits, and converting 1,000 seeded fractional positions to real positions and back returns each within 1e-12."
+    },
+    {
+      "n": 2,
+      "fixtures": "Generated structure files for rock salt, diamond, a cubic perovskite, a hexagonal close-packed metal and rutile, each given as generating operations and 1 to 3 starting atoms, plus one atom at a general position in the rock salt group.",
+      "expected": "Rock salt's group closes at 192 operations and gives 4 sodium and 4 chlorine atoms, diamond gives 8 atoms, the perovskite 1, 1 and 3, the hexagonal metal 2, rutile 2 and 4, and the atom at a general position gives 192 copies."
+    },
+    {
+      "n": 3,
+      "fixtures": "The generated rock salt structure with edge 5.6402, diamond with edge 3.5668, the triclinic test cell holding 4 atoms at hand-chosen positions, and a generated orthorhombic structure of 40 atoms.",
+      "expected": "Rock salt prints 6 chlorine neighbours of sodium at 2.8201 and 12 sodium neighbours at 3.9882, diamond prints 4 neighbours at 1.5445 with every bond angle 109.47 degrees, and the 6 distances in the triclinic cell match the hand-worked values to 4 decimals."
+    },
+    {
+      "n": 4,
+      "fixtures": "Rock salt with edge 5.6402 and silicon in the diamond structure with edge 5.4310, close-packed, body-centred and simple cubic metals built from touching spheres, and a built-in table of atomic weights.",
+      "expected": "Rock salt prints the formula NaCl with 4 formula units per cell and a density of 2.16, silicon prints 2.33, and the filled share prints 0.7405 for both close-packed structures, 0.6802 for body-centred, 0.5236 for simple cubic and 0.3401 for diamond."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 250 damaged structure files (cut off mid-line, repeated keywords, a cell line after the atoms, positions of 1e30, not-a-number values, 2,000,000 atom lines, mixed line endings, bytes that are not text) and 1,000 randomly generated valid structures from a seed.",
+      "expected": "A test run prints for each of the 250 files either a message with line and reason or a correct load, with zero crashes and zero hangs; the reply lists every fault found with the test that now covers it, and the whole suite passes."
+    },
+    {
+      "n": 6,
+      "fixtures": "Silicon in the diamond structure with edge 5.4310, rock salt, a body-centred metal and the hexagonal metal, a wavelength of 1.5406 angstroms, and a test mode where every atom scatters with strength 1 at all angles so the answers are known exactly.",
+      "expected": "Silicon prints spacings of 3.1356, 1.9201 and 1.6375 for 111, 220 and 311 at angles of 28.44, 47.30 and 56.12 degrees, with exactly 6 allowed peaks below 90 degrees; in the test mode diamond gives strengths of 5.657 for 111, 8 for 220 and 0 for 200 and 222, and the counts of equivalents print 8, 12 and 24 for 111, 220 and 311."
+    },
+    {
+      "n": 7,
+      "fixtures": "Silicon and rock salt at a wavelength of 1.5406, a pattern range of 10 to 90 degrees in steps of 0.01, which is 8,001 points, and a generated two-phase mixture of the two.",
+      "expected": "The silicon pattern file has 8,001 lines, its 6 highest local peaks sit within 0.01 degrees of 28.44, 47.30, 56.12, 69.13, 76.38 and 88.03, the strongest is scaled to 100, and the area under each peak equals its listed intensity within 0.5 percent."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated supercell of 216,000 atoms (rock salt 30 by 30 by 30 with seeded nudges and 2 percent of sites emptied), a 2,000-atom low-symmetry cell with 192 operations to expand, a list of all reflections of the supercell below 60 degrees, the supercell's powder pattern from 10 to 60 degrees in steps of 0.01, which is 5,001 points, and result files saved before the work.",
+      "expected": "The output prints the time and peak memory of expansion, neighbour search to 6 angstroms, reflection strengths and pattern building, before and after, with a breakdown by part; the worst are lower after, and the atom list, bond table, reflection strengths and pattern file match the saved files to the stated 10 digits."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated noisy silicon pattern made with a cell edge of 5.4335, a zero shift of 0.03 and seeded counting noise; a generated mixture pattern with 70 percent of one phase by weight; and 20 repeat patterns with different noise seeds.",
+      "expected": "The peak finder returns 6 peaks within 0.01 degrees of the true positions, the refined cell edge is within 0.0002 of 5.4335 and the zero shift within 0.005 of 0.03, the whole-pattern fit ends with a goodness figure between 0.9 and 1.2, and over the 20 repeats the true edge lies inside the quoted uncertainty band about two times in three."
+    },
+    {
+      "n": 10,
+      "fixtures": "50 saved runs covering every command (structure summaries, expansions, bond tables, supercells, reflection lists, patterns and fits) with their printed output and written files saved before the work starts, plus the 216,000-atom supercell for comparing timings.",
+      "expected": "All 50 runs give byte-identical printed output and files before and after, the whole suite passes, a test adds a new pattern correction by touching the settings description and one function only, timings on the supercell are within 5 percent of before, and the notes describe the layout part by part."
+    }
+  ]
+}

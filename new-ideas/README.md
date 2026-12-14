@@ -303,3 +303,7 @@ Milestones: Puzzle definition format · Fast solver and uniqueness checking · H
 ## 50 more, all in Rust
 
 Ideas 71 to 120 are in [RUST_50.md](RUST_50.md): 50 Rust projects, ranked 271 to 320.
+
+## 50 more, in six languages
+
+Ideas 121 to 170 are in [DIVERSE_50.md](DIVERSE_50.md): 50 projects in Go, C, C++, Rust, Python and TypeScript, ranked 321 to 370.

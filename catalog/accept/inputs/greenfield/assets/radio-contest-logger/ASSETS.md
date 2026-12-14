@@ -1,0 +1,17 @@
+# radio-contest-logger fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | A seeded contest generator writing an entry script of 12,000 contacts over 48 hours on 6 bands and 3 modes, with 400 band and mode changes and explicit times, using made-up callsigns in realistic shapes, and a file of the expected log record for every contact. |
+| 2 | The 12,000-contact script with 700 planted duplicates of known kinds (same band and mode, same band other mode, other band), 2,000 generated callsigns with stroke prefixes and suffixes whose home call and portable part are listed in an answers file, and 300 strings that are not valid callsigns. |
+| 3 | A generated prefix table of 340 made-up countries with 2,800 prefixes, including overlapping prefixes of different lengths, exact-callsign exceptions and zone overrides; the 12,000-contact script with the true country and zones of every callsign; and an answers file of multipliers worked per band. |
+| 4 | Three made-up contests: one scoring by continent with country and zone multipliers per band, one with serial-number exchanges and prefix multipliers counted once overall, and one with region codes and points that depend on the mode; the 12,000-contact weekend replayed under each; hand-worked 20-contact logs for each contest; and the generator's own score for each weekend. |
+| 5 | The three weekend logs and their stored entry transcripts, the stored output of the summary, explain, needed-multipliers and search commands for each, the three hand-worked logs, and two further made-up contests described only on paper with hand-worked 20-contact scores. |
+| 6 | The three weekend logs; a hand-written expected exchange file for a 20-contact log in each contest; and 400 generated exchange files from other made-up stations of 200 to 8,000 contacts each, some with tabs for spaces, lower-case calls, missing header lines or columns shifted by one. |
+| 7 | A harness that replays the 12,000-contact weekend while killing the process at 200 random moments, keeping a separate plain list of the contacts the prompt acknowledged; 600 damaged files across the four file kinds; 500 awkward callsigns and exchanges; 1,000 random 300-contact logs per contest; and an independent scorer of a few hundred lines that reads only the rule file and a contact list. |
+| 8 | A generated contest of 400 stations whose logs are consistent with each other, into which the generator plants 900 errors of known kinds across all logs (callsign copied one character wrong, wrong exchange, contact missing from the other log, band wrong, clocks off by up to 20 minutes for 15 stations), with an answers file per station; and a hand-worked case of 4 stations and 30 contacts. |
+| 9 | The 12,000-contact weekend with 9 planted breaks of 35 minutes to 6 hours, with the generator's rate for every hour and its operating time; and a multi-position weekend of 4 position logs totalling 21,000 contacts, with 60 contacts appearing in two position logs, clocks differing by up to 90 seconds, and 14 planted band-change rule breaks. |
+| 10 | A seeded contest of 6,000 station logs holding 4,000,000 contacts with 90,000 planted errors, plus stored checksums of the full results table and of all per-station reports taken from a run before any change; timings come from an optimised build. |

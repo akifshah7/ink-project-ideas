@@ -1,0 +1,62 @@
+{
+  "idea": "mystery-deduction-game-generator",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, alibi, prints its name and runs a first smoke check: it builds a three-room house with three people from seed 1, has one of them take the silver spoon, and prints the line \"case 1: 3 suspects, 3 rooms, 1 culprit, solutions found: 1\". Use only the Rust standard library, no outside crates and no network. Generated cases, case books, play transcripts and solver reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Generated cases from seeds 1 to 500 with 6 to 10 rooms, 5 to 8 people and 12 time slots of 15 minutes each, and one hand-written case of 4 rooms and 4 people whose full timeline is fixed and written out by hand.",
+      "expected": "The hand-written case prints exactly the timeline written out by hand, in all 500 generated cases every move between slots goes through a door joining the two rooms, the culprit is alone with the victim's room at the crime slot, and the same seed prints the same story on every run."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 500 generated cases and the hand-written case, with for each a full set of statements from every person for every slot and between 4 and 10 physical clues, and the true story kept beside them for checking.",
+      "expected": "In all 500 cases every statement by an innocent person is true against the timeline and concerns only what that person did or could see, the culprit's statements differ from the truth for the crime slot and at least one slot beside it, and each physical clue is consistent with the true story."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 500 generated cases with full statement and clue sets, 100 deliberately broken cases (50 with a needed clue removed so two culprits fit, 50 with a contradiction so none fits), and the hand-written case with its solution reasoned out on paper.",
+      "expected": "The solver names the true culprit and reports exactly 1 solution for every kept case, reports 2 or more for the 50 under-clued cases and 0 for the 50 contradictory ones, and for the hand-written case names the culprit reasoned out on paper."
+    },
+    {
+      "n": 4,
+      "fixtures": "A run of 10,000 seeds at 8 suspects, 10 rooms and 16 slots, a harder set of 500 seeds at 12 suspects, 14 rooms and 24 slots, and a checksum of every kept case file and trimmed evidence list taken before any speed work.",
+      "expected": "The time and peak memory for the 10,000-seed run are printed before and after, the after run is at least eight times faster on the same machine, and every checksum of kept cases and trimmed evidence is identical to those taken beforehand."
+    },
+    {
+      "n": 5,
+      "fixtures": "Fifty kept cases from seeds 1 to 50, a scripted play-through for each that asks only the questions needed to reach the trimmed evidence, and a second script per case that asks everything, plus 60 generated mistyped commands.",
+      "expected": "Each minimal script ends with a correct accusation and a printed score, the ask-everything script reaches the same verdict with a lower score for the extra questions, every answer printed matches the statement stored for that person and slot, and the 60 mistyped commands each get a one-line explanation."
+    },
+    {
+      "n": 6,
+      "fixtures": "A set of 2,000 kept cases across cast sizes of 4 to 10, ten hand-built teaching cases that each need exactly one named kind of step, and the three scripted detectives' results on a 500-case sample.",
+      "expected": "Each of the ten teaching cases is graded by the step kind it was built around, all 2,000 cases receive a grade from 1 to 5 with a written deduction whose every step cites its evidence, and the scripted detectives' solve rate falls and question count rises from grade 1 to grade 5."
+    },
+    {
+      "n": 7,
+      "fixtures": "The saved case files, trimmed evidence, written deductions, designer's sheets and play transcripts of 300 cases from seeds 1 to 300 across all five grades, recorded before the reorganisation.",
+      "expected": "All 300 cases regenerate to byte-identical case files, evidence lists, deductions and sheets, the 300 transcripts replay to identical output, the whole test suite passes, and the notes on how the program is organised describe the single fact form and who produces and reads it."
+    },
+    {
+      "n": 8,
+      "fixtures": "A new set of 1,000 kept cases with relationships, objects and red herrings, 100 broken variants where a red herring was left without its innocent explanation, and five hand-built cases that can only be solved through means or motive.",
+      "expected": "All 1,000 cases have exactly 1 solution by the check command, the five hand-built cases are solved with deductions that cite a means or motive step, and all 100 broken variants are reported as having 2 or more solutions or none."
+    },
+    {
+      "n": 9,
+      "fixtures": "Three generated case books of 20 cases each rising from grade 1 to grade 5, the scripted detectives playing each book from 50 seeds, and 200 mid-case notebook states for testing hints.",
+      "expected": "Each book file loads and lists 20 cases with grades in rising order, a book played through by script saves progress after every case and resumes at the right one, and for each of the 200 notebook states the hint offered names a step that is valid from that notebook alone."
+    },
+    {
+      "n": 10,
+      "fixtures": "A fresh run of 20,000 generated cases across all sizes and options, a set of 400 damaged case, book, profile and transcript files (cut off at many points, fields swapped, impossible values), saves interrupted at 50 points of the write, and 10,000 random command lines for the play mode.",
+      "expected": "A separate brute-force checker agrees with the solver's solution count on all 20,000 cases, each of the 400 damaged files gives a one-line message naming file and fault with no panic, each interrupted save leaves the old or the new file loadable, and the 10,000 random commands never crash the game or reveal the culprit."
+    }
+  ]
+}

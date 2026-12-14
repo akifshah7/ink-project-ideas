@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "groundwater-flow-modeller",
+  "title": "Groundwater flow modeller",
+  "name": "aquifer",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am a hydrogeologist and I need a program that works out where the water table sits and how far it drops when wells are pumped, for layered ground divided into a grid of cells. The hard part is trust and scale: every cell has to balance its water to the last litre, a water table that falls changes how easily water moves and can leave cells dry, a million-cell grid has to solve in reasonable time, and the ground's properties are never known, only inferred from a few observation wells. The product ends up with a model file format, steady and time-stepped flow in confined and water-table layers, wells, recharge, rivers, drains and evaporation, pumping schedules, water budgets by source and zone, a fast solver, calibration of ground properties against observed levels with error ranges, tracking of water paths to find what a well captures, maps written as image files, and scenario reports.",
+  "persona": "Hydrogeologist who tries each change on generated grids with hand-worked answers and reports the water levels, budget lines and messages the commands printed.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder holds a CMake project for one executable, aquifer, with a CTest smoke test. The first smoke check prints the program name and a built-in strip of 5 cells with the water level held at 10 m at one end and 6 m at the other: levels of 10, 9, 8, 7 and 6 m. Use only the C standard library, with no outside code and no network access. Generated grids, schedules, observation files, maps and reports go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Steady flow in one confined layer",
+      "kind": "add",
+      "intent": "Start with the simplest useful model: one layer of ground that stays full of water, divided into a grid of square cells, with the water level held fixed in some cells. Let me describe the grid, how easily the layer passes water and the fixed cells in a plain text model file, solve for the level in every other cell, and print the levels and the flow through the model. Use a case with a known answer.",
+      "fixtures": "A generated grid of 50 rows and 100 columns of 10 m cells with a transmitting capacity of 500 square metres per day everywhere, the level held at 10 m in the first column and 5 m in the last, whose answer is a straight line.",
+      "check": "The printed levels fall by 0.0505 m from each column to the next, the same in every row, and the total flow leaving through the last column prints as 1,262.6 cubic metres per day, equal to the flow entering through the first.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
+          "intent": "Add rain soaking in from above as a rate over an area. Check it with both end columns held at 10 m and 0.001 m per day of recharge, where the water table should bulge in a known curve.",
+          "check": "The two middle columns print 10.245 m, the levels match the curve 10 plus x times (990 minus x) over a million to 4 decimal places, where x is the distance from the first column, and the 490 cubic metres per day of recharge leaves as 245 through each side."
+        },
+        {
+          "when": "With recharge in",
+          "intent": "The ground is never uniform. Let the transmitting capacity vary cell by cell from an array or by named zones, and take care how flow between two unlike cells is worked out.",
+          "check": "With 500 in the first 50 columns and 100 in the rest, the flow prints 420.9 cubic metres per day and the level at the join between the zones is 9.167 m, both matching the hand calculation for two blocks in a row."
+        },
+        {
+          "when": "Next, for pumping",
+          "intent": "Add wells that take water out of a cell at a stated rate, or put it in, and check the cone of lowered levels around one against the classic formula for steady flow to a well.",
+          "check": "On a generated 201 by 201 grid with levels held on a circle of radius 1,000 m and a well pumping 1,000 cubic metres per day at the centre, the difference in level between points 50 m and 500 m from the well is within 3 percent of 0.733 m."
+        },
+        {
+          "when": "Where the model area is not a rectangle",
+          "intent": "Let me switch cells off so the active area can follow a valley or stop at a rock outcrop, with no flow across the edge.",
+          "check": "A grid with a switched-off block in the middle prints no level for those cells, the flow in still equals the flow out, and the flow across every face of the block is zero."
+        },
+        {
+          "when": "Once odd shapes work",
+          "intent": "Cells need not all be the same size. Let column widths and row heights vary so I can have small cells near wells and large ones far away.",
+          "check": "The straight-line case on a grid whose column widths grow from 1 m to 50 m still prints levels on the same straight line against distance to 4 decimal places, with the same total flow as the even grid of equal length."
+        },
+        {
+          "when": "Should a model file have a mistake in it",
+          "intent": "Give a clear message with the line for each kind of mistake: an array with the wrong number of values, a negative transmitting capacity, a well in a switched-off cell, an active area with no fixed level anywhere and no way for the water to settle.",
+          "check": "Six generated files, each with one such mistake, each print a message naming the line and the problem, exit with a failure code, and print no levels."
+        }
+      ]
+    },
+    {
+      "theme": "Rivers, drains and water budgets",
+      "kind": "add",
+      "intent": "Water enters and leaves an aquifer through rivers, drains and plants as well as wells, and the amount depends on the water level itself. Add these, and print a water budget after every run: how much came in and went out through each kind of feature, and the difference between the two as a percentage, which is my first test of whether a run can be believed.",
+      "fixtures": "The 50 by 100 grid with recharge of 0.0005 m per day, a generated river crossing it in 60 cells with a bed that passes 200 square metres per day per metre of level difference, 3 wells and a line of 20 drain cells.",
+      "check": "The budget prints one line each for fixed levels, recharge, wells, river and drains with inflow and outflow, the totals differ by less than 0.01 percent, and a single test cell with the river at 8.0 m and the ground water at 7.5 m prints 100 cubic metres per day from river to ground.",
+      "followups": [
+        {
+          "when": "Given a clean first run",
+          "intent": "A river perched above the water table leaks at a steady rate however low the water table goes. Give each river cell a bed bottom level and cap the leak there.",
+          "check": "With the river at 8 m and its bed bottom at 6 m the leak prints as 400 cubic metres per day for ground water levels of 5, 4 and 2 m alike, and as 200 when the ground water is at 7 m."
+        },
+        {
+          "when": "With river beds limiting the leak",
+          "intent": "Drains only take water, never give it. Make a drain remove water in proportion to how far the water table stands above it and do nothing when the water table is below.",
+          "check": "A drain at 7 m passing 50 square metres per day prints 25 cubic metres per day out with the water table at 7.5 m and exactly zero at 6.5 m, and the solve settles when drains switch on and off between rounds."
+        },
+        {
+          "when": "Next, for plants and shallow water tables",
+          "intent": "Add loss to plants and evaporation: a top rate when the water table is at the ground surface, falling in a straight line to nothing at a depth I give.",
+          "check": "With a top rate of 0.002 m per day and a cut-off depth of 2 m, a cell whose water table is 0.5 m down prints a loss rate of 0.0015 m per day, one at 2.5 m down prints zero, and one above the surface prints the top rate."
+        },
+        {
+          "when": "Where I need the budget for part of the model",
+          "intent": "Let me name zones of cells and print a budget for each, including the flow between neighbouring zones.",
+          "check": "With the grid split into 3 zones, each zone's budget balances to 0.01 percent, the flow from zone 1 to zone 2 equals the flow into zone 2 from zone 1, and the zone lines add up to the whole-model budget."
+        },
+        {
+          "when": "Once zone budgets add up",
+          "intent": "Write the flow across every cell face to a file, and a table of flow speed and direction at each cell centre, so I can see which way the water is heading.",
+          "check": "For the straight-line case every cell prints the same flow direction and a rate of 2.525 square metres per day per metre width, and for any cell the four face flows plus its sources add up to zero to within a millionth of the largest."
+        },
+        {
+          "when": "Having flows per face",
+          "intent": "Add a boundary that stands for a distant lake or sea: a level some way off connected through a stated resistance, so the model edge is neither fixed nor closed.",
+          "check": "A cell connected to a level of 12 m through 10 square metres per day with ground water at 9 m prints 30 cubic metres per day in, and the budget lists this kind of boundary on a line of its own."
+        }
+      ]
+    },
+    {
+      "theme": "Grids of a million cells solved faster",
+      "kind": "optimise",
+      "intent": "Regional models are large, so before adding layers measure how the solver copes. Generate a grid of 1,000 by 1,000 cells with varied ground, wells, a river and recharge, time the solve and print the peak memory and the number of rounds it took to settle. Tell me where the time goes, make it faster, and give me before and after numbers with the levels and the budget unchanged.",
+      "fixtures": "A generated 1,000 by 1,000 grid, one million cells, with a transmitting capacity field varying a thousandfold from a fixed seed, 200 wells, a river of 1,400 cells and recharge, saved in scratch/; plus the small hand-worked cases to confirm nothing else moved.",
+      "check": "The output prints solve time, rounds and peak memory for the million-cell grid before and after with a breakdown by part, the time is lower after, the largest change in any level between the two versions is under 0.0001 m, the budget difference stays under 0.01 percent, and the hand-worked cases print the same figures.",
+      "followups": [
+        {
+          "when": "After the first speed-up",
+          "intent": "Sweeping through the grid cell by cell settles slowly on big models. Replace it with a method that improves the whole grid at once in a chosen direction each round, and print the rounds needed before and after.",
+          "check": "The output prints rounds and time for the million-cell grid with the old and new methods, both lower with the new, and the two sets of levels agree to within 0.0001 m."
+        },
+        {
+          "when": "With fewer rounds needed",
+          "intent": "Help the method along with a cheap first guess at the answer in each round built from the equations themselves, and show what that buys on the thousandfold-varying ground.",
+          "check": "The output prints rounds with and without the helper for ground that varies tenfold, a thousandfold and a millionfold, fewer with it in every case, with the same levels."
+        },
+        {
+          "when": "Should memory be several times the size of the grid arrays",
+          "intent": "Say how many bytes are held per cell and for what, drop what is not needed, and show that a grid four times larger fits in a stated amount of memory.",
+          "check": "The output prints bytes per cell before and after, lower after, and a generated 2,000 by 2,000 grid solves with the printed peak memory under the stated limit."
+        },
+        {
+          "when": "Next, for the features that depend on the level",
+          "intent": "Rivers, drains and plant loss change the equations between rounds. Time how much of each round goes on reworking them and on the budget, and cut it.",
+          "check": "The output prints the share of each round spent on level-dependent features and on the budget before and after, both lower after, with the budget lines unchanged."
+        },
+        {
+          "when": "Where several processor cores are free",
+          "intent": "Use threads for the parts of each round that can be split, and keep the answer the same whatever the number of threads.",
+          "check": "The output prints solve times with 1, 2, 4 and 8 threads, lower with more, and the levels are byte-identical in the written file for every thread count."
+        },
+        {
+          "when": "Provided the levels still match",
+          "intent": "Add a timing command that prints these figures for any model file, and save today's figures to a file so later work can be compared against them.",
+          "check": "The timing command prints cells, rounds, seconds, cells per second and peak memory for a named model, and a test reads the saved figures file back and checks its fields."
+        }
+      ]
+    },
+    {
+      "theme": "Layered ground",
+      "kind": "add",
+      "intent": "Ground comes in layers: sands that carry water with clays between that hold it back. Let the model have several layers stacked on one another, each with its own properties and thickness, with water leaking up and down between them, and wells that draw from one layer or several. Check the vertical flow on a column I can work by hand.",
+      "fixtures": "A hand-worked column of 3 layers each 10 m thick with vertical conductivities of 1, 0.1 and 1 m per day, the level held at 10 m in the top layer and 4 m in the bottom; and a generated 3-layer model of 100 by 100 cells with a clay middle layer and wells in the bottom layer.",
+      "check": "The column prints 7.0 m in the middle layer and a downward flow of 0.05455 m per day per unit area. In the generated model pumping the bottom layer lowers the top layer's level by less than the bottom's at the same spot, and the budget, now with a line for flow between layers, balances to 0.01 percent.",
+      "followups": [
+        {
+          "when": "After the column agrees",
+          "intent": "Let layer tops and bottoms vary from cell to cell from arrays, so thickness and the capacity to transmit water follow the real shape of the beds.",
+          "check": "A layer whose thickness doubles from one side to the other with a conductivity of 10 m per day prints a transmitting capacity that doubles likewise, and the straight-line test on it gives the curve worked out by hand for that case to 3 decimal places."
+        },
+        {
+          "when": "With beds of varying thickness",
+          "intent": "A thin clay between two sands need not be a layer of its own. Let me give a leak value between two layers directly from the clay's thickness and conductivity.",
+          "check": "A clay 5 m thick with a conductivity of 0.01 m per day gives a leak value of 0.002 per day, and a 2 m level difference across it over a 100 square metre cell prints 0.4 cubic metres per day."
+        },
+        {
+          "when": "Next, wells open to several layers",
+          "intent": "A well screened across more than one layer takes most from the layer that gives water most easily. Share a well's rate between its layers accordingly and report the split.",
+          "check": "A well of 1,000 cubic metres per day open to layers with transmitting capacities of 300 and 100 prints 750 and 250, and the budget's well line still totals 1,000."
+        },
+        {
+          "when": "Where a layer thins out to nothing",
+          "intent": "Beds pinch out. Let a layer be absent in part of the grid and connect the layers above and below directly there.",
+          "check": "In a column model where the middle layer is absent, the top and bottom layers exchange water directly and the printed vertical flow matches the hand value for two layers in series, with no level reported for the missing cells."
+        },
+        {
+          "when": "Once pinch-outs connect properly",
+          "intent": "Print a cross-section: for a chosen row or column, a table of levels in every layer along it with the bed tops and bottoms, and the vertical flow between layers.",
+          "check": "The cross-section through the pumping well has one line per cell along the row with 3 levels each, the lowest level is at the well in the bottom layer, and upward or downward flow is signed consistently with the level differences."
+        },
+        {
+          "when": "Having cross-sections",
+          "intent": "Break the budget down by layer as well as by zone, with the exchange between each pair of neighbouring layers.",
+          "check": "Each layer's budget balances to 0.01 percent, the flow out of the bottom of layer 1 equals the flow into the top of layer 2, and the layer budgets add up to the whole-model budget."
+        }
+      ]
+    },
+    {
+      "theme": "Water-table layers and drying cells",
+      "kind": "add",
+      "intent": "The top layer is usually not full: its water table rises and falls, and the less water there is in it the less it can carry. Make a layer able to work this way, re-solving until the levels and the carrying capacity agree, and cope with cells that run dry. Check it against the known curve for flow between two water levels.",
+      "fixtures": "The 50 by 100 grid as a water-table layer with a flat base at zero, a conductivity of 10 m per day, the level held at 20 m in the first column and 10 m in the last, 990 m apart.",
+      "check": "The squares of the printed levels fall in a straight line from 400 to 100 to within 0.1 percent, the two middle columns straddle 15.811 m, the flow prints as 757.6 cubic metres per day across the 500 m width, and the number of re-solves taken is printed.",
+      "followups": [
+        {
+          "when": "Given a clean first run",
+          "intent": "Add recharge to the water-table case and check the mound it builds between two equal levels against the known curve for that too.",
+          "check": "With both ends at 10 m and 0.001 m per day of recharge the level at distance x from the first column matches the square root of 100 plus x times (990 minus x) over 10,000 to 3 decimal places, peaking at 11.158 m."
+        },
+        {
+          "when": "With mounds right",
+          "intent": "Heavy pumping can empty a cell. When the level falls to the base, switch the cell off for the rest of the solve, move any well's shortfall into the report, and say which cells dried.",
+          "check": "A generated case with a well pumping more than the ground can give lists the dried cells by row and column, reports the well's unmet rate, and the budget still balances to 0.01 percent over the cells that stayed wet."
+        },
+        {
+          "when": "Next, when the water comes back",
+          "intent": "A dry cell should be able to wet again when its neighbours' levels rise above its base, without the solve flipping back and forth for ever.",
+          "check": "A case where recharge is raised after pumping stops shows the previously dry cells wet again in the result, and the printed count of wet-dry flips per round falls to zero before the solve finishes."
+        },
+        {
+          "when": "Where re-solving struggles to settle",
+          "intent": "Steady the repeated solve by holding back part of each change when the levels swing, and report the largest change per round so I can see it settling.",
+          "check": "On a generated case that swings without steadying, the printed largest change grows or stalls; with steadying it shrinks every round after the fifth and the run settles in a printed number of rounds."
+        },
+        {
+          "when": "Once the solve settles reliably",
+          "intent": "Let a layer switch between the two ways of working: full and under pressure when the level is above its top, a water table when below. Lower layers should make the switch cell by cell.",
+          "check": "A layer with its top at 15 m and levels running from 20 m to 10 m prints which cells are under pressure and which have a water table, its carrying capacity is constant in the first group and falls with level in the second, and the flow is the same through every column."
+        },
+        {
+          "when": "Having layers that switch",
+          "intent": "Where the water table reaches the ground surface water seeps out. Let me give a ground surface array and remove water above it as seepage, on its own budget line.",
+          "check": "A recharge mound under low-lying ground prints a list of seepage cells, no level in those cells stands more than 0.01 m above the surface, and the seepage line in the budget equals the recharge that could not be carried away."
+        }
+      ]
+    },
+    {
+      "theme": "Wells, rivers and drains in a shared table",
+      "kind": "refactor",
+      "intent": "Fixed levels, wells, recharge, rivers, drains, plant loss and distant-level boundaries were each added on their own: each reads its own part of the model file, adds its own terms to the equations, and has its own budget code, seven times over. Next I want pumping schedules where every one of them can change through time, which would mean touching all seven again. Tidy this so each kind of feature is described once in a common shape that says what it adds to a cell and what it reports to the budget. Nothing may change in the results: save the outputs of a fixed set of runs first, then show the whole test suite passes and the same runs write byte for byte the same files. Bring the notes on how the program is organised up to date.",
+      "fixtures": "A fixed set of 40 runs saved in scratch/ before the tidy-up starts: every hand-worked case, the river and drain model, the zone budgets, the 3-layer model, the water-table and drying cases, and the first 1,000 levels of the million-cell grid, with every level file, budget and flow file kept.",
+      "check": "The whole test suite passes, the level, budget and flow files of the 40 runs are byte-identical before and after, the output shows all seven kinds of feature registered in one table, and the organisation notes describe the new layout.",
+      "followups": [
+        {
+          "when": "Given identical files after the first pass",
+          "intent": "The model file reader has a separate block of code for every section and every array. Make one way of reading a section and one way of reading an array, whether given as a single value, a full grid or by zones.",
+          "check": "Every section goes through the same reading routines, the broken files from the first session give the same messages with the same line numbers, and all 40 saved runs are identical."
+        },
+        {
+          "when": "With reading unified",
+          "intent": "The grid's geometry, cell sizes, layer tops and bottoms, which cells are active, is looked up through scattered index arithmetic. Put it behind a small set of functions and use them everywhere.",
+          "check": "The output shows index arithmetic confined to one source file, and the saved runs, including the uneven-cell and pinch-out cases, are byte-identical."
+        },
+        {
+          "when": "Where the solver knows too much about the model",
+          "intent": "The solver reaches into rivers and drains directly. Give it only a set of equations and a way to ask for them to be refreshed, so a different solver could be dropped in.",
+          "check": "Both solving methods from the speed work run through the same narrow interface, give the same levels as before on the saved runs, and the solver source no longer mentions any feature by name."
+        },
+        {
+          "when": "Now that features and solver are separate",
+          "intent": "Budgets are added up in three places: whole model, zones and layers. Do the adding once per cell and feature and build all three summaries from that.",
+          "check": "The three budget reports over the saved runs are byte-identical, and the output shows a single routine that gathers flow per cell and feature."
+        },
+        {
+          "when": "Before schedules go in, provided the files still match",
+          "intent": "Hunt for code that is no longer used and helpers that do the same job twice, remove them, and tell me how many lines went and from where.",
+          "check": "The output lists the removed functions with line counts, the test suite passes, and the 40 saved runs are byte-identical."
+        },
+        {
+          "when": "Following the clean-up",
+          "intent": "Do the same for the tests: many build the same strip model and repeat the same balance checks. Move that into shared helpers without dropping a test, and print the test count before and after.",
+          "check": "The printed test count after is no lower than before, every test passes, and the output names the shared helpers that replaced the repeated code."
+        }
+      ]
+    },
+    {
+      "theme": "Pumping schedules through time",
+      "kind": "add",
+      "intent": "So far everything is the settled state. I need to see levels change through time as pumps are switched on and off: add the ground's ability to store and release water, step the model forward through periods in which the pumping, recharge and river levels each hold steady, and print the drop in level at chosen points against time. Check it against the classic solution for a single well in a wide confined layer.",
+      "fixtures": "A generated 401 by 401 grid of cells growing away from a central well, a transmitting capacity of 500 square metres per day, a storage value of 0.0001, flat starting levels, the well pumping 1,000 cubic metres per day for 1 day, and observation points 100 m and 300 m away.",
+      "check": "The drop in level 100 m from the well after 1 day prints within 3 percent of 1.118 m, the value from the classic well solution, the drop at 300 m is smaller and within 3 percent of its own value, and the budget for each time step balances to 0.01 percent with a line for water released from storage.",
+      "followups": [
+        {
+          "when": "After the well test agrees",
+          "intent": "Describe a pumping history in a schedule file: a list of periods, each with a length, a number of time steps, and the rates and levels that apply in it for any wells, recharge and rivers.",
+          "check": "A schedule of 6 periods with two wells switching on and off runs to the end, the output lists each period with its steps, and the total volume pumped in the budget equals rates times period lengths added by hand."
+        },
+        {
+          "when": "With schedules running",
+          "intent": "Check recovery: when the pump stops the levels should come back in the way the classic solution predicts for a pump followed by an equal and opposite one.",
+          "check": "With the pump stopped after 1 day, the remaining drop 100 m away at the end of day 2 prints within 5 percent of 0.110 m."
+        },
+        {
+          "when": "Next, for water-table layers",
+          "intent": "A water-table layer releases far more water as it drains than a confined one does by squeezing. Give each layer both storage values and use the right one cell by cell as the level crosses the layer top.",
+          "check": "With a drainable storage of 0.2 the test cell of 100 square metres releases 20 cubic metres for a 1 m fall, against 0.01 for the confined value of 0.0001, and a cell that switches partway through a step releases the hand-worked mixed amount."
+        },
+        {
+          "when": "Where early steps need to be short and later ones long",
+          "intent": "Let the steps in a period grow by a factor, and add a mode that chooses step lengths itself to keep the change per step within a limit I set.",
+          "check": "With a growth factor of 1.3 over 20 steps the first step prints as a small fraction of the last and they add up to the period length, and in self-choosing mode no step changes any level by more than the limit."
+        },
+        {
+          "when": "Once step control works",
+          "intent": "Start a timed run from a settled state computed first, and let a long run save its state so it can be picked up from the last finished period.",
+          "check": "A run started from the settled state shows no level change in a first period with unchanged pumping, and a 12-period run restarted after period 6 writes the same final levels, byte for byte, as an unbroken run."
+        },
+        {
+          "when": "Having restartable runs",
+          "intent": "Write a level-against-time table for every observation point and a summary per period: lowest level reached, where, and the share of pumped water that came from storage, rivers and boundaries.",
+          "check": "The table has one row per time step and one column per observation point, and in the well test nearly all the pumped water comes from storage on day 1, with the three shares printed and adding up to 100 percent."
+        }
+      ]
+    },
+    {
+      "theme": "Water balances that add up over time",
+      "kind": "reliability",
+      "intent": "Before I calibrate against real observations I need to know the model itself is sound, so go looking for faults yourself in everything built so far and fix what you find, each with a test that would have caught it. Start with the files: every way a model, schedule or array file can be malformed, such as a layer bottom above its top, a period of zero length, a well outside the grid, a schedule naming a well that does not exist, text where a number belongs, or a file cut off halfway. Each must give a clear message with the line, never a crash and never levels quietly worked out from rubbish. Tell me what you found.",
+      "fixtures": "A generated folder in scratch/ of at least 150 broken model, schedule and array files from a fixed seed, each damaged in one named way with the message expected, plus the clean hand-worked and generated models from the earlier sessions.",
+      "check": "Every broken file gives a message naming the line and the problem with a failure code and no levels written, the output lists each fault found next to the test added for it, and the clean models still print the same figures.",
+      "followups": [
+        {
+          "when": "After the files hold up",
+          "intent": "Check the water balance everywhere. Generate a thousand random models from seed numbers, mixing layers, features, dry cells and schedules, and require that every cell, every zone and every time step balances. Any seed that does not is a fault to fix and keep as a test.",
+          "check": "Across 1,000 seeded models the worst cell balance error and the worst step budget difference are printed and are under 0.01 percent, and each seed that failed before the fixes is a named test."
+        },
+        {
+          "when": "Next, against answers known another way",
+          "intent": "Gather every case with a formula answer, straight line, recharge bulge, two blocks, steady well, water-table curve, vertical column, timed well and recovery, and run them over a range of sizes and properties drawn from seeds, not just the one set of numbers used so far.",
+          "check": "For 50 seeded variations of each of the 8 cases the largest departure from the formula is printed and is within the tolerance stated for that case, and variations that failed before the fixes are kept as tests."
+        },
+        {
+          "when": "With formulas agreeing across the range",
+          "intent": "Push the properties to extremes: neighbouring cells whose conductivity differs by a factor of a million million, layers a millimetre thick, storage of almost nothing, time steps of a second and of a century. The solve must settle or say clearly that it has not.",
+          "check": "A test runs 40 such extreme models and each either balances to 0.01 percent or stops with a message giving the last change and round count; none writes a level that is not a finite number."
+        },
+        {
+          "when": "Whenever a run could be stopped while saving",
+          "intent": "Make sure a half-written level file or restart file never replaces a good one: write under a temporary name and swap it in when complete, and prove it by stopping the write at several points in a test.",
+          "check": "A test stops the write at 5 points for each kind of file, and each time the earlier file is complete and a restart from it gives the same final levels as an unbroken run."
+        },
+        {
+          "when": "In case results depend on things that should not matter",
+          "intent": "Check that the answer does not change with the order wells and river cells are listed in, with the number of threads, or when the whole grid is mirrored left to right.",
+          "check": "For 30 models the levels after shuffling features and changing thread count are byte-identical in the written file, and the mirrored model's levels are the mirror of the original's to within 0.000001 m."
+        },
+        {
+          "when": "Having covered balances, formulas and extremes",
+          "intent": "Look at the models that are barely models: one cell, one row, every cell fixed, no fixed cell but a river, all cells dry at the start, a schedule with a single step. Each must give a valid result or a clear message.",
+          "check": "A test runs 25 such models and each returns correct levels or a clear message within a stated time, with no crash."
+        }
+      ]
+    },
+    {
+      "theme": "Calibration against observation wells",
+      "kind": "add",
+      "intent": "Nobody hands me the ground's properties; I have water levels measured in observation wells and have to work backwards. Read a file of observed levels by place and time, compare them with the model, print how far off each one is with summary figures, and then adjust chosen properties by zone to make the model fit as closely as possible. Prove it on a model whose true properties were planted.",
+      "fixtures": "A generated 2-layer model with 3 conductivity zones of planted values 2, 10 and 40 m per day and a planted recharge rate, run to produce levels at 30 observation wells; the observation file once exact and once with 0.05 m of random error from a fixed seed.",
+      "check": "From starting guesses of 10 for every zone, the exact observations bring the three conductivities back to 2, 10 and 40 within 1 percent with a remaining misfit under 0.001 m. With the noisy observations each comes back within 15 percent and the typical misfit prints close to 0.05 m, along with the number of model runs used.",
+      "followups": [
+        {
+          "when": "After the planted values come back",
+          "intent": "Observations differ in quality and kind. Give each a weight, and let me include measured river gains and losses alongside levels, in their own units.",
+          "check": "With one observation shifted by 2 m and given a low weight the fitted values barely move, while at full weight they shift by a printed amount, and a measured river gain included as an observation is matched within its stated error."
+        },
+        {
+          "when": "With weights and flows in",
+          "intent": "Conductivity ranges over many powers of ten. Fit it on a logarithmic scale, keep every property inside limits I give, and report any that end up pressed against a limit.",
+          "check": "Starting guesses a thousand times too large and a thousand times too small both arrive at the same fitted values to 3 figures, no trial run uses a negative property, and a deliberately tight limit is reported as reached."
+        },
+        {
+          "when": "Next, for how well each property is known",
+          "intent": "Tell me which properties the observations actually pin down: how much each observation responds to each property, a 95 percent range for every fitted value, and pairs of properties that can trade off against each other.",
+          "check": "Over 100 seeded noisy observation sets the printed 95 percent range contains the planted value in between 88 and 99 for each zone, and fitting conductivity and recharge together from levels alone is flagged as a trade-off with a link above 0.95."
+        },
+        {
+          "when": "Where the fit could be fooling me",
+          "intent": "Print the misfits for inspection without a map: by layer, by zone and by time, with the count above and below, the average, and whether the misfits lean one way in any region.",
+          "check": "A model fitted with one zone boundary deliberately misplaced prints misfits that are nearly all positive in that region with a lean flagged, while the correctly zoned fit shows no flag."
+        },
+        {
+          "when": "Once misfits are broken down",
+          "intent": "Calibrate against levels that change in time: fit storage values from a pumping test schedule with observed drops at several wells.",
+          "check": "For a generated pumping test with a planted storage value of 0.0002 and transmitting capacity of 300, the fit returns both within 5 percent from exact observations at 3 wells and 40 times."
+        },
+        {
+          "when": "Having calibrated in time",
+          "intent": "Carry the uncertainty into a forecast: for a planned new well, give the predicted drop in level at a neighbour's well with a range that reflects how poorly the properties are known.",
+          "check": "The forecast prints a predicted drop with a 95 percent range, a rerun with the planted true properties gives a drop inside that range, and the range is wider when half the observation wells are removed."
+        }
+      ]
+    },
+    {
+      "theme": "Capture zones, maps and scenario reports",
+      "kind": "add",
+      "intent": "The questions I am paid to answer are where a well's water comes from and what a new pumping plan does to the neighbours. Follow water through the computed flow from any starting points, forwards or backwards, with travel times; write maps of levels as plain grey image files; and compare pumping scenarios in a report.",
+      "fixtures": "A generated single-layer model with even flow from left to right, conductivity 10 m per day, a slope of 0.005 and a pore space of 0.25; the same with a well pumping 500 cubic metres per day where the transmitting capacity is 500; and two schedule files as scenarios.",
+      "check": "A water path started in the even flow travels 500 m in 2,500 days within 1 percent and stays on its row. Paths started in a line far upstream of the well reach it only if they begin within a band whose printed width is within 5 percent of 200 m.",
+      "followups": [
+        {
+          "when": "After the path checks pass",
+          "intent": "Trace backwards from a ring of points around each well for a set time, and report the area the well draws from in 1, 5 and 25 years.",
+          "check": "The three printed areas grow with time, each area times pore space times thickness is within 10 percent of the volume pumped over that time, and every backward path, when run forwards again, ends at the well."
+        },
+        {
+          "when": "With capture areas reported",
+          "intent": "Follow paths through layers as well, moving up and down with the leak between them, and through time-stepped runs where the flow changes from period to period.",
+          "check": "In the 3-layer model a path started in the top layer above the pumping well ends in the bottom layer at the well with the layer changes listed, and in a timed run where the slope doubles in the second period a path covers twice the distance per day after the period boundary."
+        },
+        {
+          "when": "Next, the maps",
+          "intent": "Write the levels of any layer as a plain grey image file on a scale I choose, with switched-off cells in a reserved value, and a second image with lines of equal level. I will judge them from numbers you print.",
+          "check": "The image of the straight-line case is 100 by 50 cells with grey values rising evenly column by column and the same in every row, the equal-level image has the expected number of marked columns for a 0.5 m spacing, and two runs give the same checksum."
+        },
+        {
+          "when": "Where two pumping plans are compared",
+          "intent": "Run two schedules on the same model and report the differences: a map of the extra drop in level, the largest extra drop and where, the change in river flow and in each budget line.",
+          "check": "Comparing the base schedule with one that adds a well prints the largest extra drop at the new well's cell, a fall in river gain equal to a printed share of the new pumping at the end of the run, and zero difference when a schedule is compared with itself."
+        },
+        {
+          "when": "Once comparisons work",
+          "intent": "Check a scenario against limits I set, such as no more than 0.5 m extra drop at named neighbours' wells and no less than a stated flow left in the river, with a pass or fail for each.",
+          "check": "A limits file with 4 conditions prints 4 lines with the computed value, the limit and the verdict, and doubling the new well's rate turns at least one pass into a fail."
+        },
+        {
+          "when": "Having limits checked",
+          "intent": "Run a folder of scenarios in one go, skipping those whose files have not changed, and write one report with a line per scenario and a checksum of the model and schedule each was made from.",
+          "check": "A second run over 20 generated scenarios with 2 changed prints 2 processed and 18 skipped, the report has 20 lines, and a command that confirms a report against its files flags a schedule edited afterwards."
+        }
+      ]
+    }
+  ]
+}

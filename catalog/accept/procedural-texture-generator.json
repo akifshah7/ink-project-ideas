@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "procedural-texture-generator",
+  "title": "Procedural texture generator",
+  "name": "grain",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am a texture artist and I need a command-line tool that builds seamless textures from a written recipe: a graph in which noise and pattern sources feed filters, blends and colour steps until an image comes out. The hard part is that every stage must wrap around the edges so the result tiles with no visible seam, must give the same picture for the same seed at any size, and must be provable by numbers because nobody will be looking at the images. It ends up with its own image file writers and readers, tileable noise of several kinds, pattern generators, a graph file format with an evaluator, wrap-around filters, height-to-normal and material map sets, tiling and statistics checks, batches of seeded variations, and fast rendering at 4096 pixels square.",
+  "persona": "Texture artist who tries each change by rendering generated graphs at several sizes and seeds and reports what the commands printed about seams, value ranges and checksums.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. The command, grain, prints its name and runs a first smoke check: it fills a 64 by 64 grey image from a seeded noise function, compares the left column with the right and the top row with the bottom, and prints the largest edge difference followed by the word seamless. Use only the C standard library, no outside code and no network. Rendered images, graph files, statistics tables and timing results all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Image buffers and image file writing",
+      "kind": "add",
+      "intent": "Start with the ground everything else stands on: an image held in memory as floating-point values with one to four channels, and commands to write it out as image files and read them back. I want a plain greyscale and colour format first and then a compressed lossless format written by hand, including its checksums. Give me a test-card command so there is something to write.",
+      "fixtures": "Generated test cards at 16, 256, 1024 and 4096 pixels square with 1, 3 and 4 channels (a horizontal ramp, a vertical ramp, a checkerboard of 8-pixel squares and a seeded random field), each with the checksum of its raw values recorded by the generator.",
+      "check": "Every test card written in each format and read back gives pixel values identical to the 8-bit or 16-bit rounding of the original, the info command prints width, height, channels, bit depth and a checksum that matches the generator's record, and the 256-pixel ramp reports exactly 256 distinct grey levels.",
+      "followups": [
+        {
+          "when": "After the round trip matches for every card",
+          "intent": "Write the compressed lossless format in full yourself: the chunk layout, both kinds of checksum, the row filters and a real compressor with back-references and prefix codes, not just stored blocks.",
+          "check": "The compressed 1024-pixel checkerboard is under 2 percent of its raw size, the random field is within 1 percent of raw size, both read back exactly, and corrupting one byte makes the reader report a checksum failure with the chunk named."
+        },
+        {
+          "when": "With compression working",
+          "intent": "Support 16 bits per channel as well as 8, and choose the row filter per row by trying each and keeping the one that compresses best.",
+          "check": "A 16-bit ramp of 4096 pixels reads back with 4096 distinct levels, per-row filter choice makes the ramp file smaller than with no filtering by a printed factor, and both depths round-trip exactly."
+        },
+        {
+          "when": "Should values fall outside zero to one",
+          "intent": "Decide what happens when a buffer holds values below 0 or above 1 at write time: clamp by default, or rescale when asked, and report how many pixels were affected and the true minimum and maximum.",
+          "check": "Writing a ramp from -0.5 to 1.5 prints the count of clamped pixels as half the image, the rescale option writes a full-range ramp instead, and both print the original minimum and maximum."
+        },
+        {
+          "when": "Once out-of-range values are reported",
+          "intent": "Add a floating-point file format of our own that keeps the exact values, with a header carrying size, channels, the seed and the name of the graph that made it, for passing images between runs without loss.",
+          "check": "A random field saved in the exact format and reloaded has a bit-identical checksum, the header fields print back as written, and a file with a truncated body is refused with the number of bytes missing."
+        },
+        {
+          "when": "Given exact saves",
+          "intent": "Convert between colour spaces at the file boundary: keep working values linear and apply the display curve on writing 8-bit colour, undo it on reading, and leave height and mask channels untouched.",
+          "check": "A linear mid-grey of 0.5 is written as level 188 with the curve and 128 without, reading it back returns 0.5 within one part in 255, and a channel tagged as data is written without the curve."
+        },
+        {
+          "when": "Before generators arrive",
+          "intent": "Give me a compare command for two images: largest difference, mean difference, the number of differing pixels and the position of the worst one, with an exit code that says same or different within a tolerance.",
+          "check": "Comparing a card with itself prints zero differences and exits 0, comparing it with a copy altered at one pixel prints one differing pixel at the right position and exits 1, and a size mismatch is reported as such."
+        }
+      ]
+    },
+    {
+      "theme": "Tileable noise sources",
+      "kind": "add",
+      "intent": "Now the raw material. I need noise that repeats perfectly at the image edge: value noise, gradient noise, cell noise and sums of several octaves of each, all driven by a seed and a scale. The same seed must give the same picture every time, and rendering at double the size must give the same picture in finer detail, not a different one.",
+      "fixtures": "A generated matrix of 240 renders: four noise kinds by five scales (2, 4, 8, 16 and 32 cells across) by four seeds by three sizes (256, 512 and 1024), with reference checksums stored from the first accepted run and a hand-worked 4 by 4 lattice case for value noise.",
+      "check": "For all 240 renders the seam score, the largest difference between each edge pixel and the pixel that would follow it by continuing the function, is no larger than the largest step between neighbouring pixels inside the image; two runs with the same seed give identical checksums; the hand-worked lattice case matches to six decimal places; and each 1024 render averaged down to 512 differs from the direct 512 render by less than 0.02 on average.",
+      "followups": [
+        {
+          "when": "After seam scores pass for the whole matrix",
+          "intent": "Prove tiling a second way: lay each image out as a 2 by 2 sheet, measure the gradient across the joins and compare it with the typical gradient inside, and print the ratio.",
+          "check": "The join-to-inside gradient ratio is between 0.8 and 1.2 for all 240 renders, and a deliberately non-wrapping noise used as a control scores above 3 and is reported as not seamless."
+        },
+        {
+          "when": "With two tiling proofs agreeing",
+          "intent": "Add fractal sums with settings for octaves, how fast detail shrinks and how fast it fades, plus the ridged and billowed variants, keeping every octave an exact multiple of the base scale so the sum still tiles.",
+          "check": "Eight-octave sums of each kind pass both seam checks, an octave setting that would break tiling is rounded to the nearest whole multiple with a printed notice, and the ridged variant's mean value is higher than the plain one's by a stated amount."
+        },
+        {
+          "when": "When cell noise is asked for",
+          "intent": "Offer the usual cell outputs: distance to the nearest point, to the second nearest, the difference of the two, and a flat random value per cell, with three ways of measuring distance, and scatter points so cells wrap across the edges.",
+          "check": "Each of the four outputs under each of the three distance measures passes the seam checks at 512 pixels, the flat-value output has exactly as many distinct levels as cells within one or two, and the count of cells equals the square of the scale."
+        },
+        {
+          "when": "Now that the kinds are complete",
+          "intent": "Make the statistics predictable: report mean, spread, minimum and maximum for each kind, and add a normalise option that maps the true range to zero to one so graphs do not depend on a noise's natural range.",
+          "check": "A table prints the four figures for each kind at 1024 pixels, normalised outputs have minimum 0 and maximum 1 exactly, and the means of the same kind across 20 seeds stay within 0.03 of each other."
+        },
+        {
+          "when": "For noise that changes with time or depth",
+          "intent": "Add a third dimension to the noise functions so I can take slices, and make that dimension loop too, so a set of 32 slices forms a seamless cycle.",
+          "check": "Slice 0 and slice 32 of a looping set have identical checksums, the mean difference between neighbouring slices is roughly constant around the loop within 20 percent, and every slice passes the seam checks."
+        },
+        {
+          "when": "Should lattice patterns show at low scales",
+          "intent": "Measure direction bias: compare how much variation runs along the axes with how much runs along the diagonals, report it, and improve the gradient set or interpolation until the bias is small.",
+          "check": "The axis-to-diagonal variation ratio is printed before and after for gradient noise at scale 4, the after figure is within 10 percent of 1, and stored checksums are updated with the change noted in the output of the version command."
+        }
+      ]
+    },
+    {
+      "theme": "Patterns, shapes and gradients",
+      "kind": "add",
+      "intent": "Noise alone is not enough; I also need regular sources. Add bricks with mortar and offset rows, checks, stripes, dots, hexagonal tiles, weave, concentric rings and plain gradients, each with its own settings and each repeating exactly at the edge. Make the edges of shapes smooth instead of jagged.",
+      "fixtures": "A generated set of 160 pattern renders: eight pattern kinds by five parameter sets by sizes 256 and 1024 and two rotations of 0 and 90 degrees, with expected coverage figures computed by the generator from the geometry (for example the mortar share of a brick wall with given brick and gap sizes).",
+      "check": "Every render passes both seam checks; measured coverage, the share of pixels above one half, is within half a percent of the geometric figure for all 160; and the 1024 render of each pattern averaged down to 256 differs from the direct 256 render by under 0.01 on average.",
+      "followups": [
+        {
+          "when": "After coverage agrees with geometry",
+          "intent": "Give brick and tile patterns per-piece outputs as well as the mask: a random value per brick, the distance to the nearest edge inside each brick, and each brick's own coordinates from zero to one, with bricks that cross the image edge treated as one piece.",
+          "check": "A wall of 8 by 16 bricks reports exactly 128 distinct per-brick values, a brick split by the image edge has the same value on both sides, and the edge-distance output is 0 on every mortar pixel."
+        },
+        {
+          "when": "With per-piece outputs available",
+          "intent": "Smooth shape edges properly by working out how much of each pixel a shape covers, with a softness setting, and show that total coverage does not change with softness.",
+          "check": "Grey levels along a diagonal stripe edge take at least 30 distinct values at softness one pixel, coverage for softness 0, 1 and 4 pixels agrees within 0.2 percent, and a hard-edged render has only two levels."
+        },
+        {
+          "when": "When a pattern count does not divide the image evenly",
+          "intent": "Keep tiling exact for any pattern count at any image size, including sizes that are not powers of two, by placing features in fractional coordinates instead of whole pixels.",
+          "check": "Seven hexagonal tiles across a 1000-pixel image pass the seam checks, coverage still matches geometry within half a percent, and the generator's 2 by 2 sheet shows 14 evenly spaced tiles measured by the peaks of a row profile."
+        },
+        {
+          "when": "Given exact placement",
+          "intent": "Add scattering: stamp a chosen shape many times at seeded random positions, sizes and rotations with wrap-around, with a setting for how much stamps may overlap.",
+          "check": "Scattering 500 discs with no overlap allowed gives 500 separate blobs counted by a flood fill that wraps at the edges, coverage equals 500 times one disc's area within 1 percent, and both seam checks pass."
+        },
+        {
+          "when": "Now that stamps scatter",
+          "intent": "Add gradients and rings that tile: linear ramps that fold back, radial and angular gradients repeated on a grid, and wood-like rings distorted by a noise input.",
+          "check": "The folded linear ramp has matching edge values, the ring pattern's ring count along a radius equals the setting, and feeding noise into the ring distortion changes the checksum while still passing the seam checks."
+        },
+        {
+          "when": "Before graphs are introduced",
+          "intent": "Let every pattern setting accept either a number or another image, so that mortar width or dot size can vary across the texture under the control of a noise.",
+          "check": "A dot grid whose radius is driven by a horizontal ramp has dots whose measured areas rise steadily from left to right, a constant image input gives the same checksum as the plain number, and an input of the wrong size is resampled with a notice."
+        }
+      ]
+    },
+    {
+      "theme": "Graph files and their evaluation",
+      "kind": "add",
+      "intent": "I want to describe a texture as a recipe in a text file instead of typing long commands. Each line names a node, what it is, its settings and which nodes feed it; the tool works out the order, runs the graph and writes the outputs named in the file. Mistakes in a graph should be explained in terms of my file, with line numbers.",
+      "fixtures": "A generated set of 300 valid graph files from 5 to 200 nodes built from the sources so far plus simple arithmetic nodes (add, multiply, mix, invert, threshold), each with its expected output checksum recorded from evaluating the same recipe by direct function calls in a test, and 150 invalid graphs with one recorded mistake each.",
+      "check": "All 300 valid graphs evaluate to the recorded checksums, the 150 invalid ones each stop with a message giving the line number and the recorded kind of mistake (unknown node kind, missing input, cycle, wrong number of inputs, bad setting value, duplicate name), and a describe command prints the nodes in evaluation order.",
+      "followups": [
+        {
+          "when": "After valid graphs match their checksums",
+          "intent": "Evaluate only what the requested outputs need, and each node once however many others read from it, reporting how many nodes ran and how many were skipped.",
+          "check": "A 200-node graph in which 60 nodes do not lead to any output reports 140 evaluated and 60 skipped, a node read by five others is evaluated once according to a counter printed in verbose mode, and the outputs are unchanged."
+        },
+        {
+          "when": "With unused nodes skipped",
+          "intent": "Add named settings at the top of a graph that nodes can refer to, simple arithmetic on them, and overriding them from the command line, so one file can make many variations.",
+          "check": "Overriding scale from 4 to 8 on the command line gives the same checksum as editing the file, an expression such as twice the scale is evaluated correctly in a test of 40 expressions, and referring to an undefined name is reported with its line."
+        },
+        {
+          "when": "When one graph should be used inside another",
+          "intent": "Let a graph file be included as a single node with its own inputs and outputs, with nesting to several levels and a clear message when files include each other in a loop.",
+          "check": "A brick-wall graph used three times inside a larger graph with different seeds gives three different checksums that each match the standalone render with that seed, and a loop of two files including each other is reported with both names."
+        },
+        {
+          "when": "Given nested graphs",
+          "intent": "Derive each node's seed from the graph seed and the node's name, so that adding or removing an unrelated node leaves every other node's picture unchanged.",
+          "check": "Adding a new unconnected node to a 50-node graph leaves the checksums of all 50 existing intermediate images identical, changing the graph seed changes every noise node, and pinning one node's seed holds it fixed."
+        },
+        {
+          "when": "Should a large graph run short of memory",
+          "intent": "Free each intermediate image as soon as nothing later needs it, report peak memory, and add a memory limit that makes the run stop with a clear message instead of failing oddly.",
+          "check": "Peak memory for a 200-node chain at 2048 pixels is printed before and after, the after figure is at most a quarter of the before, and a limit set below the need stops the run naming the node that could not be allocated."
+        },
+        {
+          "when": "Once memory is under control",
+          "intent": "Add a save-intermediates option that writes any named node's image to a file, and a check mode that parses and validates a graph and reports its outputs, sizes and channel counts without rendering anything.",
+          "check": "Check mode on all 300 graphs finishes in under a second each and prints the same output list that a full run produces, and saving three named intermediates writes exactly three extra files with the recorded checksums."
+        }
+      ]
+    },
+    {
+      "theme": "Sixty-node graphs at 4096 pixels, considerably faster",
+      "kind": "optimise",
+      "intent": "At working sizes this has to be quick. Take a 60-node graph at 4096 pixels square, measure how long it takes and how much memory it uses, tell me which nodes and which kinds of work take the time, and make it considerably faster without changing a single output value.",
+      "fixtures": "Three generated benchmark graphs of 20, 60 and 150 nodes mixing every source kind and the arithmetic nodes, rendered at 1024, 2048 and 4096 pixels square with a fixed seed, with the checksum of every output stored before any change; timings from an optimised build on a stated number of cores.",
+      "check": "A table gives seconds and peak memory for the nine graph-and-size cases before and after, plus time per node kind for the 60-node graph at 4096; the 4096 case is at least four times faster after; and every stored output checksum is identical.",
+      "followups": [
+        {
+          "when": "After the per-node table shows where time goes",
+          "intent": "Speed up the noise functions themselves: precompute what depends only on the row or the column, avoid recomputing lattice values shared between neighbouring pixels, and remove function-pointer calls from the inner loop.",
+          "check": "Time per megapixel for each of the four noise kinds is printed before and after, each at least twice as fast, with identical checksums for the 240-render matrix."
+        },
+        {
+          "when": "Next, across processor cores",
+          "intent": "Split each node's image into bands rendered on several threads with the platform's own thread calls, and run independent nodes of the graph at the same time when memory allows.",
+          "check": "Seconds for the 60-node graph at 4096 are printed for 1, 2, 4 and 8 threads, 8 threads is at least 4 times the speed of 1, and outputs are bit-identical at every thread count."
+        },
+        {
+          "when": "With threads in use",
+          "intent": "Cut the work in arithmetic nodes: fuse chains of add, multiply, mix and invert into one pass over the pixels instead of one full image per step, and report how many passes and temporary images were saved.",
+          "check": "A chain of 12 arithmetic nodes reports 1 pass instead of 12 and 11 fewer temporaries, its time drops by a printed factor, and its checksum is unchanged."
+        },
+        {
+          "when": "Should writing files be a large share of the total",
+          "intent": "Measure the compressor on a 4096 colour image and speed it up, with a setting that trades file size for time, keeping the output valid for our own reader at every setting.",
+          "check": "Seconds and file size are printed for three effort settings before and after, the default setting is at least twice as fast with a file no more than 5 percent larger, and all read back exactly."
+        },
+        {
+          "when": "When only one setting has changed between runs",
+          "intent": "Keep rendered node results on disk under scratch/, keyed by everything that affects them, so re-rendering a graph after a small edit redoes only the nodes downstream of the edit.",
+          "check": "Re-rendering the 150-node graph after changing one leaf setting reports the number of nodes reused and recomputed, takes under a fifth of the full time, gives the same checksum as a cold render, and a clear-cache command empties the store."
+        },
+        {
+          "when": "Before leaving speed",
+          "intent": "Add a preview mode that renders the same graph at a fraction of the size for a quick look at the numbers, and confirm the low-size statistics predict the full-size ones.",
+          "check": "A 512 preview of each benchmark graph takes under 3 percent of the 4096 time, and its mean, spread and coverage figures are within 0.01 of the full render's for all three graphs."
+        }
+      ]
+    },
+    {
+      "theme": "Filters that wrap at the edges",
+      "kind": "add",
+      "intent": "Now the nodes that reshape an image: blur, sharpen, levels and curves, warping one image by another, edge finding, blending modes, growing and shrinking of shapes, and mapping grey to colour through a gradient. Every one has to treat the image as wrapping around, or the seam comes back.",
+      "fixtures": "A generated set of 200 filter graphs, each a seamless source followed by one to five filters with seeded settings, plus exact cases with known answers: a single bright pixel for blur (the result must be the blur's own weights), a two-level step for edge finding, and a ramp for levels and curves.",
+      "check": "All 200 graphs pass both seam checks after filtering; the blurred single pixel sums to 1 within one part in a million and is symmetric in both directions; a blur placed at the corner of the image spreads into all four corners; and levels applied to a ramp maps the chosen black and white points to 0 and 1 exactly.",
+      "followups": [
+        {
+          "when": "After every filter passes the seam checks",
+          "intent": "Make blur accurate and fast at any radius: a true bell-shaped blur done in two one-direction passes, a radius that can be a fraction of a pixel, and a radius larger than the image handled by wrapping more than once.",
+          "check": "The measured spread of a blurred single pixel equals the requested radius within 1 percent for radii 0.5, 3, 20 and 300 on a 256 image, total brightness is unchanged, and time grows no faster than the radius."
+        },
+        {
+          "when": "With blur exact",
+          "intent": "Add warping: move each pixel's lookup by an amount taken from another image, in a direction or along that image's slope, with smooth sampling between pixels and wrap-around lookups.",
+          "check": "Warping a stripe pattern by a constant offset of 10.5 pixels equals shifting it by 10.5 pixels within rounding, warping by a zero image leaves the checksum unchanged, and a strong noise warp still passes both seam checks."
+        },
+        {
+          "when": "When images are combined",
+          "intent": "Provide the blend modes artists expect, normal, multiply, screen, overlay, lighten, darken, difference, add and subtract, each with a strength and an optional mask image.",
+          "check": "A test checks each mode on a table of 25 hand-worked value pairs, strength 0 returns the base image exactly, a mask of half white applies the blend on exactly half the pixels, and mismatched channel counts are widened by rule with a notice."
+        },
+        {
+          "when": "Given blends and masks",
+          "intent": "Add shape operations on masks: grow, shrink, outline, distance from the edge inwards and outwards, and bevel, all measuring distance across the wrap.",
+          "check": "Growing a disc of radius 20 by 5 gives a disc whose area matches radius 25 within 1 percent, a disc that straddles the corner grows as one shape, and the distance output's maximum inside a 40-pixel-wide stripe is 20."
+        },
+        {
+          "when": "For colour",
+          "intent": "Map a grey image through a gradient of colour stops with a choice of blending between stops, and add hue, saturation and brightness shifts plus per-channel curves.",
+          "check": "A ramp mapped through a three-stop gradient hits each stop's exact colour at the stop's position, a hue shift of a full turn leaves the image unchanged within rounding, and saturation 0 gives equal red, green and blue everywhere."
+        },
+        {
+          "when": "Finally for this session",
+          "intent": "Add direction-aware filters: blur along a direction or along the slope of another image, an emboss, and edge finding that outputs strength and angle.",
+          "check": "A blurred vertical step under edge finding gives a strength peak on the step and an angle of 0 or 180 degrees there, blurring horizontal stripes along the horizontal leaves them unchanged within 0.001, and all three filters pass the seam checks."
+        }
+      ]
+    },
+    {
+      "theme": "Malformed graph files and bad images refused cleanly",
+      "kind": "reliability",
+      "intent": "Before I trust this with real work, go looking for the ways it can go wrong and fix each one you find, with a test that would have caught it. I mean graph files that are malformed in every way you can think of, image files that are damaged or enormous, settings at silly extremes, and saves that are interrupted partway. Also check the results against a slower, simpler way of computing the same picture, and tell me what you found.",
+      "fixtures": "A generated set of 2,000 mutated graph files (deleted characters, swapped tokens, huge numbers, negative sizes, 10,000-character names, 5,000-node chains, deeply nested includes), 600 damaged image files of each format (truncated at every chunk boundary, flipped bits, impossible sizes, wrong checksums), and a reference evaluator in the tests that computes 40 small graphs pixel by pixel with no shared code.",
+      "check": "All 2,000 mutated graphs and 1,800 damaged images end in either a correct result or a one-line message naming the file and the problem, never a crash, hang or memory error under a build with the compiler's checking options on; the 40 reference graphs match the slow evaluator within one part in 100,000; and the reply lists each fault found with its new test.",
+      "followups": [
+        {
+          "when": "Once the mutated inputs are all survived",
+          "intent": "Go through every node's settings at the extremes: zero and negative scales, zero-size images, one-pixel images, octave counts in the thousands, blur radius zero, and settings that are not numbers at all, and give each a defined result or a refusal.",
+          "check": "A table-driven test runs every node kind with 12 extreme settings each, every case returns either an image that passes the seam checks or a message naming the setting, and no result contains a value that is not a number."
+        },
+        {
+          "when": "Where arithmetic can go wrong",
+          "intent": "Hunt for values that are infinite or not a number anywhere in an evaluation, division by zero in normalise and levels, and overflow in size calculations for very large images, and stop them at the node that makes them.",
+          "check": "A check mode scans every node output of the 300 valid graphs and finds none, a graph that divides by a black image reports the node responsible, and asking for a 100,000 by 100,000 image is refused with the memory it would need."
+        },
+        {
+          "when": "If a save is interrupted",
+          "intent": "Make every file write safe against being cut off: write to a temporary name, flush, then rename, so an interrupted run leaves either the old file or the new one and never half of one, and the cache store survives the same treatment.",
+          "check": "A test kills the writer at 50 points during a 4096 save and finds a complete readable file or no file each time, and a cache with a half-written entry is detected, the entry dropped and the node recomputed."
+        },
+        {
+          "when": "Having dealt with interrupted saves",
+          "intent": "Compare the fast paths against the slow ones: threaded against single-threaded, fused arithmetic against step by step, cached against cold, and the two-pass blur against a direct full blur, on 100 seeded graphs.",
+          "check": "All four comparisons report identical checksums or, for the blur, a largest difference under one part in 100,000, across the 100 graphs, with a test that fails on any mismatch."
+        },
+        {
+          "when": "For determinism across builds",
+          "intent": "Check that results do not depend on build options or thread timing: compare an unoptimised and an optimised build, 1 and 16 threads, and repeated runs, and remove any source of difference such as reordered floating-point sums.",
+          "check": "The same 60 graphs give identical output checksums in the four combinations and across 10 repeated runs each, and the reply names any spot that had to be changed to make that true."
+        },
+        {
+          "when": "Then, for hostile sizes",
+          "intent": "Read back our own largest outputs and odd shapes: a 16,384 by 16 strip, a 1 by 1 image, a 4-channel 16-bit 8192 square, and a file whose header promises more data than it holds.",
+          "check": "Each odd-shaped image round-trips exactly, peak memory while reading the largest is within 20 percent of the raw size, and the over-promising file is refused before any large allocation is made."
+        }
+      ]
+    },
+    {
+      "theme": "Height, normals and material sets",
+      "kind": "add",
+      "intent": "A texture for me is a set of matching maps, not one picture. From a height image, work out the surface direction map, an estimate of how shadowed each point is by its surroundings, and a curvature map, and let a graph write a whole named set, colour, height, normal, roughness and occlusion, in one run with consistent names.",
+      "fixtures": "Generated height fields with known answers at 512 and 1024 pixels: a flat plane, a plane tilted by a known angle wrapped as a sawtooth, a grid of hemispherical bumps of known radius, and sine ripples of known wavelength and height, plus 50 material graphs with five named outputs each.",
+      "check": "The normal map of the flat plane is exactly straight up everywhere; for the sine ripples the steepest normal tilts by the angle worked out from the wavelength and height within half a degree; occlusion is 1 on the flat plane and lowest in the hollows between bumps; all maps pass both seam checks; and each of the 50 material graphs writes five files with a manifest listing their names, sizes and checksums.",
+      "followups": [
+        {
+          "when": "After normals match the known tilt",
+          "intent": "Offer the common conventions and precision choices: up-is-green or down-is-green, a strength setting in real units of height per texture width, and 16-bit output, with the convention recorded in the manifest.",
+          "check": "Switching convention flips only the green channel, checked numerically, doubling strength doubles the tangent of the tilt on the ripple case within 1 percent, and every normal in every output has length 1 within one part in 1,000."
+        },
+        {
+          "when": "With conventions recorded",
+          "intent": "Compute occlusion properly: for each point, look outwards in a number of directions across the wrapped height field and measure how much of the sky is blocked, with settings for reach and direction count.",
+          "check": "For the bump grid the occlusion at the centre of the gap between four bumps is lower than on top of a bump by a printed amount, raising the direction count from 8 to 32 changes the mean by less than 1 percent, and the result tiles."
+        },
+        {
+          "when": "When fine detail matters",
+          "intent": "Add curvature, split into ridges and hollows, plus a slope map and a height-blend node that mixes two materials by comparing their heights so that one fills the low parts of the other.",
+          "check": "On the bump grid ridges light up only on bump tops and hollows only between them, counted by masks built from the known geometry with over 95 percent agreement, and the height blend puts the second material on exactly the pixels where its height is greater."
+        },
+        {
+          "when": "Given the derived maps",
+          "intent": "Go the other way: rebuild a height field from a normal map, wrapped, and report how closely a round trip from height to normals and back returns the original shape.",
+          "check": "For the ripple and bump fields the rebuilt height, after matching its mean, differs from the original by less than 2 percent of the height range on average, and a normal map that cannot come from any surface is reported with its error figure."
+        },
+        {
+          "when": "For consistent sets",
+          "intent": "Let a graph declare its material outputs by role, check that every role is present, sized alike and in the right value range and colour treatment, and write them with a name pattern I choose.",
+          "check": "A graph missing a roughness output is reported by role, a normal output fed a one-channel image is refused, and a name pattern using the material name, role and size produces the five expected file names listed in the manifest."
+        },
+        {
+          "when": "Now that sets are checked",
+          "intent": "Add a relight check that needs no viewing: shade the material with a light from a stated direction using height, normal and occlusion, and report the mean brightness and where the brightest and darkest pixels fall.",
+          "check": "For the bump grid lit from the left the brightest pixels lie on the left flanks of bumps and the darkest on the right, verified against the known geometry, and turning the light by half a turn swaps them."
+        }
+      ]
+    },
+    {
+      "theme": "Statistics, tiling proof and variation batches",
+      "kind": "add",
+      "intent": "I need to be able to trust a texture and to make many of it. Give me one analyse command that reports on any image, value range, histogram, how strongly it repeats within itself, how much fine and coarse detail it has, and a single tiling verdict, and a batch command that renders a graph for a list of seeds and settings and tells me how different the results are from one another.",
+      "fixtures": "A generated set of 500 images with known properties: 100 seamless noises, 100 deliberately non-tiling versions of the same, 100 patterns with a known repeat count, 100 with a known dominant feature size, and 100 with a planted visible seam of stated strength; plus 20 material graphs each rendered for 50 seeds.",
+      "check": "The tiling verdict is seamless for at least 198 of the 200 tileable images and not seamless for at least 195 of the 200 non-tiling and planted-seam ones; the reported repeat count matches for at least 95 of the 100 patterns; the dominant feature size is within 10 percent for at least 90 of 100; and each 50-seed batch writes 50 sets plus a table of pairwise differences with no two seeds identical.",
+      "followups": [
+        {
+          "when": "After verdicts agree with the planted properties",
+          "intent": "Write the frequency analysis yourself: a two-dimensional transform of the image, energy summed into rings by feature size and into wedges by direction, printed as two small tables.",
+          "check": "Sine ripples of wavelength 32 pixels put over 90 percent of energy in the ring for that size, stripes at 30 degrees put the peak in the matching wedge, and the transform followed by its inverse returns the image within one part in 100,000."
+        },
+        {
+          "when": "With the frequency tables in place",
+          "intent": "Measure obvious repetition, the thing that makes a tiled texture look like wallpaper: find the strongest features that would catch the eye when tiled, such as one unusually dark blob, and give a repetition score.",
+          "check": "A noise with one planted dark disc scores at least three times higher than the same noise without it, the report gives the disc's position within 5 pixels, and the 100 plain seamless noises all score below a stated threshold."
+        },
+        {
+          "when": "When a seam is found",
+          "intent": "Report where the seam is and offer a repair node that makes any image tile by blending it with an offset copy of itself across the joins, keeping the overall statistics close to the original.",
+          "check": "For the 100 planted-seam images the report names the right edge, horizontal or vertical, in at least 95, the repaired images all pass both seam checks, and their mean and spread stay within 3 percent of the originals."
+        },
+        {
+          "when": "Given batches of seeds",
+          "intent": "Extend batches to grids of settings: every combination of listed values for several named settings, a limit on how many to render, and a table with one row per render giving settings, checksums and key statistics.",
+          "check": "A grid of 4 scales by 3 seeds by 2 contrast values writes 24 sets and a 24-row table, re-running writes nothing new and reports 24 already present, and a limit of 10 renders exactly the first 10 in a stated order."
+        },
+        {
+          "when": "Should two variations come out nearly alike",
+          "intent": "Report how different batch members are using statistics and a coarse layout comparison, flag near-duplicates, and pick the most varied handful when asked for a selection of a given size.",
+          "check": "In a 50-seed batch with two members forced to the same seed that pair is flagged as duplicate, the pick-8 selection has a smallest pairwise difference larger than that of the first 8 by seed order, and both figures are printed."
+        },
+        {
+          "when": "Lastly, as a gate",
+          "intent": "Let a graph carry its own acceptance tests, such as coverage between two bounds, tiling verdict seamless, roughness mean in a range, and make the render exit with a failure and a list of broken expectations when they are not met.",
+          "check": "A graph with five expectations passes on its recorded seed, fails with exactly the two broken expectations named when its contrast is overridden, and a batch reports how many of 50 seeds meet all of them."
+        }
+      ]
+    },
+    {
+      "theme": "Describing a node kind in a single place",
+      "kind": "refactor",
+      "intent": "Adding a node kind has become a chore: its name, settings, input count, range rules, threading, fusing, cache key and documentation each live in a different file and have to be kept in step by hand. I want every node described in one table entry with one function beside it, so that a new node is one new file and the rest of the program picks it up. No picture, message or timing may change for the worse.",
+      "fixtures": "A saved set of 80 graphs covering every node kind and every material role, with all outputs and the complete text output of check mode and analyse stored before the work starts; the full test suite; and the benchmark timings from the speed session.",
+      "check": "The whole test suite passes; all outputs of the 80 saved graphs are byte-identical before and after; the 60-node benchmark at 4096 is within 3 percent of its earlier time; the reply states how many files had to be edited to add a node before and that it is now one; and the notes on how the program is organised describe the node table and the evaluator.",
+      "followups": [
+        {
+          "when": "Once the saved graphs still match",
+          "intent": "Generate the node reference from the table: a command that prints every node kind with its inputs, settings, defaults, allowed ranges and channel rules, so the documentation can never drift from the code.",
+          "check": "The reference command lists every node kind used by the 80 saved graphs, a test fails if any table entry lacks a description or a default, and the 150 invalid-graph messages from the graph session are unchanged."
+        },
+        {
+          "when": "With the reference generated",
+          "intent": "Pull the three copies of wrap-around sampling, in noise, in filters and in warping, into one small set of functions with one definition of what happens at the edge, and measure that nothing slowed down.",
+          "check": "There is one wrap-sampling module where there were three, the saved outputs are still byte-identical, and time per megapixel for blur and warp is within 3 percent of before."
+        },
+        {
+          "when": "Where memory is handled",
+          "intent": "Give image buffers one owner: a single allocate, borrow and release scheme used by the evaluator, the cache and the file readers, with a counter that proves nothing is leaked or freed twice.",
+          "check": "A build with the compiler's memory checks reports no leaks or invalid frees over the full test suite, the live-buffer counter reads zero at exit for all 80 graphs, and peak memory for the 200-node chain is no higher than before."
+        },
+        {
+          "when": "Now that buffers have one owner",
+          "intent": "Separate the graph language from the evaluator: parsing, name resolution, validation and ordering should produce a plain plan that the evaluator runs, so check mode and rendering cannot disagree.",
+          "check": "Check mode and a full render share one planning function, a test confirms both report the same order and output list for all 300 valid graphs, and the evaluator no longer reads any text."
+        },
+        {
+          "when": "Before the table is called finished",
+          "intent": "Make errors uniform: one error type carrying file, line, node name and a message, raised the same way from parsing, validation, evaluation and file writing, with the wording of existing messages kept.",
+          "check": "Every one of the 2,000 mutated graphs produces the same message text as before the change, compared from a stored log, and a search of the source finds no remaining direct prints of errors outside the one reporting function."
+        },
+        {
+          "when": "Following all that",
+          "intent": "Prove the claim by adding two nodes the new way, a tileable crackle pattern and a posterise filter, each as a single file with its table entry and tests.",
+          "check": "Each new node is one source file plus one test file, the reference command lists both, both pass the seam checks and run threaded and cached without any further code, and the 80 saved outputs remain byte-identical."
+        }
+      ]
+    }
+  ]
+}

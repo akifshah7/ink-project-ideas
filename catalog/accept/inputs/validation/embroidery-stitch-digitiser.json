@@ -1,0 +1,62 @@
+{
+  "idea": "embroidery-stitch-digitiser",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, satin, prints its name and runs a first smoke check: it sews a 10 mm straight line at 2.5 mm stitch length and prints '5 points, 4 stitches, 10.00 mm' with the word verified. Use only the C++ standard library, no outside code and no network. Generated shape files, stitch files, pictures and reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generator command that writes 50 seeded shape files in millimetres: lines, rectangles, circles, stars and curved blobs from 3 mm to 250 mm across, with straight segments, circular arcs and cubic curves, each with a side file giving the true outline length from the generator's formulas.",
+      "expected": "satin run on the 50 files prints per shape the stitch count, shortest and longest stitch and path length; path length is within 0.5 percent of the side file; no stitch is longer than the set 2.5 mm, and no stitch is shorter than 0.5 mm except a closing stitch that is reported; circles of 10 mm radius give the hand-worked count of 26 stitches."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generator of 40 seeded columns: straight bars 1 to 12 mm wide, tapered bars, rings, S-bends with inner radius down to 1 mm, and letter-like strokes, each with the true centre-line length and area from the generator.",
+      "expected": "For a straight 40 mm by 4 mm bar at 0.4 mm spacing the output has 100 passes and thread length within 1 percent of the hand-worked zigzag length; across the 40 columns the spacing measured along the outer edge never exceeds 0.4 mm by more than 10 percent; every needle point lies within 0.05 mm of an edge."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generator of 40 seeded fill shapes from 5 mm to 200 mm: rectangles, discs, rings, letters with holes, combs with narrow teeth and blobs with 1 to 6 holes, each with its true area from the generator; and 4 rectangles small enough for the stitch count to be worked by hand.",
+      "expected": "For a 50 by 30 mm rectangle at 0.4 mm row spacing, 3.5 mm stitch and angle 0 the output has 75 rows and the hand-worked stitch count within 2; across the 40 shapes every needle point lies inside the shape or within 0.05 mm of its edge, no point falls in a hole, and rows counted times spacing equals the shape's extent across the fill angle within one row."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded generator of 3,000 awkward shapes: self-crossing outlines, repeated points, zero-area slivers, holes touching the outer edge, holes outside the shape, shapes 0.05 mm and 2,000 mm across, edges that are parallel to the fill angle exactly, and columns whose edges cross each other.",
+      "expected": "All 3,000 shapes end with a valid stitch list or a one-line message naming the shape and the reason, with no crash, hang over 5 seconds, not-a-number coordinate or stitch outside the shape by more than 0.05 mm; the reply lists each fault found with its fix and test."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 40 columns and 40 fill shapes from earlier; a generated set of 6 fabric presets from stable woven to stretchy knit with underlay kinds, density and pull allowance; and 5 hand-worked cases of simple bars and rectangles with the expected underlay stitch counts.",
+      "expected": "With underlay on, every shape's stitch list begins with its underlay and the 5 hand-worked counts match; all underlay points lie at least the set 0.4 mm inside the shape edge; with pull allowance 0.3 mm a 4 mm column measures 4.6 mm across its top stitches while its length is unchanged; switching preset changes the counts in the printed direction."
+    },
+    {
+      "n": 6,
+      "fixtures": "A saved set of 180 stitch lists made before the tidy-up from the 130 good shapes under 3 presets and assorted settings, with their stats output and checker results, plus the 3,000 awkward shapes' messages.",
+      "expected": "All 180 stitch lists are byte-identical before and after, the 3,000 messages are unchanged, the whole test suite passes, and a new stitch type, a cross-hatch fill of two open layers, is added in one new source file and one registration line, with its own tests; the organisation notes describe the shared object and its stages."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generator of 30 seeded full designs of 20 to 400 objects in 2 to 12 colours, with layering rules saying which objects must be sewn before which; and 3 small designs of 6 objects where the best order is worked out by hand.",
+      "expected": "satin plan prints the sewing order with colour blocks, jumps and trims; all layering rules are respected on the 30 designs; the 3 hand-worked designs get the known best number of thread changes; total jump length is at least 40 percent lower than sewing in file order; every trim is preceded and followed by lock stitches within 1 mm."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated jacket-back design 300 by 350 mm with 1,200 objects in 9 colours, including 40 large fills with holes and 300 satin columns, about 520,000 stitches; a second design that is one fill of 200 by 200 mm with 500 holes; and the 30 earlier designs with their saved stitch lists.",
+      "expected": "A before-and-after table of time per stage, reading, fills, satin, underlay, ordering and saving, with peak memory, shows the whole run at least five times faster; the stitch lists of both big designs and all 30 earlier designs are byte-identical before and after."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 30 full designs and the jacket back; a generated table of 8 hoop sizes from 100 by 100 mm to 360 by 200 mm; and 3 tiny designs of under 20 stitches whose file bytes are worked out by hand from the format description.",
+      "expected": "The 3 tiny designs produce exactly the hand-worked bytes; for every design, writing the file and reading it back gives the same needle positions within the format's 0.1 mm unit, the same counts of stitches, jumps, trims and colour changes, and total length within 0.1 percent; a design larger than its hoop is refused with the overhang per side in millimetres."
+    },
+    {
+      "n": 10,
+      "fixtures": "A built-in alphabet of capital letters, small letters and digits described as column strokes in the program's own shape format; 20 generated names and mottoes of 3 to 40 characters; the 30 designs and jacket back; and a 20 by 20 mm single-colour square whose picture pixel counts are worked out by hand.",
+      "expected": "satin text sews the 20 phrases with every letter a set of satin columns passing the earlier coverage and length checks, at heights from 6 to 50 mm, with the measured text width matching the sum of letter advances; the picture of the hand-worked square has the expected count of thread-coloured pixels within 2 percent; the production sheet's thread length per colour sums to the stats total."
+    }
+  ]
+}

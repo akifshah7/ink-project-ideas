@@ -1,0 +1,62 @@
+{
+  "idea": "customs-tariff-and-duty-calculator",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, dutycalc, prints its name and runs a first smoke check: it looks up the invented code 0101.10.00 at 5 percent, applies it to goods valued 1,000.00 and prints duty 50.00 with the word assessed. Use only the Rust standard library, no outside crates and no network. Generated tariff books, consignments, declarations, statements and reports all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated tariff book of 21 sections, 97 chapters, 1,200 headings and 14,000 ten-digit codes with descriptions built from a word list, and 5,000 lookup and search questions with the generator's answers, including 600 codes that are valid headings but not final lines and 400 that do not exist.",
+      "expected": "All 14,000 codes load with their paths, every lookup prints the generator's description, unit and rate, the 600 non-final and 400 unknown codes are refused with the reason and the nearest valid codes, and a text search for each of 1,000 generated descriptions has the right code in its first five results."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 60,000 dated measures over the 14,000 codes using six rate forms, daily exchange rates for 8 invented currencies over two years, and 200,000 consignment lines with invoice value, freight, insurance, quantity and dates, with the generator's customs value, duty and tax for each, plus 300 lines worked by hand in a text file.",
+      "expected": "Customs value, duty and import tax for all 200,000 lines equal the generator's to the penny, the 300 hand-worked lines match, lines dated either side of each rate change use the old and the new rate, and the explain command prints the measure used, the rate form and the arithmetic."
+    },
+    {
+      "n": 3,
+      "fixtures": "A set of 120 generated malformed tariff, measure, rate and consignment files; a damage tool that cuts and flips the stored book file from a seed; 4,000 date-edge cases around measure start and end dates and year ends; consignments with values from 0.01 to 900,000,000,000.00; and a separate plain calculator using whole-number fractions that reads the same text inputs.",
+      "expected": "The reply lists each fault found with its cause, every fix has a named test that fails on the old code, all 120 malformed files give a message with file and line and no panic, 200 seeded damage cases each end in a correct load or a clean refusal, the 4,000 date-edge cases match the generator, and the exact-fraction calculator agrees with the program on 500,000 lines to the penny."
+    },
+    {
+      "n": 4,
+      "fixtures": "Generated agreements with 6 partner groups, product-specific origin rules for 1,200 headings of four kinds, preferential rates for 9,000 codes, and 40,000 products each with a bill of materials of 3 to 40 inputs with codes, origins and values, with the generator's originating-or-not answer, the rule used and the rate for each.",
+      "expected": "Origin for all 40,000 products equals the generator's with the same rule named, the rate applied is the preferential one only where the product originates and proof is held, duty equals the generator's to the penny, and the explanation lists each input with whether it counted as originating."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 180 quotas with yearly and quarterly periods, some limited by origin, and 120,000 consignment lines over a year claiming them, built so that 70 quotas run out, with the generator's allocation for every claim and the balance of every quota at each day's end.",
+      "expected": "The quantity allocated to every claim equals the generator's, the 70 exhausted quotas each run out on the generator's day, the claim that crosses the limit is split with duty at both rates summing to the generator's figure, and every quota's balance at each day's end matches."
+    },
+    {
+      "n": 6,
+      "fixtures": "Forty-five saved input sets from the earlier sessions with the stored text of every duty calculation, explanation, origin decision and quota report for each, and a seeded set of 300,000 consignment lines whose results were checksummed before the tidy-up.",
+      "expected": "The whole test suite passes with the same or a higher test count; all forty-five saved sets give byte-identical calculations, explanations and reports; the seeded lines give the same checksum as before; time for the 300,000 lines is within a stated small margin; and the notes on how the program is organised describe the measure engine."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated year of 30,000 consignments under seven procedures and nine reliefs, with 80,000 later movements (releases, re-exports, processing with yields, transfers), 1,200 planted breaches of a condition or time limit, and the generator's duty due and stock under each procedure at every month end.",
+      "expected": "Duty suspended, duty paid on release and duty due on breach equal the generator's to the penny for every consignment, the 1,200 breaches are each found on the right date with the right amount, and goods held under each procedure at each month end equal the generator's stock list."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated book of 14,000 codes with 400,000 dated measures, 180 quotas, 40,000 bills of materials and 2,000,000 consignment lines over a year, with stored checksums of every line's result, 5,000 explanations, all quota balances and the month-end stock lists taken before any change; timings from an optimised build.",
+      "expected": "A table gives time and peak memory for the six measured jobs before and after; the reply says where the time went in the worst three; those three are measurably faster; a million lines are assessed in under a stated number of seconds; and every stored checksum is matched."
+    },
+    {
+      "n": 9,
+      "fixtures": "The full generated year for 60 clients of 90,000 consignments with origin claims, quota claims, cancellations, procedures and movements; a separate plain recalculation that works from the text inputs with whole-number fractions; a damage tool for the quota, security and stock files; 100 generated malformed claim, bill of materials and movement files; and 25 planted reconciliation faults with known answers, such as a quota draw with no consignment line behind it and a release of more goods than went into the warehouse.",
+      "expected": "The reply lists each fault found with its cause, every fix has a named test that fails on the old code, the plain recalculation agrees with the program on every consignment's duty and tax to the penny, the 25 planted faults are each reported with the right consignment and amount, and with them corrected the reconciliation prints every line as agreed with a difference of 0.00."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated year for 60 clients with 90,000 declarations of 1 to 400 lines, 7,000 amendments, 1,500 cancellations, monthly deferment statements and payments, and the generator's totals per declaration, per client per month and the account balance after every statement; a damage tool setting for declaration and account files; and 15 planted faults with known answers, such as a declaration missing from a statement and an amendment posted to the wrong month.",
+      "expected": "Each declaration's line totals sum to its header totals and equal the generator's, every amended declaration shows each version with the difference in duty and tax, the twelve monthly statements for every client equal the generator's, each account's closing balance matches, the audit command prints the tie of accepted declaration versions to statement charges to payments plus balance as agreed for every client and month, and the 15 planted faults are each reported with the right document and amount."
+    }
+  ]
+}

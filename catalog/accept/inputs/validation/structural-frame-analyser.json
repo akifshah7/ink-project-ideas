@@ -1,0 +1,62 @@
+{
+  "idea": "structural-frame-analyser",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder holds a CMake project for one executable, trussfem, with a CTest smoke test. The first smoke check prints the program name and the result for a built-in single bar 2 m long pulled with 10 kN: an axial force of 10 kN in tension and a reaction of 10 kN at the fixed end. Use only the C++ standard library, with no outside code and no network access. Generated models, section tables, result files and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A hand-worked three-bar roof truss written by the project: supports 4 m apart, apex 1.5 m up at mid-span so each rafter is 2.5 m long, 12 kN downward at the apex, pinned at the left and on a roller at the right. Plus a generated parallel-chord bridge truss of 10 panels with 22 joints and 41 bars, loaded at every bottom joint.",
+      "expected": "The roof truss prints reactions of 6 kN upward at each support, 10 kN compression in each rafter and 8 kN tension in the tie. For the bridge truss the printed reactions add up to the applied load to within 0.001 kN and the left and right reactions are equal."
+    },
+    {
+      "n": 2,
+      "fixtures": "A hand-worked cantilever 3 m long with a bending stiffness of 16,000 kN square metres and 10 kN downward at the tip, and a generated single-bay portal frame 6 m wide and 4 m high with fixed feet and a sideways load at the top.",
+      "expected": "The cantilever prints a tip deflection of 5.625 mm, a tip rotation of 0.0028125 radians, a fixing moment of 30 kNm and a shear of 10 kN. The portal frame's reactions balance the sideways load and its two fixing moments plus the push-pull of the vertical reactions balance the overturning moment to within 0.001 kNm."
+    },
+    {
+      "n": 3,
+      "fixtures": "A hand-worked tripod of three equal bars from a joint 3 m above the ground to feet on a circle of radius 4 m, each bar 5 m long, carrying 30 kN downward; a 3 m cantilever with bending stiffness 16,000 kN square metres about one axis and 4,000 about the other, loaded sideways each way and twisted by 2 kNm at the tip with a twisting stiffness of 770 kN square metres; and a generated four-legged lattice tower of 20 levels.",
+      "expected": "Each tripod bar prints 16.667 kN compression. The cantilever tip moves 5.625 mm under 10 kN in the stiff direction and 22.5 mm in the weak direction, and twists by 0.00779 radians. The tower's reactions balance its loads in all three directions to within 0.001 kN."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated building frame of 40 storeys on a 29 by 29 grid of columns, 33,640 free joints and 201,840 unknowns, under self-weight and a sideways load, saved in scratch/; plus the hand-worked cases from the earlier sessions to confirm nothing else moved.",
+      "expected": "The output prints build, solve and recovery times and peak memory for the 201,840-unknown model before and after, with a breakdown by part, the worst figures are lower after, the largest difference in any joint movement between the two versions is under one part in a billion, and the hand-worked cases print the same numbers as before."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated symmetric two-bay, three-storey plane frame with five load cases, dead, imposed, snow, wind from the left and wind from the right, and a combinations file of 8 combinations such as 1.35 times dead plus 1.5 times imposed plus 0.75 times snow.",
+      "expected": "Each combination's joint movements and member forces equal the factored sum of the case results to within one part in a billion, the envelope table gives the greatest and least moment, shear and axial force for every member with the name of the governing combination, and the two wind cases print mirror-image results on the symmetric frame."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated folder in scratch/ of at least 150 broken model and combination files from a fixed seed, each damaged in one named way with the message expected for it, plus the clean hand-worked and generated models from the earlier sessions.",
+      "expected": "Every broken file gives a message naming the line and the problem with a failure code and no results printed, the output lists each fault found next to the test added for it, and the clean models still print the same results as before."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated section table of 60 sections, I-shapes, rectangular hollow sections and round tubes with their dimensions; the three-storey frame with its combinations; and hand-worked single members: a tie of 2,000 square millimetres with a strength of 275 N per square millimetre, and a 4 m column pinned at both ends with a bending stiffness of 1,600 kN square metres.",
+      "expected": "With all factors set to 1.0 the tie prints a capacity of 550 kN and a ratio of 0.50 under 275 kN, the column prints an elastic critical load of 987.0 kN, every frame member lists a ratio for each check with its governing combination, and members over 1.0 are flagged."
+    },
+    {
+      "n": 8,
+      "fixtures": "A fixed set of 50 runs saved in scratch/ before the tidy-up starts: the hand-worked trusses and beams, the tower, the three-storey frame with combinations, envelopes, member checks and sizing, and the large frame's first 100 joint movements, with every result file and printed report kept.",
+      "expected": "The whole test suite passes, the result files and printed reports of the 50 runs are byte-identical before and after, the output shows all four member kinds going through the one description, and the organisation notes describe the new layout."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 4 m column pinned at both ends with a bending stiffness of 1,600 kN square metres, split into 8 pieces, carrying 400 kN along its length and 1 kN sideways at mid-height; the three-storey frame; and a generated unbraced plane frame of 10 storeys and 3 bays.",
+      "expected": "The column's buckling factor prints as 2.467, giving 987.0 kN to within 0.1 percent. Its mid-height deflection prints 0.833 mm without the effect and within 2 percent of 1.401 mm with it, which is the first figure multiplied by 1 over (1 minus 400 over 987), and the number of repeats taken is printed."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated folder of 20 model files in scratch/: 14 that pass every check, 4 with overstressed members, 1 that is unstable and 1 with a mistake in the file.",
+      "expected": "The folder run prints 20 lines, 14 marked pass, 4 marked fail with the worst member and ratio, and 2 marked as errors with their messages; one model's report holds the input tables, results, envelopes and checks, and every ratio in it equals the one printed by the check command."
+    }
+  ]
+}

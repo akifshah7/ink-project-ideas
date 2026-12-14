@@ -1,0 +1,62 @@
+{
+  "idea": "pen-plotter-art-toolkit",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs. The command, plotline, prints its name and runs a first smoke check: it builds a square of side 100 millimetres as one closed stroke, and prints 1 stroke, 400.0 mm drawn, 0.0 mm travel and 1 pen lift. Use only the Rust standard library, no outside crates and no network. Generated drawings, plotter files, simulator pictures and timing tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Generated drawings with figures known from their construction: a grid of 100 squares of side 10 millimetres (4,000 mm drawn), 50 circles of radius 20 drawn with 360 segments each, a spiral of 100,000 points with a length given by formula, and seeded random drawings of 1,000 and 200,000 strokes with totals recorded by the generator.",
+      "expected": "The stats command prints 100 strokes and 4000.0 mm for the grid; the 50 circles total within 0.01 percent of 50 times the circumference; the spiral's length matches its formula within 0.1 percent; saving and reloading every drawing gives a byte-identical file; and rotating a drawing by 90 degrees four times returns every point to within a thousandth of a millimetre."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated matrix of 210 drawings, seven generators by five setting sets by six seeds, on a 297 by 210 millimetre page, with construction-known figures where they exist: the tile pattern on a 40 by 30 grid has exactly 2,400 arcs, a rewriting system with a known rule has a stroke count given by a formula per generation, and contour lines at a level through a single cone are circles of known radius.",
+      "expected": "Two runs of each of the 210 drawings give identical file checksums; different seeds give different checksums; the tile pattern reports 2,400 arcs before joining; the rewriting system's segment count matches its formula for generations 1 to 8; and the cone's contour at half height has the worked radius within 0.1 mm."
+    },
+    {
+      "n": 3,
+      "fixtures": "Cases with known answers: 1,000 horizontal lines of length 200 clipped to a centred circle of radius 50 (each kept length given by a chord formula), a field of 10,000 random segments clipped to a rectangle with the expected kept length worked out by a separate brute-force routine in the tests, and stacks of 500 and 5,000 overlapping random discs and rectangles for hidden lines.",
+      "expected": "Every kept chord in the circle case has the formula's length within a thousandth of a millimetre; kept length for the random segments matches the brute-force figure to six significant digits; and for the stacks a test samples 100,000 points along the surviving lines and finds none strictly inside a shape that lies in front of its own."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded generated drawing of 1,000,000 segments and a stack of 20,000 overlapping shapes on a 594 by 420 millimetre page, a second case of 200,000 segments clipped to an outline of 50,000 points, and stored figures and checksums of the surviving strokes taken before any change; timings from an optimised build.",
+      "expected": "A table gives seconds and peak memory for the three operations before and after, with a breakdown of time inside hidden-line removal; hidden-line removal is at least ten times faster after; and surviving stroke count, total length to six significant digits and the checksum of the sorted output are unchanged."
+    },
+    {
+      "n": 5,
+      "fixtures": "Shapes with known areas (a 100 mm square, a disc of radius 40, a ring, a five-pointed star, and 200 seeded random polygons with holes, areas computed by the generator), and generated grey images of 400 by 400 pixels: a flat mid-grey, a left-to-right ramp and a soft-edged disc.",
+      "expected": "For parallel hatching at spacing s, drawn hatch length times s is within 2 percent of the shape's area for every test shape at spacings 0.5, 1 and 2 mm; no hatch point lies outside its shape or inside a hole in a 100,000-point sample; cross-hatching doubles the length within 2 percent; and for the ramp image, ink length per vertical band rises steadily from the light side to the dark side."
+    },
+    {
+      "n": 6,
+      "fixtures": "Drawings with known best answers (100 squares in a row where the best travel is the sum of the gaps; 2,000 collinear dashes shuffled into random order), seeded random drawings of 1,000, 20,000 and 200,000 strokes, and 12 small cases of 9 strokes each whose true shortest travel is found by trying every order and direction in a test.",
+      "expected": "The shuffled dashes come back in order with travel equal to the sum of the gaps; the 12 small cases are within 5 percent of the exhaustive best and equal to it in at least 8; on the random 20,000-stroke drawing travel falls by at least 80 percent from the generated order; and before and after, the set of strokes drawn is identical apart from direction, checked by a sorted checksum."
+    },
+    {
+      "n": 7,
+      "fixtures": "A saved set of 60 recipes covering every generator, clip mode, fill kind and ordering option, with every output file and the printed figures of each stored before the work starts, the full test suite, and the timings of the million-segment benchmark.",
+      "expected": "The whole test suite passes; the outputs of all 60 saved recipes are byte-identical before and after; the million-segment benchmark is within 5 percent of its earlier time and memory; the reply names how many separate stroke types and length functions existed and that there is now one of each; and the notes on how the program is organised describe the store and the stage interface."
+    },
+    {
+      "n": 8,
+      "fixtures": "Four built-in machine profiles (a small desktop machine with origin at bottom left, a large-format one with origin at top left and the vertical axis flipped, a machine whose pen lift is a servo angle command, and one using plotter units of 0.025 millimetres), and the 60 saved drawings with their known stroke counts and lengths.",
+      "expected": "For each of the 60 drawings under each profile, reading the written file back gives the same number of pen-down strokes and the same drawn length to within the format's rounding (under 0.05 percent); every coordinate in every file lies inside the profile's bed; the flipped profile's coordinates are the mirror of the unflipped one's; and the file's pen-down count equals the drawing's stroke count."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated set of 3,000 damaged inputs (drawing files in both forms cut off or with flipped bytes, recipes with wrong types and circular references, profiles with negative beds and zero speeds), 500 degenerate drawings, 200 seeded mid-sized drawings for cross-checking against brute-force clipping, hatching and exhaustive small-case ordering in the tests, and one drawing of 5,000,000 points.",
+      "expected": "All 3,000 damaged inputs end in a one-line message naming the file and problem with no panic; all 500 degenerate drawings pass through every stage and produce a plotter file that reads back without any coordinate that is not a number or outside the bed; fast and brute-force results agree on all 200 cross-check drawings to six significant digits; and the reply lists each fault found with its new test."
+    },
+    {
+      "n": 10,
+      "fixtures": "Cases with exact answers worked by hand (one 300 mm straight line under a stated speed and acceleration; a 100 mm square with full stops at corners), the 60 saved drawings under the four profiles, and for the simulator a 100 mm square hatched at 1 mm with a 0.5 mm nib, whose inked share of the square should be about one half.",
+      "expected": "The straight line's time matches the hand-worked figure of speeding up, cruising and slowing down within a millisecond; the square's time matches its worked figure; total ink length per pen equals the layer's drawn length; the simulated picture of the hatched square has between 48 and 52 percent of its pixels inked inside the square and none outside; and the job sheet's totals equal the figures printed by the estimate command."
+    }
+  ]
+}

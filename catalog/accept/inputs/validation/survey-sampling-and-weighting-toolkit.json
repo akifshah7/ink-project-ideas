@@ -1,0 +1,62 @@
+{
+  "idea": "survey-sampling-and-weighting-toolkit",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for the standard test runner. The command is svyweight, and its first smoke check prints the program name and, for a built-in frame of 10 units with a sample of 2, a selection chance of 0.2 and a weight of 5.0 for each sampled unit. Use only the Python standard library, with no outside packages and no network access. Generated frames, samples, weight files and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated frame of 1,000,000 people in about 400,000 households, 2,000 areas and 12 regions with an answers file of true totals and means, a small frame of 1,000 units for repeated-draw tests, and a hand-worked frame of 10 units.",
+      "expected": "A simple random sample of 10,000 from the full frame gives every record a chance of 0.01 and a weight of 100, the weights add to 1,000,000, the same seed writes a byte-identical sample file, and over 2,000 draws of 100 from the 1,000-unit frame each unit is picked close to 200 times, passing an evenness test at the stated level."
+    },
+    {
+      "n": 2,
+      "fixtures": "The full generated frame stratified by its 12 regions, whose incomes the generator gives very different spreads, and a hand-worked frame of 3 strata with 50, 30 and 20 units.",
+      "expected": "For a total sample of 6,000 each allocation adds to exactly 6,000, every weight equals the stratum's population divided by its sample count, the hand-worked frame with a sample of 10 gives 5, 3 and 2 proportionally, and the true variance of the mean income estimate, worked out from the whole frame, prints lower for the optimal allocation than for the proportional one."
+    },
+    {
+      "n": 3,
+      "fixtures": "The generated frame with its 2,000 areas of 50 to 2,000 households, a size column per area, a copy in which one extra column is made exactly proportional to area size, and a small frame of 40 areas for repeated-draw tests.",
+      "expected": "Drawing 200 areas and 20 households in each gives 4,000 households whose weights are all equal within rounding, the area chances add to 200, in 100 repeat draws the estimated total of the exactly proportional column equals its true total every time, and over 20,000 draws from the 40-area frame each area's selection frequency is within 2 percent of its intended chance."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 200 damaged or awkward frame files (quoted fields with commas and line breaks, a byte-order mark, a missing column, 5 MB fields, mixed line endings, a header only, numbers with thousands separators) and 150 generated design requests with extreme or contradictory settings.",
+      "expected": "A test run prints, for each of the 200 files and 150 requests, either a correct result or a message naming the line or setting, with zero crashes; the reply lists every fault found with the test that now covers it, and the whole suite passes."
+    },
+    {
+      "n": 5,
+      "fixtures": "The generated frame with true totals, three designs on it (simple random of 2,000, stratified of 6,000, and 200 areas with 20 households each), 2,000 repeated samples for each, and a hand-worked sample of 10 units.",
+      "expected": "For the hand-worked sample the mean, total and their standard errors equal the hand-worked figures to 10 digits, and for each of the three designs the 95 percent interval for mean income contains the true mean in between 93 and 97 percent of the 2,000 samples, with the average estimated variance within 5 percent of the observed variance of the estimates."
+    },
+    {
+      "n": 6,
+      "fixtures": "The stratified sample of 6,000 with simulated nonresponse in which young people in three regions answer half as often, known population counts by region, age group and sex from the frame's answers file, and 500 repeated samples with nonresponse.",
+      "expected": "After the class adjustment the respondents' weights in each class add to the class's full-sample weight total, raking brings all 3 sets of margins within 0.000001 of the known counts in at most 30 rounds, and over the 500 samples the unadjusted mean income is off by the known bias while the adjusted mean averages within sampling error of the truth."
+    },
+    {
+      "n": 7,
+      "fixtures": "45 saved runs covering every design, the size and allocation tools, all estimates and every adjustment, with their printed output, sample files and weight files saved before the work starts, plus the 1,000,000 frame for comparing timings.",
+      "expected": "All 45 runs give byte-identical output and files before and after, the whole suite passes, estimates can be run from a sample file alone with no design options repeated on the command line, a test replays the weighting chain on doubled starting weights and gets doubled results, and the notes describe the layout module by module."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 1,000,000 frame, a sample of 50,000 people in 2,500 clusters with nonresponse, a weighting chain of class adjustment, raking to region, age group and sex and trimming, a request for 200 group estimates with formula-based margins, a repeated-sampling check of 1,000 samples through the shared harness, and weight and estimate files from a 5,000-person version saved before the work.",
+      "expected": "The output prints time and peak memory for reading, drawing, the weighting chain and estimating, before and after, with a breakdown by step; the worst are lower after, and the 5,000-person weight and estimate files written afterwards are byte-identical to the saved ones."
+    },
+    {
+      "n": 9,
+      "fixtures": "The area sample of 200 clusters in 50 strata with nonresponse and raking applied, a simple random sample of 500, the hand-worked sample of 10 units, 1,000 repeated samples with nonresponse and raking, and the 50,000-person sample in 2,500 clusters from the speed work for a full-size run.",
+      "expected": "For the simple random samples the drop-one variance of the mean equals the textbook figure, the sample variance divided by the sample size, to 10 digits; for the area sample the replicate standard error of total income is within 10 percent of the formula-based one before adjustment; with raking redone in each replicate the interval covers the truth in 93 to 97 percent of the 1,000 samples; and the timing command prints the time to build and rake replicates for the 50,000-person sample, with the stored count of record passes per raking round not exceeded."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 50,000-person sample with replicate weights, a run file describing the area design, three adjustment steps and 12 tables, and a second generated wave of the survey a year later in which mean income was raised by exactly 3 percent.",
+      "expected": "One command on the run file writes a report with the design, the response rates, each weighting step's factor summary, and 12 tables whose cells show estimate, margin and count with cells under 30 respondents marked; the region by sex table's cell totals add to the overall estimate, and the true figure lies inside the interval for at least 90 percent of the cells."
+    }
+  ]
+}

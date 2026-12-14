@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "radio-contest-logger",
+  "title": "Radio contest logger",
+  "name": "logbook",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am an amateur radio contester and I need a logging program for contest weekends: I type a callsign and the exchange I was sent, and it tells me at once whether I have worked that station before on this band, whether it is a new multiplier, and what my score is. The hard part is that it must keep up with three contacts a minute for 48 hours without ever losing one, while applying whichever contest's rules are in force and later standing up to checking against everyone else's logs. It needs a contact log that survives a power cut, a fast entry prompt, duplicate checks, callsign parsing with a prefix table, multipliers, scoring under several rule sets described in files, exchange file export and import, cross-checking against other stations' logs with penalties, rate and operating-time reports, and merging of logs from several operating positions.",
+  "persona": "Amateur radio contester who has each change tried on generated contest weekends of tens of thousands of contacts and reports back what the commands printed and what the saved logs contained.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, logbook, with a CTest smoke test. The first smoke check logs the made-up station Q1AAA on the 20 metre band in memory, logs it a second time on the same band, and prints Q1AAA 20m new followed by Q1AAA 20m DUPE and contacts 2 valid 1. Use only the C standard library, no outside code and no network. Generated contest weekends, log files, rule files and reports go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Contact log and fast entry",
+      "kind": "add",
+      "intent": "Start with getting contacts down. I want an entry prompt that reads one short line per contact from standard input, callsign then the exchange received, with the band, mode and my own sent exchange carried over from the last line until I change them, the time stamped automatically or given explicitly so a script can replay a contest. Each contact is written to the log file before the prompt comes back, and reopening the log shows every one.",
+      "fixtures": "A seeded contest generator writing an entry script of 12,000 contacts over 48 hours on 6 bands and 3 modes, with 400 band and mode changes and explicit times, using made-up callsigns in realistic shapes, and a file of the expected log record for every contact.",
+      "check": "Feeding the script to the prompt logs 12,000 contacts; after closing and reopening, the list command prints 12,000 records equal to the expected file field for field; the log file grew by exactly one record per contact; and the reply states the entry rate achieved when replaying at full speed.",
+      "followups": [
+        {
+          "when": "After all 12,000 contacts read back",
+          "intent": "Make the log safe against a power cut: every record has a length and a check value, a half-written last record is detected and dropped on reopening with a message, and nothing before it is lost.",
+          "check": "Cutting the log file at 50 random byte positions and reopening gives in each case every whole record before the cut, a printed count of records kept and bytes dropped, and a log that accepts new contacts."
+        },
+        {
+          "when": "With the log safe against a cut",
+          "intent": "Let me fix mistakes without rewriting history: edit a contact's callsign, exchange, band or time, or delete it, by its serial number or as the last one entered. The original stays in the file marked as replaced, and list shows the current view.",
+          "check": "After 300 generated edits and 60 deletions the list shows the corrected view matching the generator's, a history command prints the earlier versions of an edited contact, and the file contains every original record."
+        },
+        {
+          "when": "Should a line be typed wrongly",
+          "intent": "Check each line before it is logged: a callsign must look like one, the band and mode must be ones the contest allows, and the time must not run backwards by more than a few minutes. A bad line gets a short reason and the prompt carries on.",
+          "check": "A script with 150 planted bad lines logs none of them, prints 150 one-line reasons each naming the fault, and the count of good contacts logged is unchanged."
+        },
+        {
+          "when": "Now that bad lines are caught",
+          "intent": "Keep the keystrokes down. Accept the fields in any order when they cannot be confused, take a frequency in kilohertz and work out the band, allow a bare serial number where the rest of the exchange is unchanged, and offer a wipe command for a contact abandoned halfway.",
+          "check": "A script written in the shorter forms produces a log identical to the long-hand script's, with frequencies mapped to the right band at all 12 band edges tested, and a printed count of characters saved."
+        },
+        {
+          "when": "Where sent serial numbers are part of the exchange",
+          "intent": "Issue my sent serial numbers automatically, one per contact, never repeated and never skipped even after deletions, edits or a restart, and show the next number in the prompt.",
+          "check": "Across the 12,000-contact replay with a simulated restart every 1,000 contacts the sent numbers run from 1 to 12,000 with no gap or repeat, and a deleted contact's number is not reissued."
+        },
+        {
+          "when": "Once numbering survives restarts",
+          "intent": "Add searching the log: by callsign or part of one, by band, mode, time window, serial range or exchange content, printing matches in time order with a count.",
+          "check": "For eight search combinations the printed matches equal lists produced by the generator, a partial callsign of three characters finds every contact containing it, and a search with no match prints zero and exits cleanly."
+        }
+      ]
+    },
+    {
+      "theme": "Duplicate checks and callsign parsing",
+      "kind": "add",
+      "intent": "The moment I type a callsign I need to know whether I have already worked it on this band and mode, because a duplicate is wasted time. That means understanding callsigns properly: portable prefixes and suffixes with a stroke, the home call inside them, and what counts as the same station. Show the answer as I enter the call, before the exchange.",
+      "fixtures": "The 12,000-contact script with 700 planted duplicates of known kinds (same band and mode, same band other mode, other band), 2,000 generated callsigns with stroke prefixes and suffixes whose home call and portable part are listed in an answers file, and 300 strings that are not valid callsigns.",
+      "check": "Replaying the script flags exactly the planted same-band same-mode duplicates as DUPE and none of the others; the parse command splits all 2,000 stroke callsigns into the home call and portable part given in the answers file; and all 300 invalid strings are rejected with a reason.",
+      "followups": [
+        {
+          "when": "Given duplicates flagged exactly as planted",
+          "intent": "Different contests count duplicates differently: once per band, once per band and mode, or once in the whole contest. Make that a setting, and when a duplicate comes up show when and on what frequency I worked the station before.",
+          "check": "Under the three settings the count of flagged duplicates in the script equals the three figures from the generator, and each DUPE line prints the time and band of the first contact."
+        },
+        {
+          "when": "When a duplicate is logged anyway",
+          "intent": "Let me log a duplicate deliberately, since it is quicker than arguing on the air, and have it kept in the log but marked so it scores nothing. Editing the earlier contact must re-work which of the two is the duplicate.",
+          "check": "Logged duplicates appear in the list with a marker and are left out of the valid count, and after changing the callsign of an original contact its former duplicate is shown as valid."
+        },
+        {
+          "when": "Next, for calls I have only half heard",
+          "intent": "As I type, show the callsigns already in the log, and those in a known-stations file, that contain what I have typed so far, with the ones differing by one character from a full entry listed as possible mistakes.",
+          "check": "With a generated known-stations file of 60,000 calls, typing four characters lists every containing call, and for 200 calls planted one character away from a logged call the near-match list includes the logged one."
+        },
+        {
+          "when": "As soon as partial matches are listed",
+          "intent": "Show what I still need from a station I have worked elsewhere: the bands and modes I have it on and those I do not, so I can ask it to move to another band.",
+          "check": "For 100 stations worked on several bands the printed worked and needed bands equal the generator's table, and a station never worked prints as needed on all six."
+        },
+        {
+          "when": "For stroke calls that confuse the check",
+          "intent": "Decide and document when two callsigns are the same station for duplicate purposes: the same home call with a different portable part is a different station, a trailing mobile or portable marker is not. Put the rule in the rule settings so a contest can differ.",
+          "check": "A table of 40 callsign pairs with the decided answer for each is reproduced by a test, and switching the setting changes the answer for exactly the pairs the documentation says it will."
+        },
+        {
+          "when": "In case the check slows as the log grows",
+          "intent": "Make sure the duplicate answer stays instant: measure the time to check a call against a log of 12,000, 50,000 and 200,000 contacts and keep it flat.",
+          "check": "A printed table shows the average and worst duplicate-check time at the three log sizes staying within a small stated bound, with the flagged duplicates unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Prefix table and multipliers",
+      "kind": "add",
+      "intent": "Score depends on multipliers: each new country, zone or region worked counts once per band or once overall, depending on the contest. I need a prefix table that turns a callsign into its country, continent and zones, and a running tally that tells me when the call I am typing would be a new multiplier and on which bands I still need it.",
+      "fixtures": "A generated prefix table of 340 made-up countries with 2,800 prefixes, including overlapping prefixes of different lengths, exact-callsign exceptions and zone overrides; the 12,000-contact script with the true country and zones of every callsign; and an answers file of multipliers worked per band.",
+      "check": "The lookup command resolves all 12,000 callsigns to the generator's country and zones, always choosing the longest matching prefix and any exact exception; the multiplier tally per band equals the answers file; and replaying the script marks a contact as a new multiplier exactly where the generator says.",
+      "followups": [
+        {
+          "when": "Following a tally that matches per band",
+          "intent": "Handle the hard lookups: a stroke prefix puts the station in the country of that prefix and not of its home call, some suffixes mean nothing for location, and a station at sea or in the air has no country at all.",
+          "check": "On 500 generated stroke callsigns the country comes from the portable prefix where the answers file says so, the listed no-location suffixes are ignored, and maritime calls resolve to no country with zero multiplier credit."
+        },
+        {
+          "when": "Whenever the exchange carries the multiplier",
+          "intent": "Some contests take the multiplier from what was sent, a zone number, a region code, a grid square, and not from the callsign. Support multipliers taken from an exchange field, checked against a list of valid values.",
+          "check": "With a rule using a region code from the exchange, the tally counts 58 distinct regions as in the answers file, and 30 planted invalid codes are refused at entry with the list of nearest valid codes."
+        },
+        {
+          "when": "Having both kinds of multiplier",
+          "intent": "Show a needed-multipliers sheet: for each band, which countries, zones or regions I have and which I lack, and at the prompt mark an incoming call as new on this band, new on another band, or nothing new.",
+          "check": "The sheet's worked counts equal the tally, its needed lists are the complement against the full table, and the three prompt markers on a 500-contact replay match the generator's classification."
+        },
+        {
+          "when": "Before the table is trusted",
+          "intent": "Check the prefix table itself when it loads: duplicate prefixes pointing at different countries, zones out of range, a country with no prefix, and malformed lines should each be reported with the line number.",
+          "check": "A table with 25 planted faults reports those 25 with line numbers and loads nothing, while the clean table loads with a printed count of 340 countries and 2,800 prefixes."
+        },
+        {
+          "when": "Unless a correction arrives mid-contest",
+          "intent": "Let me override the country or zone of a particular callsign by hand when the table is wrong, and reload an updated table during a contest, with every affected contact's multiplier credit re-worked.",
+          "check": "After overriding 12 callsigns and reloading a table with 40 changed prefixes, the tally equals a fresh replay under the new table, and a printed line says how many contacts changed country."
+        },
+        {
+          "when": "Assuming lookups must be instant too",
+          "intent": "Measure lookup time over a million generated callsigns, and make the longest-prefix match quick enough that the prompt never waits, reporting lookups per second before and after.",
+          "check": "A printed line shows a million lookups completed with the rate before and after, the after rate several times higher, and all million results identical to the earlier method's."
+        }
+      ]
+    },
+    {
+      "theme": "Rule sets and running score",
+      "kind": "add",
+      "intent": "Now the score. Each contest has its own points: so many for a contact on my own continent, more for another continent, sometimes more on the low bands or for a particular mode, and the total is points times multipliers. I want three different rule sets supported to begin with, the score shown after every contact, and a summary table by band at any time.",
+      "fixtures": "Three made-up contests: one scoring by continent with country and zone multipliers per band, one with serial-number exchanges and prefix multipliers counted once overall, and one with region codes and points that depend on the mode; the 12,000-contact weekend replayed under each; hand-worked 20-contact logs for each contest; and the generator's own score for each weekend.",
+      "check": "Each hand-worked log scores exactly its written total; each replayed weekend's final score equals the generator's; the summary table prints contacts, duplicates, points and multipliers per band with column totals that multiply out to the score; and the running score after any contact equals a rescoring of the log up to that point.",
+      "followups": [
+        {
+          "when": "After all three weekends score to the generator's totals",
+          "intent": "Explain the score of one contact when asked: which rule gave its points, whether it counted as a multiplier and of which kind, and why a contact scores zero if it does.",
+          "check": "For 60 contacts chosen across the three contests the explanation names the rule line that applied and the multiplier credited, and the points it states add up to the summary's total when run over the whole log."
+        },
+        {
+          "when": "With per-contact explanations",
+          "intent": "Add entry categories: single band, low power, a limited number of hours, one mode only. The score should count only what the category allows and say what was left out.",
+          "check": "Scoring the same weekend as a single-band 20 metre entry counts only that band's contacts and multipliers, equal to the summary's 20 metre row, and a printed line gives the number of contacts excluded."
+        },
+        {
+          "when": "Should the exchange received be malformed",
+          "intent": "Validate the received exchange against the contest's format at entry time: a zone must be in range, a serial must be a number, a region code must be on the list. A bad exchange is refused with what was expected.",
+          "check": "Under each of the three contests a script with 80 bad exchanges logs none of them and prints what the rule expected for each, while every valid exchange in the weekend script is accepted."
+        },
+        {
+          "when": "Now that categories and formats are checked",
+          "intent": "Tell me what a contact is worth before I chase it: at the prompt, show the points and any multiplier a callsign would bring on the current band, and the score change that follows.",
+          "check": "For 300 callsigns the predicted score change printed before logging equals the actual change after logging, including the cases where a new multiplier lifts the whole total."
+        },
+        {
+          "when": "Where bonus points and special stations apply",
+          "intent": "Support the extras some contests have: bonus points for working a headquarters station, double points in a marked time window, and a cap on contacts with one's own country.",
+          "check": "A hand-worked 30-contact log using all three extras scores its written total, and removing each extra from the rule set changes the score by the hand-worked amount."
+        },
+        {
+          "when": "Once the extras score correctly",
+          "intent": "Rescore after any edit: when a contact is corrected or deleted, the points, duplicates and multipliers of every later contact that depended on it must follow, and the summary must equal a fresh scoring.",
+          "check": "After 500 random edits and deletions the running score equals a fresh scoring of the corrected log every time it is compared, and a printed counter shows zero mismatches."
+        }
+      ]
+    },
+    {
+      "theme": "Contest rules taken out of the code",
+      "kind": "refactor",
+      "intent": "Three contests are in and each one was added by writing more code: the points, the multiplier kinds, the exchange format and the duplicate setting are spread over the entry prompt, the scorer and the summary, with tests on the contest's name here and there. I want a fourth and fifth contest to be a matter of writing a rule file, with no change to the program. Reorganise it that way. Scores, prompts and files must come out exactly as they do now.",
+      "fixtures": "The three weekend logs and their stored entry transcripts, the stored output of the summary, explain, needed-multipliers and search commands for each, the three hand-worked logs, and two further made-up contests described only on paper with hand-worked 20-contact scores.",
+      "check": "The whole test suite passes; the three replay transcripts and all stored command outputs are byte-identical before and after; each log re-saved is byte-identical; the two paper contests are added as rule files alone and score their hand-worked logs correctly; a search of the source finds no contest name; and the notes on how the program is organised describe the rule file and the one scoring path.",
+      "followups": [
+        {
+          "when": "Following byte-identical transcripts for all three contests",
+          "intent": "Check rule files when they load: unknown keys, a multiplier kind that refers to an exchange field the format does not have, points rules that overlap or leave a case uncovered. Each problem should name the line.",
+          "check": "Thirty faulty rule files each give a message with the line number and the problem and are not used, and a rules command prints the loaded contest in a readable summary for each of the five good files."
+        },
+        {
+          "when": "Whenever the prompt and the scorer disagree on a field",
+          "intent": "Give the exchange one description that the prompt, the validator, the scorer and the exporter all read, so a field's name, type and position are stated once.",
+          "check": "Each of the five contests' exchange is defined in one place in its rule file, a test asserts the four users read the same description, and the stored transcripts are unchanged."
+        },
+        {
+          "when": "Having one scoring path",
+          "intent": "Separate the log file's reading and writing from scoring and from the prompt, with the file format version recorded in the file and earlier files converted on open.",
+          "check": "A test reads each saved log through the file module alone and counts its records, a log written in the first session's format opens with a one-line conversion notice, and current logs re-save byte-identical."
+        },
+        {
+          "when": "Before more reports are added",
+          "intent": "The summary, the needed sheet and the explain command each walk the log and rebuild the same tallies. Give them one shared tally that is kept up to date as contacts are entered and edited.",
+          "check": "The three commands' stored outputs are unchanged, a test shows they read the shared tally, and the time to print the summary after a 12,000-contact replay drops by a printed factor."
+        },
+        {
+          "when": "Unless memory handling is already uniform",
+          "intent": "Tidy how memory and errors are handled: every allocation checked, one way of reporting a failure upward, strings with their lengths kept together, and no fixed-size buffers that a long line could overrun.",
+          "check": "A test feeds lines of 100,000 characters to every input and gets a clean refusal, a build with the compiler's memory checking options runs the whole suite with zero reports, and outputs are byte-identical."
+        },
+        {
+          "when": "Assuming the fifth contest went in as a file",
+          "intent": "Remove what the reorganisation left behind: the per-contest branches, the old scoring functions and any setting no rule file can reach, and say what went and how the line count changed.",
+          "check": "The reply lists what was removed with line counts before and after, the build gives no unused-code warnings, and the suite and stored outputs still pass unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Exchange files for submission",
+      "kind": "add",
+      "intent": "After the contest the log has to be sent in as a plain text exchange file: a header with my callsign, category, claimed score and operators, then one fixed-column line per contact with frequency, mode, date, time, both callsigns and both exchanges. I need to write that file for any of the contests, and to read such files in, both my own and other people's.",
+      "fixtures": "The three weekend logs; a hand-written expected exchange file for a 20-contact log in each contest; and 400 generated exchange files from other made-up stations of 200 to 8,000 contacts each, some with tabs for spaces, lower-case calls, missing header lines or columns shifted by one.",
+      "check": "The exported 20-contact files equal the expected ones byte for byte; exporting a weekend log and importing it into an empty log gives the same contacts, score and summary; and all 400 generated files import with a printed count of contacts read and lines set aside, the tidy ones with zero set aside.",
+      "followups": [
+        {
+          "when": "After export and import round-trip exactly",
+          "intent": "Check an exchange file before I send it: header complete, category consistent with the contacts, claimed score equal to the computed one, times in order, every line the right shape. Print a pass line or the list of problems.",
+          "check": "A clean export prints the pass line with contact count and score, and exports with each of 15 planted problems report that problem with its line number."
+        },
+        {
+          "when": "With the pre-send check in place",
+          "intent": "Read untidy files generously but never silently: tabs, extra spaces, lower case, two-digit years and missing optional fields are accepted and counted, and anything that cannot be understood goes to a rejects list with the reason.",
+          "check": "For the generated untidy files the import report gives counts of each kind of repair, the contacts read equal the generator's for those files, and every rejected line appears in the rejects list with a reason."
+        },
+        {
+          "when": "Should a different file layout be wanted",
+          "intent": "Also write and read a tagged field-by-field interchange format for general logbook use, with each field as a name, a length and a value, so the log can move to other logging software and back.",
+          "check": "Exporting 12,000 contacts to the tagged format and importing them back gives an identical log, field lengths in the file equal the byte lengths of their values, and a file with a wrong length is refused naming the record."
+        },
+        {
+          "when": "Now that two formats are written",
+          "intent": "Produce the summary sheet that goes with a submission: totals by band and mode, multipliers by band, operating time, the best hour, and the claimed score, laid out as text of fixed width.",
+          "check": "Every figure on the sheet equals the corresponding command's output, no line exceeds 78 characters, and regenerating the sheet on an unchanged log gives a byte-identical file."
+        },
+        {
+          "when": "Where an imported log uses another contest's exchange",
+          "intent": "When importing, detect from the header which contest the file belongs to and load the matching rule file, refusing with a clear message if none matches or if the contact lines do not fit the declared contest.",
+          "check": "Each of the 400 files is matched to the right one of the five rule files, and ten files whose header names one contest while the lines fit another are refused with both named."
+        },
+        {
+          "when": "Once files identify their contest",
+          "intent": "Let me keep several contests' logs in one folder and ask across them: every time I have worked a given station, on which bands and in which contests, and a count of countries worked per band over the whole year.",
+          "check": "Across 12 generated contest logs the history for 50 chosen stations equals the generator's list, and the per-band country totals equal the union of the individual logs' multiplier lists."
+        }
+      ]
+    },
+    {
+      "theme": "Logging and scoring proved hard to break",
+      "kind": "reliability",
+      "intent": "A contest cannot be re-run, so I want the program proved hard to break before it meets other people's logs. Go looking for faults yourself: kill the entry prompt at every awkward moment, feed it broken log, rule, prefix and exchange files, try the odd callsigns and times, and check the running score against a separate, simple scorer written from the rules alone. Fix whatever you find, each with a test that would have caught it, and tell me what you found.",
+      "fixtures": "A harness that replays the 12,000-contact weekend while killing the process at 200 random moments, keeping a separate plain list of the contacts the prompt acknowledged; 600 damaged files across the four file kinds; 500 awkward callsigns and exchanges; 1,000 random 300-contact logs per contest; and an independent scorer of a few hundred lines that reads only the rule file and a contact list.",
+      "check": "The reply lists each fault with its cause; every fix has a named test that fails on the earlier code; all 200 kill-and-reopen rounds show zero acknowledged contacts missing and zero duplicated; all 600 damaged files give a message naming the file and line with no crash; and the program's score equals the independent scorer's on all 5,000 random logs.",
+      "followups": [
+        {
+          "when": "After 200 kills with nothing lost",
+          "intent": "Push on time: a contest that crosses midnight, a month end and a year end, a clock set back ten minutes mid-contest, two contacts in the same second, and a time window bonus that starts exactly on a contact. Decide the right behaviour for each and test it.",
+          "check": "A table in the reply gives the decided behaviour for each time case, a test per case shows it, and contacts in the same second keep their entry order in every listing and export."
+        },
+        {
+          "when": "With time cases settled",
+          "intent": "Try a disk that fills up or refuses a write in the middle of logging: the contact must be reported as not logged, the prompt must say so plainly, and nothing already logged may be harmed.",
+          "check": "A test with a write that fails at 40 different points shows the contact reported as not logged each time, the log intact up to the previous contact, and logging resuming once writes succeed."
+        },
+        {
+          "when": "Should two prompts open the same log",
+          "intent": "Guard against two copies of the program writing one log: refuse the second with a message naming the lock, allow read-only commands alongside, and recover from a lock left by a killed run.",
+          "check": "A test shows the second writer refused while a summary runs normally, and after a simulated killed writer the stale lock is detected, reported and cleared for the next start."
+        },
+        {
+          "when": "Now that single-log safety holds",
+          "intent": "Look for trouble in the edit path: edit the same contact twice, delete then edit, edit a contact so that it becomes a duplicate of a later one, change the band of a multiplier contact, undo an edit. Run 100,000 random such operations against a simple model.",
+          "check": "The randomised test prints its seed and zero mismatches in log view, duplicate marks, multipliers and score over 100,000 operations, and catches a deliberately broken delete within a few thousand."
+        },
+        {
+          "when": "Where numbers get large",
+          "intent": "Check the limits: a log of 2,000,000 contacts, a serial number of nine digits, a score beyond 32 bits, a callsign at the longest length allowed and one character over, a rule file with a thousand rules.",
+          "check": "Each limit has a test showing the value handled exactly or refused with a message stating the limit, and the 2,000,000-contact log scores to the generator's total without overflow."
+        },
+        {
+          "when": "Once the hunt has gone quiet",
+          "intent": "Add a verify command for the end of a contest: re-read the log record by record, check every check value, rescore from scratch with the simple scorer, and print one line saying the log is sound or what is wrong.",
+          "check": "Verify prints one sound line with contact count and score on each weekend log, and on five tampered logs prints the record number and nature of the damage with a non-zero exit."
+        }
+      ]
+    },
+    {
+      "theme": "Cross-checking against other logs",
+      "kind": "add",
+      "intent": "Contest organisers check every log against everyone else's, and I want to do the same so I know my real score before they tell me. Given a folder of other stations' exchange files, check each of my contacts: is it in their log within a few minutes on the same band, did I copy their callsign and exchange correctly, did they copy mine. Classify what is wrong and work out the checked score with the contest's penalties.",
+      "fixtures": "A generated contest of 400 stations whose logs are consistent with each other, into which the generator plants 900 errors of known kinds across all logs (callsign copied one character wrong, wrong exchange, contact missing from the other log, band wrong, clocks off by up to 20 minutes for 15 stations), with an answers file per station; and a hand-worked case of 4 stations and 30 contacts.",
+      "check": "The hand-worked case gives the written classification for each of its 30 contacts; for my station in the generated contest the check reports every planted error with its kind and none besides; the checked score equals the generator's checked score; and the report prints claimed score, checked score and error rate.",
+      "followups": [
+        {
+          "when": "Given every planted error found and classified",
+          "intent": "When my contact is not in the other station's log under my callsign, look for what they logged in its place at that time on that band, and say when it looks like they miscopied my call and not that I invented the contact.",
+          "check": "For the 120 planted cases where the other station miscopied the callsign, the report names the call they logged and classifies it as their error with no penalty to me, matching the answers file."
+        },
+        {
+          "when": "When a station's clock was wrong",
+          "intent": "Work out each station's clock offset from its matched contacts and allow for it before deciding a contact is missing, reporting the offsets found.",
+          "check": "The printed offsets for the 15 stations with skewed clocks are within one minute of the planted values, and with the correction applied none of their contacts is wrongly classed as missing."
+        },
+        {
+          "when": "Next, for stations that sent no log",
+          "intent": "Deal with callsigns for which there is no log to check against: count how many other logs contain the same call, treat a call found in only one log as a likely miscopy of a similar call that was active, and report these separately.",
+          "check": "Of 200 planted unique calls, those one character from an active station are listed with the suggested correct call as in the answers file, and calls appearing in ten or more logs are accepted without a log."
+        },
+        {
+          "when": "As soon as unique calls are handled",
+          "intent": "Apply each contest's penalties from its rule file: some remove just the bad contact, some remove it and extra contacts' worth of points, and a multiplier lost with a bad contact is only kept if another good contact earns it.",
+          "check": "Under two penalty rules the checked score for the hand-worked case equals the two written totals, and a multiplier whose only contact was bad disappears while one with a second good contact stays."
+        },
+        {
+          "when": "For running the whole contest and not only my log",
+          "intent": "Check all 400 logs against each other in one run and print a results table in order of checked score, with each station's claimed score, reductions and error rate, and write a per-station report file.",
+          "check": "The table has 400 rows, each station's checked score equals its answers file, 400 report files are written, and the sum of contacts classified as matched is even since each is counted from both ends."
+        },
+        {
+          "when": "In case I want to learn from my errors",
+          "intent": "Summarise my mistakes: by band, mode, hour of the contest and kind, with the characters I most often confuse in callsigns, and the hours when my error rate was at its worst.",
+          "check": "The summary's counts by kind add up to the total errors reported, the most-confused character pairs equal the generator's planted substitutions, and the worst hour matches the hour where the generator concentrated errors."
+        }
+      ]
+    },
+    {
+      "theme": "Rates, operating time and merged positions",
+      "kind": "add",
+      "intent": "Two more things I need during and after a contest. First the rate: contacts per hour over the last 10 and 60 minutes, by band, with my breaks worked out and my hours counted against the contest's limit. Second, running with friends: several operating positions each logging on their own machine, merged into one log with one sequence of serial numbers and the rules about band changes checked.",
+      "fixtures": "The 12,000-contact weekend with 9 planted breaks of 35 minutes to 6 hours, with the generator's rate for every hour and its operating time; and a multi-position weekend of 4 position logs totalling 21,000 contacts, with 60 contacts appearing in two position logs, clocks differing by up to 90 seconds, and 14 planted band-change rule breaks.",
+      "check": "The rate table's hourly figures equal the generator's for all 48 hours; the breaks command lists the 9 planted breaks and an operating time equal to the generator's to the minute; merging the 4 position logs gives 21,000 contacts less the 60 doubled ones in time order; and the band-change check lists the 14 planted breaks.",
+      "followups": [
+        {
+          "when": "After hourly rates match for all 48 hours",
+          "intent": "Show the rate live at the prompt: last 10 minutes, last hour, contacts and points per hour, and how far ahead of or behind a target I set, and a pace line against a previous year's log loaded for comparison.",
+          "check": "At 100 sampled moments in the replay the printed 10 and 60 minute rates equal figures computed from the log, and the pace line's difference equals this log's count minus the comparison log's at the same contest hour."
+        },
+        {
+          "when": "With live rates showing",
+          "intent": "Apply the contest's off-time rule: breaks count only if they are at least a set length, a category may limit me to so many hours, and I want a warning before the limit and a list of contacts made beyond it.",
+          "check": "With a 30-minute minimum and a 36-hour limit the counted time equals the hand-worked figure for the planted breaks, the warning appears at the configured margin, and contacts after the limit are listed and score zero."
+        },
+        {
+          "when": "Should I wonder where to spend the next hour",
+          "intent": "Give a breakdown that helps decide: for each band and hour so far, contacts, points, new multipliers and the worth of a multiplier in contact-equivalents at the present score, so I can judge chasing multipliers against running.",
+          "check": "The by-band-by-hour table's totals equal the summary, and the printed worth of one multiplier equals the score gain from adding one, divided by the average points per contact, as a test recomputes."
+        },
+        {
+          "when": "Now that single-operator reports are complete",
+          "intent": "Make the merge robust: recognise the same contact entered at two positions, keep one, reconcile serial numbers when the contest needs one sequence or one per band, and report anything it could not decide.",
+          "check": "The 60 doubled contacts are each kept once with the choice explained, merged serial numbers satisfy the contest's rule with no repeat, and merging the four logs in any order gives a byte-identical result."
+        },
+        {
+          "when": "Where positions share a log during the contest",
+          "intent": "Let positions exchange contacts as they go through a shared folder: each writes its own new contacts to its own file there and reads the others', so duplicate and multiplier answers cover the whole station within seconds.",
+          "check": "A test runs four prompts on four scripted logs against one shared folder and shows a station worked at one position flagged as a duplicate at another within the stated delay, with the final merged log equal to the offline merge."
+        },
+        {
+          "when": "Once positions see each other's contacts",
+          "intent": "Enforce the multi-position rules: a limit on band changes per hour, a minimum time on a band, only one transmitted signal per band at a time. Warn at the prompt before a break and list them afterwards.",
+          "check": "The 14 planted rule breaks are listed with position, time and rule, a replay shows a warning printed before each of them, and a weekend generated to be clean lists none."
+        }
+      ]
+    },
+    {
+      "theme": "Cross-checking 6,000 stations' logs, quicker",
+      "kind": "optimise",
+      "intent": "A real contest has thousands of logs and millions of contacts, and I would like to run the full cross-check as the organisers do. Measure first on a generated contest of 6,000 stations and 4,000,000 contacts: time for reading the logs, matching, the unique-call search, scoring and writing reports, and peak memory. Say where the time goes, speed up the worst parts, and prove the results did not move.",
+      "fixtures": "A seeded contest of 6,000 station logs holding 4,000,000 contacts with 90,000 planted errors, plus stored checksums of the full results table and of all per-station reports taken from a run before any change; timings come from an optimised build.",
+      "check": "A table gives time and peak memory before and after for reading, matching, unique-call search, scoring and report writing; the reply says where the time went in each; the worst three are measurably faster; and the checksums of the results table and the reports are unchanged.",
+      "followups": [
+        {
+          "when": "Following the first before-and-after table",
+          "intent": "Look at matching: say how many candidate contacts are examined per contact now, and arrange the data so a contact's counterpart is found by looking at a handful and not scanning a whole log.",
+          "check": "A printed counter shows candidates examined per contact before and after, the after figure a small single number, and the classification of all 4,000,000 contacts is identical."
+        },
+        {
+          "when": "Whenever the unique-call search dominates",
+          "intent": "Finding active calls one character away from a suspect call is the costly part. Do it without comparing against every active call, and report the comparisons made before and after.",
+          "check": "Comparisons for the unique-call search fall by a printed factor of at least a hundred, and the list of suggested corrections is byte-identical to the earlier one."
+        },
+        {
+          "when": "Having sped up matching",
+          "intent": "Reading 6,000 text files is its own cost. Parse them faster, read several at once, and report megabytes per second before and after, with every repaired and rejected line counted the same.",
+          "check": "The read rate in megabytes per second is printed before and after with a clear gain, and the per-file counts of contacts, repairs and rejects are identical."
+        },
+        {
+          "when": "Before memory becomes the limit",
+          "intent": "State the bytes held per contact and bring it down: callsigns stored once and referred to by number, times and bands in compact form. Then show the same contest checked inside a fixed memory budget.",
+          "check": "A printed breakdown gives bytes per contact before and after, peak memory for the 4,000,000-contact run drops by a stated factor, and the checksums match."
+        },
+        {
+          "when": "Unless the work already uses every core",
+          "intent": "Bands are independent for matching and stations are independent for scoring. Share the work between threads with results identical for any thread count.",
+          "check": "A table of total time for 1, 2, 4 and 8 threads shows a clear gain, and the results table checksum is identical for each."
+        },
+        {
+          "when": "Assuming the big run is now comfortable",
+          "intent": "Make re-checking cheap when one log is corrected and resubmitted: redo only what that log touches, and show the updated results equal a full re-run.",
+          "check": "Replacing one station's log and re-checking takes a small printed fraction of the full time, and the results table and affected reports equal those of a full run from scratch."
+        }
+      ]
+    }
+  ]
+}

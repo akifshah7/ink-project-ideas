@@ -1,0 +1,62 @@
+{
+  "idea": "phylogenetic-tree-builder",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for the standard test runner. The command is phylo, and its first smoke check prints the program name and, for the built-in four-species tree ((A,B),(C,D)); the leaf count 4 and its single inner split AB|CD. Use only the Python standard library, with no outside packages and no network access. Generated sequences, trees and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A simulated alignment of 8 species and 10,000 sites with its true tree saved alongside, a second of 40 species and 2,000 sites, and a hand-written alignment of 5 sequences and 12 sites used for exact counts.",
+      "expected": "The summary of the hand-written file prints 5 sequences, 12 sites, 7 sites that vary and 3 sites that can tell trees apart, as counted by hand; in the 8-species file each base makes up 25 percent within 1.5 points, and for a pair of leaves 0.3831 apart along the true tree the share of differing sites is 0.30 within 0.02."
+    },
+    {
+      "n": 2,
+      "fixtures": "The simulated 8-species alignment, a simulated alignment of 20 species and 20,000 sites with its true tree, an exact table of path lengths taken straight from a generated 20-leaf tree, and a generated clock-like tree where every leaf is the same distance from the root.",
+      "expected": "An observed share of 0.30 corrects to 0.3831 under the one-rate rule, neighbour joining on the exact path-length table returns the generating tree with every branch length within 1e-9, on the 20-species alignment it returns the true branching, and the averaging method returns the clock-like tree from its exact table."
+    },
+    {
+      "n": 3,
+      "fixtures": "A simulated alignment of 1,000 species and 2,000 sites, which means 499,500 pairs, with its true tree, plus the distance table and neighbour-joining tree for a 200-species subset saved before the work starts.",
+      "expected": "The output prints time and peak memory for reading, distances and joining on 1,000 species, before and after, with a breakdown by step; the worst figure is lower after, and the 200-species table and tree written after the work are byte-identical to the saved ones."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 200 trees of 50 species, pairs of trees built to be exactly 1, 2 and 5 neighbour swaps apart, and a pair of 50-species trees with nothing in common.",
+      "expected": "A tree compared with a rerooted, re-sorted copy of itself prints 0 differing groupings, the pair one swap apart prints 2, the unrelated pair prints 94, which is the largest possible for 50 species, and pruning 10 species leaves 40 leaves with path lengths between the survivors unchanged within 1e-12."
+    },
+    {
+      "n": 5,
+      "fixtures": "Simulated alignments of 4, 5 and 6 species with 200 sites for exact checks, a simulated 20-species alignment of 20,000 sites with its true tree and branch lengths, and a set of 12 hand-chosen branch lengths from 0 to 10.",
+      "expected": "On the 4- and 5-species trees the log-likelihood equals, to 1e-10, a brute-force sum over every possible set of ancestor bases; it is the same wherever the root is placed; the change-probability table has rows adding to 1, is the identity at length 0 and equals the base shares at length 10 for all three models; and fitted branch lengths on the 20-species data are within 10 percent of the true ones."
+    },
+    {
+      "n": 6,
+      "fixtures": "40 saved runs covering summaries, both distance trees, rerooting, pruning, comparison, summary trees, drawings and likelihood fits under each model, with their printed output and written files saved before the work starts, plus the 1,000-species alignment for comparing timings.",
+      "expected": "All 40 runs give byte-identical output and files before and after, the whole suite passes, the conversion functions between tree forms are gone, a test adds a toy model by writing one class, timings on the 1,000-species run are within 5 percent of before, and the notes describe the layout module by module."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated set of 300 awkward and damaged tree texts, a comb-shaped tree of 50,000 species, 500 random trees of 6 species with random branch lengths, and 200 random alignments with extreme properties from a seed.",
+      "expected": "A test run prints, for each of the 300 tree texts, either a correct load confirmed by writing and re-reading or a message with the character position, with zero crashes; the 50,000-species comb loads, reroots and writes without hitting the nesting limit; the reply lists each fault found with its test, and the whole suite passes."
+    },
+    {
+      "n": 8,
+      "fixtures": "A simulated alignment of 30 species and 5,000 sites with its true tree, a harder one of 30 species and 300 sites, and 10 random starting trees for the first alignment.",
+      "expected": "On the 5,000-site data the final log-likelihood is at least that of the true tree with fitted branches, the final tree differs from the truth in at most 2 groupings, the printed score never goes down, and a search started from each of the 10 random trees ends within 0.01 log units of the same score; shuffling the order of sequences in the input file leaves the final tree with 0 differing groupings."
+    },
+    {
+      "n": 9,
+      "fixtures": "A simulated alignment of 20 species and 2,000 sites whose true tree has one planted branch of near-zero length among otherwise long inner branches, 200 resamples from a seed, and the neighbour-joining and likelihood trees of the original data.",
+      "expected": "With 200 resamples every long true inner branch is labelled 95 or more, the planted near-zero branch is labelled under 70, the labels are written into the tree text and shown in the text drawing, and the same seed gives byte-identical labels on a second run."
+    },
+    {
+      "n": 10,
+      "fixtures": "Three simulated genes of 40 species, with 1,500, 900 and 2,400 sites and different rate ratios but one shared true tree, a run file naming them, and a folder of 50 smaller simulated gene alignments of 12 species.",
+      "expected": "One command on the run file writes a report containing the settings echoed back, the summary of each gene, the final log-likelihood, a tree within 4 groupings of the truth with labels, and the time per step; running it again with the same seed writes a byte-identical report apart from the timing lines."
+    }
+  ]
+}

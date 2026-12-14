@@ -1,0 +1,62 @@
+{
+  "idea": "submarine-patrol-simulation-game",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package whose command, deeprun, prints its name and runs a first smoke check: it places a boat at the centre of a tiny generated sea, gives the order \"depth 60\", advances one turn and prints the line \"turn 1 depth 20 m going down to 60 m\". Use only the Go standard library, no outside code and no network. Generated seas, patrol logs, saved games and balance tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated sea of 200 by 200 squares of 500 metres each from seed 7, with a coastline, a shelf, a deep basin and 12 shoals; an order script of 300 turns that changes course 20 times, speed 15 times and depth 10 times; and a hand-worked case of 10 turns on a flat sea whose positions are worked out on paper to the metre.",
+      "expected": "The hand-worked 10 turns print the positions worked out on paper, the 300-turn script ends at the same square, heading and depth on three runs with seed 7, and the patrol log holds exactly 300 turn entries whose last line matches the final report."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated sea from seed 11 with a layer at 70 metres, three vessels on straight known tracks (a slow freighter, a fast escort and a fishing boat), 200 turns of own-boat orders crossing the layer twice, and a hand-worked table of expected loudness for six pairs of range and speed.",
+      "expected": "The six hand-worked cases print the tabled loudness to one decimal, each sonar report lists only bearing, loudness band and contact letter, the true bearing differs from the reported one by no more than the stated error on all 200 turns, and the freighter is lost within two turns of each layer crossing."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated set of 60 tracking problems from seeds 1 to 60: each has one target on a steady course and speed, 40 turns of bearings with the stated error, and an own-boat track with one course change at turn 20; the true course, speed and range of every target are kept by the generator.",
+      "expected": "Across the 60 problems the suggested solution after 40 turns is within 10 percent of the true range, 1 knot of true speed and 15 degrees of true course in at least 54, the fit before the course change is reported as \"not fixed\" in all 60, and a player's guess prints its misfit in degrees per bearing."
+    },
+    {
+      "n": 4,
+      "fixtures": "The saved order logs and full turn reports of 40 patrols from seeds 1 to 40 of 200 turns each, recorded before the reorganisation, covering groundings, layer crossings, pings, scope looks, merged contacts and plot solutions.",
+      "expected": "All 40 saved patrols replay to byte-identical turn reports and patrol logs before and after, the whole test suite passes, and the notes on how the program is organised list the turn steps in order with what each may read and change."
+    },
+    {
+      "n": 5,
+      "fixtures": "Three generated encounters from seeds 21 to 23: a lone freighter, a convoy of 8 merchants with 2 escorts on a zigzag plan, and a hunting group of 3 escorts searching a datum; plus 500 seeded short encounters for counting how often a boat at a given speed and depth is detected.",
+      "expected": "The convoy holds its formation within one square through six zigs over 300 turns, an escort's log shows a detection of my boat only on turns where the sound rules allow one, and across the 500 encounters a boat at 3 knots below the layer is detected less than a third as often as one at 10 knots above it."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated set of 200 firing set-ups with known true target tracks and solution errors from none to large, a 24-hour submerged endurance script, and a damage script of 30 hits of varying strength on a fresh boat.",
+      "expected": "With a perfect solution at least 190 of the 200 shots hit and the hit rate falls steadily as solution error grows, the endurance script drains the battery on the turn the consumption table predicts, and each of the 30 damage events prints which compartments flooded and what was lost."
+    },
+    {
+      "n": 7,
+      "fixtures": "A batch of 2,000 patrols from seeds 1 to 2,000 on 200 by 200 seas, each 600 turns with a convoy of 8 merchants and 2 escorts and the cautious scripted captain, plus a checksum of every patrol log taken before any speed work.",
+      "expected": "The batch time and peak memory are printed before and after, the after run is at least five times faster on the same machine, and all 2,000 patrol log checksums are identical to those taken beforehand."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated set of 300 damaged save and batch result files (cut off at every tenth byte position, with swapped fields, wrong versions and impossible values), 5,000 generated random order lines, saves interrupted at 50 different points of the write, and 200 patrols replayed from their order logs.",
+      "expected": "Every one of the 300 damaged files gives a one-line message naming the file and the fault with no crash, the 5,000 random order lines never crash or advance a turn wrongly, each of the 50 interrupted saves leaves either the old or the new game loadable, and all 200 replays match their original logs."
+    },
+    {
+      "n": 9,
+      "fixtures": "Six generated mission types (sink tonnage in an area, shadow a convoy and report it, lay mines off a port, land an agent on a coast, rescue a crew, slip through a guarded strait) from seeds 31 to 36, and a 10-patrol campaign played by each scripted captain from 100 seeds.",
+      "expected": "Each mission prints a brief with area, deadline and aims, ends with a debrief whose points add up line by line to the total, a mission saved and reloaded at its halfway turn ends with the same debrief as an uninterrupted one, and the 100 campaigns of each captain finish with a table of patrols completed, tonnage, boats lost and final rank."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated library of 1,000 patrols across the six mission types and five difficulty grades, each played 30 times by each of the three scripted captains, and a set of 50 deliberately hopeless set-ups such as a strait too shallow to pass unseen.",
+      "expected": "Every patrol in the library was completed at least once by a scripted captain with the winning order log stored beside it, measured success falls steadily from grade 1 to grade 5, and all 50 hopeless set-ups are rejected by the generator with a reason."
+    }
+  ]
+}

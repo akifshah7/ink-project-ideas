@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "unicode-text-toolkit",
+  "title": "Unicode text toolkit",
+  "name": "unitext",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I look after the handling of text in many languages for products that run on small machines, and I need a self-contained toolkit that treats that text correctly without leaning on anything installed on the system. The hard part is that the rules are driven by large tables of character properties which must be packed small, looked up fast and kept exactly in step with the rules that use them. It needs checked reading and writing of the three encodings, a table builder that packs a plain description of characters into compact tables, the four normalisation forms, case mapping and caseless matching with language exceptions, splitting into user-seen characters, words, sentences and line-break places, ordering by language rules with sort keys, right-to-left layout with mirroring, and file commands to sort, search, wrap and audit text.",
+  "persona": "Internationalisation engineer who feeds each command generated text in many scripts and reports the code points, counts, orderings and timings the commands printed.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, unitext, with a CTest smoke test. Its first smoke check decodes the bytes 41 C3 A9 E2 82 AC F0 9F 98 80 as UTF-8 and prints the four code points U+0041 U+00E9 U+20AC U+1F600 with their byte lengths 1 2 3 4, then encodes them back and prints roundtrip=ok. Use only the C standard library, no outside code and no network. The character description files are written by hand in the repository; generated test texts, built tables for inspection and results go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Encodings and the packed property tables",
+      "kind": "add",
+      "intent": "Start with the ground everything stands on. I want checked reading and writing of UTF-8, UTF-16 in both byte orders and UTF-32, with conversion between them, and a table of character properties: general category, script, combining class, numeric value and name for a stated repertoire covering Latin with its extensions, Greek, Cyrillic, Armenian, Hebrew, Arabic, Devanagari, Thai, Hangul, kana, a block of ideographs, punctuation, symbols and a set of emoji. The properties should be written in a plain description file and packed by a small builder program into compact tables at build time.",
+      "fixtures": "A hand-written description file of about 12,000 characters with their properties; a generator command that writes texts of 1 megabyte to 100 megabytes from a seed in any mix of the covered scripts and in any of the encodings; and a set of 500 hand-built byte sequences, valid and invalid, with the expected verdict and error offset for each.",
+      "check": "A 100-megabyte generated text converts from UTF-8 to UTF-16 to UTF-32 and back to byte-identical UTF-8; all 500 hand-built sequences get the expected verdict and offset; the property command prints the stored category, script and combining class for 300 sampled characters; and looking up every code point from 0 to 0x10FFFF through the packed tables equals a plain linear search of the description file.",
+      "followups": [
+        {
+          "when": "After the packed tables match the linear search",
+          "intent": "Reject every kind of bad UTF-8 precisely: over-long forms, surrogates encoded as three bytes, values past 0x10FFFF, stray continuation bytes and sequences cut off at the end, each with its own message and the byte offset.",
+          "check": "A generated file with 60 planted faults of six kinds reports all 60 with the right kind and offset, and the validator's verdicts on 2,000,000 random byte strings equal those of a second, deliberately simple bit-by-bit decoder."
+        },
+        {
+          "when": "With bad bytes reported precisely",
+          "intent": "Offer a repair mode that replaces each bad sequence with the replacement character by one documented rule about how many bytes each replacement swallows, and report the count.",
+          "check": "Forty hand-worked bad sequences produce exactly the expected number of replacement characters each, and repairing then validating a 10-megabyte randomly damaged file reports zero faults."
+        },
+        {
+          "when": "Where a file's encoding is not stated",
+          "intent": "Detect a byte order mark, and without one make a documented guess between the encodings from the bytes, with a confidence and a way for me to override it.",
+          "check": "Thirty generated files in five encodings, with and without marks, are identified correctly as the generator recorded, and an ambiguous two-byte file prints low confidence instead of a firm answer."
+        },
+        {
+          "when": "Once encodings are detected",
+          "intent": "Make the table builder print what it produced: number of distinct property rows, sizes of each stage of the lookup tables and total bytes, and try several block sizes to pick the smallest.",
+          "check": "The builder's report lists table bytes for block sizes of 16 to 512 code points, the chosen size is the smallest listed, and the total is under a stated 40 kilobytes for the basic properties."
+        },
+        {
+          "when": "Given a description file with mistakes",
+          "intent": "Have the builder check the file: ranges that overlap, a code point given twice, unknown property values, a combining class out of range, and stop the build with the line number.",
+          "check": "A copy of the description file with 15 planted mistakes of five kinds fails the build with 15 messages naming the right lines, and the unmodified file builds silently."
+        },
+        {
+          "when": "For looking at text",
+          "intent": "Add an inspect command that prints each character of its input with code point, name, category, script, combining class and its bytes in the chosen encoding, with a summary of scripts and categories at the end.",
+          "check": "Inspecting a hand-written 25-character mixed-script line prints 25 rows equal to a stored expected file, and the summary counts for a generated 1-megabyte text equal the generator's own tally per script."
+        }
+      ]
+    },
+    {
+      "theme": "The four normalisation forms",
+      "kind": "add",
+      "intent": "The same visible text can be stored as different code points, and I need to bring it to one agreed form. Implement canonical and compatibility decomposition, the reordering of combining marks by class, and composition, giving all four standard forms, including the arithmetic rule for Hangul syllables. I want a normalise command, a check command that says whether text is already in a form, and the decomposition data added to the description file.",
+      "fixtures": "Decomposition entries for the covered repertoire added to the description file, with composition exclusions; a hand-worked set of 400 strings with the expected result in each of the four forms, including long runs of marks in scrambled order; and generated texts of 50 megabytes with a recorded share of non-normalised sequences.",
+      "check": "All 400 strings give the expected result in all four forms; for 1,000,000 generated strings each form is stable when applied twice, composing after decomposing equals composing directly, and the canonical forms of two canonically equal generated spellings are byte-identical; all 11,172 Hangul syllables decompose and recompose to themselves; and the check command agrees with normalise-and-compare on every generated string.",
+      "followups": [
+        {
+          "when": "After all four forms pass",
+          "intent": "Add a quick check that answers yes, no or maybe from a per-character property without doing the work, and use it to skip text that is already normalised.",
+          "check": "On a 50-megabyte text that is 99 percent normalised, the quick path reports the share of bytes skipped, the output is byte-identical to the full algorithm's, and the printed time is lower."
+        },
+        {
+          "when": "With the quick check in use",
+          "intent": "Normalise as a stream: accept input in chunks of any size, never split a base character from its marks across a chunk edge, and hold only a bounded amount of text in memory.",
+          "check": "Normalising a 100-megabyte text in chunk sizes of 1, 7, 4,096 and 1,000,000 bytes gives four byte-identical outputs with peak memory printed and under 1 megabyte."
+        },
+        {
+          "when": "Should a run of combining marks be enormous",
+          "intent": "Handle a base character followed by 100,000 marks correctly without quadratic time, and state the documented behaviour for the stream-safe limit that inserts a joiner after 30 marks if I ask for it.",
+          "check": "A string of one base and 100,000 marks in reverse class order normalises in under a second with marks in rising class order, and the stream-safe option inserts joiners at exactly the hand-worked positions."
+        },
+        {
+          "when": "Where composition must be blocked",
+          "intent": "Get the blocking rule right: a mark only composes with its base if no mark of equal or higher class stands between them, and excluded compositions never form.",
+          "check": "Forty hand-worked blocking cases give the expected code points, and for every excluded composition in the description file the composed form never appears in output of the canonical composed form."
+        },
+        {
+          "when": "Given compatibility forms",
+          "intent": "List what compatibility folding does to each affected character (width, font variants, ligatures, superscripts, circled forms) with a command that explains, for any character, each step from the original to the final decomposition.",
+          "check": "The explain command for 20 chosen characters prints the chain of steps equal to a stored expected file, and a full-width generated text folds to the same bytes as its ordinary-width twin."
+        },
+        {
+          "when": "Before case mapping",
+          "intent": "Add a comparison command and function that say whether two strings are canonically equal or compatibility equal without building full normalised copies, stopping at the first difference.",
+          "check": "For 100,000 generated pairs the verdict equals normalise-and-compare, and on two 50-megabyte texts differing in the first kilobyte the command answers in a printed time under 10 milliseconds."
+        }
+      ]
+    },
+    {
+      "theme": "Character tables and text walking brought together",
+      "kind": "refactor",
+      "intent": "Case mapping, splitting and ordering are all coming, and each will need more per-character data and more walking over text. I gather the code is already awkward for that: properties and decompositions are packed by two different pieces of builder code into two layouts, each lookup has its own access function, and the validator, the converter, the inspector and the normaliser each have their own loop for decoding the next character. Tidy this before going on. There should be one packed table format that any property can use, and one cursor for walking text forwards and backwards in any encoding. No command's output may change.",
+      "fixtures": "Fifty saved samples from the first two sessions: outputs of the inspect, convert, validate, repair, normalise and check commands over generated texts in each encoding, the 400 normalisation cases, the 500 byte-sequence verdicts, and the builder's size report.",
+      "check": "The whole test suite passes; all 50 saved samples reproduce byte for byte; total table size is no larger than before and is printed; normalisation speed on the 50-megabyte text is within a stated 5 percent; and the notes on how the program is organised describe the table format, the builder and the cursor.",
+      "followups": [
+        {
+          "when": "With the saved samples reproducing",
+          "intent": "Make adding a property a matter of adding a column to the description file and one line to a list in the builder, with the lookup function generated for it, and prove it by adding an east-asian-width property this way.",
+          "check": "The notes show the two steps, a width lookup for 200 sampled characters prints the stored values, and no hand-written table code was added for it according to the change list in the reply."
+        },
+        {
+          "when": "Next, walking backwards",
+          "intent": "Give the cursor a previous-character step that is exact for all three encodings and safe on damaged text, since splitting and layout will need to look behind.",
+          "check": "Walking a 10-megabyte generated text forwards then backwards visits the same code points reversed in each encoding, and on randomly damaged bytes the backward walk yields the same replacement positions as the forward one."
+        },
+        {
+          "when": "Where functions return mixed signals",
+          "intent": "Settle one convention for results and errors across the library (a status value, output through pointers, lengths in code units, no hidden global state) and apply it to every public function with a header that documents each.",
+          "check": "A header check test compiles a small program against the public header alone at the strict warning level, every public function appears in the notes with its contract, and the saved samples are unchanged."
+        },
+        {
+          "when": "Once the public header is settled",
+          "intent": "Separate the library from the command-line program in the build, so the commands are a thin layer over a library that tests link against directly.",
+          "check": "CMake builds a library target and the executable, the tests link only the library, the build has no warnings at the strict level, and the test count is the same or higher."
+        },
+        {
+          "when": "Should buffers be sized by guesswork",
+          "intent": "Replace ad hoc output buffers with one growable buffer type and one rule for worst-case growth per operation, stated in the notes (how many code points one can become under each normalisation form).",
+          "check": "A test normalises the characters with the longest expansion in each form and confirms the stated bounds are exact, and a search finds no fixed-size output arrays left in the library."
+        },
+        {
+          "when": "Before more tables arrive",
+          "intent": "Have the builder share identical rows and blocks across all properties and report the saving, and write the tables as constant data that needs no set-up at start.",
+          "check": "The size report prints bytes before and after sharing, lower after, a start-up test shows the first lookup needs no initialising call, and all table-against-linear-search tests pass."
+        }
+      ]
+    },
+    {
+      "theme": "Case mapping and caseless matching",
+      "kind": "add",
+      "intent": "Now upper, lower and title case, done properly rather than one character to one character: some letters become two or three, some depend on where they stand in the word, and some depend on the language. I also need case folding so two strings can be compared ignoring case, combined correctly with normalisation.",
+      "fixtures": "Case data for the covered repertoire added to the description file, including the multi-character mappings and the context rules; 300 hand-worked cases with language tags covering the sharp s, the final sigma, the dotted and dotless i of Turkish and Azerbaijani, Lithuanian dot retention, Dutch ij in titles and Greek accents in upper case; and generated word lists of 2,000,000 words in the cased scripts.",
+      "check": "All 300 cases give the expected output under the right language tag and the default output without it; over the 2,000,000 words, folding is stable when applied twice and equal for a word and its upper-case form; lower of upper of lower equals lower for every word outside a printed list of documented exceptions; and outputs that grow are never cut off.",
+      "followups": [
+        {
+          "when": "After the 300 cases pass",
+          "intent": "Get final sigma exactly right, including when the sigma is followed or preceded by marks, apostrophes or other characters that are ignored when looking for the word edge.",
+          "check": "Sixty hand-worked sigma cases pass, and for generated Greek words with marks inserted at random the result equals a slow reference that strips ignorable characters first."
+        },
+        {
+          "when": "With sigma handled",
+          "intent": "Make title case work on real text: the first letter after each word start as found by a simple word rule for now, with the digraph letters that have their own title form, and an option to leave the rest of each word untouched.",
+          "check": "Forty title-case cases pass including the three-form digraphs, and the leave-rest option changes only first letters on a generated 10,000-word text, counted and printed."
+        },
+        {
+          "when": "Where caseless comparison meets normalisation",
+          "intent": "Provide a comparison that folds and normalises so that canonically equal strings in different cases match, and document why folding alone is not enough with a concrete pair.",
+          "check": "A hand-built pair that compares unequal after folding alone compares equal with the full caseless match, and on 500,000 generated pairs the verdict equals fold-normalise-fold-normalise done the slow way."
+        },
+        {
+          "when": "Once caseless matching is right",
+          "intent": "Add caseless search of a pattern in a text that reports matches by byte offsets in the original text, even when folding changed lengths on either side.",
+          "check": "For 5,000 generated searches the reported offsets slice the original text to strings that caselessly equal the pattern, and a pattern of \"ss\" finds the sharp s with a one-character span."
+        },
+        {
+          "when": "Given language tags",
+          "intent": "Parse language tags properly (language, script, region), fall back sensibly for unknown regions, and refuse malformed tags; keep the language exceptions in a table in the description file.",
+          "check": "Twenty-five tags including odd letter cases and unknown regions select the expected rule set, five malformed tags are refused with a reason, and adding a made-up language exception in a test file needs no code change."
+        },
+        {
+          "when": "For checking identifiers",
+          "intent": "Add an identifier check based on the start and continue properties, with a normalised, case-folded form for comparing identifiers, and a report of characters in a file that look alike across scripts within one word.",
+          "check": "Eighty candidate identifiers get the hand-worked verdicts, and a generated source text with 30 planted mixed-script words lists exactly those 30 with their positions."
+        }
+      ]
+    },
+    {
+      "theme": "Splitting into characters, words, sentences and lines",
+      "kind": "add",
+      "intent": "What a reader calls one character is often several code points, and cutting text in the wrong place corrupts it. I need the boundaries: between user-seen characters, between words, between sentences, and the places where a line may be broken. Give me commands that print the pieces and counts, and functions that step forwards and backwards from any offset.",
+      "fixtures": "Boundary properties for the covered repertoire added to the description file; 900 hand-worked boundary cases written with a mark between every pair of code points saying break or no break, covering emoji sequences with joiners, skin tones and flags, Hangul jamo sequences, Indic conjuncts with a virama, numbers with separators, abbreviations and quotes; and generated mixed-script texts of 20 megabytes.",
+      "check": "All 900 cases give exactly the marked boundaries; on the generated texts the pieces joined back together equal the input for all four kinds; every word and line boundary is also a user-seen character boundary; stepping backwards from the end visits the same boundaries as stepping forwards; and the count command prints bytes, code points, user-seen characters, words and sentences that equal the generator's tally.",
+      "followups": [
+        {
+          "when": "After the 900 cases pass",
+          "intent": "Make the boundary rules data-driven: express each rule set as a small table of states and transitions built from a readable rule file by the builder, so that a rule can be read and changed without touching the stepping code.",
+          "check": "The four rule files are in the repository, the builder reports each state table's size, the 900 cases still pass, and a test rule file with one changed rule changes exactly the expected cases."
+        },
+        {
+          "when": "With rules as data",
+          "intent": "Handle flags and emoji sequences exactly: regional indicator pairs break after every second one, joiner sequences only join the right kinds, and a lone joiner or modifier does not glue unrelated characters.",
+          "check": "Seventy hand-worked emoji cases pass, and a run of 1,001 regional indicators splits into 500 pairs and one single, forwards and backwards alike."
+        },
+        {
+          "when": "Where random access is needed",
+          "intent": "Answer \"is this offset a boundary\" and \"nearest boundary at or before this offset\" from the middle of a text without starting at the beginning, with a stated bound on how far back it must look.",
+          "check": "For 200,000 random offsets in a 20-megabyte text the answers equal those from a full forward pass, and the longest look-behind used is printed and within the stated bound outside flag runs."
+        },
+        {
+          "when": "Once boundaries can be found from anywhere",
+          "intent": "Add truncate-to-N-user-seen-characters and truncate-to-N-bytes operations that never cut inside a user-seen character, with an optional ellipsis, and a reverse operation that keeps each unit intact.",
+          "check": "Truncating 10,000 generated strings at every length yields only valid text ending on a boundary, never longer than asked, and reversing twice returns the original bytes."
+        },
+        {
+          "when": "Given line-break places",
+          "intent": "Separate must-break from may-break places, keep no-break spaces and word joiners honoured, treat runs of ideographs and Thai without spaces by the documented simple rule, and add a wrap command that fills lines to a width in columns using the width property.",
+          "check": "Sixty line-break cases pass, and wrapping a 5-megabyte mixed text to 40, 72 and 120 columns gives lines never wider than the limit except single unbreakable words, which are counted and printed."
+        },
+        {
+          "when": "Should words be needed for searching",
+          "intent": "Add a word iterator that skips spaces and punctuation and yields each word folded and normalised with its original byte span, and a frequency command on top of it.",
+          "check": "The frequency table for a generated 20-megabyte text equals the generator's own word tally for the top 1,000 words, and every span slices to a string that folds to its key."
+        }
+      ]
+    },
+    {
+      "theme": "Megabytes per second and smaller tables",
+      "kind": "optimise",
+      "intent": "I need to know whether this is fast and small enough to ship. On 200 megabytes of mixed-script text measure megabytes per second for validating, converting, normalising to each form, lower-casing, folding, and each kind of splitting, and report the size of every table and of the built library. Tell me where the time goes, then speed up the slowest and shrink the biggest. No output may change.",
+      "fixtures": "Three generated texts of 200 megabytes each (mostly basic Latin letters, mixed European scripts with many marks, and mixed scripts with emoji and right-to-left text); stored checksums of every operation's output on each, taken before any change; and the builder's table size report. Timings come from an optimised build with the compiler settings stated.",
+      "check": "A table gives megabytes per second for each operation on each of the three texts and bytes per table, before and after; the reply says where the time went in the slowest three operations; those three are faster and total table size is smaller; no operation is slower beyond a stated margin; and all output checksums equal the stored ones.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Add fast paths for runs of basic Latin text in validation, conversion, normalisation and case mapping, processing several bytes at a time with plain C, and falling back the moment anything else appears.",
+          "check": "Megabytes per second on the mostly-Latin text is printed before and after for the four operations, higher for each, and outputs on the other two texts are checksum-identical."
+        },
+        {
+          "when": "Where lookups dominate",
+          "intent": "Count table lookups per character for normalisation and splitting, combine properties that are always asked for together into one packed record so one lookup serves several questions, and measure again.",
+          "check": "Lookups per character are printed before and after, lower after, the two operations are faster on the marks-heavy text, and the table-against-linear-search tests pass."
+        },
+        {
+          "when": "Next, the state tables for splitting",
+          "intent": "Measure time per boundary found and shrink the transition tables by merging equivalent states and character classes, so more of the table stays in the processor's cache.",
+          "check": "State and class counts and table bytes are printed before and after for the four rule sets, lower after, user-seen character splitting is faster, and the 900 cases pass."
+        },
+        {
+          "when": "Should composition be the slow step",
+          "intent": "Replace the search for a composing pair with a compact direct method (a small hash or a two-level table keyed by the first character) and compare time and bytes of two candidate layouts.",
+          "check": "Both layouts are reported with lookup time and bytes, the chosen one is named with the reason, composed-form speed on the marks-heavy text is higher, and the 400 normalisation cases pass."
+        },
+        {
+          "when": "With speed improved",
+          "intent": "Go after the largest tables: try delta coding of mappings, sharing of case and decomposition targets in one string pool, and narrower integer widths where values allow.",
+          "check": "The per-table size report prints bytes before and after for each table with the total at least a stated 20 percent smaller, and every operation's checksums are unchanged."
+        },
+        {
+          "when": "Before leaving speed",
+          "intent": "Check memory and worst cases: peak memory of each command on 200 megabytes when streaming, and time on adversarial input such as all-marks text and alternating scripts.",
+          "check": "Peak memory per command is printed and under 2 megabytes when streaming, and megabytes per second on the adversarial texts is within a printed factor of four of the ordinary texts."
+        }
+      ]
+    },
+    {
+      "theme": "Ordering strings by language rules",
+      "kind": "add",
+      "intent": "Sorting by code point puts names in an order no reader expects. I need ordering by language rules: accents matter less than letters, case matters less than accents, and each language has its own exceptions. Build multi-level comparison with sort keys I can store, a default order for the covered scripts, and tailorings for a set of languages.",
+      "fixtures": "Weight data for the covered repertoire added to the description file, with contractions and expansions; tailoring files for Swedish, German phone-book order, Spanish traditional order, Czech, Danish, Lithuanian and a made-up test language; 600 hand-worked ordered lists of 5 to 20 strings; and generated name lists of 1,000,000 entries in mixed scripts.",
+      "check": "All 600 lists sort into the expected order under their language; comparing two strings directly and comparing their sort keys byte by byte agree on 2,000,000 generated pairs; canonically equal strings get identical keys; sorting 1,000,000 names is repeatable and its output passes an independent adjacent-pair check; and each tailoring changes only the orderings its file describes.",
+      "followups": [
+        {
+          "when": "After the 600 lists pass",
+          "intent": "Give me control over strength: compare at letter level only, letters and accents, or letters, accents and case, with a final code point tie-break on request, and an option for upper case first.",
+          "check": "Forty hand-worked cases show pairs equal at one strength and different at the next, upper-first reverses exactly the case-only differences, and the key length at each strength is printed."
+        },
+        {
+          "when": "With strengths in place",
+          "intent": "Handle contractions and expansions correctly, including a contraction interrupted by a combining mark, and the French rule that compares accents from the end of the word.",
+          "check": "Fifty contraction and expansion cases pass including the Czech ch and the interrupted-mark cases, and the backwards-accent option orders a hand-worked list of four near-identical words as expected."
+        },
+        {
+          "when": "Where punctuation and spaces appear",
+          "intent": "Offer the choice of ignoring punctuation and spaces at the first levels or treating them as ordinary characters, and order digits numerically inside strings on request so that item 9 sorts before item 10.",
+          "check": "The same generated list of 10,000 strings sorts into the three expected orders recorded by the generator's own simple key functions under the three settings."
+        },
+        {
+          "when": "Once options are complete",
+          "intent": "Write a tailoring language small enough to read (put this after that at this level, treat these as one letter, reset to this point) with a checker that reports mistakes by line, and document it with the seven shipped files as examples.",
+          "check": "The made-up test language's file moves 6 letters and adds 2 contractions exactly as its 30 cases expect, and a file with 8 planted mistakes reports 8 line numbers."
+        },
+        {
+          "when": "Given sort keys can be long",
+          "intent": "Compress keys without changing their order, report average key bytes per character, and offer a bounded-length key prefix for indexes with a statement of when prefixes can tie.",
+          "check": "Average key bytes per character is printed before and after compression, lower after, and key order still agrees with direct comparison on 2,000,000 pairs."
+        },
+        {
+          "when": "Should a search ignore accents or case",
+          "intent": "Add search under ordering rules: find a pattern in text at a chosen strength, reporting byte spans, so that a search at letter level finds accented and differently cased forms, respecting contractions.",
+          "check": "For 3,000 generated searches the spans found equal those of a slow reference that compares keys of every substring ending on a boundary, and a Czech search for c does not match inside ch."
+        }
+      ]
+    },
+    {
+      "theme": "Pathological sequences and damaged bytes handled",
+      "kind": "reliability",
+      "intent": "This will be fed text from anywhere, so I want you to go looking for inputs that make it misbehave and fix whatever you find, each with a test that would have caught it. Cover damaged bytes in every command, pathological sequences, sizes at the limits, cut-off input, mistakes in the description and rule files, and compare every operation against a second, slow and obvious way of getting the same answer. Tell me what you found.",
+      "fixtures": "A seeded generator of hostile text (random bytes, valid text with single-bit damage, unpaired surrogates, runs of 1,000,000 marks, 1,000,000 joiners, deeply alternating scripts, strings of length 0 and 1, inputs cut off at every byte position of a 300-byte sample); slow reference implementations of each operation written directly from the description file; and 200 damaged copies of the description, rule and tailoring files.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; 5,000,000 hostile inputs run through every command with zero abnormal exits and no output that fails validation; each operation equals its slow reference on 1,000,000 random valid strings with the seed printed; and all 200 damaged data files stop the builder with a line number.",
+      "followups": [
+        {
+          "when": "After the hostile run comes back clean",
+          "intent": "Build the suite with the compiler's memory and undefined-behaviour checks switched on as a second CTest configuration, run the hostile generator through it, and fix whatever it reports.",
+          "check": "The second configuration is documented, the hostile run of 1,000,000 inputs passes under it with zero reports, and each report fixed on the way is listed with file and cause."
+        },
+        {
+          "when": "Next, every buffer boundary",
+          "intent": "Test each library function with output buffers of every size from zero up to one more than needed, checking it reports the needed size and never writes past what it was given.",
+          "check": "A guard-byte test over all public functions and 500 inputs each reports zero bytes written beyond the given size and a correct needed-size answer in every short-buffer case."
+        },
+        {
+          "when": "Where chunked input is accepted",
+          "intent": "Run every streaming operation with the input split at every possible byte position, including inside a character, inside a mark run, inside an emoji sequence and inside a contraction.",
+          "check": "For 2,000 sample strings each operation gives the same output for every split position as for unsplit input, with the number of split positions tried printed."
+        },
+        {
+          "when": "For sizes at the limits",
+          "intent": "Check lengths, offsets and counts for overflow: inputs past 2 and 4 gigabytes through a synthetic repeating source, counts of boundaries past 32 bits, key lengths, and buffer growth arithmetic.",
+          "check": "A synthetic 5-gigabyte stream validates, normalises and counts with correct totals worked out from the repeat count, and growth arithmetic that would wrap is refused with a clear message."
+        },
+        {
+          "when": "Should the tables and the rules disagree",
+          "intent": "Add a consistency check at build time across properties: every decomposition target exists, every case mapping is in the repertoire, every character has a boundary class and a weight or a documented default.",
+          "check": "The check runs in the build and passes, and ten planted inconsistencies in a test copy each stop the build naming the character and the property."
+        },
+        {
+          "when": "Before layout work begins",
+          "intent": "Check the command-line layer itself: missing files, unreadable files, a closed output, unknown options, conflicting options and standard input used twice, each with a clear message and the right exit code.",
+          "check": "A table-driven test of 40 misuse cases matches stored messages and exit codes, and writing to a closed output ends quietly with a non-zero exit and no partial line reported as success."
+        }
+      ]
+    },
+    {
+      "theme": "Right-to-left layout and mirroring",
+      "kind": "add",
+      "intent": "Text that mixes left-to-right and right-to-left scripts has to be put in visual order before it is shown in a terminal or a plain-text report, and I need that done by the standard rules: work out the direction level of every character, including numbers, neutral punctuation, explicit direction controls and isolates, reorder each line, and mirror brackets. Give me a command that prints the levels and the visual order.",
+      "fixtures": "Direction and mirroring properties for the covered repertoire added to the description file; 700 hand-worked cases giving the paragraph direction, the level of every character and the final visual order, covering numbers inside right-to-left text, nested embeddings and isolates, bracket pairs, and trailing spaces; and generated mixed Hebrew, Arabic and Latin paragraphs of 10 megabytes in total.",
+      "check": "All 700 cases give the expected levels and visual order; mirrored characters appear exactly where levels are odd; on generated paragraphs the visual order is a permutation of the logical characters with every user-seen character kept intact; purely left-to-right text comes out unchanged; and the levels command prints one level per character in a stable format.",
+      "followups": [
+        {
+          "when": "After the 700 cases pass",
+          "intent": "Resolve bracket pairs by the paired-bracket rule so that brackets take the direction of their contents and surroundings together, with correct handling of unmatched and deeply nested brackets.",
+          "check": "Ninety bracket cases pass, a paragraph with 100 nested pairs resolves in the expected way, and unmatched brackets beyond the stated stack limit are treated as ordinary neutrals without error."
+        },
+        {
+          "when": "With brackets resolved",
+          "intent": "Handle explicit controls fully: embeddings, overrides, isolates and their terminators, with the depth limit and the overflow counting rules, and remove or keep the controls in output on request.",
+          "check": "Sixty control cases pass including overflow past the depth limit, and stripping controls from the output never changes the visual order of the remaining characters."
+        },
+        {
+          "when": "Where a paragraph is longer than a line",
+          "intent": "Break into lines first using the line-break places and a column width, then reorder each line separately, resetting trailing spaces to the paragraph level, so wrapped right-to-left text reads correctly.",
+          "check": "Wrapping 200 generated mixed paragraphs to 60 columns gives lines that each equal reordering that line's logical text alone, and line widths never exceed 60 columns."
+        },
+        {
+          "when": "Once wrapped lines reorder correctly",
+          "intent": "Provide the maps both ways between logical and visual positions for a line, and a caret-movement helper that says where a cursor moving visually left or right ends up logically.",
+          "check": "For 10,000 generated lines the two maps are inverses of each other, and 40 hand-worked cursor moves across direction boundaries land on the expected logical offsets."
+        },
+        {
+          "when": "Given Arabic text in a terminal",
+          "intent": "Apply joining rules to choose isolated, initial, medial and final forms from the joining properties, with the lam-alef ligatures, writing presentation forms on request for displays that do not shape text.",
+          "check": "One hundred and twenty hand-worked Arabic words give the expected sequence of forms, transparent marks do not break joining, and converting back from presentation forms restores the original letters."
+        },
+        {
+          "when": "For plain-text tables",
+          "intent": "Add alignment helpers that pad to a column width counted in display columns, align by the paragraph direction (start, end, centre), and keep each cell's direction isolated from its neighbours.",
+          "check": "A generated table of 500 rows with mixed-direction cells prints every row at exactly the same display width, and each cell's visual text equals that cell reordered on its own."
+        }
+      ]
+    },
+    {
+      "theme": "File commands: sort, search, wrap and audit",
+      "kind": "add",
+      "intent": "Bring it together as commands I can run on real files. I want to sort the lines of a large file by language rules, search files ignoring case and accents with whole-word and boundary-aware matching, wrap and align text for fixed-width output in either direction, and audit a file for trouble: mixed normalisation, invalid bytes, invisible characters, look-alike mixes and direction controls.",
+      "fixtures": "A generated file of 5,000,000 lines of names and phrases in mixed scripts (about 300 megabytes); a generated set of 200 text files with 1,500 planted problems of ten kinds at recorded places; and 400 search patterns with the generator's expected match counts.",
+      "check": "Sorting the 5,000,000 lines under a memory limit of 64 megabytes gives a file that passes the adjacent-pair order check and holds the same multiset of lines by checksum; all 400 searches report the expected counts; the audit lists exactly the 1,500 planted problems with file, line, column and kind; and wrapped output of a mixed-direction file keeps every line within the asked width.",
+      "followups": [
+        {
+          "when": "After the big sort passes its checks",
+          "intent": "Do the sort as sorted runs written to temporary files and merged, with keys computed once per line, a stable option, a unique option at a chosen strength, and clean removal of temporary files on any exit.",
+          "check": "The run count and merge passes are printed, peak memory stays under the limit, no temporary file remains after success or a forced failure, and the unique option at letter strength leaves the generator's count of distinct names."
+        },
+        {
+          "when": "With sorting done on disk",
+          "intent": "Add key selection for delimited files: sort by the third field, then by the first as a number, each key with its own language and strength, with the delimiter and quoting rules stated.",
+          "check": "A generated 1,000,000-row delimited file sorted on two keys equals the order from the generator's own two-key comparison, and a row with a quoted delimiter stays one row."
+        },
+        {
+          "when": "Where search results need context",
+          "intent": "Print matches with line and column in user-seen characters, optional lines of context, highlighted spans marked with plain brackets, and counts per file; support whole-word matching through the word boundaries.",
+          "check": "For 100 patterns the reported columns equal the generator's recorded positions, whole-word mode excludes the generator's recorded inside-word matches, and counts per file sum to the total."
+        },
+        {
+          "when": "Once search output is complete",
+          "intent": "Make the audit configurable: a rules file that says which problems are errors, which are warnings and which scripts may mix, with a fix mode that normalises, strips invisible characters and repairs bytes, writing a new file and a list of what changed.",
+          "check": "With a rules file allowing Latin and Greek to mix, the audit drops exactly the generator's Latin-Greek cases, and fix mode's output re-audits with zero remaining fixable problems and a change list of the expected length."
+        },
+        {
+          "when": "Given several files in different encodings",
+          "intent": "Let every command take an input and an output encoding, detect when not told, convert on the way through, and report any character that cannot be written to the chosen output.",
+          "check": "The same sort run on UTF-8, UTF-16 and UTF-32 copies of a 100,000-line file gives outputs that convert to identical bytes, and the detection matches the generator's record for all copies."
+        },
+        {
+          "when": "For a last end-to-end proof",
+          "intent": "Run one scripted drill over the big file: detect, validate, normalise, audit, sort by Swedish rules, search at letter strength, wrap to 72 columns with right-to-left lines reordered, printing the time and megabytes per second of each stage.",
+          "check": "The drill prints seven stage timings, each stage's output checksum equals a stored value from a run with the slow reference implementations on a 50,000-line slice, and the whole drill is repeatable byte for byte."
+        }
+      ]
+    }
+  ]
+}

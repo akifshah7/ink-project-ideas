@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "search-and-rescue-area-planner",
+  "title": "Search and rescue area planner",
+  "name": "gridsearch",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am a search coordinator and I need a planning program for a missing-person search: a map of where the person is likely to be, brought up to date every time a team comes back without finding them, and a plan for where to send each team next. The hard part is keeping the probabilities honest, so they always add up and a searched area loses exactly what the team's chance of detection justifies, while choosing assignments across rough terrain with teams of different speeds. It needs a terrain grid with travel times, a starting probability map from the last known point and the kind of person lost, search areas and teams with detection chances, updates after each search and each clue, assignment of teams to areas for the best chance of a find, trial incidents to compare plans, and briefing sheets, an incident log and map images written as files.",
+  "persona": "Search coordinator who has each change tried on generated terrain and scripted incidents and reports back what the commands printed and what the saved tables and map files contained.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, gridsearch, with a CTest smoke test. The first smoke check builds a 3 by 3 probability grid with all the weight on the centre cell, applies one unsuccessful search of that cell with a detection chance of 0.5, and prints centre 0.500000 total 1.000000 after renormalising with the rest-of-world share. Use only the C++ standard library, no outside code and no network. Generated terrain, incident files, tables and map images go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Terrain grid and travel times",
+      "kind": "add",
+      "intent": "Start with the ground. I need a terrain grid, each cell with a height and a ground cover such as open, forest, scrub, rock, water or track, loaded from a plain text file, and from it the time a person on foot needs to get from one cell to another, allowing for slope and cover. Give me commands to describe a terrain file and to print the travel time and route between two points.",
+      "fixtures": "A seeded terrain generator producing a 600 by 600 grid of 25-metre cells with hills, two valleys, a river with three bridges, a lake and a network of tracks; a flat open 50 by 50 grid on which travel times can be worked out by hand; and a list of 200 point pairs.",
+      "check": "The describe command prints the grid size, height range and cell counts by cover adding up to 360,000; on the flat grid the travel time between two corners equals the hand-worked distance over walking speed to within 1 percent; and on the generated terrain no route among the 200 pairs crosses the river away from a bridge or enters the lake.",
+      "followups": [
+        {
+          "when": "After flat-grid times match the hand-worked figures",
+          "intent": "Make slope count properly: uphill and steep downhill are both slower than level ground, and going up is slower than coming back down the same slope. Put the speed rule and its numbers in a settings file I can adjust.",
+          "check": "On a generated ramp of constant 20 percent slope the uphill time is larger than the downhill time and both equal the settings formula worked by hand, and changing the settings file changes the printed times accordingly."
+        },
+        {
+          "when": "With slope handled",
+          "intent": "Give me travel time from one starting point to every cell at once, saved as a grid, since I will need to know how far a person could have got in a given number of hours.",
+          "check": "The saved travel-time grid agrees with the pairwise command on 500 random cells to within rounding, and the count of cells reachable within 2 hours on the flat grid matches the area of the hand-worked circle within 2 percent."
+        },
+        {
+          "when": "Should a file have missing or impossible values",
+          "intent": "Check terrain files on load: rows of the wrong length, unknown cover codes, heights that are not numbers and a header that disagrees with the data should each be reported with the line and column, and nothing half-loaded should be used.",
+          "check": "Twenty generated bad terrain files each give a message naming the line and column of the first fault and a non-zero exit, and the good file still loads with the same describe output."
+        },
+        {
+          "when": "Now that whole-grid times exist",
+          "intent": "Add barriers and linear features as separate lines in the file, such as fences, cliffs and streams with crossing penalties, and tracks that speed travel, so the grid does not have to carry everything in its cover codes.",
+          "check": "A test terrain with a cliff line and one gap routes every one of 50 crossing pairs through the gap, and a stream with a 10-minute crossing penalty adds exactly 10 minutes to a hand-worked route."
+        },
+        {
+          "when": "Where coordinates come from a map sheet",
+          "intent": "Let every command take positions as grid references in metres east and north of the terrain's origin as well as row and column, print them both ways, and refuse positions off the grid with the valid range.",
+          "check": "Converting 1,000 random positions from metres to cells and back lands within half a cell each time, and an off-grid position is refused with a message giving the east and north limits."
+        },
+        {
+          "when": "Once positions read both ways",
+          "intent": "Write the terrain and any saved grid as plain grey-scale and colour image files so they can be opened elsewhere, and prove them by numbers: a pixel count per cover class and a checksum printed with the file name.",
+          "check": "The cover image has 360,000 pixels whose counts by colour equal the describe command's cell counts, the travel-time image's darkest pixel is at the start point, and both checksums repeat on a second run."
+        }
+      ]
+    },
+    {
+      "theme": "Starting probability map",
+      "kind": "add",
+      "intent": "Now the first map of where the person might be. From the last known point, the hours since they were seen and the kind of person they are, such as a hiker, a child or someone with dementia, build a probability for every cell, using how far such people are usually found and what ground they tend to follow or avoid. Keep a share for the person being outside the search area altogether, and make everything add up to one.",
+      "fixtures": "A generated set of 8 person profiles, each with distance-from-last-known-point quartiles and cover preferences; the 600 by 600 terrain; three scripted incidents with last known points and elapsed times; and a flat-grid case where the ring probabilities can be worked out by hand from the quartiles.",
+      "check": "For each incident the map total plus the rest-of-world share prints as 1.000000; on the flat grid the probability inside each quartile ring is 0.25 of the in-area share to within 0.5 percent; and water cells carry zero while track cells carry more than neighbouring forest cells for a profile that follows tracks.",
+      "followups": [
+        {
+          "when": "Given ring shares that match the quartiles",
+          "intent": "Use travel time and not straight-line distance where it matters: nobody is across the lake after one hour. Blend distance rings with how reachable each cell is in the elapsed time, and report how much probability the reachability limit removed and where it went.",
+          "check": "For an incident one hour old, cells beyond the travel-time limit hold zero, the removed share is printed and redistributed so the total is still 1.000000, and for a 48-hour incident the limit removes nothing."
+        },
+        {
+          "when": "When there are several scenarios for what happened",
+          "intent": "Let me define scenarios with weights, for example took the ridge path, went down to the river, or left the area by road, each producing its own map, and combine them into one. I want to see each scenario's map and the combined one.",
+          "check": "Three scenarios weighted 0.5, 0.3 and 0.2 combine to a map equal to the weighted sum cell by cell in a test, and changing the weights changes the combined map while each scenario map stays the same."
+        },
+        {
+          "when": "Next, for a direction of travel",
+          "intent": "Add what witnesses say: a last seen heading with an uncertainty, a planned destination, or a route the person meant to follow, each shifting probability toward the cells that fit.",
+          "check": "With a heading of due north and a 30-degree spread, the share of in-area probability in the northern quarter-circle rises from about a quarter to a printed figure above 0.6, and the total is unchanged."
+        },
+        {
+          "when": "As soon as headings shift the map",
+          "intent": "Print the map as numbers I can read in a reply: the top 20 cells, the probability by cover type, by distance band and by quadrant, and the smallest set of cells holding half and ninety percent of the probability.",
+          "check": "The by-cover, by-band and by-quadrant tables each add up to the in-area share, and the printed cell counts for the 50 and 90 percent sets equal counts obtained by sorting the saved grid in a test."
+        },
+        {
+          "when": "For a person who keeps moving",
+          "intent": "Let the map spread with time: given a profile's tendency to stay put or keep walking, move probability outward along the travel-time grid for each further hour without a find, never onto water and never out of thin air.",
+          "check": "After six one-hour steps the total with rest-of-world is 1.000000 to six places, the mean distance from the last known point has grown by a printed amount, and a stay-put profile's map is unchanged."
+        },
+        {
+          "when": "In case the last known point is itself uncertain",
+          "intent": "Accept an uncertain start: a circle of a given radius, a stretch of track, or two candidate points with weights, and build the map from all of it.",
+          "check": "A start given as two points weighted 0.7 and 0.3 yields a map equal to the weighted sum of the two single-point maps in a test, and a stretch-of-track start puts its peak cells along that track."
+        }
+      ]
+    },
+    {
+      "theme": "Travel-time grids built faster on vast terrain",
+      "kind": "optimise",
+      "intent": "A real search area can be 100 kilometres square at fine resolution, and I am told building the travel-time grid and the first map is slow at that size. Measure it before changing anything: on a 4,000 by 4,000 terrain time the load, a whole-grid travel time, the starting map, six hourly spread steps and the summary tables, and measure peak memory. Tell me where the time and memory go, make the worst parts faster, and show that every result is unchanged.",
+      "fixtures": "A seeded 4,000 by 4,000 terrain of 16,000,000 cells, three incidents on it with different profiles and elapsed times, and stored checksums of the travel-time grid, the starting map and the map after six spread steps taken before any change; timings come from an optimised build.",
+      "check": "A table gives time and peak memory before and after for load, travel time, starting map, six spread steps and summaries; the reply says where the time went for each; the worst three are measurably faster; and all three stored checksums are unchanged.",
+      "followups": [
+        {
+          "when": "Following the first table of timings",
+          "intent": "Look at the travel-time search in particular: say how many cells it visits and how many times, and bring it down so each cell is settled about once. Stop the search at the time limit when one is given.",
+          "check": "Printed counters show cells settled and queue operations before and after, the after figure for settled cells is close to the cell count, and a 2-hour-limited search visits a small printed fraction of the grid with the same values inside the limit."
+        },
+        {
+          "when": "Whenever loading dominates",
+          "intent": "Add a compact binary form of a terrain that the program writes once and reads quickly afterwards, with a check value, falling back to the text file when the binary one is missing or stale.",
+          "check": "Loading the 16,000,000-cell terrain from the binary form takes a stated small fraction of the text load time, the describe output is identical, and a binary file with one changed byte is rejected and rebuilt from the text."
+        },
+        {
+          "when": "Having seen where memory goes",
+          "intent": "Cut the memory per cell: say how many bytes each grid uses now and what it could use, and do not keep grids in memory that a command does not need.",
+          "check": "A printed breakdown lists bytes per cell for each grid before and after, peak memory for the starting map drops by a stated factor, and the checksums match."
+        },
+        {
+          "when": "Before using more than one core",
+          "intent": "Spread steps and summaries touch every cell independently enough to share between threads. Use the cores where it is safe, with results identical to the single-threaded run down to the last digit.",
+          "check": "A table of spread-step time for 1, 2, 4 and 8 threads shows a clear gain, and the map checksum after six steps is identical for every thread count."
+        },
+        {
+          "when": "Unless most of the grid is empty anyway",
+          "intent": "Most of a big area holds no probability worth the name early on. Work only on the region that matters, growing it as the map spreads, without dropping any probability on the floor.",
+          "check": "For an incident two hours old the starting map and first spread steps take a printed fraction of the full-grid time, the active region's cell count is printed, and the total remains 1.000000 with the same checksum."
+        },
+        {
+          "when": "Assuming the checksums hold",
+          "intent": "Add a bench command that generates the large terrain from its seed and prints the whole timing table, and record in the organisation notes what was changed for speed and what must not be undone.",
+          "check": "One bench invocation prints the full table with the seed, two runs give identical checksums, and the notes list each speed change with the measurement that justified it."
+        }
+      ]
+    },
+    {
+      "theme": "Search areas, teams and detection",
+      "kind": "add",
+      "intent": "Next the searching itself. I need to divide the ground into named search areas with boundaries a team can follow, and describe my teams: foot teams, dog teams, a mounted team, each with a speed over each kind of ground and a sweep width for each kind of cover. From the hours a team spends in an area, work out how much of it they covered and the chance they would have found the person if the person was there.",
+      "fixtures": "The 600 by 600 terrain; a generated set of 30 search areas given as lists of boundary points; 9 teams of 4 kinds with speed and sweep-width tables; and a hand-worked case of a 1 square kilometre open area searched by one team for 4 hours.",
+      "check": "The areas command prints each area's size, cover mix and share of the probability map, with shares adding up to the in-area total; the hand-worked case prints the coverage and the detection chance from the one-minus-exponential rule equal to the written figures to three places; and doubling the hours raises detection but by less than double.",
+      "followups": [
+        {
+          "when": "After the hand-worked detection figure comes out right",
+          "intent": "Check area boundaries: every cell must belong to at most one area, boundaries must close, and I want a list of overlaps and of unassigned ground inside the search region with the probability sitting in it.",
+          "check": "With four planted overlaps and three gaps, the check lists those seven with their cell counts and probability shares, and the clean set of 30 areas reports none."
+        },
+        {
+          "when": "With boundaries checked",
+          "intent": "Suggest areas for me: split the search region into pieces of a size one team can cover in a shift, with edges following tracks, streams and ridges where possible so teams can tell where they are.",
+          "check": "The suggested split covers every cell of the region once, each area's size is within a stated range of the target, and a printed figure shows the share of boundary length lying on tracks, streams or ridges."
+        },
+        {
+          "when": "Should cover vary inside one area",
+          "intent": "Work out detection cell by cell and not from one average sweep width, so thick forest inside an area is searched less well than the open ground around it for the same effort.",
+          "check": "In a test area half open and half forest, the printed detection chance is higher for the open cells than the forest cells, and the area's overall figure equals the probability-weighted mean of the two."
+        },
+        {
+          "when": "Now that detection varies by cover",
+          "intent": "Add the kinds of search: a fast search along tracks and likely spots, an open grid sweep at wide spacing, and a tight sweep at close spacing, each with its own speed and detection, plus night and bad-weather factors.",
+          "check": "For the same team, area and hours the table shows the three kinds giving different coverage and detection, and applying the night factor lowers every detection figure by the stated proportion."
+        },
+        {
+          "when": "Where a team must walk in before it can search",
+          "intent": "Take travel from the base to the area and back out of the shift, using the travel-time grid, and report the hours actually left for searching. A team that cannot reach an area in its shift should be told so.",
+          "check": "For each of the 30 areas the printed search hours equal the shift minus the two travel times, and the two most remote areas are reported as out of reach for a 4-hour shift."
+        },
+        {
+          "when": "Once travel comes out of the shift",
+          "intent": "Record a search from what the team reports afterwards: where they went, for how long, and their own estimate of how well they covered it, and reconcile that with the computed figure, flagging big disagreements.",
+          "check": "On 40 generated debriefs the stored detection for each is the stated blend of computed and reported values, and the 6 debriefs that disagree by more than the limit are listed with both figures."
+        }
+      ]
+    },
+    {
+      "theme": "Updating the map after each search",
+      "kind": "add",
+      "intent": "This is the heart of it. When a team comes back with nothing, the probability in the cells they searched must fall by exactly what their detection chance justifies, and everything else, including the chance the person is outside the area, must rise so the total is still one. I also need clues to move the map, and a running record of every search and update so any figure can be traced.",
+      "fixtures": "A scripted incident of 5 operational periods with 38 searches over the 30 areas, 6 clues of different kinds, and a hand-worked three-area case with written probabilities after each of four searches; the generator also saves the map after each period.",
+      "check": "The three-area case reproduces the written probabilities to six places after every search; after all 38 searches the map total plus rest-of-world is 1.000000; the rest-of-world share has risen from its start; and replaying the incident log from the beginning gives a map with the same checksum as the stepwise one.",
+      "followups": [
+        {
+          "when": "Given the three-area case exact to six places",
+          "intent": "Show the effect of each search in the log: the area's share before and after, the cumulative detection chance built up over repeated searches of the same area, and the overall chance of a find so far if the person is in the area.",
+          "check": "For an area searched three times the cumulative detection equals one minus the product of the three miss chances in a test, and the log's overall figure equals the sum over areas of starting share times cumulative detection."
+        },
+        {
+          "when": "When a clue turns up",
+          "intent": "Handle clues with weights: a footprint or dropped item raises probability near it and along travel from it, a confirmed sighting restarts the map from a new point and time, and a ruled-out area drops to zero. Each clue should say how reliable it is.",
+          "check": "A clue of reliability 0.8 moves a printed share of probability to within 500 metres of it, a ruled-out area holds zero afterwards with the total still one, and a sighting resets the elapsed time shown in the summary."
+        },
+        {
+          "when": "Next, for mistakes in the record",
+          "intent": "Let me correct or withdraw a search or clue entered wrongly, at any point back in the incident, and have every later map recomputed. The correction itself goes in the log.",
+          "check": "Withdrawing the 5th of 38 searches yields a final map equal to a fresh replay without it, the log shows the withdrawal with time and reason, and the earlier saved period maps before the correction are untouched."
+        },
+        {
+          "when": "As soon as corrections recompute cleanly",
+          "intent": "Combine updating with movement: between periods the map spreads by the person's profile, and a searched area can fill up again from its neighbours. Report how much probability flowed back into searched ground.",
+          "check": "With spreading on, an area searched in period 1 shows a printed regain by period 3, a stay-put profile shows none, and totals remain 1.000000 at every period."
+        },
+        {
+          "when": "For a person who may respond or not",
+          "intent": "Carry two kinds of subject through the update: responsive people who will answer a shout and unresponsive ones who will not, with different detection chances, and report how the balance between them shifts as searches come back empty.",
+          "check": "Starting at 70 percent responsive, the printed share falls after each empty voice search by the amount a hand-worked two-row case gives, and the combined map equals the sum of the two kinds' maps."
+        },
+        {
+          "when": "In case the search should be scaled down",
+          "intent": "Give me the numbers a coordinator needs for that decision: the chance the person is in the area at all, the best area's share, and the expected gain of one more period, with the history of each across periods in one table.",
+          "check": "The table has one row per period with the three figures, the in-area chance falls monotonically over the scripted incident, and the expected gain equals the planner's figure for the best single assignment."
+        }
+      ]
+    },
+    {
+      "theme": "Probabilities that always total exactly one",
+      "kind": "reliability",
+      "intent": "People's lives ride on these figures, so before the program starts recommending assignments I want you to go looking for faults yourself. Check that the totals stay at one under every sequence of searches, clues, corrections and spread steps you can generate; compare the update against a separate slow calculation; feed in broken and hostile incident, team, area and terrain files; and interrupt saves. Fix what you find, each with a test that would have caught it, and tell me what turned up.",
+      "fixtures": "A generator of 2,000 random incidents with up to 200 searches, clues and corrections each, including detection chances of exactly 0 and 1, areas with zero probability and searches of every area in one period; a separate particle check that scatters 2,000,000 weighted points and applies the same searches; and 400 damaged files of every kind the program reads.",
+      "check": "The reply lists each fault with its cause; every fix has a named test that fails on the earlier code; across the 2,000 incidents the total never departs from 1 by more than a stated tiny tolerance and no cell goes negative or not-a-number; area shares agree with the particle check within its sampling error; and all 400 damaged files give a message naming file and line with no crash.",
+      "followups": [
+        {
+          "when": "After the totals hold on all 2,000 incidents",
+          "intent": "Look hard at the extremes: an area searched with detection chance 1 when all the probability is in it, a map where rest-of-world is zero, every area searched to certainty, and probabilities so small they underflow. Decide what the right answer is for each and make the program give it.",
+          "check": "A test per extreme shows the decided result, for example all probability moving to rest-of-world, or a clear message that the evidence rules out every possibility, and none produces a division by zero."
+        },
+        {
+          "when": "With extremes settled",
+          "intent": "Check long incidents for creeping rounding error: run 10,000 updates and spread steps in a row and compare with the same incident computed in one pass at higher precision.",
+          "check": "After 10,000 steps the largest per-area difference from the higher-precision pass is printed and lies below a stated bound, and the total differs from 1 by less than the tolerance."
+        },
+        {
+          "when": "Should an incident file be cut off mid-save",
+          "intent": "Make saving the incident safe against interruption at any byte, and make the log the source of truth: if the saved map is missing or stale it is rebuilt from the log with a notice.",
+          "check": "A test interrupts the save at 30 positions and each reopen gives a consistent incident, either before or after the last entry, and deleting the saved map leads to a rebuild with an identical checksum."
+        },
+        {
+          "when": "Now that saves are safe",
+          "intent": "Go through the inputs a tired person types at three in the morning: times that go backwards, a search longer than its period, a team in two areas at once, sweep widths of zero, negative hours, an area name that does not exist. Each needs a clear refusal.",
+          "check": "A script of 60 such entries prints 60 refusals naming the entry and the reason, the incident log gains no entry from any of them, and the map checksum is unchanged."
+        },
+        {
+          "when": "Where routes and areas meet awkward ground",
+          "intent": "Test the terrain side on odd shapes: an island with no bridge, a last known point on water, an area that is all lake, a one-cell area, a base outside the grid, and a terrain of a single row.",
+          "check": "Each odd shape has a test showing a sensible result or a clear message, for example the island's cells reported as unreachable on foot, with no hang and no crash."
+        },
+        {
+          "when": "Once the hunt is quiet",
+          "intent": "Add an audit command that re-derives the current map from the terrain, profiles and log from scratch and compares it to the saved state, printing a single line of agreement or the first difference.",
+          "check": "Audit prints agreement with the checksum on the scripted incident, and on a copy with one log entry edited by hand prints the period and area where the maps first differ, with a non-zero exit."
+        }
+      ]
+    },
+    {
+      "theme": "Assigning teams to areas",
+      "kind": "add",
+      "intent": "Now I want the program to recommend the next period's assignments. Given the current map, the teams available, their speeds, sweep widths, travel from base and shift length, choose which team searches which area and for how long so that the chance of finding the person this period is as high as it can be. Show me the plan and the chance of success it gives, and let me compare it with a plan of my own.",
+      "fixtures": "The scripted incident at the start of period 2 with 9 teams and 30 areas; a small case of 3 teams and 4 areas where every possible assignment can be tried exhaustively; and 50 generated mid-incident states of varying team numbers.",
+      "check": "On the small case the recommended plan's chance of success equals the best found by exhaustive trial; on the scripted incident the plan prints one row per team with area, search hours, detection and contribution, the contributions adding up to the plan's total; and my own plan entered by hand scores no higher than the recommendation.",
+      "followups": [
+        {
+          "when": "Given a plan that matches exhaustive trial",
+          "intent": "Allow an area to take more than one team and a team to split its shift between two neighbouring areas, when that gives a better chance than one team per area.",
+          "check": "On a state with one dominant area the plan puts several teams into it and prints a higher chance of success than the one-team-per-area plan, and on the small case it still equals an exhaustive search that includes splits."
+        },
+        {
+          "when": "When some teams suit some ground",
+          "intent": "Respect what teams can do: dogs are poor in the wind and good in scrub, the mounted team cannot work rock or dense forest, and some teams are not cleared for steep ground. Let me add my own must and must-not rules for particular teams and areas.",
+          "check": "No plan over the 50 generated states assigns a team to ground it cannot work, a must rule appears in the plan as given, and the printed cost of each rule is the drop in chance of success against the unconstrained plan."
+        },
+        {
+          "when": "Next, for planning further ahead",
+          "intent": "Plan two or three periods ahead, taking account of the map changing after each, and tell me whether the best plan for this period alone is still the best when the later ones are counted.",
+          "check": "A constructed state shows a three-period plan whose total chance is higher than three single-period plans made one after another, and the printed table gives the chance by period for both."
+        },
+        {
+          "when": "As soon as multi-period plans print",
+          "intent": "Explain the recommendation in plain words: why this area and not that one, in terms of probability held, how well it can be searched and how long it takes to get there, and what the next best alternative would cost.",
+          "check": "For each team the explanation prints the chosen area's share, achievable detection and travel hours beside the runner-up's, and the stated difference equals the difference between the two plans' computed chances."
+        },
+        {
+          "when": "For a plan that must be redone mid-period",
+          "intent": "Replan when things change: a team drops out, a clue comes in, or an area is finished early. Keep teams already on the ground where they are unless moving them is worth a threshold I set.",
+          "check": "Removing one team mid-period changes only the assignments the explanation says are affected, and with a high move threshold no committed team is moved while a low threshold moves the printed number of them."
+        },
+        {
+          "when": "In case planning is slow with many teams",
+          "intent": "Time the planner with 40 teams and 300 areas, say where the time goes, and bring a plan back within a few seconds, stating how close to the best it is known to be.",
+          "check": "A printed line gives planning time before and after on the 40-team state, the plan's chance of success is no lower than before, and an upper bound on the best possible chance is printed beside it."
+        }
+      ]
+    },
+    {
+      "theme": "Map, areas, teams and log held together",
+      "kind": "refactor",
+      "intent": "Before I ask for trial incidents and the printed sheets, the code needs straightening. I understand the map, the areas, the teams and the log are passed around as separate pieces, each command reloads and recombines them in its own way, the update rule lives in both the live update and the replay, and the planner keeps its own copy of the detection sums. Bring it together: one incident state that every command opens, changes only through logged entries, and saves. Nothing printed or saved may change.",
+      "fixtures": "Five saved incidents from earlier sessions (new, after one period, after five periods with clues and corrections, a two-kind responsive incident, and one on the 4,000 by 4,000 terrain), the stored output of 45 commands run on them, stored map checksums per period, and the bench timings from before.",
+      "check": "The whole test suite passes; the 45 stored outputs are byte-identical before and after; every per-period map checksum matches; each incident opened and saved again is byte-identical; the bench timings are within a stated small margin; and the notes on how the program is organised describe the incident state, the single update rule and the single detection calculation.",
+      "followups": [
+        {
+          "when": "Following identical output on all five incidents",
+          "intent": "Give grids one type: the terrain, travel times, maps and detection grids each have their own indexing habits and bounds checks. One grid type with positions, cells and metres handled in one place, please.",
+          "check": "All grids use the one type, a test covers its conversions and bounds, a printed count shows the duplicate indexing code removed, and the stored outputs and checksums are unchanged."
+        },
+        {
+          "when": "Whenever units are easy to mix up",
+          "intent": "Hours and minutes, metres and cells, speeds per hour and per minute are plain numbers that have already been confused once or twice. Make the kinds distinct in the code so mixing them fails to compile.",
+          "check": "A short list in the reply names the places where a unit was being converted by hand, a test file that mixes hours and minutes is shown not to compile, and all outputs are byte-identical."
+        },
+        {
+          "when": "Having one state and one grid type",
+          "intent": "Separate reading and writing files from the calculations, with one module per file kind and the format version in each file, so a new file kind or a changed layout touches one place.",
+          "check": "Each file kind has one reader and one writer exercised by a round-trip test, an incident saved in the first session's layout opens with a one-line conversion notice, and current files re-save byte-identical."
+        },
+        {
+          "when": "Before trial incidents need thousands of runs",
+          "intent": "Make the core usable without the command line: updating, spreading and planning callable in memory with no file access and no printing, so they can be driven in a loop.",
+          "check": "A test runs a five-period incident entirely in memory with no files created, its final map checksum equals the command-line run's, and no calculation module writes to standard output."
+        },
+        {
+          "when": "Unless settings are already in one place",
+          "intent": "Collect the adjustable numbers, speed rules, spread rates, tolerances, thresholds, into one settings file with defaults, a command that prints the settings in force and where each came from, and a refusal of unknown names.",
+          "check": "The settings command lists every value with its source, a misspelt name in a settings file is refused naming the nearest valid one, and default-settings output is byte-identical to before."
+        },
+        {
+          "when": "Assuming nothing visible has changed",
+          "intent": "Clear out what is now dead: the old per-command loaders, the second copy of the update rule and the planner's private sums, and report what was removed and the build time and line counts before and after.",
+          "check": "The reply lists the removed pieces with line counts before and after, the build shows no unused-code warnings, and the full suite, stored outputs and checksums still pass."
+        }
+      ]
+    },
+    {
+      "theme": "Trial incidents to compare plans",
+      "kind": "add",
+      "intent": "I want to know whether the program's plans are actually better than the usual habits. Run trial incidents: place an imaginary missing person at random according to the map and their profile, let them move or stay, run a search plan period by period with detection decided by chance, and record whether and when they are found. Do that many thousands of times for several ways of planning and compare.",
+      "fixtures": "The 600 by 600 terrain with 30 areas and 9 teams; 4 planning methods (the recommendation, nearest-areas-first, highest-share-first, and even spread); 20,000 seeded trial persons per method drawn from the same seeds; and a one-area case where the find rate after n searches has a hand-worked value.",
+      "check": "On the one-area case the trial find rate after 1, 2 and 3 searches matches the hand-worked values within the printed sampling error; the comparison table gives each method's find rate by period and mean hours to find with error bars; the recommendation's find rate is the highest; and re-running with the same seed reproduces the table exactly.",
+      "followups": [
+        {
+          "when": "After the one-area case matches within sampling error",
+          "intent": "Check the map against the trials: the share of unfound trial persons in each area at each period should match the updated map's share. That is the proof the update rule and the trials agree.",
+          "check": "A table compares map share and trial share for each area over five periods, the largest difference is within three sampling errors, and a deliberately wrong update rule fails this comparison in a test."
+        },
+        {
+          "when": "With map and trials agreeing",
+          "intent": "Add survival: the person's chance of being alive falls with time according to weather and profile, so a plan is judged by people found alive and not just found. Show how that changes the ranking of the methods.",
+          "check": "The table gains a found-alive column that is never above the found column, and a constructed case shows a method with a faster early find rate overtaking one with a higher final find rate."
+        },
+        {
+          "when": "Should the truth differ from what the planner believes",
+          "intent": "Test the plans against wrong assumptions: trial persons drawn from a different profile than the one planned for, a last known point off by a kilometre, teams that detect half as well as claimed. I want to see which method degrades least.",
+          "check": "A table of find rates for each method under four kinds of wrong assumption shows the drop from the matched case for each, and each row is reproducible from its printed seed."
+        },
+        {
+          "when": "Now that 80,000 trials take a while",
+          "intent": "Measure the trial run, say where the time goes, and use all the cores with the result identical for any thread count, so a comparison comes back in under a minute.",
+          "check": "Printed timings before and after for 80,000 trials show a clear gain, the comparison table is identical for 1, 4 and 8 threads, and the per-method find counts match the single-threaded run exactly."
+        },
+        {
+          "when": "Where two methods are close",
+          "intent": "Tell me whether a difference is real: give a confidence range for the difference in find rate between any two methods, using the fact that both were run on the same trial persons, and say how many more trials would settle it.",
+          "check": "For two methods differing by a small margin the printed range for the difference is narrower with paired trials than without, and the suggested number of further trials shrinks the range to the stated width when run."
+        },
+        {
+          "when": "Once comparisons are trustworthy",
+          "intent": "Let me replay one trial as a table: where the person was each hour, which teams were in which areas, the detection roll each time a team covered the person's cell, and the moment of the find or the end of the search.",
+          "check": "The replay of a chosen seed prints one row per hour, the find happens in the first row where a detection roll falls under the team's detection chance, and the outcome equals that trial's entry in the batch results."
+        }
+      ]
+    },
+    {
+      "theme": "Briefing sheets, incident log and map files",
+      "kind": "add",
+      "intent": "Last, the paper. For each period I need a briefing sheet per team with their area, boundaries in grid references, route in and out, search kind, spacing and hours; a period summary for the command post; the full incident log; and the maps as image files with a legend of what the shades mean. Everything should be plain text or plain image files that I can check by numbers.",
+      "fixtures": "The scripted 5-period incident with 9 teams and 38 searches, the recommended plan for period 6, and a small incident whose expected briefing sheet and summary are written out in full in a test.",
+      "check": "The small incident's sheets equal the expected text exactly; for period 6 there are 9 briefing sheets whose areas, hours and detection match the plan table; the period summary's figures equal those of the individual commands; and the map image has one pixel per cell with a printed checksum and the brightest pixel at the highest-probability cell.",
+      "followups": [
+        {
+          "when": "Given sheets that match the expected text",
+          "intent": "Write route cards into each briefing: legs from base to the area's entry point with bearing, distance, climb and time for each leg, and a return route, taken from the travel-time routes and simplified to a handful of legs.",
+          "check": "For each of the 9 teams the legs' times add up to the plan's travel time within 5 percent, every bearing lies between 0 and 359, and no simplified leg cuts across water in a test."
+        },
+        {
+          "when": "When the map is printed in shades",
+          "intent": "Write the maps with fixed shade bands and a legend file giving the probability range of each band, with area boundaries and the last known point marked, plus a difference image between two periods.",
+          "check": "The pixel count in each shade band equals the count of cells in that probability range from the saved grid, boundary pixels match the areas' edge-cell count, and the difference image is all neutral for two identical periods."
+        },
+        {
+          "when": "Next, for handing over between coordinators",
+          "intent": "Produce a handover pack in one command: the incident so far in a page, the current map tables, searches done with cumulative detection by area, open clues, teams' hours worked and rest due, and the plan for the next period.",
+          "check": "The pack's totals equal the log's, a team past its permitted hours is flagged, and regenerating the pack on an unchanged incident gives a byte-identical file."
+        },
+        {
+          "when": "As soon as the handover pack holds together",
+          "intent": "Export the log and the per-period tables as delimited text with a header row for the after-action review, and read a log export back into a new incident that replays to the same maps.",
+          "check": "An exported log imported into an empty incident replays to maps with the same per-period checksums, and each exported table's row count equals the count the program prints."
+        },
+        {
+          "when": "For sheets read by torchlight",
+          "intent": "Give the briefing sheets a large-print layout option: short lines, the essentials first, nothing wider than 60 characters, with the full detail on a second page.",
+          "check": "No line in the large-print sheets exceeds 60 characters, the first eight lines contain team, area, entry reference, search kind, spacing and hours, and the detail page matches the normal sheet's figures."
+        },
+        {
+          "when": "In case an incident closes",
+          "intent": "Add closing the incident: found, with place and time, or suspended, and a final report that says in which area and band the person was, how that area ranked on each period's map, and what the planner's map gave as the chance of that outcome.",
+          "check": "Closing the scripted incident as found in a chosen cell prints that cell's area, its rank and share on each of the five period maps, and afterwards any attempt to log a new search is refused as closed."
+        }
+      ]
+    }
+  ]
+}

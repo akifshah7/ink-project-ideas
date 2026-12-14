@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "geostatistical-interpolation-and-kriging-mapper",
+  "title": "Geostatistical interpolation and kriging mapper",
+  "name": "krige",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am a mining geologist and I need to turn scattered drillhole assays into gridded maps of grade that I can defend, with a figure for how uncertain each part is. The hard part is that the answer depends on a fitted model of how grade varies with distance and direction, on which nearby samples are used for each cell, and on sums that turn unstable when samples cluster or line up, all across millions of cells. The product needs sample and drillhole readers with compositing and declustering, experimental variograms, model fitting with nested structures and anisotropy, point and block kriging with search rules, outlines and error maps, cross-validation, trend and simple baseline estimates, tonnage totals with confidence classes, conditional simulation with probability maps, and a project report.",
+  "persona": "Mining geologist who has each change tried on generated deposits whose true pattern is known and reports the figures, tables and messages the commands printed.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder holds a CMake project for one executable, krige, with a CTest smoke test. Its first smoke check prints the program name and, for four built-in samples at the corners of a 10 m square with grades 1, 2, 3 and 4, the estimate at the centre: 2.5 with four equal weights of 0.25. Use only the C++ standard library, with no outside code and no network access. Generated deposits, sample tables, grids, images and reports go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Drillhole samples, composites and test deposits",
+      "kind": "add",
+      "intent": "I need somewhere to start: read a table of samples with east, north, level and grade, check it, and print the figures I would look at first, which are the count, the extent, the mean, the spread and the main percentiles of grade. Because nothing here can be checked without a deposit whose true pattern is known, also build a generator that makes test deposits from a seed. Show me the summary for one generated deposit.",
+      "fixtures": "A generated deposit on a 400 by 400 truth grid of 5 m cells built from seed 7 with a stated mean of 1.20 g/t, sampled at 1,500 scattered positions and saved as a sample table in scratch/, plus a hand-typed table of 8 samples whose mean and variance are worked out by hand in the test.",
+      "check": "`krige stats` on the 1,500-sample table prints count 1500, the east and north extent, minimum, maximum, mean, variance and the 10th, 50th and 90th percentiles; the same seed gives a byte-identical table twice; the 8-sample hand case prints exactly the mean and variance written in the test.",
+      "followups": [
+        {
+          "when": "After the first summary prints",
+          "intent": "Make the generator build deposits with a spatial pattern I choose: a model type, a range, a sill, a nugget share and a direction of longest continuity, and save the full truth grid beside the samples. Everything later will be judged against that truth.",
+          "check": "Generating with range 80 m, sill 1.0, nugget share 0.2 and direction 35 degrees saves a truth grid of 160,000 cells; its measured variance is within 5 percent of 1.0, and neighbouring-cell differences along 35 degrees are smaller on average than across it, printed as two numbers."
+        },
+        {
+          "when": "Once deposits with a chosen pattern exist",
+          "intent": "Real data comes as drillholes, not points. Read a collar table and an interval table with from, to and grade, and cut each hole into composites of a fixed length weighted by interval length, placed at their mid-points.",
+          "check": "A generated set of 120 holes with 9,400 uneven intervals composites to 5 m lengths; a hole worked by hand in the test gives the three composite grades written there, the total length times grade per hole is unchanged to 6 decimals, and short ends under half a composite are listed, not dropped silently."
+        },
+        {
+          "when": "With composites in place",
+          "intent": "Samples that sit on top of each other will break the sums later. Find samples closer together than a distance I give, list them, and let me choose between averaging them, keeping the first, or stopping with a message.",
+          "check": "On a table with 25 planted coincident pairs the report lists exactly 25 pairs with both line numbers; the average choice leaves 1,475 samples with the pair means, keep-first leaves 1,475 with the first values, and the stop choice exits non-zero naming the first pair."
+        },
+        {
+          "when": "Where drilling is bunched up in the rich zones",
+          "intent": "Work out declustering weights by laying cells over the area and sharing each cell's weight among the samples in it, try a range of cell sizes, and report the weighted mean for each so I can see the bias from clustered drilling come out.",
+          "check": "For a generated deposit with true mean 1.20 and 600 extra samples planted in the richest tenth, the plain mean prints above 1.45, the declustered mean at the chosen cell size is within 0.08 of 1.20, and the table of cell size against weighted mean has 12 rows with weights summing to the sample count."
+        },
+        {
+          "when": "For grades with a few extreme values",
+          "intent": "Add a top cut: cap grades above a value or a percentile I give, and report how many samples were cut and how much of the total metal the cut removed, without altering the original file.",
+          "check": "Cutting a skewed generated table of 1,500 samples at the 99th percentile reports 15 samples cut, the mean before and after, and the share of metal removed as a percentage; the capped table is a new file and the original has the same checksum as before."
+        },
+        {
+          "when": "When a sample file has mistakes in it",
+          "intent": "Laboratory files carry below-detection marks such as <0.01, missing codes such as -999, blank cells and text in number columns. Handle the ones with an agreed meaning by rule, and reject the rest with the file name, line number and column.",
+          "check": "A generated file of 2,000 lines with 12 planted problems of 6 kinds prints one message per problem with its line and column, below-detection values become half the limit when I ask for that, missing codes are skipped and counted, and nothing is silently read as zero."
+        }
+      ]
+    },
+    {
+      "theme": "Experimental variograms in every direction",
+      "kind": "add",
+      "intent": "Before any map I need to see how the difference in grade between two samples grows with the distance between them. Give me a command that pairs samples up by distance, groups the pairs into distance classes, and prints for each class the average distance, the number of pairs and the half mean squared difference. Check it against a deposit whose pattern is known.",
+      "fixtures": "The generated deposit from seed 7 with range 80 m, sill 1.0 and nugget share 0.2, sampled at 3,000 positions, plus a table of 5 samples on a line whose distance classes and values are worked by hand in the test.",
+      "check": "`krige vario` with 10 m classes out to 200 m prints 20 rows of distance, pairs and value; the values rise from about 0.2 near zero distance to within 10 percent of 1.0 beyond 80 m; the 5-sample hand case prints the exact pair counts and values in the test.",
+      "followups": [
+        {
+          "when": "After the all-directions table matches",
+          "intent": "Add direction: an angle, an angle tolerance and a maximum width across the direction, so only pairs lined up that way are counted. I need it to find whether grade carries further along the strike than across it.",
+          "check": "On a deposit generated with 120 m range along 35 degrees and 40 m across, the table for 35 degrees reaches 95 percent of the sill near 120 m and the table for 125 degrees near 40 m, each within one distance class; pair counts over four directions with 45 degree tolerance add up to the all-directions count."
+        },
+        {
+          "when": "With direction working",
+          "intent": "Give me the whole picture at once: a table over east and north separation with the value and pair count in each cell, saved as a file and as a grey picture, and have the program name the direction of longest continuity from it.",
+          "check": "The saved table has 41 by 41 cells and is symmetric through its centre; the named direction for the 35 degree deposit is within 10 degrees of 35; the grey picture is a plain image file of 41 by 41 cells scaled up, and its count of pixels darker than mid-grey matches the count of cells under half the sill."
+        },
+        {
+          "when": "For skewed grades where a few pairs swamp the average",
+          "intent": "Add other measures of the same thing that stand up better to extreme values: one scaled by the pair's mean, one using absolute differences, and the plain covariance and correlation by distance. Print them side by side.",
+          "check": "On a skewed generated deposit with 30 planted extreme samples, the classic table changes by more than 40 percent in at least 5 classes when those samples are removed, while the scaled and absolute-difference tables change by less than 15 percent in every class; correlation at zero distance prints 1.000."
+        },
+        {
+          "when": "Once the measures sit side by side",
+          "intent": "Use the drillholes to get at the short-distance behaviour: a down-the-hole table that only pairs composites within the same hole, at the composite spacing, so I can read the nugget off it.",
+          "check": "For 120 generated holes with 5 m composites and a nugget share of 0.2, the down-hole table has classes at 5, 10, 15 m and onward, no pair in it crosses between holes, and a straight line through the first three classes meets zero distance between 0.12 and 0.28."
+        },
+        {
+          "when": "Should a distance class hold too few pairs to trust",
+          "intent": "Flag any class under a pair count I set, 30 unless I say otherwise, suggest a class width from the typical spacing between neighbouring samples, and warn when I ask for distances beyond half the size of the sampled area.",
+          "check": "With 200 samples and 2 m classes at least 6 classes are flagged with their counts, the suggested width is within 20 percent of the median nearest-neighbour distance printed beside it, and asking for 2,000 m on a 2,000 m wide area prints the half-extent warning."
+        },
+        {
+          "when": "Before fitting anything to these tables",
+          "intent": "Add a transform that turns grades into normal scores by rank, with the table needed to turn them back, and let every table above be computed on the transformed values. Ties must be handled the same way every run.",
+          "check": "The transformed values of 3,000 samples have mean within 0.01 of 0 and variance within 0.02 of 1, transforming and turning back returns every original grade to 6 decimals, tied grades get scores in file order, and the table on transformed values levels off within 5 percent of 1.0."
+        }
+      ]
+    },
+    {
+      "theme": "Fitting nested models with anisotropy",
+      "kind": "add",
+      "intent": "The tables of points need a smooth curve through them that the estimating step can use. Fit a model made of a nugget plus one structure, choosing among the spherical, exponential and smooth bell-shaped curves, giving more say to classes with more pairs and to short distances. Print the fitted nugget, sill and range, and a figure for how well it fits.",
+      "fixtures": "Experimental tables from three generated deposits of 3,000 samples each, built with spherical range 80 m, exponential practical range 150 m and bell-shaped range 60 m, all with sill 1.0 and nugget share 0.2, plus a table of exact points computed from a known model with no noise.",
+      "check": "`krige fit` on the noise-free table returns nugget 0.20, sill 1.00 and range 80.0 to two decimals; on the three generated deposits the fitted range is within 15 percent and the nugget within 0.08 of what the generator used, and the curve type with the lowest misfit is the one the deposit was built with.",
+      "followups": [
+        {
+          "when": "After single structures fit",
+          "intent": "Deposits often show a short and a long structure together. Fit a nugget plus two structures, and stop it from returning nonsense such as two identical structures or a negative share.",
+          "check": "On a noise-free table from nugget 0.1 plus spherical 0.5 at 30 m plus spherical 0.4 at 200 m, the fit returns the five values to within 2 percent; on a table that really has one structure it reports that the second structure adds less than 1 percent and drops it."
+        },
+        {
+          "when": "With two structures fitting",
+          "intent": "Fit direction as well: one model whose range is long along a direction and short across it, found from the directional tables together, not one fit per direction that then disagree with each other.",
+          "check": "For the deposit built with 120 m along 35 degrees and 40 m across, the joint fit prints a direction within 8 degrees of 35, a long range within 15 percent of 120 and a ratio within 0.08 of 0.33, with one nugget and one sill shared by all directions."
+        },
+        {
+          "when": "Whenever I know part of the answer already",
+          "intent": "Let me fix any value, for example the nugget from the down-hole table or the sill at the sample variance, and fit only the rest. Save the model to a small text file and read it back, and let me type a model by hand in the same layout.",
+          "check": "Fixing the nugget at 0.20 leaves it at exactly 0.20 in the output while range and sill move; a saved model file reloads to the same values to 9 decimals; a hand-typed file with a misspelt curve name or a negative range is rejected naming the line."
+        },
+        {
+          "when": "Given a model from any source",
+          "intent": "Check it is usable before it goes anywhere near an estimate: every share non-negative, ranges positive, the direction ratio between 0 and 1, and a warning for the bell-shaped curve with no nugget because it makes the sums unstable. Compare the total sill with the sample variance too.",
+          "check": "Six planted bad models each produce their own message, the bell-shaped model with zero nugget prints the stability warning with the smallest safe nugget it suggests, and a model whose sill is 1.8 times the sample variance prints both numbers and the ratio."
+        },
+        {
+          "when": "Now that models can be saved and checked",
+          "intent": "Tell me how far to trust a fitted range. Refit many times leaving out a tenth of the drillholes each time, and report the spread of each fitted value.",
+          "check": "Fifty refits on the 120-hole deposit print the middle value and the 10th to 90th percentile spread of nugget, sill and range, the range the generator used lies inside the printed spread, and the same seed gives the same fifty results."
+        },
+        {
+          "when": "To judge a fit without a picture",
+          "intent": "Print a comparison table of every curve type with its fitted values and misfit, ranked, and draw the points and the chosen curve as a text chart in the terminal with distance across and value up, marking classes with few pairs differently.",
+          "check": "The table has one row per curve type sorted by misfit with the generator's type first for all three deposits; the text chart is 60 columns by 20 rows, the curve's last column sits on the row for the sill, and classes under 30 pairs appear with a different mark counted in a line below the chart."
+        }
+      ]
+    },
+    {
+      "theme": "Ordinary kriging onto grids with error maps",
+      "kind": "add",
+      "intent": "Now make the map. Let me describe a grid by its corner, cell size and number of cells, and for every cell centre find the nearby samples, work out the weights from the fitted model so that they add to one and give the smallest expected error, and save two grids: the estimate and the expected error variance. I want the error grid as much as the estimate, since it tells me where the drilling is too thin.",
+      "fixtures": "The seed 7 deposit with 1,500 samples and its fitted model, a 200 by 200 grid of 10 m cells over the same area, the truth grid averaged to those cells, and a hand-worked case of three samples and one target point with the weights written out in the test.",
+      "check": "`krige estimate` writes an estimate grid and a variance grid of 40,000 cells each; the hand-worked case gives the three weights, the estimate and the variance to 6 decimals; over the grid the correlation between estimate and truth is above 0.75 and the variance grid is lowest at cells holding a sample and highest in the largest gap.",
+      "followups": [
+        {
+          "when": "After the two grids are written",
+          "intent": "Give me proper control of which samples are used for a cell: a search distance, a minimum and maximum number of samples, a limit per sector around the cell so one side cannot supply them all, a limit per drillhole, and a search shape stretched along the model's direction.",
+          "check": "Printing the chosen samples for 5 named cells shows no more than 16 in total, no more than 4 per sector with 8 sectors and no more than 3 from one hole; with the stretched search a sample 100 m away along 35 degrees is used while one 60 m away across it is not."
+        },
+        {
+          "when": "With the search rules working",
+          "intent": "Prove the properties the method is supposed to have: weights that add to one, an estimate equal to the sample value when the target sits exactly on a sample with no nugget, an unchanged map when all grades have a constant added except for that constant, and a variance that is never negative.",
+          "check": "Tests over 2,000 random cells print the largest departure of the weight sum from 1 as below 1e-9, the largest miss at 200 sample positions as below 1e-8, the shifted map differing by exactly the constant to 1e-9, and the smallest variance as zero or above."
+        },
+        {
+          "when": "Where a cell has too few samples in range",
+          "intent": "Mark it as not estimated with a clear code and do not invent a value, count such cells, and save grids in two layouts: a text layout with a header that people can read and a compact binary one, each reading back to the same numbers.",
+          "check": "With a 60 m search and a minimum of 4 samples the run reports the number of cells not estimated, both grids carry the code in the same cells, the text and binary files reload to identical values, and the binary file is 8 bytes a cell plus a fixed header whose size is printed."
+        },
+        {
+          "when": "For a look at the result without opening a viewer",
+          "intent": "Write the map as a plain colour image with grade bands I define, contour lines at grades I list, sample positions marked and a strip of band colours down one side, and print a count of pixels per band so the picture can be checked by numbers.",
+          "check": "The image for the 200 by 200 grid at 3 pixels a cell is 600 pixels high, the printed pixel count per band equals 9 times the cell count per band outside the marks and contour lines, the not-estimated code has its own colour, and the same input gives the same file checksum twice."
+        },
+        {
+          "when": "Inside a lease outline or an ore zone",
+          "intent": "Read outlines as lists of corner points, with holes allowed, and estimate only cells whose centre is inside. Where two rock types meet, let me treat the contact as hard, so samples from one side are never used for cells on the other.",
+          "check": "With a generated outline covering 62 percent of the grid and one hole, the estimated cell count matches the count from an independent point-by-point inside test; with a hard contact and grades of about 0.5 on one side and 3.0 on the other, no cell within 20 m of the contact is estimated between 1.2 and 2.3."
+        },
+        {
+          "when": "Next, for judging each cell's quality",
+          "intent": "Report how many cells got negative weights and how many estimates fell below zero, offer a setting that clears negative weights and rescales the rest, and save two more grids used in resource work: the slope of true on estimated grade and the efficiency of the estimate.",
+          "check": "The run prints the share of cells with a negative weight and the lowest estimate; with the setting on no estimate is below the lowest sample grade and weights still sum to one; the slope grid lies between 0 and 1.05 everywhere and averages higher inside the drilled area than at its edge, printed as two means."
+        }
+      ]
+    },
+    {
+      "theme": "Quicker neighbour search and weight solving",
+      "kind": "optimise",
+      "intent": "The property-scale grids are far bigger than what we have tried. Generate 60,000 samples and estimate a grid of 1,000 by 1,000 cells with up to 24 samples a cell, time it, and tell me how the time splits between finding the samples, building the equations, solving them and writing the grids, with the peak memory. Then make the worst part faster and show before and after figures with the two grids unchanged.",
+      "fixtures": "A generated deposit sampled at 60,000 positions with its fitted two-structure model, a 1,000 by 1,000 grid of 5 m cells, and the saved estimate and variance grids from the run before any change, kept in scratch/ for comparison.",
+      "check": "The output prints total time, cells per second, the four-way time split and peak memory before and after; the worst part and the total are both lower after; the estimate and variance grids match the saved ones in every cell to 1e-9, with the largest difference printed.",
+      "followups": [
+        {
+          "when": "After the worst part is faster",
+          "intent": "Look at how nearby samples are found. Say how the search is done now, time it alone for one million cells including the sector and per-hole limits, and replace a scan of all samples with a lookup that only visits those near the cell.",
+          "check": "The output prints search time for one million cells before and after and the average number of samples visited per cell, which drops from 60,000 to a few hundred; the list of chosen samples for 10,000 spot-checked cells is identical, order included."
+        },
+        {
+          "when": "With searching no longer the slow spot",
+          "intent": "Turn to the solving. The equations for a cell are symmetric, so use a method that takes advantage of that, stop allocating fresh memory for every cell, and print the time per cell for 8, 16, 24 and 48 samples before and after.",
+          "check": "A table of microseconds per solve for the four sizes shows each lower after, the count of memory allocations during a 100,000-cell run falls from millions to under 100, and the weights for 10,000 spot-checked cells agree to 1e-10."
+        },
+        {
+          "when": "Where neighbouring cells end up using the very same samples",
+          "intent": "Count how often that happens on this grid, and when it does reuse the work already done on the left-hand side of the equations so only the right-hand side is new for the cell.",
+          "check": "The output prints the share of cells whose sample set equals the previous cell's, above 40 percent on this grid, the solve time before and after, and both grids still match the saved ones to 1e-9."
+        },
+        {
+          "when": "Provided results stay the same to the last digit",
+          "intent": "Use all the processor cores: split the grid into strips handled by worker threads, with the number of threads as a setting, and make sure the output does not depend on how many are used.",
+          "check": "Run times for 1, 2, 4 and 8 threads are printed with the speed-up over one thread, 4 threads give at least 3 times, and the grids from every thread count have the same checksum as the single-thread grids."
+        },
+        {
+          "when": "Should memory grow with the size of the grid",
+          "intent": "Write finished strips to the file as they complete so the whole grid is not held at once, and print peak memory for the 1,000 by 1,000 grid and for a 3,000 by 3,000 grid before and after.",
+          "check": "Peak memory for the nine-million-cell grid after the change is within 20 percent of the one-million-cell figure, both are printed before and after, and the one-million-cell output files are byte-identical to those from the whole-grid write."
+        },
+        {
+          "when": "Next, on the variogram side",
+          "intent": "Time the experimental table on all 60,000 samples out to 500 m, which is 1.8 billion possible pairs if done blindly. Skip pairs that are too far apart to count without looking at them, and add a timing command that prints these figures for any data set.",
+          "check": "The table time before and after is printed with the number of pairs actually examined, the pair counts and values in every class are identical, and `krige timing` on a named sample file and grid prints search, build, solve, write and table times with peak memory and saves them to a file in scratch/."
+        }
+      ]
+    },
+    {
+      "theme": "Cross-validation and model comparison",
+      "kind": "add",
+      "intent": "I need a way to tell whether a model and a set of search rules are any good before trusting the map. Take each sample out in turn, estimate its position from the others, and compare with what was measured there. Summarise the errors: their mean, their mean square, the same after dividing each by its expected error, the correlation between estimated and measured, and the slope of measured on estimated.",
+      "fixtures": "The seed 7 deposit with 1,500 samples, its fitted model and two deliberately wrong models, one with the range a quarter of the true one and one with all nugget, plus 120 generated drillholes of 5 m composites.",
+      "check": "`krige crossval` prints one summary block for 1,500 samples: mean error within 0.03 of zero, the variance of the scaled errors between 0.8 and 1.2 for the fitted model, and both wrong models showing a higher mean squared error; the per-sample table saved to scratch/ has 1,500 rows with measured, estimated, expected error and scaled error.",
+      "followups": [
+        {
+          "when": "After the leave-one-out summary prints",
+          "intent": "Leaving out one composite while its neighbours in the same hole stay in flatters the result. Add leaving out whole drillholes, and splitting the holes into a number of groups from a seed and leaving out one group at a time.",
+          "check": "On the 120-hole set the mean squared error printed for whole-hole removal is at least 1.5 times the one-composite figure, ten groups from seed 3 contain every hole exactly once, and no estimate in either mode uses a composite from the hole being tested, proved by a test that inspects the chosen samples."
+        },
+        {
+          "when": "To choose between rival settings",
+          "intent": "Run several models and search settings in one go from a list, and print one ranked table with a row for each so I can see which wins and by how much.",
+          "check": "A list of 3 models by 4 search settings prints 12 rows sorted by mean squared error with the scaled-error variance and slope beside each, the generator's own model with 16 samples ranks in the top three, and the all-nugget model is last."
+        },
+        {
+          "when": "Where the errors are worst",
+          "intent": "List the 20 samples with the largest scaled errors with their position and hole, save the errors as a grid picture of over and under-estimation, and break the errors down by grade band so I can see whether high grades are being pulled down and low grades pulled up.",
+          "check": "The list has 20 rows sorted by size of scaled error, 10 planted wrong assays 5 times their neighbours all appear in it, and the grade-band table over 5 bands shows a positive mean error in the lowest band and a negative one in the highest."
+        },
+        {
+          "when": "Against the known truth of a generated deposit",
+          "intent": "Check the map itself, not just the samples: compare the estimate grid with the truth grid cell by cell, and test whether the expected error is honest by counting how many true values fall within one and two expected errors of the estimate.",
+          "check": "For the fitted model the output prints the share of 40,000 cells within one expected error as 62 to 74 percent and within two as 92 to 98 percent; for the model with a quarter of the range the two-error share falls below 90 percent, and both rows are printed."
+        },
+        {
+          "when": "Having seen which settings matter most",
+          "intent": "Add a search over the number of samples and the search distance that picks the pair with the lowest whole-hole error, reports the full table it tried, and writes the chosen settings to a file the estimating command can read.",
+          "check": "A search over 5 sample limits by 4 distances prints 20 rows, the chosen row has the lowest mean squared error among them, the settings file reloads into `krige estimate` without retyping, and rerunning gives the same choice."
+        },
+        {
+          "when": "For a report I can hand to a reviewer",
+          "intent": "Save a cross-validation report as a text file: the summary, a bar chart in text of the scaled errors in half-unit bins, and average measured against average estimated grade along 100 m strips running east and running north.",
+          "check": "The report file contains the summary block, a bar chart whose bar lengths add up to 1,500 samples, and two strip tables of 20 rows each in which estimated and measured strip averages differ by less than 0.15 g/t in at least 18 rows."
+        }
+      ]
+    },
+    {
+      "theme": "Reshaping estimators around a shared core",
+      "kind": "refactor",
+      "intent": "The estimating code has grown up around one method on single points, and finding samples, building the equations, solving them and writing grids are wound together, with cross-validation carrying its own near-copy of all of it. I want those separated so that a new kind of estimate, such as one for whole blocks or one with a trend, is a small self-contained piece and not another copy. Nothing the program prints or saves may change, and the notes on how the program is organised should describe the new shape.",
+      "fixtures": "Forty saved runs in scratch/ made before the work starts, covering stats, variogram tables, fits, estimates with every search rule, outlines, hard contacts, images, cross-validation in all three modes and the timing command, each with its exact command line and output files.",
+      "check": "All forty saved runs give byte-identical printed output and files before and after, the whole test suite passes under ctest, the one-million-cell timing is within 5 percent of the earlier figure, and the notes list each part, what it owns and which parts may call which.",
+      "followups": [
+        {
+          "when": "After the forty runs match",
+          "intent": "Make cross-validation go through the same search, build and solve path as the grid estimate, and delete its own copy, so a rule added to one can never be missing from the other.",
+          "check": "The duplicate code is gone and the line count of the cross-validation source is printed before and after, the three cross-validation runs among the forty are byte-identical, and a test confirms that hiding a sample is the only difference between the two paths."
+        },
+        {
+          "when": "With one path for every estimate",
+          "intent": "The curve formulas are written out separately in the generator, the fitting and the estimating. Put the model and its direction handling in one place with one way of asking for the value at a separation, and have all three use it.",
+          "check": "A search of the sources finds each curve formula in one file only, generated deposits for 5 seeds have unchanged checksums, fitted values for the three test deposits print identically, and the estimate runs among the forty still match."
+        },
+        {
+          "when": "Where each command reads its own options in its own way",
+          "intent": "Describe every command's options in one table that drives reading them, checking them and printing help, with the same spelling for the same idea across commands, and allow the same settings to come from a project file.",
+          "check": "`krige help` lists every command and option from the single table, an unknown option on any command gives the same style of message with the nearest valid name, all forty saved command lines still work unchanged, and a project file holding the same settings yields identical output for 6 of the runs."
+        },
+        {
+          "when": "Next, for grids",
+          "intent": "There are several places that read, write, mask and colour grids, each with its own idea of the header. Make one grid type with its layout, its not-estimated code and its outline mask, and route every reader, writer and image through it.",
+          "check": "Every saved grid and image among the forty runs is byte-identical, the sources contain one definition of the header, and a test writes and reloads a grid with a rotated layout, a mask and missing cells through each of the two file layouts."
+        },
+        {
+          "when": "In case error messages differ from one command to the next",
+          "intent": "Give every failure the same shape: what was wrong, the file and line where there is one, and an exit code by kind of failure for bad input, bad settings and numeric trouble. Keep the wording of the messages already tested.",
+          "check": "A table of 30 failure cases prints message and exit code for each with three distinct non-zero codes in use, every message already covered by a test is unchanged, and no failure path ends the program without a message."
+        },
+        {
+          "when": "To show the new shape earns its keep",
+          "intent": "Add two simple estimates as separate small pieces that plug into the shared path: nearest sample and inverse distance to a power I choose. I want them as plain baselines in the comparison table beside kriging.",
+          "check": "Each new estimate lives in one source file of under 150 lines with no change to search or grid code, the nearest-sample map reproduces every sample grade at its own cell, inverse distance with power 2 on the hand case gives the value worked in the test, and the forty saved runs remain byte-identical."
+        }
+      ]
+    },
+    {
+      "theme": "Block estimates, trends and tonnage totals",
+      "kind": "add",
+      "intent": "Mining takes whole blocks, not points, so I need estimates of the average grade of each block with the expected error for a block, which is smaller than for a point. From those I need totals: tonnes, average grade and contained metal above a cut-off grade. Build both on the shared estimating path.",
+      "fixtures": "The seed 7 deposit with 1,500 samples and fitted model, a block layout of 80 by 80 blocks of 25 m, the truth grid averaged to the same blocks, a density of 2.7 tonnes per cubic metre and a bench height of 10 m.",
+      "check": "`krige blocks` writes block estimate and block variance grids of 6,400 blocks with each block represented by 4 by 4 inner points; every block variance is below the point variance at the block centre; `krige totals` at a 1.0 g/t cut-off prints tonnes, grade and metal, and the tonnes are within 10 percent of the same sum taken from the truth blocks.",
+      "followups": [
+        {
+          "when": "After block grids are written",
+          "intent": "Check the block sums against a second way of getting the same answer: estimate each of the inner points separately with the same samples and average them. Also show how the answer settles as the number of inner points goes from 1 to 2 by 2, 4 by 4 and 8 by 8.",
+          "check": "For 500 blocks the block estimate equals the average of its 16 point estimates to 1e-9 with the largest difference printed, and a table for the four settings shows the block variance changing by less than 1 percent between 4 by 4 and 8 by 8."
+        },
+        {
+          "when": "Where grade drifts steadily across the property",
+          "intent": "Add two more estimates through the shared path: one that takes a mean I supply instead of working it out locally, and one that allows for a trend that is a plane or a curved surface in east and north.",
+          "check": "On samples taken from an exact tilted plane the trend estimate returns the plane at 1,000 unsampled points to 1e-6 while the ordinary one misses at the edges by a printed amount; with the supplied-mean estimate, cells far from any sample return the supplied mean to 1e-9 and weights no longer sum to one."
+        },
+        {
+          "when": "Now that blocks carry grades",
+          "intent": "Print a table of tonnes, average grade and metal above each of a list of cut-offs, with density settable per rock type, and save it as a file a spreadsheet can read.",
+          "check": "A table over 12 cut-offs from 0 to 3.3 g/t shows tonnes falling and average grade rising down the rows without exception, the row at cut-off 0 equals block count times volume times density, and the saved file reloads to the same 12 rows."
+        },
+        {
+          "when": "Given that block grades vary less than sample grades",
+          "intent": "Work out from the model how much less: the variance blocks of a given size should have compared with points, for any block size, and compare it with the variance measured on the truth blocks of the generated deposit.",
+          "check": "For block sizes of 5, 10, 25 and 50 m the predicted block variance falls as size grows, each is within 12 percent of the variance measured from the truth grid averaged to that size, and both columns are printed side by side."
+        },
+        {
+          "when": "For reporting how sure each block is",
+          "intent": "Sort blocks into three confidence classes by rules I set on the block variance, the number of drillholes used and the distance to the nearest hole, and report the totals per class. A lone block of one class inside another should be smoothed away by a stated rule.",
+          "check": "The class grid holds only the three codes plus not-estimated, totals per class add up to the overall totals to the last tonne, the best class sits where drilling is densest with its mean distance to a hole printed as the smallest of the three, and the count of lone blocks falls to zero after smoothing."
+        },
+        {
+          "when": "Along the edges of an outline",
+          "intent": "Count only the part of each block that lies inside the outline instead of all or nothing, and report totals by bench and by outline, each with its share of the property total.",
+          "check": "For a circular outline of 300 m radius the summed inside fractions times block area come within 0.5 percent of the circle's area, bench totals over 6 benches add up to the property total, and the report has one row per bench and outline with tonnes, grade, metal and share."
+        }
+      ]
+    },
+    {
+      "theme": "Singular systems and damaged inputs audit",
+      "kind": "reliability",
+      "intent": "Go looking for the ways this can give a wrong map or fall over, and fix each one you find with a test that would have caught it. Start with the sums: samples at the same spot, all samples on one straight line, every grade the same, models that are all nugget or have none, and map coordinates in the millions of metres where small differences get lost. Tell me what you found and what each fix was.",
+      "fixtures": "Generated sample sets built to cause trouble: 50 samples on one line, 200 with 20 exact duplicates, 300 with one constant grade, a set of 1,000 with coordinates shifted by 6,500,000 m north and 500,000 m east, and models with zero nugget, all nugget, a 1 m range and a 1,000,000 m range.",
+      "check": "The reply lists each fault found with its cause and fix; every trouble set now gives either a sound result or a clear message and a non-zero exit, never a crash or a grid of not-a-number values; the shifted set gives the same map as the unshifted one to 1e-6; a new test covers each fault.",
+      "followups": [
+        {
+          "when": "After the sums stand up to those cases",
+          "intent": "Go through every file the program reads, which are samples, collars, intervals, models, grids, outlines, settings and project files, and try each way one can be damaged: cut off part-way, wrong counts in the header, not-a-number and infinite values, mixed line endings, a marker at the start of the file, decimal commas, enormous lines.",
+          "check": "A table of at least 60 damaged files across the 8 kinds shows a message with file and line and a non-zero exit for each one, none crashes or hangs, a grid cut off part-way is refused and not read as a smaller grid, and the faults found on the way are listed with their tests."
+        },
+        {
+          "when": "Whenever a run is stopped part-way through writing",
+          "intent": "Make sure a half-written grid, report or model can never be mistaken for a finished one, and that a long estimate that is stopped can pick up from the strips already done and end with the same files as an uninterrupted run.",
+          "check": "A test stops a one-million-cell run at 5 different points; each time no finished-looking output file exists, the earlier file of that name is intact, and the resumed run produces grids with the same checksum as an uninterrupted run."
+        },
+        {
+          "when": "Against a second way of doing the sums",
+          "intent": "Write a slow, plain checker kept separate from the main solver: full elimination with row swaps at the highest precision the machine offers, using every sample within range. Compare weights, estimates and variances with the fast path across many random cases, including badly conditioned ones.",
+          "check": "Over 5,000 random cells from 20 seeds the largest difference between fast and slow paths prints below 1e-7 for estimate and variance, cases where the equations are too close to singular are reported and counted instead of answered wrongly, and any disagreement found is listed with its fix."
+        },
+        {
+          "when": "For inputs far larger than planned",
+          "intent": "Try a sample file of 5 million lines, a grid request of 100,000 by 100,000 cells, a search that would use 5,000 samples for one cell and a variogram with a million distance classes. Each should either work within stated limits or say plainly why not before starting.",
+          "check": "The 5-million-line file is read with peak memory printed and under a stated bound, the oversized grid is refused before any work with the size it would need in gigabytes, the 5,000-sample search is capped with a printed notice, and the million-class request gives a message, not an out-of-memory stop."
+        },
+        {
+          "when": "Beyond the cases anyone would think of by hand",
+          "intent": "Add randomised checks from seeds on properties that must always hold: weights summing to one, variance not negative, exactness at samples, the same map after moving or turning every coordinate together, block variance no greater than point variance, and totals unchanged when the block order is shuffled.",
+          "check": "One thousand seeded cases per property run in the test suite in under 60 seconds, the seed of any failing case is printed so it can be replayed alone, and the reply names each property that failed at first with the fault behind it."
+        },
+        {
+          "when": "Around outlines and odd grid layouts",
+          "intent": "Hunt through the geometry: a sample or cell centre exactly on an outline edge or corner, an outline that crosses itself or has no area, corners listed in either direction, a hole outside its outline, grids turned by an angle, and one-cell-wide grids.",
+          "check": "A table of 25 geometry cases shows a defined result for each: on-edge points count as inside by a stated rule, self-crossing and zero-area outlines are rejected by name, both corner directions give the same mask, and a grid turned by 30 degrees puts a known sample in the cell worked out by hand."
+        }
+      ]
+    },
+    {
+      "theme": "Conditional simulation and risk reporting",
+      "kind": "add",
+      "intent": "The kriged map is one smoothed best guess and hides how variable the ground really is. I need many equally likely maps, each passing through the samples and each as rough as the model says the deposit is, so I can read off the chance of a block being above cut-off and a range for the totals instead of one figure. Make the run repeatable from a seed.",
+      "fixtures": "The seed 7 deposit with 1,500 samples, the normal-score table and the model fitted on transformed values, a 200 by 200 grid of 10 m cells, and 100 maps drawn from seed 11.",
+      "check": "`krige simulate` writes 100 maps of 40,000 cells; each returns the sample grade at cells that hold a sample; the mean of the 100 maps correlates with the kriged map above 0.95; the variance across the maps is near zero at samples and largest in the gaps; the same seed gives the same checksums with 1 or 8 threads.",
+      "followups": [
+        {
+          "when": "After the hundred maps are written",
+          "intent": "Show that each map looks like the deposit: its grades should follow the declustered sample distribution after being turned back from normal scores, and its own experimental table should follow the model, which the kriged map does not.",
+          "check": "For 10 of the maps the printed mean and variance are within 8 percent of the declustered sample figures, their tables reach the sill within 15 percent of the model range, and the kriged map's variance prints as clearly lower than both, at less than 80 percent of the sample variance."
+        },
+        {
+          "when": "With maps that pass those tests",
+          "intent": "Summarise the set cell by cell: the chance of being above a cut-off, and the grades exceeded in 90, 50 and 10 percent of the maps. Save each as a grid and as a banded colour picture.",
+          "check": "The chance grid at 1.0 g/t lies between 0 and 1 with cells holding a sample at exactly 0 or 1, the three percentile grids are ordered correctly in every cell, and the picture's pixel count per band matches the cell count per band times the scale squared."
+        },
+        {
+          "when": "For the range on the totals",
+          "intent": "Average each map to the 25 m blocks, work out tonnes, grade and metal above cut-off for each, and report the spread across the 100 maps beside the single figure from the kriged blocks.",
+          "check": "The output prints the 10th, 50th and 90th percentile of tonnes, grade and metal over 100 maps at 3 cut-offs, the truth-block total lies between the 10th and 90th percentile at 2 or more of the 3 cut-offs, and the kriged total is printed alongside with its position in the spread."
+        },
+        {
+          "when": "As a second opinion on those chances",
+          "intent": "Add estimating the chance of exceeding each of several cut-offs directly, by turning samples into 0 or 1 at each cut-off and kriging those with their own models. Repair the results where the chances come out below 0, above 1 or out of order across cut-offs.",
+          "check": "For 5 cut-offs the run prints how many cells needed repair at each, after repair every cell's chances lie in 0 to 1 and never rise as the cut-off rises, and the chance grid at 1.0 g/t agrees with the one from the 100 maps to within 0.15 in at least 85 percent of cells."
+        },
+        {
+          "when": "To run a whole property in one step",
+          "intent": "Add a command that takes a project file and does the lot in order: statistics, declustering, variogram tables, fitted model, cross-validation, block estimates, classes, totals and the spread from the maps, writing one text report with the grids, pictures and tables beside it.",
+          "check": "`krige project` on the seed 7 project writes a report with 9 headed sections and a list of every file produced with its checksum, a second run gives identical checksums, and a project file with a missing or misspelt section stops before any work, naming it."
+        },
+        {
+          "when": "Where the spread says the drilling is too thin",
+          "intent": "Help me plan more holes: given a number of new holes and a spacing rule, propose positions that cut the expected error most, using the fact that the error depends on where samples are and not on their grades, and report the gain.",
+          "check": "For 20 proposed holes the output lists their positions, none closer than 25 m to an existing hole, and the mean block variance before and after; the gain is larger than from 20 holes placed at random from 5 seeds, printed as six numbers, and the blocks moving up a confidence class are counted."
+        }
+      ]
+    }
+  ]
+}

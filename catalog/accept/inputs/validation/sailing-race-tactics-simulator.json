@@ -1,0 +1,62 @@
+{
+  "idea": "sailing-race-tactics-simulator",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, layline, prints its name and runs a first smoke check: a boat that makes 5.0 knots at 45 degrees to a steady north wind sails one nautical mile dead upwind on two equal tacks, and the check prints distance sailed 1.414 nm and time 16.97 min. Use only the Rust standard library, no outside crates and no network. Generated wind records, course files, race tables and comparison results go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated performance table for a made-up 7-metre keelboat with 8 wind strengths from 4 to 25 knots and 17 angles from 30 to 180 degrees; a simple table of constant 5 knots at every angle outside a 40-degree no-go zone, for which answers can be worked by hand; and 300 generated start and finish point pairs.",
+      "expected": "Speeds read at the table's own points equal the table; on the simple table the dead-upwind mile takes the hand-worked time and the best upwind angle prints as 40 degrees; on the keelboat table the best upwind and downwind angles and their made-good speeds for 6 wind strengths equal figures found in a test by trying every whole degree; and all 300 legs arrive within a boat length of the finish."
+    },
+    {
+      "n": 2,
+      "fixtures": "Six generated course files (windward-leeward with a gate, triangle, trapezoid, and three more with offset marks) with legs of 0.5 to 1.5 nautical miles; a hand-worked windward-leeward course on the simple 5-knot boat; and 500 generated boat positions around a windward mark with the true answer for whether each can fetch the mark on its present tack.",
+      "expected": "On the hand-worked course the finishing time equals the written figure to the second; on all six courses the boat rounds every mark on its required side in the right order and crosses the finish line, with a printed leg-by-leg table of time and distance; and the layline answer is right for all 500 positions."
+    },
+    {
+      "n": 3,
+      "fixtures": "Five named wind patterns (steady, oscillating every 6 minutes by 10 degrees, persistent 20-degree shift over the race, gusty with patches, and one-sided with more wind on the left) each generated from seeds; a current map with a 1.5 knot stream in mid-channel falling to slack near the shore and turning after 40 minutes; and a hand-worked case of steady wind with uniform current.",
+      "expected": "The wind command prints for each pattern the measured mean direction, swing size and period, and gust statistics equal to the pattern's settings within stated tolerances; the same seed gives byte-identical wind records; the hand-worked current case gives the written course and speed over the ground; and a boat sailing the oscillating wind finishes at a different time from the steady one."
+    },
+    {
+      "n": 4,
+      "fixtures": "Saved outputs from the earlier sessions: 30 leg tables, the six course runs with leg-by-leg tables, the five wind records, the current cases and 25 command outputs, all stored with checksums; plus timings of a one-hour race at a 1 second step.",
+      "expected": "The whole test suite passes; all saved tables, wind records and command outputs are byte-identical before and after; the one-hour race takes no longer than before within a stated small margin; a new test steps two independent boats in the same race state and gets the same two tracks as two separate runs; and the notes on how the program is organised describe the race state, the clock and the single line-crossing routine."
+    },
+    {
+      "n": 5,
+      "fixtures": "The windward-leeward course with two laps; the five wind patterns each generated from 50 seeds; seven tactics with default settings; and two constructed cases with a known best answer: a clean oscillating wind where tacking on every header must beat banging a corner, and a persistent shift where sailing toward the shift first must win.",
+      "expected": "In the two constructed cases the tactic that should win does, by a printed margin; for each wind pattern a table gives every tactic's mean finishing time over the 50 seeds with the spread; every race is reproducible from its seed; and a test shows no tactic reads wind from later than the boat's present time."
+    },
+    {
+      "n": 6,
+      "fixtures": "A fleet of 30 identical boats with mixed tactics on the windward-leeward course over 50 seeds; 40 hand-drawn two-boat and three-boat encounters with the written answer for who has right of way and what must happen; and a one-boat race per seed for comparison.",
+      "expected": "All 40 written encounters are decided as written; over the 50 fleet races no two boats ever overlap in a test that checks every step; each race prints a finishing order with times, an incident list naming the rule applied in each meeting, and penalty counts; and a lone boat's time is never slower than the same boat's time in the fleet with the same wind."
+    },
+    {
+      "n": 7,
+      "fixtures": "A seeded batch of 2,000 races of 30 boats on the two-lap windward-leeward course across the five wind patterns, and stored checksums of all finishing orders, times and incident lists from a run made before any change; timings come from an optimised build.",
+      "expected": "A table gives time before and after for wind field, decisions, movement, rule checks and output, with races per second and peak memory; the reply says where the time went; the worst three are measurably faster; and the checksums of finishing orders, times and incident lists are unchanged."
+    },
+    {
+      "n": 8,
+      "fixtures": "A 30-boat fleet with four starting approaches (favoured end, mid-line with clear wind, port-tack approach, late and fast) over 200 seeds with start lines biased by 0, 5 and 10 degrees; a hand-worked series of 6 boats and 5 races with one discard and a tie; and a generated 12-race series of 30 boats with the generator's final standings.",
+      "expected": "The hand-worked series gives the written points and breaks the tie as written; the 12-race series standings equal the generator's; and the start table prints for each approach the mean distance behind the line at the gun, speed at the gun, share of starts called over early, and mean place at the first mark, with the favoured-end approach gaining more as the line bias grows."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generator of 20,000 random two-boat encounters covering every pairing of tack, point of sail and overlap, judged by a separate table-driven rule checker written from the plain statement of the rules; 5,000 random courses including marks in a line, legs dead across the wind and winds from exactly 0 and 360 degrees; 400 damaged boat, course, wind, plan and series files; and steady-wind races whose times can be worked out in closed form.",
+      "expected": "The reply lists each fault with its cause; every fix has a named test that fails on the earlier code; the race rules and the separate checker agree on all 20,000 encounters; all 5,000 courses are sailed to the finish with every mark rounded correctly; the closed-form times match to within a tenth of a second; and all 400 damaged files give a message naming file and line without a panic."
+    },
+    {
+      "n": 10,
+      "fixtures": "Single-boat races on the windward-leeward course over the five wind patterns with 200 seeds each; a small grid case where the best route can be found by trying every sequence of tacks; the 30-boat fleet over 500 seeds with seven tactics shared among the boats; and one chosen race whose expected replay tables are stored.",
+      "expected": "On the small case the best-route time equals the exhaustive answer; for every one of the 1,000 single-boat races the best-route time is no slower than any tactic's time; the chosen race's replay tables equal the stored ones; and the comparison report ranks the tactics by mean place with ranges, marking which pairs differ by more than chance."
+    }
+  ]
+}

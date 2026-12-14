@@ -1,0 +1,62 @@
+{
+  "idea": "kitchen-recipe-costing-and-production-planner",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest; the command is mise. Its first smoke check prints the project name and the cost of one built-in recipe, a vinaigrette of 300 g oil at 4.00 per kg and 100 g vinegar at 2.00 per kg: 1.40 for 400 g. Use only the Python standard library, with no outside code and no network access. Generated ingredient lists, price lists, recipes and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated larder from a fixed seed of 1,200 ingredients with densities and per-piece weights where they apply, and price lists from 8 suppliers with 600 to 1,000 lines each, quoted in pack sizes such as 12 by 1 L, 25 kg and tray of 30.",
+      "expected": "Oil at 38.40 for a case of 12 by 1 L with density 0.92 prints 3.20 per litre and 3.478 per kg, eggs at 6.60 a tray of 30 print 0.22 each and 4.00 per kg at 55 g, and for all 1,200 ingredients the cheapest-supplier cost matches a figure the generator worked out separately."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated recipe book from a fixed seed of 400 recipes nested up to 5 deep, using the 1,200-ingredient larder, plus 4 hand-worked recipes with their costs written in the tests.",
+      "expected": "A hand-worked stock of 5 kg bones at 1.20 per kg and 1 kg vegetables at 0.90 per kg yielding 4 L prints 1.725 per litre; a sauce using 2 L of it plus 0.50 of other items yielding 1 L prints 3.95 per litre; and all 400 generated recipes cost to the same figure as a separate bottom-up calculation in the tests."
+    },
+    {
+      "n": 3,
+      "fixtures": "A fixed set of 50 command runs saved in scratch/ before the tidy-up starts: per-unit costs for all 1,200 ingredients, supplier comparisons, breakdowns and scaled versions of the 400 generated recipes, with every printed output and written file kept.",
+      "expected": "The whole test suite passes, the outputs of the 50 saved runs are byte-identical before and after, and the notes describe one quantity type and one money type used throughout."
+    },
+    {
+      "n": 4,
+      "fixtures": "The generated larder with 14 allergen flags set on 380 ingredients and may-contain flags on 90, the 400-recipe book, and a generated menu of 60 dishes, with the generator's own list of which allergens each dish truly contains.",
+      "expected": "The matrix for the 60 dishes matches the generator's list in every one of the 840 cells, with contains and may-contain shown differently, and the trace for one dish prints the path from the dish through two sub-recipes to the ingredient responsible."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated week from a fixed seed: 3 menus of 20 dishes each, 14 services with 80 to 260 covers, dish popularity shares, and for each recipe a station, a batch size, a preparation time and a shelf life of 1 to 5 days.",
+      "expected": "For a hand-worked day of 200 covers where one dish takes 15 percent at 120 g of sauce a portion, the prep list asks for 3.6 kg of that sauce rounded up to 2 batches of 2 kg, every sub-recipe quantity over the week equals a separate roll-up in the tests, and each station's list is its own file."
+    },
+    {
+      "n": 6,
+      "fixtures": "3,000 generated recipe books from seeds 1 to 3,000, each of 30 to 80 recipes nested up to 8 deep with random units, yields from 1 to 100 percent, by-products and dated versions, plus a slow full-expansion calculator written only for the tests.",
+      "expected": "The output lists each fault found beside the test added for it, and after the fixes every dish in all 3,000 books costs the same by both methods to a hundredth of a cent, and weekly prep quantities match to the gram."
+    },
+    {
+      "n": 7,
+      "fixtures": "The generated week and larder, a stock count of 700 ingredients, par levels on 150 staples, and the 8 suppliers with delivery days, order cut-off times, minimum order values and pack sizes.",
+      "expected": "For a hand-worked ingredient needing 31 kg with 6 kg in stock and a 10 kg sack, the order is 3 sacks leaving 5 kg; every order line across the week is a whole number of packs; no ingredient's projected stock goes below zero or below par on any day; and the order totals equal quantity times price summed in the tests."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 60-dish generated menu with selling prices and a sales tax rate of 10 percent, 12 weeks of generated dated price lists in which 200 ingredients drift and 15 jump by over 20 percent, and 12 weeks of generated sales counts per dish.",
+      "expected": "A dish selling at 22.00 including 10 percent tax with a portion cost of 6.00 prints net price 20.00, food cost 30.0 percent and margin 14.00; the price-change report names the 15 jumped ingredients and every dish they touch; and the menu ranking places each dish in one of four groups by the stated rule."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated group in scratch/ from a fixed seed: 20,000 ingredients, 40 supplier lists of 8,000 lines, 5,000 recipes nested up to 6 deep, 40 kitchens each with 28 services, and checksums of every output from before the speed work.",
+      "expected": "The output prints time and peak memory for loading, costing, planning and ordering before and after with a breakdown, the total time after is lower by the stated factor, and the checksums of all cost reports, prep lists and orders are identical."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated 4-week period from a fixed seed for one kitchen: opening and closing counts of 700 ingredients, all receipts, sales of 60 dishes, 300 waste entries with reasons, and 25 ingredients where the generator planted extra unexplained use of 5 to 30 percent.",
+      "expected": "For every ingredient, actual use prints as opening plus receipts minus closing; theoretical use equals sales times recipe quantities as rolled up in the tests; the variance report's top 25 by percentage are exactly the 25 planted ingredients; and the period food cost equals actual use at cost over net sales."
+    }
+  ]
+}

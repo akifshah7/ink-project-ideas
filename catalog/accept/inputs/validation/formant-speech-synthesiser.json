@@ -1,0 +1,62 @@
+{
+  "idea": "formant-speech-synthesiser",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, vox, prints its name and runs a first smoke check: it makes one second of a 120 Hz voiced tone in memory, measures it and prints 'pitch 120.0 Hz, 16000 samples' with the word verified. Use only the C standard library, no outside code and no network. Generated word lists, sound files, measurement tables and timing files all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generator command that writes 60 seeded test sounds at 16,000 and 22,050 samples per second: pure tones from 60 to 4,000 Hz, pulse trains from 70 to 400 Hz, white noise at 5 levels, tones with slow pitch glides, and mixtures, each with a side file of the true values built into the generator.",
+      "expected": "vox measure prints for the 60 files a pitch within 0.5 percent of the true value for every voiced file, 'unvoiced' for the noise files, loudness within 0.1 decibel of the level computed from the generator's amplitude, and the strongest frequency peak within one analysis step of the true tone; every file written reads back sample for sample."
+    },
+    {
+      "n": 2,
+      "fixtures": "A built-in table of 15 vowel sounds with first to fourth resonance frequencies, widths and levels for one adult voice; a generated test list that asks for each vowel held for 400 ms at pitches of 90, 120 and 180 Hz; and 3 single-resonator cases whose response is worked out by hand.",
+      "expected": "The 3 hand-worked resonator cases give the expected gain at the centre frequency and half-power width within 1 percent; for all 45 held vowels the measured first and second resonance peaks are within 5 percent of the table and the pitch within 1 percent; output never clips and has no value that is not a number."
+    },
+    {
+      "n": 3,
+      "fixtures": "A built-in table of 24 consonants with source type, noise band, resonance targets, burst and silence lengths; a generated list of 360 consonant-vowel and vowel-consonant pairs covering every consonant with 5 vowels; and written expectations per consonant class from the table.",
+      "expected": "For the 360 pairs: hiss consonants measure as unvoiced with their main energy band where the table says, such as above 3,500 Hz for s and lower for sh; voiced hisses show both pitch and noise; stops show a silence of 40 to 120 ms at least 30 decibels below the vowel followed by a burst under 20 ms; nasals show a low peak near 250 to 300 Hz and a drop in level against the vowel."
+    },
+    {
+      "n": 4,
+      "fixtures": "A saved set of 450 sound files made before the tidy-up, the 45 held vowels, 360 pairs and 45 phoneme strings, with their label files and measurement tables.",
+      "expected": "All 450 sound files are sample-for-sample identical before and after, and their label files and measurement tables are byte-identical; the whole test suite passes; the settings track can be saved as a text table and rendered again to the same samples; the organisation notes describe the two halves and the track between them."
+    },
+    {
+      "n": 5,
+      "fixtures": "A built-in exception list of about 3,000 common irregular words and a rule set of several hundred letter-pattern rules, both written for this project; a generated test list of 2,000 ordinary words with expected sounds derived from a second, independently written rule table for regular spelling patterns; 300 number, date, time and money strings with expected word forms from a generator.",
+      "expected": "vox say --sounds prints the sound string per word; the 300 number and date strings expand to the expected words exactly, such as 1,204 to one thousand two hundred and four; the 2,000 regular words match the independent table for at least 97 percent, with the misses listed; all exception-list words give their listed sounds; every word of a 5,000-word generated text gets some pronunciation, with none skipped."
+    },
+    {
+      "n": 6,
+      "fixtures": "A built-in table of basic and shortest lengths for the 39 sounds; a generated set of 200 sentences of 4 to 25 words with punctuation; and 10 short phrases where the expected length of each sound is worked out by hand from the rules.",
+      "expected": "The 10 hand-worked phrases give label files matching the expected lengths within 1 ms; over the 200 sentences stressed vowels average at least 30 percent longer than unstressed ones, the last syllable before a pause is at least 20 percent longer than the same syllable mid-phrase, pauses measure about 150 ms at commas and 400 ms at full stops as silence in the sound file, and no sound is shorter than its table minimum."
+    },
+    {
+      "n": 7,
+      "fixtures": "A seeded generator of 5,000 awkward inputs: empty text, only punctuation, a single letter, one word of 10,000 letters, text with bytes that are not valid characters, control characters, 500 digits in a row, nested brackets, a 2-million-character line, and settings at and beyond their limits for pitch, rate and resonances.",
+      "expected": "All 5,000 inputs end with a valid sound file or a one-line message and nonzero status, with zero reports from the compiler's address and undefined-behaviour checkers; no output file contains a sample that is not a number or a run of full-scale clipping longer than 3 samples; the reply lists each fault with its fix and test."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated text of 200,000 words in 12,000 sentences, about 20 hours of speech at 160 words per minute and roughly 1.15 billion samples at 16,000 per second; a second input of 50,000 separate short prompts; and, as the reference, the 650 sound files that exist by now: the 450 kept from the tidy-up and the 200 timing-model sentences, rendered at the level pitch they have before any tune is added.",
+      "expected": "A before-and-after table of time per stage, text clean-up, pronunciation, timing, settings track, sample rendering and file writing, with peak memory, shows the full render at least 4 times faster and peak memory under 100 MB however long the text; the 650 reference files and the first 100 sentences of the long text are sample-identical before and after."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 200 generated sentences, of which 60 are yes-or-no questions, 40 are questions starting with a question word and 100 are statements, half with commas; and 8 short phrases with a hand-worked target pitch at each stressed syllable.",
+      "expected": "Measured from the sound files: statements end with pitch at least 15 percent below their phrase average; yes-or-no questions end at least 15 percent above; question-word questions fall like statements; the phrase before a comma ends level or rising; pitch at stressed syllables in the 8 hand-worked phrases is within 3 percent of target; the downward drift across a long phrase is between 5 and 20 percent; the 200 files rendered on 1 and on 4 threads have the same checksums."
+    },
+    {
+      "n": 10,
+      "fixtures": "6 voice definition files written for this project, two lower adult voices, two higher adult voices, a child-like voice and a whisper; a generated prompt script of 400 lines with markup on a third of them; and 20 marked-up lines whose expected effects are written out as measurable targets.",
+      "expected": "For the same 50 sentences each voice's measured average pitch and resonance positions differ in the direction its definition says, such as the higher voices having average pitch above 180 Hz and vowel resonances 10 to 20 percent above the lower ones, and the whisper measuring as unvoiced throughout; the 20 marked-up lines meet their targets; the script run writes 400 sound files, 400 timing files and one summary table."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "idea_count": 306,
+  "idea_count": 356,
   "ideas": [
     {
       "rank": 2,
@@ -2753,6 +2753,456 @@
       "area": "Creative tools",
       "id": "floor-plan-designer-and-area-analyser",
       "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 321,
+      "title": "Schema and wire format compiler",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "schema-and-wire-format-compiler",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 322,
+      "title": "Trace span analyser",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "trace-span-analyser",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 323,
+      "title": "Terminal interface toolkit",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "terminal-interface-toolkit",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 324,
+      "title": "Structured data diff and merge toolkit",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "structured-data-diff-and-merge-toolkit",
+      "marker": "package.json",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 325,
+      "title": "Stream processing engine",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "stream-processing-engine",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 326,
+      "title": "Coverage-guided fuzzer",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "coverage-guided-fuzzer",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 327,
+      "title": "Document store with query language",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "document-store-with-query-language",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 328,
+      "title": "Unicode text toolkit",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "unicode-text-toolkit",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 329,
+      "title": "Template and report generator",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "template-and-report-generator",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 330,
+      "title": "Software bill of materials auditor",
+      "platform": "Terminal",
+      "area": "Developer systems",
+      "id": "software-bill-of-materials-auditor",
+      "marker": "package.json",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 331,
+      "title": "Geostatistical interpolation and kriging mapper",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "geostatistical-interpolation-and-kriging-mapper",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 332,
+      "title": "Crystal structure and diffraction calculator",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "crystal-structure-and-diffraction-calculator",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 333,
+      "title": "Phylogenetic tree builder",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "phylogenetic-tree-builder",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 334,
+      "title": "Survey sampling and weighting toolkit",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "survey-sampling-and-weighting-toolkit",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 335,
+      "title": "Airspace conflict detector",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "airspace-conflict-detector",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 336,
+      "title": "Structural frame analyser",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "structural-frame-analyser",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 337,
+      "title": "Pharmacokinetic dosing modeller",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "pharmacokinetic-dosing-modeller",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 338,
+      "title": "Room acoustics modeller",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "room-acoustics-modeller",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 339,
+      "title": "Groundwater flow modeller",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "groundwater-flow-modeller",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 340,
+      "title": "Record linkage engine",
+      "platform": "Terminal",
+      "area": "Data, science, and maps",
+      "id": "record-linkage-engine",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 341,
+      "title": "Point of sale and stock till",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "point-of-sale-and-stock-till",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 342,
+      "title": "Library circulation system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "library-circulation-system",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 343,
+      "title": "School gradebook and report cards",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "school-gradebook-and-report-cards",
+      "marker": "package.json",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 344,
+      "title": "Clinic appointment scheduler",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "clinic-appointment-scheduler",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 345,
+      "title": "Customs tariff and duty calculator",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "customs-tariff-and-duty-calculator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 346,
+      "title": "Subscription billing engine",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "subscription-billing-engine",
+      "marker": "package.json",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 347,
+      "title": "Container load planner",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "container-load-planner",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 348,
+      "title": "Kitchen recipe costing and production planner",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "kitchen-recipe-costing-and-production-planner",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 349,
+      "title": "Lease and rent roll manager",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "lease-and-rent-roll-manager",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 350,
+      "title": "Blood bank inventory system",
+      "platform": "Terminal",
+      "area": "Operations and records",
+      "id": "blood-bank-inventory-system",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 351,
+      "title": "Knitting chart designer",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "knitting-chart-designer",
+      "marker": "package.json",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 352,
+      "title": "Photomosaic composer",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "photomosaic-composer",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 353,
+      "title": "Embroidery stitch digitiser",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "embroidery-stitch-digitiser",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 354,
+      "title": "Formant speech synthesiser",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "formant-speech-synthesiser",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 355,
+      "title": "Comic page layout engine",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "comic-page-layout-engine",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 356,
+      "title": "Verse metre and rhyme analyser",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "verse-metre-and-rhyme-analyser",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 357,
+      "title": "Procedural texture generator",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "procedural-texture-generator",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 358,
+      "title": "Stage lighting plot designer",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "stage-lighting-plot-designer",
+      "marker": "package.json",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 359,
+      "title": "Pen plotter art toolkit",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "pen-plotter-art-toolkit",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 360,
+      "title": "Audio restoration toolkit",
+      "platform": "Terminal",
+      "area": "Creative tools",
+      "id": "audio-restoration-toolkit",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 361,
+      "title": "Submarine patrol simulation game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "submarine-patrol-simulation-game",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 362,
+      "title": "Farm seasons management game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "farm-seasons-management-game",
+      "marker": "pyproject.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 363,
+      "title": "Mystery deduction game generator",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "mystery-deduction-game-generator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 364,
+      "title": "Heist planning puzzle game",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "heist-planning-puzzle-game",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 365,
+      "title": "Orienteering course planner",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "orienteering-course-planner",
+      "marker": "go.mod",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 366,
+      "title": "Excavation context recorder",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "excavation-context-recorder",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 367,
+      "title": "Search and rescue area planner",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "search-and-rescue-area-planner",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 368,
+      "title": "Radio contest logger",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "radio-contest-logger",
+      "marker": "CMakeLists.txt",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 369,
+      "title": "Sailing race tactics simulator",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "sailing-race-tactics-simulator",
+      "marker": "Cargo.toml",
+      "source": "Long-horizon plan"
+    },
+    {
+      "rank": 370,
+      "title": "Dive decompression planner",
+      "platform": "Terminal",
+      "area": "Interactive products and field workflows",
+      "id": "dive-decompression-planner",
+      "marker": "CMakeLists.txt",
       "source": "Long-horizon plan"
     }
   ]

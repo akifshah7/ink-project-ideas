@@ -1,0 +1,62 @@
+{
+  "idea": "software-bill-of-materials-auditor",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder is a package.json and src/main.ts run directly by Node, with tests for node --test. The command, depaudit, is run as node src/main.ts; its first smoke check reads a built-in three-part inventory, finds that the part textwrap at version 2.1.0 carries the licence Copyleft-Strong-2, which the built-in rule denies, and prints parts=3 denied=1 with the part's name and version. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated inventories, advisory files, history stores and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generator command that writes release inventories from a seed in both formats: 40 releases of 200 to 8,000 parts each with realistic names in several naming schemes, three checksum kinds, optional fields present in about half; the same 40 releases written in the other format; and 150 broken inventories with one planted fault each at a recorded place.",
+      "expected": "Each of the 40 releases read from either format gives the same model, proven by an identical printed model checksum for the pair; part counts equal the generator's; the summary prints counts by kind and by supplier equal to the generator's tallies; and all 150 broken files are refused with the recorded line or path and a message naming the problem."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 40 generated releases with dependency relationships recorded, depths up to 25, shared parts reached by hundreds of paths, 12 planted cycles, and 30 parts present in the list but reachable from nothing; a set of 3,000 version pairs with the expected ordering and 2,000 version-and-range cases with the expected verdict, written by the generator from the numbers it built the versions from.",
+      "expected": "Direct and indirect counts equal the generator's for all 40 releases; the why command for 100 sampled parts prints a shortest path that is a real chain of recorded relationships and of the recorded shortest length; the 12 cycles and the 30 unreachable parts are reported exactly; all 3,000 orderings and 2,000 range verdicts are right; and sorting 100,000 generated versions twice gives the same order."
+    },
+    {
+      "n": 3,
+      "fixtures": "A made-up licence list of 120 identifiers in six categories with 15 named exceptions, kept in a data file in the repository; 40 releases whose parts carry expressions up to 12 terms long; three policy files (strict, ordinary, lenient); and the generator's expected finding count per release per policy, worked out by its own brute-force evaluation of every expression against every rule.",
+      "expected": "Finding counts by verdict equal the generator's for all 120 release and policy pairs; each finding names the part, the expression, the rule that decided it and the path by which the part entered; an expression offering a choice passes when any branch is allowed and names the branch chosen; and 60 malformed expressions are refused with the column."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded generator of 100,000 mutated inventories in both formats made by damaging valid ones; hostile files (nesting 100,000 deep, a 200-megabyte single string, a million parts, a part depending on itself, a chain 50,000 long, names with control characters and invalid text bytes, duplicate keys, numbers beyond exact range); a harness that stops the process at random moments while it writes; and a second, brute-force checker for reachability, paths and licence verdicts.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; all 100,000 mutated files are either read or refused with a location, with no uncaught exception and none taking over a stated two seconds; every hostile file ends in a correct result or a refusal stating the limit; and the brute-force checker agrees with the tool on reachability, shortest path length and licence verdict for every part of 20 releases."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated advisory set of 30,000 advisories over 6,000 part names with one to four affected ranges each, alias names, withdrawn entries and severity vectors; the 40 releases, with the generator's expected list of affected parts per release built from the plain numbers behind each version and range; and a suppressions file with 80 entries, 20 of them expired at the stated audit date.",
+      "expected": "The affected list for each of the 40 releases equals the generator's exactly, with no part missed and none wrongly matched; each finding prints the advisory, the range matched, the severity score and band, the shortest path to the part and the lowest version that clears every advisory on it; the 60 live suppressions hide their findings with reasons shown and the 20 expired ones are reported as expired and not applied; and withdrawn advisories match nothing."
+    },
+    {
+      "n": 6,
+      "fixtures": "A seeded set of 2,000 generated release inventories (about 10,000,000 parts in all, half in each format), the 30,000 advisories, the ordinary policy, and a stored checksum of the complete sorted findings output for every release taken before any change. Timings are from a single process on a stated Node version, each measured three times with the middle value reported.",
+      "expected": "A table gives time per stage, total time, parts per second and peak memory before and after; the reply says where the time went in the worst three stages; total time is lower by a printed factor; peak memory is lower; and the findings checksum of each of the 2,000 releases equals the stored one."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated line of 30 successive releases of one product with recorded changes between each pair (on average 150 upgrades, 20 additions, 12 removals, 3 downgrades, 2 licence changes and 1 checksum change without a version change per step), plus 5 pairs of unrelated releases, and the generator's expected difference for every pair.",
+      "expected": "For all 29 successive pairs the counts in each change class equal the generator's and the listed parts are the recorded ones; a part renamed with the same checksum is reported as a rename and not as a removal plus an addition; the same-version checksum changes are flagged as the most serious class; new and resolved findings equal the difference of the two audits run separately; and comparing a release with itself reports nothing."
+    },
+    {
+      "n": 8,
+      "fixtures": "One hundred and twenty saved samples from earlier sessions: the audit output of the 40 releases under three policies restricted to a fixed sample, advisory reports for 20 releases, the 29 pair comparisons, the completeness reports, and the stored text of every refusal message for broken policies, rules and suppressions.",
+      "expected": "The whole test suite passes; all 120 saved samples and every stored message reproduce byte for byte; the 2,000-release audit's findings checksums are unchanged and its time is within a stated 5 percent; and the notes on how the program is organised describe the finding shape, its identity, the rule language and the output module."
+    },
+    {
+      "n": 9,
+      "fixtures": "Four product lines of 60 successive generated releases each over two years of build dates, with the advisory set growing over time in dated steps; the generator's record of when each of about 9,000 distinct findings opens, closes and reopens; and a waivers file of 150 decisions, 30 of which lapse during the period.",
+      "expected": "After loading all 240 releases the history reports open, fixed and reopened counts per line equal to the generator's; first-seen and fixed-in releases are right for 500 sampled findings; the median and longest days open per severity band equal the generator's figures; a baseline at release 20 leaves exactly the generator's count of newer findings for release 21; and each lapsed waiver stops applying from the first release built after its end date."
+    },
+    {
+      "n": 10,
+      "fixtures": "The four product lines with policies, change rules, advisories, waivers and history in place; for each of the 240 releases the generator's expected gate result and its list of blocking findings; a made-up licence text for each of the 120 licence identifiers; and a signing key file generated from a seed for sealing records.",
+      "expected": "The gate result and the blocking list equal the generator's for all 240 releases, with exit code 0 for pass and a documented non-zero code for each class of failure; the notice file for a release lists exactly its shipped parts once each, grouped by licence, with each licence text included once; the machine-readable findings file reads back to the same findings by identity; the sealed record verifies with the key and fails after any one-byte change; and running the gate twice gives byte-identical outputs."
+    }
+  ]
+}

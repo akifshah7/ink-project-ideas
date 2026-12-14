@@ -1,0 +1,62 @@
+{
+  "idea": "audio-restoration-toolkit",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. The command, declick, prints its name and runs a first smoke check: it makes one second of a 440-hertz tone, adds a single click at sample 22050, finds it and prints 1 click found at 22050 and repaired. Use only the C++ standard library, no outside code and no network. Generated recordings, damage lists, repaired sound files and score tables all go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Generated clean recordings of 10 seconds and 5 minutes at 44,100 and 96,000 samples per second in mono and stereo, made of seeded notes with harmonics, attack and decay, slow sweeps and a quiet shaped-noise bed; and for each a damaged copy with a damage list naming every fault put in (kind, start sample, length, strength).",
+      "expected": "Every generated file written at 16, 24 and 32-bit depths and read back returns identical sample values; the info command prints rate, channels, depth, length in samples and seconds, peak and average level; the same seed gives byte-identical files on two runs; and subtracting each clean file from its damaged copy leaves non-zero samples only inside the ranges named in the damage list."
+    },
+    {
+      "n": 2,
+      "fixtures": "Twenty generated 60-second recordings of mixed material, each damaged with 500 clicks of 1 to 60 samples at strengths from barely above the music to full scale, plus the same recordings with dense crackle of 5,000 tiny clicks, and control copies with no damage but plenty of percussive starts.",
+      "expected": "At the default setting at least 95 percent of the recorded clicks longer than 2 samples and stronger than the local music are found, false alarms on the undamaged control copies are fewer than 5 per minute, and error against the clean recording inside the damaged ranges improves by at least 20 decibels after repair, printed per file and overall."
+    },
+    {
+      "n": 3,
+      "fixtures": "Thirty generated 60-second recordings with hum added at fundamentals between 48.5 and 61.5 hertz, 8 to 20 harmonics of recorded strengths, at hum levels from 10 to 40 decibels below the music; ten of them with the hum frequency drifting slowly by up to half a hertz; and five whose music contains a held bass note within 3 hertz of the hum.",
+      "expected": "The estimated fundamental is within 0.02 hertz of the recorded one for all steady cases; the hum's measured level at each recorded harmonic falls by at least 30 decibels; error against the clean recording over the whole file improves in every case, with the figures printed; and in the five bass-note cases the note's level after repair is within 1 decibel of the clean recording."
+    },
+    {
+      "n": 4,
+      "fixtures": "Thirty generated 60-second recordings with hiss added at 10, 20 and 30 decibels below the music, with flat, rising and tape-like recorded noise shapes, each starting with two seconds of noise alone; the clean recordings; and separate files of the exact noise that was added.",
+      "expected": "For each recording the report prints noise level before and after in the music-free passage, with a reduction of at least 12 decibels; error against the clean recording over the whole file improves in every case at the default setting; and the level of the music's own partials above 8,000 hertz falls by less than 1 decibel on average."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 1,200 damaged sound files (headers cut at every byte, sizes that lie, zero channels, rates of zero, depths of 7 bits, data shorter and longer than stated), 80 awkward recordings (silence, one sample, constant offset, full-scale square wave, white noise only, a click as the first and last sample, six hours of quiet tone), and the 80 clean recordings from earlier sessions with no damage at all.",
+      "expected": "All 1,200 damaged files end in a one-line message or a partial load with a notice, never a crash or hang, under a build with the compiler's checking options on; every repair run on the 80 undamaged recordings leaves the error against the clean original below a stated tiny bound; every awkward recording passes through every repair with a valid output of the same length; and the reply lists each fault found with its new test."
+    },
+    {
+      "n": 6,
+      "fixtures": "Twenty generated recordings with 100 dropouts each of 2 to 80 milliseconds (full loss, partial level sag with a recorded depth, and loss of high frequencies only), and twenty recordings clipped at recorded levels so that between 0.1 and 5 percent of samples are flattened, with the true peak values known from the clean copies.",
+      "expected": "At least 90 percent of the recorded dropouts longer than 5 milliseconds are found with fewer than 3 false alarms per minute on undamaged copies; error inside the dropout ranges improves by at least 10 decibels; and for clipped recordings the rebuilt peaks are within 1 decibel of the true peak values on average, with error against clean improved in every file."
+    },
+    {
+      "n": 7,
+      "fixtures": "Twenty generated recordings resampled with recorded speed curves (slow wobble of 0.2 to 2 cycles per second up to 1 percent deep, flutter of 5 to 20 cycles per second up to 0.3 percent, a constant 3 percent speed error), each containing a faint steady tone; and twenty stereo recordings with recorded offset, 1 to 6 decibels of imbalance, reversed polarity in one channel, and inter-channel lags of 0.1 to 5 samples.",
+      "expected": "The estimated speed curve follows the recorded one with an average error under a tenth of the wobble depth; after correction the steady tone's frequency varies by less than a fifth of what it did before; the constant speed error is estimated within 0.05 percent; and offset, imbalance, polarity and lag are each reported within stated tolerances (0.1 decibels, 0.05 samples) and corrected, with error against the clean recording improved in every file."
+    },
+    {
+      "n": 8,
+      "fixtures": "A saved set of 60 damaged recordings covering every damage kind alone and combined, with the output sound file, detection list and printed report of every repair on each stored before the work starts, and the full test suite.",
+      "expected": "The whole test suite passes; every stored output file for the 60 recordings is byte-identical after the change and every stored report matches line for line; the reply states how many separate block-cutting and file-writing routines existed and that there is now one of each; and the notes on how the program is organised describe the chain, the stage interface and how a stage declares the context it needs."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated collection of 200 recordings of 1 to 5 minutes carrying mixed recorded damage in eight different combinations, with their clean originals and damage lists; five recipe files from mild to heavy; and 15 deliberately unreadable or mislabelled files mixed into the folder.",
+      "expected": "Applying a recipe to the folder writes 200 restored files, 200 reports and one summary table whose row count is 200 plus the 15 failures listed with reasons; for the generated collection the summary also gives, per file and overall, hits, misses and false alarms against the damage lists and error against clean before and after; and re-running the batch does no work on finished files and reports them as already done."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated three-hour stereo recording at 96,000 samples per second and 24 bits (about 2,070,000,000 sample values) with recorded damage of every kind, a 5-minute and a 30-minute version of the same material, and stored checksums of the restored output and detection lists for all three taken before any change; timings from an optimised build with the core count stated.",
+      "expected": "A table gives seconds and peak memory per stage and in total for the three lengths before and after; after the work, peak memory for the three-hour run is within 10 percent of the 30-minute run's; total time for three hours is at least four times better than before and under a fifth of the playing time; and the restored output checksums and detection lists are identical."
+    }
+  ]
+}

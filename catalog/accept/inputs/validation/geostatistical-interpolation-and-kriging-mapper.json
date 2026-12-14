@@ -1,0 +1,62 @@
+{
+  "idea": "geostatistical-interpolation-and-kriging-mapper",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder holds a CMake project for one executable, krige, with a CTest smoke test. Its first smoke check prints the program name and, for four built-in samples at the corners of a 10 m square with grades 1, 2, 3 and 4, the estimate at the centre: 2.5 with four equal weights of 0.25. Use only the C++ standard library, with no outside code and no network access. Generated deposits, sample tables, grids, images and reports go under scratch/, which is not kept in the repository."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated deposit on a 400 by 400 truth grid of 5 m cells built from seed 7 with a stated mean of 1.20 g/t, sampled at 1,500 scattered positions and saved as a sample table in scratch/, plus a hand-typed table of 8 samples whose mean and variance are worked out by hand in the test.",
+      "expected": "`krige stats` on the 1,500-sample table prints count 1500, the east and north extent, minimum, maximum, mean, variance and the 10th, 50th and 90th percentiles; the same seed gives a byte-identical table twice; the 8-sample hand case prints exactly the mean and variance written in the test."
+    },
+    {
+      "n": 2,
+      "fixtures": "The generated deposit from seed 7 with range 80 m, sill 1.0 and nugget share 0.2, sampled at 3,000 positions, plus a table of 5 samples on a line whose distance classes and values are worked by hand in the test.",
+      "expected": "`krige vario` with 10 m classes out to 200 m prints 20 rows of distance, pairs and value; the values rise from about 0.2 near zero distance to within 10 percent of 1.0 beyond 80 m; the 5-sample hand case prints the exact pair counts and values in the test."
+    },
+    {
+      "n": 3,
+      "fixtures": "Experimental tables from three generated deposits of 3,000 samples each, built with spherical range 80 m, exponential practical range 150 m and bell-shaped range 60 m, all with sill 1.0 and nugget share 0.2, plus a table of exact points computed from a known model with no noise.",
+      "expected": "`krige fit` on the noise-free table returns nugget 0.20, sill 1.00 and range 80.0 to two decimals; on the three generated deposits the fitted range is within 15 percent and the nugget within 0.08 of what the generator used, and the curve type with the lowest misfit is the one the deposit was built with."
+    },
+    {
+      "n": 4,
+      "fixtures": "The seed 7 deposit with 1,500 samples and its fitted model, a 200 by 200 grid of 10 m cells over the same area, the truth grid averaged to those cells, and a hand-worked case of three samples and one target point with the weights written out in the test.",
+      "expected": "`krige estimate` writes an estimate grid and a variance grid of 40,000 cells each; the hand-worked case gives the three weights, the estimate and the variance to 6 decimals; over the grid the correlation between estimate and truth is above 0.75 and the variance grid is lowest at cells holding a sample and highest in the largest gap."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated deposit sampled at 60,000 positions with its fitted two-structure model, a 1,000 by 1,000 grid of 5 m cells, and the saved estimate and variance grids from the run before any change, kept in scratch/ for comparison.",
+      "expected": "The output prints total time, cells per second, the four-way time split and peak memory before and after; the worst part and the total are both lower after; the estimate and variance grids match the saved ones in every cell to 1e-9, with the largest difference printed."
+    },
+    {
+      "n": 6,
+      "fixtures": "The seed 7 deposit with 1,500 samples, its fitted model and two deliberately wrong models, one with the range a quarter of the true one and one with all nugget, plus 120 generated drillholes of 5 m composites.",
+      "expected": "`krige crossval` prints one summary block for 1,500 samples: mean error within 0.03 of zero, the variance of the scaled errors between 0.8 and 1.2 for the fitted model, and both wrong models showing a higher mean squared error; the per-sample table saved to scratch/ has 1,500 rows with measured, estimated, expected error and scaled error."
+    },
+    {
+      "n": 7,
+      "fixtures": "Forty saved runs in scratch/ made before the work starts, covering stats, variogram tables, fits, estimates with every search rule, outlines, hard contacts, images, cross-validation in all three modes and the timing command, each with its exact command line and output files.",
+      "expected": "All forty saved runs give byte-identical printed output and files before and after, the whole test suite passes under ctest, the one-million-cell timing is within 5 percent of the earlier figure, and the notes list each part, what it owns and which parts may call which."
+    },
+    {
+      "n": 8,
+      "fixtures": "The seed 7 deposit with 1,500 samples and fitted model, a block layout of 80 by 80 blocks of 25 m, the truth grid averaged to the same blocks, a density of 2.7 tonnes per cubic metre and a bench height of 10 m.",
+      "expected": "`krige blocks` writes block estimate and block variance grids of 6,400 blocks with each block represented by 4 by 4 inner points; every block variance is below the point variance at the block centre; `krige totals` at a 1.0 g/t cut-off prints tonnes, grade and metal, and the tonnes are within 10 percent of the same sum taken from the truth blocks."
+    },
+    {
+      "n": 9,
+      "fixtures": "Generated sample sets built to cause trouble: 50 samples on one line, 200 with 20 exact duplicates, 300 with one constant grade, a set of 1,000 with coordinates shifted by 6,500,000 m north and 500,000 m east, and models with zero nugget, all nugget, a 1 m range and a 1,000,000 m range.",
+      "expected": "The reply lists each fault found with its cause and fix; every trouble set now gives either a sound result or a clear message and a non-zero exit, never a crash or a grid of not-a-number values; the shifted set gives the same map as the unshifted one to 1e-6; a new test covers each fault."
+    },
+    {
+      "n": 10,
+      "fixtures": "The seed 7 deposit with 1,500 samples, the normal-score table and the model fitted on transformed values, a 200 by 200 grid of 10 m cells, and 100 maps drawn from seed 11.",
+      "expected": "`krige simulate` writes 100 maps of 40,000 cells; each returns the sample grade at cells that hold a sample; the mean of the 100 maps correlates with the kriged map above 0.95; the variance across the maps is near zero at samples and largest in the gaps; the same seed gives the same checksums with 1 or 8 threads."
+    }
+  ]
+}

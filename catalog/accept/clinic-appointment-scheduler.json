@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "clinic-appointment-scheduler",
+  "title": "Clinic appointment scheduler",
+  "name": "clinicq",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/main/new-ideas/DIVERSE_50.md",
+  "about": "I am a clinic manager for an outpatient clinic with 40 clinicians, 25 rooms and three sites, and I need a program that books appointments without ever putting two people in one room or one clinician in two places. The hard part is the rules: who can do which kind of appointment, in which rooms, in which hours, with what equipment and gaps, and the rules must hold while patients cancel, fail to turn up, wait for an earlier slot or fall due for a recall. It ends up with an appointment book, working patterns and leave, booking rules, a slot finder and an automatic scheduler, waiting lists that fill cancellations, no-show handling with careful overbooking, recalls, and capacity reports on rooms, clinicians and waiting times.",
+  "persona": "Clinic manager who has each change tried on a generated year of bookings for three sites and reports what the commands printed, comparing counts and clashes against the generator's answer sheet.",
+  "stack": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package whose command, clinicq, prints its name and runs a first smoke check: it books a 30-minute appointment at 09:00 for one clinician in one room, tries a second at 09:15 in the same room and prints one booked and one refused with the word clash. Use only the Go standard library, no outside code and no network. Generated staff lists, room lists, booking scripts, appointment books and reports all go under scratch/, which is not kept in the repository."
+  },
+  "milestones": [
+    {
+      "theme": "Appointment book for clinicians and rooms",
+      "kind": "add",
+      "intent": "I want to begin with the book itself. Give me clinicians, rooms at a site, patients with a number, and a way to book, move and cancel an appointment that has a start time, a length, a clinician, a room and a patient. The one thing it must never allow is a clash: the same room, clinician or patient in two appointments that overlap. Every action goes into a book file that reopens to the same state.",
+      "fixtures": "A generated clinic of 12 clinicians, 8 rooms and 6,000 patients, and a script of 60,000 book, move and cancel actions over 60 working days, of which 4,500 are built to clash, with the generator's answer for each action and the final list of appointments.",
+      "check": "Exactly the 4,500 clashing actions are refused, each naming what it clashed with, the final appointment list equals the generator's, a separate check over the final list finds no two overlapping appointments for any room, clinician or patient, and closing and reopening the book file changes nothing.",
+      "followups": [
+        {
+          "when": "After the clashing actions are all refused",
+          "intent": "Treat times properly: appointments on a five-minute grid, an appointment that ends at 10:00 does not clash with one that starts at 10:00, and nothing may run past midnight or start before the site opens. Refuse a time off the grid with the nearest valid times offered.",
+          "check": "800 generated edge cases of touching, nested and one-minute overlaps give the generator's accept-or-refuse answers, and 09:07 is refused with 09:05 and 09:10 offered."
+        },
+        {
+          "when": "With times on a grid",
+          "intent": "Give every appointment a state (booked, arrived, in progress, finished, cancelled, did not attend) with only sensible moves between them, and keep the full history of each appointment with who did what and when.",
+          "check": "A test tries every pair of states against a written table of allowed moves, and an appointment moved twice and then cancelled prints four dated history lines."
+        },
+        {
+          "when": "Once histories print",
+          "intent": "Print a day sheet per clinician and per room in time order with gaps shown, and a patient's list of coming and past appointments. Make the day sheet for a whole site fit a fixed text width.",
+          "check": "Day sheets for 50 sampled clinician-days equal the generator's, gaps of at least five minutes are shown with their length, and no line is wider than the stated width."
+        },
+        {
+          "when": "When the same patient is booked twice",
+          "intent": "Warn about a second appointment of the same kind within a stated number of days and about two appointments at different sites too close together to travel between, and let the desk go ahead only with a reason recorded.",
+          "check": "300 planted duplicate and travel cases each give the warning with both appointments named, and going ahead stores the reason in the history."
+        },
+        {
+          "when": "Should the book file be cut short or damaged",
+          "intent": "Give each record a length and a check value, stop cleanly at a half-written last record, and report records read and bytes dropped; a damaged record in the middle is reported by number, never skipped silently.",
+          "check": "After cutting the last 8 bytes the book opens with the counts printed and all earlier appointments intact, and a flipped byte mid-file is reported with its record number."
+        },
+        {
+          "when": "Given a book that reports damage",
+          "intent": "Add search: by patient number or name with one wrong letter tolerated, by clinician and date range, by room, and free text in the notes, with times printed for a book of a year's size.",
+          "check": "On a generated book of 250,000 appointments each search kind prints its time under a stated limit, and a name with one letter wrong finds the patient in the first five results."
+        }
+      ]
+    },
+    {
+      "theme": "Working patterns, leave and booking rules",
+      "kind": "add",
+      "intent": "A real clinic has rules about who works when and who can do what. Clinicians work set sessions that repeat on a pattern of weeks, take leave, and are qualified for some kinds of appointment and not others. Each kind of appointment has a length, needs a kind of room and sometimes equipment, and may need a gap afterwards. I need bookings checked against all of that, with the reason given when one is refused.",
+      "fixtures": "A generated clinic of 40 clinicians with two-week and four-week working patterns, 900 leave records, 25 rooms of 6 kinds across 3 sites, 30 appointment kinds with lengths, room needs and gaps, and a script of 120,000 booking requests with the generator's accept-or-refuse answer and reason for each.",
+      "check": "Every request is accepted or refused as the generator says with the same reason, no accepted appointment falls outside its clinician's working session or inside their leave, every accepted appointment is in a room of the right kind, and required gaps are kept.",
+      "followups": [
+        {
+          "when": "After the answers match the generator",
+          "intent": "Add an explain command that, for any request, lists every rule that was checked with pass or fail and the figures behind it, so a refusal can be read out to a patient or a clinician.",
+          "check": "For 100 sampled refusals the failing rule named equals the generator's reason, and an accepted request prints every rule as passed."
+        },
+        {
+          "when": "With refusals explained",
+          "intent": "Check the rule files when they are loaded: a session that ends before it starts, leave for an unknown clinician, an appointment kind needing a room kind no site has, two patterns for the same clinician on the same dates. Give each message a file and line.",
+          "check": "Fifteen bad rule files each give a message with line and reason, and a sound set prints sessions per clinician per week."
+        },
+        {
+          "when": "Where equipment is shared",
+          "intent": "Treat items such as a scanner or a mobile machine as things that can be in one room at a time, need booking with the appointment, and take time to move between rooms or sites.",
+          "check": "2,000 generated requests needing shared equipment match the generator's answers, and two appointments needing the one scanner at the same time in different rooms are never both accepted."
+        },
+        {
+          "when": "When an appointment needs more than one person",
+          "intent": "Support appointments with two clinicians, or a clinician and a nurse or interpreter, all of whom must be free, and appointments in parts such as a test followed by a review 30 minutes later with a different clinician.",
+          "check": "1,500 generated joint and two-part requests match the generator, and cancelling one part of a two-part appointment cancels or flags the other as the rule says."
+        },
+        {
+          "when": "Should the rules change on a date",
+          "intent": "Let working patterns, appointment lengths and room rules carry start dates, judge each booking by the rules for its own date, and list existing appointments that a coming change would break.",
+          "check": "After an appointment kind goes from 20 to 30 minutes on a date, bookings before it keep 20, and the broken-by-change list equals the generator's 240 appointments."
+        },
+        {
+          "when": "Following dated rules",
+          "intent": "Handle days that are different: public holidays, a site closed for a morning, a clinician covering at another site for a week, and half-day training, each overriding the normal pattern for those dates only.",
+          "check": "Requests on 12 holiday dates are refused with the holiday named, a covering clinician is bookable at the other site for that week only, and the week after follows the normal pattern."
+        }
+      ]
+    },
+    {
+      "theme": "Finding slots and filling a day well",
+      "kind": "add",
+      "intent": "The desk should not have to hunt for a free time. When a patient needs an appointment of a certain kind I want the first few suitable slots offered, by the patient's preferences, and when I give it a whole list of requests I want it to place as many as it can sensibly, not just first come first served.",
+      "fixtures": "A generated half-full book for 40 clinicians and 25 rooms over 8 weeks, 20,000 slot requests with preferences (site, days, mornings or afternoons, a named clinician), a batch of 6,000 requests to place at once, and 200 small batch problems whose best answer is known by trying every arrangement.",
+      "check": "The first slot offered for each of the 20,000 requests equals the generator's earliest valid slot, every offered slot passes all booking rules, the batch run places at least the number the generator's simple method places with no rule broken, and on the 200 small problems it places the best possible number.",
+      "followups": [
+        {
+          "when": "After the earliest slots match",
+          "intent": "Rank offered slots by what the patient asked for and say why each was offered: the earliest of all, the earliest with their usual clinician, the earliest at their nearest site, the earliest outside school hours.",
+          "check": "For 2,000 sampled requests the four labelled offers equal the generator's, and each offer prints the preference it satisfies and those it does not."
+        },
+        {
+          "when": "With ranked offers",
+          "intent": "Keep a slot for two minutes while the patient decides, so that two desks cannot give the same slot away, release it if it is not confirmed, and show held slots on the day sheet. Use a test clock so this can be checked without waiting.",
+          "check": "Two scripted desks asking for the same slot get it once, the hold lapses after the stated time on the test clock, and the lapsed slot is offered to the next request."
+        },
+        {
+          "when": "Where the day gets broken into useless pieces",
+          "intent": "Prefer placements that leave whole usable gaps: do not leave a 10-minute hole nobody can use, keep long appointments possible later in the week, and report minutes of unusable time per clinician per day.",
+          "check": "On the 6,000-request batch the total unusable minutes is lower than under earliest-slot-first by the printed figure, and the number placed is no lower."
+        },
+        {
+          "when": "When not everything can be placed",
+          "intent": "Place by priority: urgent kinds first, then those waiting longest, and print the unplaced with the tightest rule that stopped each, such as no room of that kind on those days.",
+          "check": "No unplaced urgent request could have been placed in a slot taken by a routine one, as a separate check confirms, and each unplaced request has a reason line."
+        },
+        {
+          "when": "Should a clinician go off sick tomorrow",
+          "intent": "Rebook a whole day's list onto other clinicians and other days with as little change as possible for each patient, and print the moves with old and new times and those that could not be moved.",
+          "check": "For a generated sick day of 22 appointments the moves keep every rule, each patient's new time is within the stated number of days where the generator says that is possible, and the day sheet for the sick clinician is empty."
+        },
+        {
+          "when": "Given rebooking that keeps the rules",
+          "intent": "Book a course of treatment in one request: six weekly sessions at about the same time with the same clinician, skipping their leave and holidays, with the whole course refused or offered with stated exceptions.",
+          "check": "500 generated course requests give the generator's dates, a course crossing a clinician's two-week leave shifts those sessions and says so, and cancelling the course removes all its future sessions."
+        }
+      ]
+    },
+    {
+      "theme": "Waiting lists that fill cancellations",
+      "kind": "add",
+      "intent": "When the book is full, people go on a waiting list, and when somebody cancels, the freed time should go to whoever on the list has waited longest and can use it. I need the list kept in a fair order by urgency and time waiting, offers made and tracked, and proof that freed time is not left empty while suitable people are waiting.",
+      "fixtures": "A generated 26 weeks with 9,000 patients joining waiting lists for 30 appointment kinds, 14,000 cancellations at varying notice, each patient's availability and notice needed, and the generator's record of who should be offered each freed slot and who accepts.",
+      "check": "Each freed slot is offered to the patient the generator names, offers follow the stated order of urgency then waiting time, accepted offers become appointments that pass every rule, and the count of freed slots left empty while a suitable patient waited is zero.",
+      "followups": [
+        {
+          "when": "After the offers go to the right patients",
+          "intent": "Match on more than the kind of appointment: the freed time may fit a shorter kind, or two short ones, or need a different room that happens to be free, and the notice a patient needs must be respected.",
+          "check": "3,000 generated freed slots are filled as the generator says including 400 filled by two shorter appointments, and no patient is offered a slot at shorter notice than they asked for."
+        },
+        {
+          "when": "With matching settled",
+          "intent": "Track each offer: made, accepted, declined or timed out by the test clock, then passed to the next person, with a limit on declined offers after which a patient is asked whether they still want to wait.",
+          "check": "A slot declined twice goes to the third in line within the stated time, timed-out offers are recorded as such, and a patient with three declines appears on the review list."
+        },
+        {
+          "when": "Where urgency changes while waiting",
+          "intent": "Let a clinician raise or lower a patient's urgency with a reason, keep their original joining date for waiting-time reports, and show each patient's place and expected wait from recent rates of booking and cancelling.",
+          "check": "A patient raised to urgent moves ahead of routine patients who joined earlier, their reported wait still counts from the original date, and expected waits for 200 sampled patients are within the generator's stated margin."
+        },
+        {
+          "when": "When a target wait is set",
+          "intent": "Give each kind a longest allowed wait, list patients who will pass it within two weeks, and suggest where extra sessions would clear them.",
+          "check": "The about-to-breach list for each sampled week equals the generator's, and the suggested extra sessions, when added to the book, bring the count of breaches to zero in a rerun."
+        },
+        {
+          "when": "Should the list hold people who no longer need to be there",
+          "intent": "Run a validation round: patients already seen elsewhere, booked twice, moved away or not answering, each removed only with a recorded reason, and anyone removed by mistake put back in their old place.",
+          "check": "600 planted stale entries are found and listed by reason, and a patient put back keeps their original joining date and place."
+        },
+        {
+          "when": "Given a clean list",
+          "intent": "Bring appointments forward: when a slot opens within a week, offer it to patients already booked further ahead who asked for anything earlier, and backfill the slot they give up in the same way.",
+          "check": "A freed slot taken by a booked patient frees their old slot, which is offered on in turn, and a chain of four moves in a generated case ends with every rule kept and one fewer person waiting."
+        }
+      ]
+    },
+    {
+      "theme": "Double bookings and clock changes chased down",
+      "kind": "reliability",
+      "intent": "Before more is built on the book I want you to go looking for faults yourself and fix what you find. Look for any way a clash can slip through, moves, courses, rebooking, held slots and offers all at once; for trouble around clock changes, leap days and week patterns over a year end; for broken, cut-off and nonsensical files; and for saves interrupted partway. Check the whole book against a second, separate checker that knows nothing about how bookings are made. Each fault gets a test that would have caught it. Tell me what you found.",
+      "fixtures": "A generated book of 400,000 events; a damage tool that cuts, flips, repeats and reorders records from a seed; 80 generated malformed staff, room, rule and request files; 2,000 date cases around clock changes, leap days and year ends; and a separate plain checker that reads the text export of a book and tests every rule with simple loops.",
+      "check": "The reply lists each fault found with its cause, every fix has a named test that fails on the old code, 250 seeded damage cases each end in a correct book or a refusal naming the record, the 2,000 date cases match the generator's answers, and the plain checker finds zero broken rules in the books produced by 40 seeded runs.",
+      "followups": [
+        {
+          "when": "After the damage cases end cleanly",
+          "intent": "Make every action all or nothing: stop the program at each byte position while it writes a rebooking of 22 appointments, and show that reopening gives either all the moves or none, with no patient left without an appointment.",
+          "check": "A test cutting that write at each byte reopens every time to a book with all 22 moves or none, and the plain checker passes on both."
+        },
+        {
+          "when": "With rebooking proven whole",
+          "intent": "Run several desks at once from a test: processes booking, holding, cancelling and accepting offers on the same book at the same time, with the plain checker run on the result.",
+          "check": "Four processes posting 5,000 actions each produce a book with zero clashes, no slot given to two patients, and a record count equal to the number of confirmed actions."
+        },
+        {
+          "when": "For the clock change days",
+          "intent": "Decide and test what happens on the day the clocks go forward and the day they go back: an appointment in the missing hour, a session that spans the repeated hour, and lengths worked out across the change.",
+          "check": "Eight written cases produce the documented outcome, a booking in the missing hour is refused with the reason, and a session across the repeated hour has the right number of minutes."
+        },
+        {
+          "when": "Where sizes go beyond the usual",
+          "intent": "Push a clinician to 200 appointments in one day, a patient to 3,000 past appointments, a waiting list to 100,000 names, a pattern repeating every 52 weeks, and a rule file of 10,000 lines. Each must work or be refused with a stated limit.",
+          "check": "Each oversize case finishes in a stated time or gives a message naming the limit, and none hangs or uses memory beyond a stated bound."
+        },
+        {
+          "when": "Should two rules contradict each other",
+          "intent": "Find rule sets that can never be satisfied or that fight each other, such as a kind needing a room no qualified clinician ever works near, and report them when the rules are loaded instead of refusing bookings one at a time.",
+          "check": "Ten planted contradictions are each reported with the rules involved, and a sound rule set reports none."
+        },
+        {
+          "when": "Before going on, assuming the hunt has gone quiet",
+          "intent": "Run 300 random rounds with different seeds mixing every kind of action with kills and damage, check each result with the plain checker, and print any failing seed.",
+          "check": "The run prints 300 seeds and zero failures, and rerunning one seed repeats the same kill point and the same final book."
+        }
+      ]
+    },
+    {
+      "theme": "No-shows, late arrivals and overbooking",
+      "kind": "add",
+      "intent": "Some patients do not turn up, and that wastes clinic time. I need arrivals recorded, missed appointments counted against a policy, and a careful way to book slightly more than a session can hold where history says some will not come, without making people who do come wait too long.",
+      "fixtures": "A generated year of 250,000 appointments with arrival times, 21,000 no-shows whose chance depends on appointment kind, notice, weekday and the patient's own record in a way the generator knows, and 4,000 late arrivals; plus 500 generated sessions for testing overbooking against a rule on expected overrun.",
+      "check": "No-show counts per patient, per kind and per clinician equal the generator's, the policy letters and flags fall on exactly the patients the generator lists, and overbooked sessions have an expected overrun under the stated limit when worked out from the generator's true chances.",
+      "followups": [
+        {
+          "when": "After the counts match the generator",
+          "intent": "Record the day as it happens: arrival, called in, finished, with waiting time and overrun worked out, and a rule for late arrivals that either fits them in, puts them at the end or marks the appointment as missed.",
+          "check": "Waiting and overrun minutes for 50 sampled clinic days equal the generator's, and 4,000 late arrivals are each treated as the rule for their lateness says."
+        },
+        {
+          "when": "With the day recorded",
+          "intent": "Apply a missed-appointment policy with dates: a letter after the first, a review after the second in a year, removal from the list after the third unless a clinician says otherwise, with exemptions for stated groups.",
+          "check": "The letters, reviews and removals equal the generator's lists, exempt patients are not removed, and a clinician's override is recorded with a reason."
+        },
+        {
+          "when": "Where history can predict who will miss",
+          "intent": "Estimate each booking's chance of a no-show from past rates by kind, notice, weekday and the patient's record, using only what was known before the appointment, and report how well the estimates held up.",
+          "check": "Estimates grouped into ten bands show observed no-show rates close to the estimated ones in a printed table, and patients with no history get the rate for their appointment kind."
+        },
+        {
+          "when": "When a session is likely to have empty time",
+          "intent": "Allow extra bookings in a session only up to a point where the expected overrun and the chance of anyone waiting over 30 minutes stay under limits I set, and say for each session how many extras are allowed and why.",
+          "check": "For the 500 test sessions the extras allowed equal the generator's answer worked from the true chances, and a run of 2,000 generated days shows the share of patients waiting over 30 minutes under the limit."
+        },
+        {
+          "when": "Should a reminder cut no-shows",
+          "intent": "Write reminder files for another system to send at stated days before, record confirmations and cancellations that come back, and free the slot of anyone who cancels for the waiting list straight away.",
+          "check": "Reminder files for a sampled day list exactly the generator's appointments, 1,200 cancellations from replies free their slots, and each freed slot is offered on by the waiting list rules."
+        },
+        {
+          "when": "Given freed slots being reused",
+          "intent": "Print a lost-time report: clinic minutes lost to no-shows and late cancellations by kind, clinician, weekday and notice, minutes won back by the waiting list and by overbooking, and the cost at a stated rate per minute.",
+          "check": "Minutes lost less minutes won back equals the empty minutes in the recorded days, and each breakdown sums to the same total as the generator's."
+        }
+      ]
+    },
+    {
+      "theme": "Who and what is free, agreed everywhere",
+      "kind": "refactor",
+      "intent": "Speed work, recalls and reports are all still to come, and from what you have described, the booking check, the slot finder, the batch scheduler, the waiting list matcher and the rebooking each work out for themselves when a clinician, a room or a piece of equipment is free, each with its own reading of patterns, leave and dated rules. Tidy that before going on. There should be one model of availability that all of them ask, so a new kind of rule is added in one place. No booking decision or printed sheet may change.",
+      "fixtures": "Fifty saved books from the earlier sessions with the stored text of their day sheets, explanations, offers, waiting list output and reports, and a seeded script of 200,000 actions whose book file bytes were checksummed before the tidy-up.",
+      "check": "The whole test suite passes with the same or a higher test count; all fifty saved books give byte-identical sheets, explanations and reports; the seeded script writes a book with the same checksum as before; slot search timing on the year-size book is within a stated small margin; and the notes on how the program is organised describe the availability model.",
+      "followups": [
+        {
+          "when": "After the saved books give identical output",
+          "intent": "Build one availability package that answers a single question, is this person, room or item free for this span and if not why, from patterns, leave, overrides, holds and existing appointments, and have every feature call it.",
+          "check": "A search finds working patterns read in one package only, the five callers use it, and the 120,000 accept-or-refuse answers and reasons are unchanged."
+        },
+        {
+          "when": "With one availability package",
+          "intent": "Express every booking rule as a small checker with a name, registered in one list, so that the explain command, the rule loader's checks and the booking code all walk the same list.",
+          "check": "The explain output for the 100 sampled refusals is byte-identical, adding a trial rule in a test takes one new checker and one list entry, and no rule logic remains in the command code."
+        },
+        {
+          "when": "Next, time itself",
+          "intent": "Put dates, the five-minute grid, clock changes, week patterns and the test clock in one package with its own types, and remove raw minute counts and text dates passed around between functions.",
+          "check": "No call to the system clock exists outside that package, the eight clock-change cases pass, and two runs of the seeded script on different days give identical output."
+        },
+        {
+          "when": "Where the book in memory is rebuilt in several ways",
+          "intent": "Rebuild appointments, holds, offers and waiting lists from the book file through one replay, with the indexes for search as listeners that can each rebuild themselves.",
+          "check": "Deleting each index in turn and reopening rebuilds it with the same bytes, and the replayed state gives the same day sheets as before."
+        },
+        {
+          "when": "Should errors and refusals be worded in many places",
+          "intent": "Gather them into one set of refusal kinds with a code each and the wording used today, so tests check codes and the desk always hears the same words for the same reason.",
+          "check": "A test produces every refusal kind through the commands and matches the stored text, and no refusal text is written outside the one set."
+        },
+        {
+          "when": "Before recalls, provided no saved file has moved",
+          "intent": "Lay the module out in packages by job (book file, time, people and rooms, rules, availability, slot finding, waiting lists, attendance, reports, commands), move shared test builders into one place, and bring the notes up to date.",
+          "check": "The build, the vet tool and the tests pass with no warnings, the notes list every package with a line on what it owns, and the fifty saved books still give identical output."
+        }
+      ]
+    },
+    {
+      "theme": "Slot searches answered during the phone call",
+      "kind": "optimise",
+      "intent": "At full size the desk has to answer while the patient is on the telephone, and the overnight jobs have to finish before morning. Measure on the three-site clinic with a year in the book: opening the program, a single booking check, a slot search, a batch placement of a week's requests, matching a cancellation to the waiting list, working out no-show chances and overbooking allowances for a week of sessions, and rebooking a sick day. Tell me where the time and the memory go, then make the slowest faster. Recalls will add a heavy weekly run on top of all this, so the ground has to be quick before they arrive. No decision or printed result may change.",
+      "fixtures": "A generated book of 3 sites, 40 clinicians, 25 rooms, 30,000 patients and 2,500,000 events over three years including arrivals and 60,000 no-shows, a batch of 20,000 requests, a waiting list of 12,000, and stored checksums of 5,000 slot search answers, the batch result, a week's overbooking allowances and 200 day sheets taken before any change.",
+      "check": "A table gives time and peak memory for each of the seven measured jobs before and after; the reply says where the time went in the worst three; those three are measurably faster; a slot search answers in under a stated number of milliseconds; and every stored checksum is matched.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Take the slot search apart: time spent building each person's free time, time intersecting clinician, room and equipment, and time checking rules on candidate slots. Stop it rebuilding a whole year's free time for a search over two weeks.",
+          "check": "A breakdown by step is printed before and after, median and slowest search times over the 5,000 requests are both lower after, and the answers' checksum is unchanged."
+        },
+        {
+          "when": "Where free time is worked out again and again",
+          "intent": "Keep free time per clinician, room and item in a structure that is updated when a booking changes, with a full rebuild available to prove the kept version right.",
+          "check": "After 50,000 random book, move and cancel actions the kept free time equals a full rebuild for every clinician and room, and booking checks per second is higher by the printed factor."
+        },
+        {
+          "when": "Next, the batch placement",
+          "intent": "Measure how placing 20,000 requests grows with the number of requests, find the step that grows fastest, and bring it down without placing fewer or leaving more unusable minutes.",
+          "check": "Batch time at 5,000, 10,000 and 20,000 requests is printed before and after, growth is closer to straight-line after, and placed count and unusable minutes are unchanged."
+        },
+        {
+          "when": "Should opening the book take many seconds",
+          "intent": "Cut it with a checked saved state and a short tail to replay, falling back to a full replay if the saved state does not match, and measure opening time against book size.",
+          "check": "Opening time at 0.5, 1.5 and 2.5 million events is printed before and after, the after column is nearly flat, and a saved state edited by hand is detected and rebuilt."
+        },
+        {
+          "when": "With time better, turning to memory",
+          "intent": "Measure memory per appointment, per patient and per waiting entry, and bring down the peak of the lost-time report and of building the no-show history over three years by streaming through the book.",
+          "check": "Peak memory for the lost-time report over three years is printed before and after, lower after by a stated factor, with the same figures in every line of the report."
+        },
+        {
+          "when": "Before leaving this, given matching checksums",
+          "intent": "Check other shapes: one site with 300 clinicians, a book where every appointment is five minutes long, a waiting list of 200,000, and a clinic where every request needs shared equipment. Fix any shape that got slower or shows a slow spot the main case hid.",
+          "check": "A table gives the seven jobs for the four shapes before and after this session, no cell is worse beyond a stated margin, and each shape's result checksum matches."
+        }
+      ]
+    },
+    {
+      "theme": "Recalls and follow-up plans",
+      "kind": "add",
+      "intent": "Many patients need seeing again: a review in six months, a yearly check, a series of checks at fixed gaps after a procedure. I need recalls that fall due on their own, are booked or put on the waiting list in good time, are chased when nothing is booked, and are adjusted properly when an appointment is moved, missed or done early. The weekly recall run will sit among the overnight jobs that have just been made quick, so it should ask the kept free time and the fast slot search for its placements and not work availability out for itself.",
+      "fixtures": "A generated three years for 30,000 patients on 45 recall plans (single intervals, fixed series, and intervals that depend on the last result), with 140,000 recall events, 9,000 missed or moved appointments, and the generator's list of what is due for whom in every week; and for timing, the three-site book of 2,500,000 events from the speed work with its stored job times.",
+      "check": "The due list for each of the 156 weeks equals the generator's, every recall is booked inside its allowed window or appears on the overdue list with its age, and after a missed or early appointment the next due date equals the generator's; the weekly recall run on the three-site book prints its time and peak memory, finishes inside a stated number of seconds, and the slot search time printed afterwards is no worse than the stored figure beyond a stated margin.",
+      "followups": [
+        {
+          "when": "After the weekly due lists match",
+          "intent": "Give each plan a window, such as due at six months, bookable from five and overdue at seven, and decide whether the next date counts from when the last one was due or when it was actually done, plan by plan.",
+          "check": "5,000 generated cases of early, late and missed visits give the generator's next due dates under both counting rules, and the explanation prints which rule the plan uses."
+        },
+        {
+          "when": "With windows and counting rules",
+          "intent": "Book recalls ahead automatically where the book is open that far, at the patient's usual site and time of day, and put the rest on a recall waiting list that is picked up as soon as sessions for those weeks are opened.",
+          "check": "When sessions for a new month are opened in a test, the 1,100 waiting recalls for that month are placed with every rule kept, earliest due first, the kept free time equals a full rebuild afterwards, and placing them takes no longer per request than the batch placement did."
+        },
+        {
+          "when": "Where a patient has several plans",
+          "intent": "Combine recalls that fall within a stated number of weeks of each other into one visit where the kinds allow it, without pushing any of them outside its window, and split them again if one is cancelled.",
+          "check": "800 generated patients with overlapping plans get the combined visits the generator lists, no recall is outside its window after combining, and cancelling a combined visit restores both recalls as due."
+        },
+        {
+          "when": "When the plan depends on the result",
+          "intent": "Let the outcome recorded at a visit choose the next interval, such as three months after an abnormal result and twelve after a normal one, and end a plan when the clinician discharges the patient, cancelling future recalls.",
+          "check": "3,000 generated outcomes produce the generator's next intervals, and a discharge removes all future recalls and bookings for that plan with a record of each."
+        },
+        {
+          "when": "Should recalls go unanswered",
+          "intent": "Chase in stages: a letter file at the due date, a second after a stated gap, then a list for a telephone call, then a report to the clinician, never repeating a stage, and stop as soon as something is booked.",
+          "check": "Running the chase for each of 52 weeks writes exactly the generator's letters and lists, rerunning a week writes nothing new, and booking an appointment removes the patient from later stages."
+        },
+        {
+          "when": "Following the chase stages",
+          "intent": "Forecast the recall workload: appointments of each kind that recalls will need in each of the next 52 weeks, against the sessions planned, with the weeks where demand passes capacity, worked out by streaming through the book as the other long reports now do.",
+          "check": "The forecast for each kind and week equals the generator's count of recalls due, and the over-capacity weeks listed are those where the generator's demand exceeds the planned minutes, and peak memory for the forecast over three years is printed and stays under a stated figure."
+        }
+      ]
+    },
+    {
+      "theme": "Capacity, utilisation and waiting reports",
+      "kind": "add",
+      "intent": "Finally I need to see how the clinic is doing and plan ahead. Give me reports on how much of each clinician's and each room's time is used, how long people wait from referral to first appointment, where demand outruns capacity, and a way to test a change, such as an extra session or a room turned to another use, before I make it.",
+      "fixtures": "A generated three years for 3 sites with 750,000 appointments, session plans, waiting list joins and leaves, no-shows and recalls, the generator's utilisation and waiting figures per clinician, room, kind and month, and three what-if cases with known answers.",
+      "check": "Used, empty and unusable minutes per clinician and room per month equal the generator's and sum to the session minutes, median and 90th-percentile waits per kind equal the generator's, and the three what-if cases print the generator's change in waiting list size.",
+      "followups": [
+        {
+          "when": "After utilisation matches the generator",
+          "intent": "Break empty time down by cause: never booked, cancelled late, no-show, left as a gap too short to use, or session cancelled, with the causes adding up to the empty minutes exactly.",
+          "check": "For every clinician-month the five causes sum to the empty minutes, and the totals by cause equal the generator's."
+        },
+        {
+          "when": "With causes of empty time shown",
+          "intent": "Report waits properly: from joining the list to first appointment by kind and urgency, with median, 90th percentile and the share seen within target, counting people still waiting and not only those already seen.",
+          "check": "Wait figures for 30 kinds equal the generator's, and a report cut off at a date counts the 2,100 people still waiting at that date with their wait so far."
+        },
+        {
+          "when": "Where rooms are the limit, or clinicians are",
+          "intent": "Work out for each site and week which resource runs out first, rooms of a kind, clinicians qualified for a kind, or shared equipment, and how many more appointments would fit if that one limit were eased.",
+          "check": "For 20 sampled site-weeks the limiting resource named equals the generator's, and easing it by one session raises the placeable count by the generator's figure."
+        },
+        {
+          "when": "When a change is being considered",
+          "intent": "Add a what-if mode that copies the book, applies a change to sessions, rooms or rules, replays the next 12 weeks of generated demand through the scheduler, and compares waits and utilisation with the unchanged copy.",
+          "check": "The three what-if cases print changes in waiting list size and median wait equal to the generator's, and the real book file's checksum is unchanged afterwards."
+        },
+        {
+          "when": "Should demand be changing over time",
+          "intent": "Forecast weekly demand per kind from the last two years with the yearly pattern and trend, add the recall forecast, and show the weeks ahead where planned sessions fall short, with the estimate's error measured on the held-back third year.",
+          "check": "The forecast error on the held-back year is printed per kind and is within the generator's stated bound, and the shortfall weeks listed equal those in the generator's plan."
+        },
+        {
+          "when": "Following the forecast",
+          "intent": "Print a monthly management pack as text files: one page per site with utilisation, waits, no-shows, lost minutes and recalls overdue, each figure tied to the detailed reports, and a full-year drill that builds all 36 packs from a three-year book.",
+          "check": "Every figure on 6 sampled packs equals the detailed report it comes from, the drill prints the time for each stage, and the 36 packs' totals equal the generator's yearly figures."
+        }
+      ]
+    }
+  ]
+}
