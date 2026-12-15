@@ -14,7 +14,7 @@
     {
       "theme": "Read a panel surface",
       "goals": "Read a panel surface. Exercise the workflow with this concrete starting case: Three polygons with shared edges.",
-      "style": "This is a support session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Compute a flattened pattern",

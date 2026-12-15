@@ -14,7 +14,7 @@
     {
       "theme": "Index and retrieve",
       "goals": "Help me find a quoted phrase across a folder of mixed documents.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show the exact passage behind each hit.\n- If a hit opens on the wrong phrase — Map the normalized index position back to the original passage.\n- Each hit opens the right passage — Highlight a phrase wrapping onto another line.\n- A wrapped phrase highlights the intended characters — Keep filenames distinguishable when titles match.\n- Same-titled files can be distinguished — Rebuild once and compare the hit list.\n- The turn-five check passes — Can I distinguish a title hit from body text?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Filtering and query language",

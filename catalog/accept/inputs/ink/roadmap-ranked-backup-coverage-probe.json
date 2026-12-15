@@ -14,7 +14,7 @@
     {
       "theme": "Inventory a file tree",
       "goals": "I need a command that walks a folder and writes an inventory of everything in it, with size and a content fingerprint for each file. Please also make a seeded generator that builds a sample tree with a few thousand files, nested folders, empty files and empty folders to test on.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Write the inventory as a plain text file with a documented layout, and prove that reading it back gives the same entries.\n- If the inventory reads back — Handle awkward names: spaces, line breaks, non-English letters and names that differ only by letter case.\n- Once awkward names survive — Record links as links without following them, and guard against a link loop.\n- If links are recorded — Make the output order and content identical across runs on the same tree, and show two runs match byte for byte.\n- Once runs are identical — Add exclude rules by pattern, and list what was left out and which rule caused it.\n- If excludes are listed — Reject a damaged or hand-edited inventory file with the line number and reason.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Compare a restore against the inventory",

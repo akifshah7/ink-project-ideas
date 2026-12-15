@@ -14,7 +14,7 @@
     {
       "theme": "Read a swatch",
       "goals": "Turn a tiny draft into a drawdown showing which thread is on top.\nPossible follow-ups, only when their conditions are met:\n- When the checkerboard appears — Let me point at a square and understand why that thread is showing.\n- After the explanation works — I want to experiment by changing just one warp end.\n- When the draft edits cleanly — I work with similar yarn colors. Give me a way to read the structure anyway.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Explore repeats and floats",

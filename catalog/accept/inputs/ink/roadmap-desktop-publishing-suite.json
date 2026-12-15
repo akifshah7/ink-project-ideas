@@ -14,7 +14,7 @@
     {
       "theme": "Linked spreads",
       "goals": "Lay this article across two spreads and show me where the text runs out of room.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Keep paragraphs connected as the first frame fills.\n- If text repeats between frames — Show where the next frame starts reading from the story.\n- Each paragraph appears once — Show where overflow begins.\n- The start of overflow is visible — Let me insert a frame between two others.\n- Inserting a frame preserves reading order — Undo the frame edit without rewriting the article.\n- The turn-five check passes — Can a spread start on a left-hand page?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Styles and typography",

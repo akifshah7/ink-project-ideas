@@ -14,7 +14,7 @@
     {
       "theme": "Multitrack take",
       "goals": "I want to record a second part while hearing the first.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me punch in over just the missed bar.\n- If the second take lands late — Help me separate recording delay from what I heard in the monitor.\n- The punch-in boundaries are clean — Can I choose between two takes without moving either?\n- Monitoring is the remaining obstacle — Make monitoring usable when I mute the armed track.\n- Both takes are audible and aligned — Get me back to the first take after a restart.\n- The turn-five check passes — Let me punch into the middle of a take.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Routing and buses",

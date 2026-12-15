@@ -14,7 +14,7 @@
     {
       "theme": "Two-device sync",
       "goals": "Keep these two working folders in step and show what will change.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Preview which side will change before syncing.\n- If syncing a second time repeats changes — Show which file identity or state changed after the first pass.\n- Preview matches the applied transfer — Keep an empty file distinct from a deletion.\n- Empty and deleted files are distinct — Handle a directory rename as a coherent change.\n- Whole-directory moves keep valid child paths — Run a second sync without edits.\n- The turn-five check passes — Can two peers rename an unchanged file?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Filters and filesystem differences",

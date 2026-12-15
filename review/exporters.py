@@ -52,7 +52,7 @@ def ink_roadmap(card, runtime):
     if type(minimum) is not int or type(maximum) is not int or not 1 <= minimum <= maximum:
         raise ValueError("turn limits must be positive integers in ascending order")
     roadmap["trajectories"] = []
-    for milestone in card["milestones"]:
+    for number, milestone in enumerate(card["milestones"], 1):
         goals = milestone["intent"]
         followups = milestone.get("followups", [])
         if followups:
@@ -63,7 +63,15 @@ def ink_roadmap(card, runtime):
         roadmap["trajectories"].append({
             "theme": milestone["theme"],
             "goals": goals,
+            # the first message of a project has to say what is being built: a writer told only to
+            # make one concrete request leaves the product out and opens with the first small piece
             "style": (
+                "This is the first session of the project. Start by saying in two or three "
+                "sentences what the product is: what it does, its name and the language it is "
+                "written in. Do not describe yourself or your work. Then go straight to the "
+                "first request; this is not a planning-only session. After that, make one "
+                "concrete request at a time and base follow-ups on what was actually observed."
+                if number == 1 else
                 f"This is a {milestone['kind']} session. Make one concrete request at a time "
                 "and base follow-ups on what was actually observed."
             ),

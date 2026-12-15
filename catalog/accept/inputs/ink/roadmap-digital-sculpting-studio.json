@@ -14,7 +14,7 @@
     {
       "theme": "Brush a surface",
       "goals": "Give me clay I can push and smooth with a stylus.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show how pressure changes the stroke.\n- If repeating a stroke gives a different footprint — Show me the sampled pressure and surface points.\n- Pressure changes the stroke predictably — Mirror a stroke through the center plane.\n- Mirrored displacements agree — Keep a masked patch untouched.\n- Masked vertices stay protected — Undo the complete stroke in one action.\n- The turn-five check passes — Can the brush respect a mesh boundary?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Brush behavior",

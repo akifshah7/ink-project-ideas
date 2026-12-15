@@ -14,7 +14,7 @@
     {
       "theme": "Motion and sensors",
       "goals": "Let me drive a virtual two-wheel rover past a wall and see what its sensors think happened.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me drive one repeatable straight segment.\n- If a straight command rotates the rover — Show each wheel’s sign, travel and unit conversion.\n- Straight travel matches wheel distances — Turn in place and inspect both wheel signs.\n- Turning in place leaves the center fixed — Show the range ray that produced a reading.\n- The range endpoint matches scene geometry — Reset and replay the same command sequence.\n- The turn-five check passes — Can a simulated rover drive a square?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Maps and coordinate frames",

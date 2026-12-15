@@ -14,7 +14,7 @@
     {
       "theme": "Evidence-backed people",
       "goals": "These two records might describe the same person. Help me keep the evidence straight.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Keep alternate spellings attached to one record.\n- If two same-named people became one entry — Keep identity separate from display spelling.\n- Alternate spellings find one identity — Let two sources disagree about a birth date.\n- Competing dates remain distinct claims — Show me the original transcription beside a normalized value.\n- A transcription can be compared to its normalized date — Reopen a record with an uncertain year.\n- The turn-five check passes — Can two people share a name and birth year?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Relationships and timelines",

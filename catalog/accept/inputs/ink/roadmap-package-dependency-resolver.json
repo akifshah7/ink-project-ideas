@@ -14,7 +14,7 @@
     {
       "theme": "Version selection",
       "goals": "Pick a coherent set of packages from this small offline registry.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show why this version was selected.\n- If the solver gives up after choosing the newest version — Revisit that choice when the second root rules it out.\n- The chosen version has a traceable constraint — Handle a compatible version discovered after backtracking.\n- Backtracking finds the compatible combination — Respect prerelease policy explicitly.\n- Prerelease policy is visible — Resolve again with shuffled registry order.\n- The turn-five check passes — Can a locked direct package constrain a transitive choice?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Platform-specific dependencies",

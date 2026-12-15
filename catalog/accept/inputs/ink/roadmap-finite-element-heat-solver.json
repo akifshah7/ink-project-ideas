@@ -14,7 +14,7 @@
     {
       "theme": "Steady conduction",
       "goals": "Show me the temperature through a bar held at two different end temperatures.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show temperature along a line rather than just a color map.\n- If the steady bar’s midpoint is wrong — Trace the two fixed boundaries and the units used in the solve.\n- The steady line profile matches the reference — Let me swap the hot and cold ends.\n- Reversing the ends reverses the profile — Report a missing boundary condition clearly.\n- Missing boundary conditions are diagnosed — Recreate the calculation from its input file.\n- The turn-five check passes — Can I check a linear temperature profile?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Mesh and boundaries",

@@ -14,7 +14,7 @@
     {
       "theme": "Reading layout",
       "goals": "Make this illustrated chapter comfortable at several text sizes.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Keep my sentence visible when I enlarge the text.\n- If a paragraph disappears at a narrow width — Help me find the first word lost during reflow.\n- The reading position survives resizing — Let images shrink gracefully on a narrow page.\n- The illustration fits at narrow widths — Handle a word that is wider than the column.\n- The long word stays readable — Reopen at the same passage with a different font.\n- The turn-five check passes — Can the reader handle a long unbroken word?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Library and reading position",

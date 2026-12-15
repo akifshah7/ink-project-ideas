@@ -14,7 +14,7 @@
     {
       "theme": "Solve a simple beam",
       "goals": "Calculate support reactions and displacement under basic loads.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Handle a two-dimensional frame",

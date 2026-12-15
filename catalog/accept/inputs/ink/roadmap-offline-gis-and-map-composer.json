@@ -14,7 +14,7 @@
     {
       "theme": "Layer alignment",
       "goals": "These two surveys use different coordinate systems. Help me put them on one map.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show the units of the coordinates under my cursor.\n- If landmarks separate after import — Show which projection and axis order each layer uses.\n- Landmark coordinates agree in their declared systems — Let me assign a missing source projection explicitly.\n- A missing projection can be assigned — Handle a layer crossing the dateline.\n- Cross-dateline points remain neighbors — Save the layer stack and reopen offline.\n- The turn-five check passes — Can I align a shifted survey overlay?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Editing survey features",

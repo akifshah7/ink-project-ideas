@@ -14,7 +14,7 @@
     {
       "theme": "Draft a block",
       "goals": "Let me draft a bodice from measurements and inspect the sewn edges.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Move the shoulder point without changing the center line.\n- If the two sewn edges disagree — Measure between the same pair of seam notches on both pieces.\n- Fixed reference dimensions hold — Distinguish stitch lines from cut edges.\n- Sewn and cut edges are distinguishable — Let me label matching notches.\n- The matching notches line up — Recover the original measurements after an edit.\n- The turn-five check passes — Can I draft with a half-body measurement?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Darts and allowances",

@@ -14,7 +14,7 @@
     {
       "theme": "Playback clock",
       "goals": "I want to watch a local film and know the picture and sound stay together.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Can I see which stream is getting ahead?\n- If the final click drifts — Help me find where the picture first falls behind the sound.\n- Offsets agree at normal speed — Let me watch the same reel at half speed.\n- The screening needs speed changes — Let me return to normal speed by ear. If there’s a pop, smooth out the transition.\n- Seeking works but you haven’t crossed silence — Play straight through a quiet gap.\n- The turn-five check passes — Can I change audio outputs during a screening?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Soundtracks and captions",

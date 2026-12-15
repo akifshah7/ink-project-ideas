@@ -14,7 +14,7 @@
     {
       "theme": "Read module links",
       "goals": "Read a source tree and tell me which module pulls in which. Generate a sample tree of about 400 files in nested folders with ordinary import lines, and print the number of modules, links, and the ten most depended-on modules.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — For each link keep the file and line number where it appears, and print them for any module I name.\n- If relative imports or imports spread over several lines are missed — Handle those forms and show a sample of each being picked up.\n- Once evidence lines are kept — Tell apart links to the tree's own modules, to the language's built-in modules and to anything outside, and count each.\n- Once the three kinds are counted — Do not be fooled by import lines inside comments or text blocks, and prove it on a planted case.\n- If a file cannot be read or is not valid text — Report it with a reason and carry on with the rest.\n- If reading a 5,000-file tree is slow — Get it under ten seconds and print the timing.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Layers and rules file",

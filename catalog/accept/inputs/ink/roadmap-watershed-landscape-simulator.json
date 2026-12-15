@@ -14,7 +14,7 @@
     {
       "theme": "Route a rainfall",
       "goals": "Show me where a storm goes on a terrain I can edit.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show me which edge drains each cell.\n- If water disappears off the slope — Account for storage and discharge on each boundary.\n- Water flows downhill on the reference plane — Let me change one boundary from sealed to open.\n- The outlet follows its boundary condition — Track water that remains after the rain stops.\n- The water budget closes after rainfall ends — Repeat a storm on the same initial terrain.\n- The turn-five check passes — Can I balance rainfall on a tiny basin?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Storm inputs and soils",

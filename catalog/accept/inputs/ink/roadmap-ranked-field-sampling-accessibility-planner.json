@@ -14,7 +14,7 @@
     {
       "theme": "Survey area",
       "goals": "Let me describe a survey area as sites and path segments with length, grade and surface, kept in a project file I can save and reopen. Make a sample area of 300 sites and 900 segments.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Import and export sites and segments as plain text tables, and show a round trip gives the same area.\n- If the round trip matches — Report bad input with the line and reason: a segment to an unknown place, a negative length, a grade that disagrees with the end heights, repeated names.\n- If bad input is explained — List the parts of the area that cannot be reached from base camp at all.\n- If cut-off parts are listed — Work out walking time for each segment from length, grade and surface, different uphill and downhill, and let me adjust the rule.\n- If walking times look sensible — Add undo and redo for every edit to the area.\n- Once undo works — Draw the area as a map in the window, and add a text command that lists exactly what is drawn so it can be checked without a display.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Equipment constraints",

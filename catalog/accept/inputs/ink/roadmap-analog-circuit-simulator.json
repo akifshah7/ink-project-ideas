@@ -14,7 +14,7 @@
     {
       "theme": "DC operating point",
       "goals": "Let me draw a little divider and probe any node.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me probe voltage between two nodes.\n- If the midpoint differs from half the supply — Show the node values and resistor connections behind this probe.\n- Probe polarity is correct — Change one resistor while keeping the probes.\n- Changing resistance gives the expected voltage — Explain why an isolated branch cannot be solved.\n- The disconnected reference is diagnosed — Restore the circuit and repeat the solve.\n- The turn-five check passes — Can I use a divider as a reference?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Model library",

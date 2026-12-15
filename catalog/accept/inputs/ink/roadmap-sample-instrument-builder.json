@@ -14,7 +14,7 @@
     {
       "theme": "First instrument",
       "goals": "Make these few recorded notes playable across a keyboard.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me hear where the next sample takes over.\n- If the wrong root sample sounds — Show me why this key belongs to that zone.\n- Boundary keys select the right sample — Tune one sample without shifting the whole keyboard.\n- A gap in the map is audible — What should an unmapped note sound like?\n- The map plays correctly in memory — Save this keyboard map and reopen it.\n- The turn-five check passes — Can I map unpitched noises beside pitched notes?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Loop and envelope editing",

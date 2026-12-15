@@ -14,7 +14,7 @@
     {
       "theme": "CPU and memory",
       "goals": "Run this tiny homebrew cartridge and let me inspect what the CPU did.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show flags alongside the instruction that changed them.\n- If arithmetic fails only at a byte boundary — Step through the carry and zero flags on that instruction.\n- Flags match the arithmetic fixture — Follow a call and return through the stack.\n- Call and return restore the intended address — Make memory-mapped reads visible.\n- Register reads follow the documented device behavior — Re-run a cartridge from power-on.\n- The turn-five check passes — Can I follow carry across a byte boundary?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Cartridge and memory mapping",

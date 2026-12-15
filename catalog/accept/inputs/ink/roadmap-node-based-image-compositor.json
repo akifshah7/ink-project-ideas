@@ -14,7 +14,7 @@
     {
       "theme": "Composite a shot",
       "goals": "Put this translucent subject over two backgrounds so I can inspect its edges.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me inspect the alpha at one edge pixel.\n- If edges turn dark on white — Show me where this half-transparent pixel changes representation.\n- Alpha samples match the reference — Put the same foreground over a checkerboard.\n- The foreground is composited correctly — Make a soft mask editable without changing the source.\n- The editable mask gives the intended edge — Export one reference frame with transparency.\n- The turn-five check passes — Can a foreground keep its soft edges?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Color workflow",

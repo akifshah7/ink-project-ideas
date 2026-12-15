@@ -14,7 +14,7 @@
     {
       "theme": "Calendar rule sets",
       "goals": "Let me define invented calendars in a plain rules file: month names and lengths, week length, and a starting day. Make two sample calendars with different month systems and convert a date from one to the other through a shared running day count.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Convert every day across 5,000 years there and back in both calendars and prove nothing drifts.\n- If a rules file has a mistake such as a month with no length — Report the line and the problem and refuse to use the calendar.\n- Once round trips are exact — Give the weekday for any date in each calendar, where the calendars have different week lengths.\n- Once weekdays work — Support days that belong to no month, such as festival days between years, and show how they are written and read.\n- If a date that does not exist is entered — Reject it with the reason and suggest the nearest real date.\n- Once out-of-month days work — Read and print dates in several written forms per calendar, and say when a written date is ambiguous.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Leap rules and compound cycles",

@@ -14,7 +14,7 @@
     {
       "theme": "Exposure sheet",
       "goals": "Let me draw a short action and hold a pose without copying the artwork.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me distinguish a held drawing from a new one.\n- If editing a hold changes just one frame — Let me see which exposures share a drawing.\n- Shared and independent cels behave distinctly — Can I scrub a hold without losing my drawing selection?\n- Scrubbing preserves the selected drawing — Make the neighboring drawings easy to compare.\n- Onion skins distinguish adjacent drawings — Save a shot with an empty exposure.\n- The turn-five check passes — Let me insert a held exposure.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Layers and cels",

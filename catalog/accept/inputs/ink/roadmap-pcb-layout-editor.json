@@ -14,7 +14,7 @@
     {
       "theme": "Board and netlist",
       "goals": "Place these connectors on a small board and show what still needs wiring.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Highlight every pad on one net.\n- If a wire points to the wrong connector — Identify this pad by component and pin together.\n- Each highlighted pad belongs to the right net — Move a connector without losing its connections.\n- Moving a connector preserves its links — Help me place a footprint on the back.\n- Bottom-side orientation is clear — Undo one placement change.\n- The turn-five check passes — Can I inspect a net across renamed parts?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Footprints and libraries",

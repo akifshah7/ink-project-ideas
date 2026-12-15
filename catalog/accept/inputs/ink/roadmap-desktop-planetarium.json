@@ -14,7 +14,7 @@
     {
       "theme": "Local sky",
       "goals": "Show me what is above the horizon from my observing spot.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show altitude and azimuth for one bright object.\n- If a star appears on the wrong side of the sky — Trace the observer coordinates and sidereal instant used for this view.\n- The meridian reference checks out — Let me change latitude without changing the instant.\n- Observer latitude changes the sky as expected — Keep north recognizable as I pan across the zenith.\n- Orientation remains understandable near zenith — Save the observing location.\n- The turn-five check passes — Can I orient the sky at opposite latitudes?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Catalog and identification",

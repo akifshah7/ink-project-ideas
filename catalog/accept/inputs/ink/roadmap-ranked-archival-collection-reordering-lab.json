@@ -14,7 +14,7 @@
     {
       "theme": "Import objects, boxes and shelves",
       "goals": "I need to load the archive as it stands: objects, the boxes they are in, and the shelves and rooms the boxes sit on. Generate a sample of about 3,000 objects in 400 boxes on 60 shelves as plain table files and print a summary after loading.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Report objects pointing at a box that does not exist, boxes on no shelf, and empty boxes.\n- If bad rows are silently dropped — List every rejected row with file, line number and reason, and load the good rows.\n- Once loose ends are reported — Detect the same object id appearing twice with different details, and show both rows side by side.\n- Once duplicates are shown — Record size, weight and material for each object and inner size and weight limit for each box, and flag boxes already over their limits.\n- If quoted commas or odd characters break a row — Read them correctly and prove it on planted rows.\n- Once limits are recorded — Save everything to a project file, reopen it and prove the counts and a sample of records are identical.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Catalogue ordering rules",

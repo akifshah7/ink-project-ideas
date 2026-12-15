@@ -14,7 +14,7 @@
     {
       "theme": "Rough cut",
       "goals": "Let me cut an interview down and hear how the joins sound.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Play the sentence across the cut so I can hear the join.\n- If audio changes at the wrong cut — Can we isolate this join with just a clap and two numbered frames?\n- The cut sounds clean — Trim the tail without moving the head.\n- You want to preserve the timing gap — Can I lift that middle shot without closing the gap?\n- The rough edit differs meaningfully from the source — Give me a version I can compare with the uncut interview.\n- The turn-five check passes — Let me lift a shot and leave its gap.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Bins and selects",

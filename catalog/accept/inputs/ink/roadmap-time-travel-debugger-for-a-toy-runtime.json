@@ -14,7 +14,7 @@
     {
       "theme": "Step and inspect",
       "goals": "Let me step through my bytecode program and watch one variable change.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Compare a local with a same-named variable in its caller.\n- If the wrong local appears in the debugger — Identify the frame behind the selected variable.\n- Locals are attached to the right frames — Step past a call without skipping its result.\n- Stepping over a call preserves its return — Keep breakpoints on the intended line after a restart.\n- Breakpoints survive restarting the program — Show the instruction behind an ambiguous source line.\n- The turn-five check passes — Can I inspect two variables with the same name?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Watches and stop conditions",

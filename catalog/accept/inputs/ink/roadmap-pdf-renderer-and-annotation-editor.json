@@ -14,7 +14,7 @@
     {
       "theme": "Page rendering",
       "goals": "Let me inspect this technical drawing at any zoom.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Zoom a technical line drawing without moving the selected feature.\n- If the cropped page is rotated around the wrong point — Trace one labeled corner into the rendered view.\n- The zoomed landmark stays fixed — Show rotated and cropped pages upright.\n- Corners render in the correct orientation — Tell me where a font substitution changed the page.\n- Font substitution can be identified — Save a reference image of this view.\n- The turn-five check passes — Can I inspect a rotated page with a crop box?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Document navigation and search",

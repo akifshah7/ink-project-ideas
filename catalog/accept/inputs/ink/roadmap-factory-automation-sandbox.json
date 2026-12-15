@@ -14,7 +14,7 @@
     {
       "theme": "Material flow",
       "goals": "Let me build a little line where I can see exactly where the parts go.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show what is inside each buffer.\n- If an item vanishes inside a machine — Show whether it is buffered, being processed or already consumed.\n- Buffered and in-process items are accounted for — Change one recipe without affecting a neighboring machine.\n- One machine can use a different recipe — Let a machine wait for its last ingredient.\n- A machine waits for missing ingredients — Replay the line from empty.\n- The turn-five check passes — Can I follow one batch through two machines?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Belts and junctions",

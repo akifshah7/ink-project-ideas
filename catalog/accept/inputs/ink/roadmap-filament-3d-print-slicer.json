@@ -14,7 +14,7 @@
     {
       "theme": "Layer geometry",
       "goals": "Show me what this hollow part looks like one slice at a time.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me scrub through the hollow section.\n- If a hole closes on some layers — Show me the first layer whose inner contour disappears.\n- The hole opens and closes at the expected heights — Move the part up by half a layer.\n- The initial occupied slice is correct — Show a layer where a contour fails to close.\n- A broken loop can be identified — Keep the original orientation when I reopen.\n- The turn-five check passes — Let me inspect a layer exactly at a ledge.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Shells and bridges",

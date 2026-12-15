@@ -14,7 +14,7 @@
     {
       "theme": "Draw a small alphabet",
       "goals": "Let me draw a few glyphs and see them together in a word.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me set a baseline and advance independently.\n- If changing spacing changes the outline — Keep the advance edit separate from the contour edit.\n- Neighbor spacing changes predictably — Give me smooth handles at this curved join.\n- The curve is smooth at large zoom — Edit a repeated letter in context.\n- A shared outline updates all occurrences — Save and reopen an unfinished glyph.\n- The turn-five check passes — Can a counter survive path edits?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Spacing and kerning",

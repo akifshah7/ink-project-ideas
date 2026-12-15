@@ -14,7 +14,7 @@
     {
       "theme": "First landscape",
       "goals": "Give me a world I can walk through and carve a tunnel into.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Break and replace a block at a chunk corner.\n- If a tunnel wall remains at the seam — Refresh the neighbor mesh as well as the edited chunk.\n- Editing a seam updates both sides — Keep the player above solid ground after an edit.\n- Removing support updates player collision — Make world coordinates visible when I cross zero.\n- Chunk positions remain clear across zero — Revisit a distant copy of the same terrain seed.\n- The turn-five check passes — Can a seeded landscape cross negative coordinates?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Tools and building",

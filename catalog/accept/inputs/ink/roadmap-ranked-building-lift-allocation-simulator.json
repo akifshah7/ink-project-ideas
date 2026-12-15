@@ -14,7 +14,7 @@
     {
       "theme": "Model a building and its lifts",
       "goals": "Let me describe a building in a plain text file: floors with heights and populations, and lifts with capacity, speed, door times and the floors each one serves. Start with a sample of thirty floors and eight lifts in two banks.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Reject descriptions that cannot work, such as a floor no lift serves or a lift with zero capacity, and name the line.\n- If bad descriptions are explained — Work out travel time between any two floors including speeding up and slowing down, not just distance over speed.\n- Once travel times are realistic — Support express zones, sky lobbies where people change lifts, and basement levels.\n- If zones are supported — Print a service table showing which lifts connect which floors and the fewest changes needed between any two floors.\n- Once the service table prints — Save and reopen the building as a project file with undo for edits, and prove a round trip changes nothing.\n- Once the saved file reopens — Show the building in the window as a shaft diagram and write a text snapshot of it for the tests.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Demand traces",

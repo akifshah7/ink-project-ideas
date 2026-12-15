@@ -14,7 +14,7 @@
     {
       "theme": "Single line",
       "goals": "Let me schedule two trains over a line with one passing loop.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show me which train occupies each block.\n- If two opposing trains share a block — Show the entry and release events for that block.\n- Block occupation can be traced — Let me adjust one departure time.\n- The revised departure changes the meet predictably — Explain a train that cannot advance.\n- Waiting dependencies explain a stopped train — Replay the same timetable.\n- The turn-five check passes — Can a train wait at a passing loop?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Platforms and dwell",

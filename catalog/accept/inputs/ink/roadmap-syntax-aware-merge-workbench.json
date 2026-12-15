@@ -14,7 +14,7 @@
     {
       "theme": "Three-way review",
       "goals": "Show me which parts of these two edits actually conflict.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show both parents of this resolved line.\n- If an independent edit becomes a conflict — Show the base range shared by the two changes.\n- Each changed line has visible provenance — Keep an unrelated whitespace change separate.\n- Formatting changes can be isolated — Let me resolve a conflict a piece at a time.\n- Partial resolution leaves the remaining conflict visible — Undo one decision without losing another.\n- The turn-five check passes — Can we combine edits on opposite sides of a blank line?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Comments and file representation",

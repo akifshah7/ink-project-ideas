@@ -14,7 +14,7 @@
     {
       "theme": "Language and evaluator",
       "goals": "Let me describe a little oscillator and hear what the program means.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me hear a parameter change in a running oscillator.\n- If the note changes pitch with block size — Keep oscillator state continuous across block boundaries.\n- Pitch responds correctly to a parameter edit — Make a feedback path’s delay understandable.\n- A feedback delay is measurable — Point to the expression that has an invalid channel count.\n- Invalid channel counts point to the expression — Reopen a patch with the same starting state.\n- The turn-five check passes — Can I audition a literal gain change?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Signal graphs and modules",

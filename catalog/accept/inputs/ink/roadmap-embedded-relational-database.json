@@ -14,7 +14,7 @@
     {
       "theme": "Tables and queries",
       "goals": "Let me store orders and ask which customers have unpaid balances.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show customers with no matching order as well.\n- If a join silently drops a customer — Show what happens to this unmatched row.\n- The outer join includes the unmatched customer — Make NULL handling visible in a total.\n- NULL handling matches the aggregate rule — Bind values without altering the query text.\n- Parameters can change independently — Reopen the database and repeat the join.\n- The turn-five check passes — Can two equal values occupy separate rows?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Schema evolution",

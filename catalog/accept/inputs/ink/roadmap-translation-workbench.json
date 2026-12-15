@@ -14,7 +14,7 @@
     {
       "theme": "Segment and translate",
       "goals": "Put the source and my translation side by side without losing inline markup.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Keep punctuation next to its inline tag.\n- If a translated document loses a placeholder — Show which token disappeared on the way back to the file.\n- Inline punctuation survives export — Let me split a segment where a sentence was misidentified.\n- A bad segment break can be corrected — Help me restore a missing placeholder.\n- Missing placeholders can be restored — Resume translation at the first unfinished segment.\n- The turn-five check passes — Can I split a segment then change my mind?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Glossary and terminology",

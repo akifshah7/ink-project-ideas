@@ -14,7 +14,7 @@
     {
       "theme": "Import takes",
       "goals": "I need to bring recorded takes into a project. Generate a few sample takes as sound files, each three to five minutes of tone bursts standing in for phrases with silence and light noise between them, and print length, sample rate and channel count for each.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Accept files with different sample rates, one or two channels and different sample sizes, and bring them to a common form for comparison.\n- If a file is cut short, empty or not a sound file — Refuse it with a clear reason and keep the other takes loaded.\n- Once mixed files load — Print a loudness outline for a take as a table of time against level, at a step I choose.\n- Once the outline is printed — Report clipping, long dead silence and a constant offset in the signal as warnings with times.\n- If loading a 30-minute take is slow — Get it under three seconds and print the timing.\n- Once warnings are listed — Save the project with its takes listed by path and a fingerprint, and on reopening tell me if a sound file has changed or gone missing.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Find and label phrases",

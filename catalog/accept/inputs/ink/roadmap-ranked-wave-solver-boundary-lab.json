@@ -14,7 +14,7 @@
     {
       "theme": "Create a simple synthetic wave case",
       "goals": "Create a simple synthetic wave case. Exercise the workflow with this concrete starting case: Pulse on a one-dimensional grid.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Run a fixed-boundary example",

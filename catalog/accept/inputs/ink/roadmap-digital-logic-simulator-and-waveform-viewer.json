@@ -14,7 +14,7 @@
     {
       "theme": "Combinational logic",
       "goals": "Let me wire up a small adder and inspect its signals.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Inspect the carry from a single addition.\n- If one adder row is wrong — Follow the bad carry through a single input combination.\n- The carry can be traced — Let an input float without silently becoming zero.\n- Undriven inputs propagate the declared unknown state — Show me a bus in binary and hexadecimal.\n- The bus representation is unambiguous — Save and reload the adder.\n- The turn-five check passes — Can I compare a gate against a small truth table?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Reusable circuit blocks",

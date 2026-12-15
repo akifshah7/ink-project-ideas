@@ -14,7 +14,7 @@
     {
       "theme": "Constrained sketch",
       "goals": "Let me draw a bracket profile and change its width by typing a dimension.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me drag the free corner.\n- If widening the bracket moves the wrong corner — Show which constraints still allow that motion.\n- The free corner moves predictably — Keep the hole centered when the plate widens.\n- The hole stays centered — Explain the constraint that fights my edit.\n- A conflicting constraint is identifiable — Undo the conflict and drag again.\n- The turn-five check passes — Let me drag an underconstrained sketch.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Profiles and extrusions",

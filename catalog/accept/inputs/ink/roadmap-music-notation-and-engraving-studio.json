@@ -14,7 +14,7 @@
     {
       "theme": "Score entry",
       "goals": "Help me put this two-voice phrase on paper and hear it back.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me move a note between voices without changing its beat.\n- If voices disagree on the downbeat — Show where each voice finishes the bar.\n- Voices line up on the same beat — Make an incomplete measure easy to notice.\n- A phrase crosses the barline — Can I tie a note across the barline?\n- Ties play as intended — Let me undo the rhythm edit cleanly.\n- The turn-five check passes — Let me write a pickup bar.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Articulation and dynamics",

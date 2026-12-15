@@ -14,7 +14,7 @@
     {
       "theme": "Spot dialogue",
       "goals": "Help me subtitle a conversation where two people interrupt each other.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Let me hear just the cue I’m timing.\n- If an overlapping line vanishes — Show both speakers at the moment their cues overlap.\n- Looping isolates the intended line — Keep the two speakers distinguishable in an overlap.\n- The two speakers remain distinguishable — Help me spot captions too short to read.\n- The warning matches the cue length — Move a cue by one picture frame.\n- The turn-five check passes — Can a cue straddle a shot change?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Translation and line layout",

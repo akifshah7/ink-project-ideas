@@ -14,7 +14,7 @@
     {
       "theme": "First table",
       "goals": "Let me build a table where the ball rolls, hits a bumper, and returns predictably.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show me where the first bumper contact occurs.\n- If the mirrored drop veers to one side — Help me see the contact normal on each bumper hit.\n- The two drops give comparable contacts — Let me change the table slope and try the same drop.\n- The slope changes travel time predictably — Help me hear one hit per real impact.\n- One impact produces one hit event — Save this little test table.\n- The turn-five check passes — Can I repeat a drop from a marked point?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Playfield editor",

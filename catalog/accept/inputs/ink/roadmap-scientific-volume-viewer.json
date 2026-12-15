@@ -14,7 +14,7 @@
     {
       "theme": "Orthogonal slices",
       "goals": "Help me locate the same feature in three views of a volume.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Link the three crosshairs to one physical location.\n- If the three crosshairs disagree — Show the physical coordinate behind each displayed slice.\n- The crosshairs agree in physical space — Handle unequal voxel spacing on the ruler.\n- The ruler accounts for anisotropy — Tell me which way each slice is facing.\n- Orientation labels identify the asymmetric landmarks — Reopen the same spot in the volume.\n- The turn-five check passes — Can slices share a cursor in physical space?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Intensity and channels",

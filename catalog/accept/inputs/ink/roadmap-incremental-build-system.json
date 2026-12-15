@@ -14,7 +14,7 @@
     {
       "theme": "Build graph",
       "goals": "Build this little mixed-language project and tell me what depends on what.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Show how this target reached the shared dependency.\n- If the same producer launches twice — Treat the shared dependency as one piece of work.\n- The shared dependency runs once — Build just the small target I changed.\n- An isolated rebuild touches the intended targets — Catch a dependency cycle before starting work.\n- A cycle is reported before work starts — Explain why the second unchanged build did nothing.\n- The turn-five check passes — Let me request two targets sharing one input.",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Generated files",

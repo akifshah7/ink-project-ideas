@@ -14,7 +14,7 @@
     {
       "theme": "Terminal grid",
       "goals": "Run an interactive text program and show its output faithfully.\nPossible follow-ups, only when their conditions are met:\n- If the opening check passes — Erase just one region of the grid.\n- If a wide character corrupts the next cell — Keep its continuation cell consistent when overwriting it.\n- Partial erases affect the intended cells — Keep wide characters aligned at the right edge.\n- Wide glyphs survive right-edge placement — Handle an escape sequence arriving in pieces.\n- Splitting a control sequence preserves its meaning — Replay the same screen from reset.\n- The turn-five check passes — Can a double-width glyph touch the right edge?",
-      "style": "This is a add session. Make one concrete request at a time and base follow-ups on what was actually observed."
+      "style": "This is the first session of the project. Start by saying in two or three sentences what the product is: what it does, its name and the language it is written in. Do not describe yourself or your work. Then go straight to the first request; this is not a planning-only session. After that, make one concrete request at a time and base follow-ups on what was actually observed."
     },
     {
       "theme": "Keyboard and selection",
