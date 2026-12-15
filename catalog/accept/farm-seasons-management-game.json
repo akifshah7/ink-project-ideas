@@ -18,7 +18,7 @@
     {
       "theme": "Fields, calendar and typed decisions",
       "kind": "add",
-      "intent": "Start with the frame of the game: a farm generated from a seed with a handful of fields of different sizes and soils, a calendar of four seasons split into weeks, and decisions I type such as plough, sow, harvest and sell. Each week should end with a short written report, and each season with a summary. The same seed and the same decisions must always give the same farm history.",
+      "intent": "Let's make fallow, a farm management game in Python that runs over many years and is played by typing decisions each season and reading what came of them. Start with the frame of the game: a farm generated from a seed with a handful of fields of different sizes and soils, a calendar of four seasons split into weeks, and decisions I type such as plough, sow, harvest and sell. Each week should end with a short written report, and each season with a summary. The same seed and the same decisions must always give the same farm history.",
       "fixtures": "A generated farm from seed 5 with 8 fields between 2 and 14 hectares on three soil types, a decision script covering 6 years (312 weeks) with 140 decisions, and a hand-worked case of one field over one year whose yield and cash are worked out on paper.",
       "check": "The hand-worked year prints the yield and closing cash worked out on paper, the 6-year script gives the same closing cash and field states on three runs with seed 5, and the history file holds exactly 312 weekly entries and 24 season summaries.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Player register and knockout brackets",
       "kind": "add",
-      "intent": "I want to start with the simplest event I run. Read an entry list of players with a name, club and seed number from a text file, keep an event file on disk, and draw a single-elimination bracket in which the top seeds are kept apart as long as possible and byes go to the highest seeds when the field is not a power of two. Let me enter results match by match and print the bracket as text after each one.",
+      "intent": "Please help me write tourney, a command-line program in Rust that runs tournaments and leagues from the entry list to the final archive. I want to start with the simplest kind of event. Read an entry list of players with a name, club and seed number from a text file, keep an event file on disk, and draw a single-elimination bracket in which the top seeds are kept apart as long as possible and byes go to the highest seeds when the field is not a power of two. Let me enter results match by match and print the bracket as text after each one.",
       "fixtures": "A generated entry list of 32 players and another of 23 players, each with made-up names, 6 clubs and seeds 1 to n, plus a generated results script in which the lower seed number always wins.",
       "check": "For 32 players the first round prints seed 1 against seed 32 and seed 2 against seed 31 in opposite halves, for 23 players exactly 9 byes go to seeds 1 to 9, and after the results script the printed final is seed 1 against seed 2 with seed 1 as champion.",
       "followups": [

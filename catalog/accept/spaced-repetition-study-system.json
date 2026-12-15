@@ -18,7 +18,7 @@
     {
       "theme": "Cards and decks",
       "kind": "add",
-      "intent": "I want notes with fields like word, meaning and example sentence, grouped into decks that can nest. Give me commands to add, edit, find and list them, saved to a collection file that reopens, with a generated sample of a few thousand notes.",
+      "intent": "I would like a spaced repetition study system in Rust called recall, a terminal program for studying many thousands of vocabulary cards that shows each card just before it would be forgotten. First, I want notes with fields like word, meaning and example sentence, grouped into decks that can nest. Give me commands to add, edit, find and list them, saved to a collection file that reopens, with a generated sample of a few thousand notes.",
       "fixtures": "A generated collection of 3,000 notes with word, meaning and example fields built from made-up words, spread over 12 decks nested up to three deep.",
       "check": "The list command reports 3,000 notes, a find on a planted word returns its note, and after saving and reopening the collection file the listing is identical.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Drawing format, shapes and curved paths",
       "kind": "add",
-      "intent": "I want to write a drawing as a text file and have the program understand it. Design a readable format with rectangles, circles, ellipses, polygons and free paths made of straight lines and curves with one or two control points, each shape with a name and a fill colour. Read a file, list the shapes, and print for each its bounding box, its outline length and its enclosed area.",
+      "intent": "This will be a vector illustration engine in Rust called vecdraw that turns drawings written as text into exact, repeatable image files. To begin, I want to write a drawing as a text file and have the program understand it. Design a readable format with rectangles, circles, ellipses, polygons and free paths made of straight lines and curves with one or two control points, each shape with a name and a fill colour. Read a file, list the shapes, and print for each its bounding box, its outline length and its enclosed area.",
       "fixtures": "A generated drawing of 12 shapes whose measurements are known from formulas: squares, rectangles, a circle of radius 5, an ellipse of 4 by 3, a regular hexagon, and paths that trace the same square and circle with lines and curves.",
       "check": "The listing prints 12 shapes, the square prints area 100 and length 40 exactly, the circle's area and length are within 0.01 percent of the formulas, and the path that traces the circle with four curves is within 0.1 percent of the same figures.",
       "followups": [

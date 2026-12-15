@@ -18,7 +18,7 @@
     {
       "theme": "Surfaces and ray tracing",
       "kind": "add",
-      "intent": "I want to type in a lens as a list of surfaces (radius, thickness, glass index, clear diameter) and trace a ray through it, printing where the ray hits each surface and its direction afterwards. Make a sample two-element lens and show the trace for an on-axis ray and a tilted one.",
+      "intent": "Let's put together lensdesign, a lens system designer in C++: a command-line tool that traces rays through a lens prescription for small camera and telescope lenses and helps improve the design. To begin, I want to type in a lens as a list of surfaces (radius, thickness, glass index, clear diameter) and trace a ray through it, printing where the ray hits each surface and its direction afterwards. Make a sample two-element lens and show the trace for an on-axis ray and a tilted one.",
       "fixtures": "A generated two-element lens of 4 surfaces (radii, thicknesses, glass indexes 1.52 and 1.62, clear diameter 20 mm) plus two rays: one along the axis and one tilted by 5 degrees starting 3 mm off the axis.",
       "check": "The trace prints one line per surface for each ray with hit point and outgoing direction; the on-axis ray keeps height zero at all 4 surfaces and each direction vector has length 1 to six decimals.",
       "followups": [

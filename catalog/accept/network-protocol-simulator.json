@@ -18,7 +18,7 @@
     {
       "theme": "Simulated link, virtual clock and packets",
       "kind": "add",
-      "intent": "Build a pretend link between two endpoints driven by a virtual clock: I set delay, loss rate and bandwidth, send numbered messages, and get a log of what arrived and when. Nothing may touch a real network.",
+      "intent": "I'd like to build a network protocol simulator in C++ called linksim, for building a reliable transport protocol and running it over a pretend link on one machine. To begin, build a pretend link between two endpoints driven by a virtual clock: I set delay, loss rate and bandwidth, send numbered messages, and get a log of what arrived and when. Nothing may touch a real network.",
       "fixtures": "A generated stream of 10,000 numbered messages of 100 bytes each, sent over a pretend link set to 50 ms delay, 5 percent loss and 1 megabit per second.",
       "check": "The log has one line per message with its send time and either an arrival time or 'lost', no arrival is earlier than send time plus 50 ms, and the lost share is between 4 and 6 percent.",
       "followups": [

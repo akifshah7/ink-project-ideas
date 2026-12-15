@@ -18,7 +18,7 @@
     {
       "theme": "Generated land and settlers who gather",
       "kind": "add",
-      "intent": "Begin with the land and the people on it. Generate a map from a seed with grass, forest, rock, water and berry bushes, land five settlers, and let me tell them to cut trees, pick berries and dig stone in an area I mark. They walk there by a sensible path, do the work over some hours, and carry what they gathered back to a pile I have placed. Print the map and a status as text.",
+      "intent": "I want to create a colony survival game in Rust called settle, played by typing commands: a handful of settlers land on a generated map and must feed, house and warm themselves through the seasons. Begin with the land and the people on it. Generate a map from a seed with grass, forest, rock, water and berry bushes, land five settlers, and let me tell them to cut trees, pick berries and dig stone in an area I mark. They walk there by a sensible path, do the work over some hours, and carry what they gathered back to a pile I have placed. Print the map and a status as text.",
       "fixtures": "Seeded maps of 48 by 48 and 96 by 96 tiles; a hand-made 10 by 10 map with a lake in the middle where the shortest walk between two points is worked out in a comment; and a command script that marks a wood-cutting area and runs 10 days.",
       "check": "The same seed prints the same map twice, the hand-made map's walk has the worked-out length and never crosses water, after the 10-day script the pile's wood count equals trees felled times wood per tree, and the count of trees on the map has fallen by the number felled.",
       "followups": [

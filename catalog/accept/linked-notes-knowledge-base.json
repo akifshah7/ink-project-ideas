@@ -18,7 +18,7 @@
     {
       "theme": "Note format and store",
       "kind": "add",
-      "intent": "I want to keep each note as a plain text file with a small header block (title, created date, tags, free fields) and a body. Give me commands to create, show, edit and list notes in a folder tree, and make a sample collection of a few hundred notes to try it on.",
+      "intent": "This project is a linked notes knowledge base in Go called notes, a terminal tool that treats several thousand plain text notes as one connected body of knowledge. To start, I want to keep each note as a plain text file with a small header block (title, created date, tags, free fields) and a body. Give me commands to create, show, edit and list notes in a folder tree, and make a sample collection of a few hundred notes to try it on.",
       "fixtures": "A generated folder tree of 300 note files in 12 folders, each with a header block of title, created date, 1 to 4 tags and two free fields, plus a body of 5 to 40 lines.",
       "check": "The list command prints 300 notes with title, date and tags, and a note made with the create command, changed with edit and printed with show comes back with the same header and body that were entered.",
       "followups": [

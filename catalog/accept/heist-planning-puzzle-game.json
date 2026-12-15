@@ -18,7 +18,7 @@
     {
       "theme": "Floors, movement and the turn loop",
       "kind": "add",
-      "intent": "Begin with the building and the thief. Generate a floor from a seed as a grid of rooms, corridors, walls and doors with an entry point, some loot and an exit, and let me move a thief one square a turn with typed moves, taking the loot and leaving. Print the floor as text, report each turn in a line, and make sure the same seed and the same moves always play out the same way.",
+      "intent": "The idea is nightjob, a turn-based heist planning puzzle game in C++ on generated building floors, where the player gets past guards, sight lines, locks and alarms by planning ahead, all through typed moves and written reports. Begin with the building and the thief. Generate a floor from a seed as a grid of rooms, corridors, walls and doors with an entry point, some loot and an exit, and let me move a thief one square a turn with typed moves, taking the loot and leaving. Print the floor as text, report each turn in a line, and make sure the same seed and the same moves always play out the same way.",
       "fixtures": "Generated floors from seeds 1 to 300 at 30 by 20 squares with 6 to 10 rooms, one hand-drawn floor of 10 by 8 squares in a text level file, and a move script of 60 turns for the hand-drawn floor with its outcome worked out by hand.",
       "check": "The hand-drawn floor's script ends on the turn and square worked out by hand with the loot carried out, every one of the 300 generated floors has a walkable path from entry to loot to exit confirmed by a flood fill test, and the same seed prints the same floor on every run.",
       "followups": [

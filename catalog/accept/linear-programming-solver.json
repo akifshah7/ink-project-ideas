@@ -18,7 +18,7 @@
     {
       "theme": "Model file language",
       "kind": "add",
-      "intent": "I want to write a model in a text file the way I would on paper: named quantities with limits, a cost to minimise or profit to maximise, and named constraints like 'machine hours: 2 chairs + 3 tables <= 120'. Read it, check it and show me what you understood. Make a few sample models.",
+      "intent": "I'm starting a linear programming solver in Python called planlp, for deciding how much to make, ship and store at the lowest cost. The first thing I want is to write a model in a text file the way I would on paper: named quantities with limits, a cost to minimise or profit to maximise, and named constraints like 'machine hours: 2 chairs + 3 tables <= 120'. Read it, check it and show me what you understood. Make a few sample models.",
       "fixtures": "Four generated model files (a furniture mix, a diet, a transport and a blending model) with 2 to 12 named quantities and 3 to 10 named constraints each. Plus samples/netlib/: about 40 real published test problems in the fixed-column model file form they are distributed in, with the published table of each problem's rows, columns, non-zero entries and best value.",
       "check": "Reading each file prints the goal direction, every quantity with its limits and every constraint by name, and the counts match the file's contents.",
       "followups": [

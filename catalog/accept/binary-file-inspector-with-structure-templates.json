@@ -18,7 +18,7 @@
     {
       "theme": "Paged hex view and navigation",
       "kind": "add",
-      "intent": "I want to open any file and print a page of it as offset, hex bytes and readable characters, and move around with typed commands: next page, previous page, go to an offset. Commands should also be readable from a script file so a session can be repeated.",
+      "intent": "hexlay is going to be a terminal tool in C that shows the raw bytes of a file and decodes them according to a layout described in a small template language. For a start, I want to open any file and print a page of it as offset, hex bytes and readable characters, and move around with typed commands: next page, previous page, go to an offset. Commands should also be readable from a script file so a session can be repeated.",
       "fixtures": "A generated binary file of 10,000 bytes where each byte equals its offset modulo 251, plus a script file of 12 navigation commands.",
       "check": "Running the script prints pages whose offset column, hex bytes and character column match the known byte pattern at each visited offset, and a second run gives byte-identical output.",
       "followups": [

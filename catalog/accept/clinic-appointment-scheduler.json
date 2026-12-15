@@ -18,7 +18,7 @@
     {
       "theme": "Appointment book for clinicians and rooms",
       "kind": "add",
-      "intent": "I want to begin with the book itself. Give me clinicians, rooms at a site, patients with a number, and a way to book, move and cancel an appointment that has a start time, a length, a clinician, a room and a patient. The one thing it must never allow is a clash: the same room, clinician or patient in two appointments that overlap. Every action goes into a book file that reopens to the same state.",
+      "intent": "The goal is a clinic appointment scheduler in Go called clinicq that books appointments without ever putting two people in one room or one clinician in two places. I want to begin with the book itself. Give me clinicians, rooms at a site, patients with a number, and a way to book, move and cancel an appointment that has a start time, a length, a clinician, a room and a patient. The one thing it must never allow is a clash: the same room, clinician or patient in two appointments that overlap. Every action goes into a book file that reopens to the same state.",
       "fixtures": "A generated clinic of 12 clinicians, 8 rooms and 6,000 patients, and a script of 60,000 book, move and cancel actions over 60 working days, of which 4,500 are built to clash, with the generator's answer for each action and the final list of appointments.",
       "check": "Exactly the 4,500 clashing actions are refused, each naming what it clashed with, the final appointment list equals the generator's, a separate check over the final list finds no two overlapping appointments for any room, clinician or patient, and closing and reopening the book file changes nothing.",
       "followups": [

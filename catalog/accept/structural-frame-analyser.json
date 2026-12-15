@@ -18,7 +18,7 @@
     {
       "theme": "Plane trusses from a model file",
       "kind": "add",
-      "intent": "I want to start with pin-jointed trusses in a plane. Let me describe joints, bars with their area and stiffness, supports and joint loads in a plain text model file, solve it, and print the movement of every joint, the force in every bar marked as tension or compression, and the support reactions. Include a small truss worked by hand so I can believe the numbers.",
+      "intent": "Let's build a structural frame analyser in C++ called trussfem that takes a description of a truss or frame, its supports and its loads, and gives deflections, member forces and support reactions. I want to start with pin-jointed trusses in a plane. Let me describe joints, bars with their area and stiffness, supports and joint loads in a plain text model file, solve it, and print the movement of every joint, the force in every bar marked as tension or compression, and the support reactions. Include a small truss worked by hand so I can believe the numbers.",
       "fixtures": "A hand-worked three-bar roof truss written by the project: supports 4 m apart, apex 1.5 m up at mid-span so each rafter is 2.5 m long, 12 kN downward at the apex, pinned at the left and on a roller at the right. Plus a generated parallel-chord bridge truss of 10 panels with 22 joints and 41 bars, loaded at every bottom joint.",
       "check": "The roof truss prints reactions of 6 kN upward at each support, 10 kN compression in each rafter and 8 kN tension in the tie. For the bridge truss the printed reactions add up to the applied load to within 0.001 kN and the left and right reactions are equal.",
       "followups": [

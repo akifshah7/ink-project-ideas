@@ -18,7 +18,7 @@
     {
       "theme": "Task file and dependencies",
       "kind": "add",
-      "intent": "I want to write a plan as a text file: tasks with an identifier, a name, a duration and what each one depends on, grouped under summary tasks. Read it, and make a sample plan of about 200 tasks for an office move so we have something to test with.",
+      "intent": "The plan is a project scheduling engine in Python called planner that works out dates from tasks, dependencies, calendars and people, and explains why the end date is what it is. First, I want to write a plan as a text file: tasks with an identifier, a name, a duration and what each one depends on, grouped under summary tasks. Read it, and make a sample plan of about 200 tasks for an office move so we have something to test with.",
       "fixtures": "A generated plan file of 200 tasks for an office move, under 12 summary tasks, with durations of 1 to 15 days and about 260 dependencies.",
       "check": "The read command reports 200 tasks, 12 summaries and the dependency count, and prints each summary with the number of tasks under it.",
       "followups": [

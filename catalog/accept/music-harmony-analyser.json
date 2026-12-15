@@ -18,7 +18,7 @@
     {
       "theme": "Score notation and its reader",
       "kind": "add",
-      "intent": "I want to write music as plain text and have the program understand it. Design a notation with named parts, bars, a key signature, a time signature, notes with letter, sharp or flat, octave and length, rests, ties and dotted notes, and chords within one part. Read a score, check every bar adds up to its time signature, and print a summary with each part's range and note count.",
+      "intent": "The idea is a music harmony analyser in Rust called cadenza, a program that reads scores written as text, says what the harmony is doing and marks part-writing. To start, I want to write music as plain text and have the program understand it. Design a notation with named parts, bars, a key signature, a time signature, notes with letter, sharp or flat, octave and length, rests, ties and dotted notes, and chords within one part. Read a score, check every bar adds up to its time signature, and print a summary with each part's range and note count.",
       "fixtures": "A generated four-part score of 32 bars in 4/4 with 512 notes of known pitches and lengths, a 16-bar score in 6/8 with ties across bar lines, and a one-part melody of 24 bars with a pickup bar.",
       "check": "The summary prints 4 parts and 32 bars with the note count and the lowest and highest note of each part as recorded by the generator, every bar's lengths sum to its time signature, and writing the score back out and reading it again gives the same summary.",
       "followups": [

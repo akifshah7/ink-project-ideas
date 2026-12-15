@@ -18,7 +18,7 @@
     {
       "theme": "Grid, robot and a first language",
       "kind": "add",
-      "intent": "Start with one robot on a grid of floor, walls and crates. I want a tiny language a twelve-year-old can read: forward, left, right, pick, drop, and repeat a block a number of times. Run a program from a text file, show the grid as text after any step, and stop with a clear message when the robot hits a wall.",
+      "intent": "Let's make a robot programming puzzle game in Rust called gridbot, run from the command line, in which players write small programs that steer robots around a grid to collect crates, open doors and reach targets. Start with one robot on a grid of floor, walls and crates. I want a tiny language a twelve-year-old can read: forward, left, right, pick, drop, and repeat a block a number of times. Run a program from a text file, show the grid as text after any step, and stop with a clear message when the robot hits a wall.",
       "fixtures": "Six small grids written by hand as text; 25 short programs with the expected final position, facing, carried crate and step count for each; and 10 programs with a mistake at a known line.",
       "check": "The 25 programs end in the expected position, facing and step count, the 10 faulty ones each give a message naming the line and the mistake in plain words, nested repeats run the right number of times, and the printed grid shows the robot's facing with an arrow character.",
       "followups": [

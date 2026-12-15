@@ -18,7 +18,7 @@
     {
       "theme": "Network data format",
       "kind": "add",
-      "intent": "Give me a text layout for a network: substations, lines, transformers, generators and loads, with ratings. Make up a 300-substation network and load it. Also read the published test cases waiting in samples/ieee-cases/ in the layout they come in, and bring them into ours.",
+      "intent": "I want to build a power grid load-flow simulator in C++ called gridflow that solves power flows on invented networks and on the standard published test cases, and tests what happens when equipment is lost. To begin, give me a text layout for a network: substations, lines, transformers, generators and loads, with ratings. Make up a 300-substation network and load it. Also read the published test cases waiting in samples/ieee-cases/ in the layout they come in, and bring them into ours.",
       "fixtures": "samples/ieee-cases/: the IEEE 14, 30, 57 and 118 bus test cases as published, each carrying its solved voltages and angles. Plus a generated network file of 300 substations at three voltage levels, 410 lines, 60 transformers, 45 generators and 220 loads, all with ratings.",
       "check": "Loading the generated file prints the count of each kind of equipment matching the file, and writing the network back out gives the same text. Reading the four real cases prints substation counts of 14, 30, 57 and 118, and for each a line-and-transformer count equal to the number of branch rows counted separately in the published file.",
       "followups": [

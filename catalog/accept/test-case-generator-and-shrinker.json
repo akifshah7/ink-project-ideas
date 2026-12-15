@@ -18,7 +18,7 @@
     {
       "theme": "Shape language and seeded generation",
       "kind": "add",
-      "intent": "I want to describe the inputs I need in a small text language and have the tool produce them. Start with whole numbers in a range, booleans, text from a set of characters with a length range, lists with a length range, tuples and records with named fields. A generate command should take a shape file, a seed and a count and print that many values in a plain text form that can be read back in.",
+      "intent": "This is going to be shrinkit, a Rust tool that makes random structured inputs from declared shapes, runs them against stated properties and, when one fails, finds the smallest input that still fails. To begin, I want to describe the inputs I need in a small text language and have the tool produce them. Start with whole numbers in a range, booleans, text from a set of characters with a length range, lists with a length range, tuples and records with named fields. A generate command should take a shape file, a seed and a count and print that many values in a plain text form that can be read back in.",
       "fixtures": "Twelve shape files written during the session, from a single number range up to a record holding a list of records; 100,000 values generated from each at seeds 1 to 5; and a hand-checked list of the first five values for one small shape and seed, fixed in a test.",
       "check": "Every one of the generated values is valid for its shape when read back by an independent validator; the same seed gives a byte-identical output file twice and a different seed a different one; and the first five values of the small shape equal the list fixed in the test.",
       "followups": [

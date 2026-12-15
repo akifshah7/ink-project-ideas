@@ -18,7 +18,7 @@
     {
       "theme": "Capture files and a traffic generator",
       "kind": "add",
-      "intent": "I want to start with the file itself. Read the classic capture file format and list every frame with its number, timestamp, captured length and original length, and write the same format back out. Since this machine has no traffic of its own, also build a generator that writes captures from a seed together with a plain record of what it put in, so every later check has a known answer.",
+      "intent": "Let's write a packet capture analyser in Rust called capscan, a command-line tool that reads saved traffic captures and reports what happened on the wire. I want to start with the file itself. Read the classic capture file format and list every frame with its number, timestamp, captured length and original length, and write the same format back out. Since this machine has no traffic of its own, also build a generator that writes captures from a seed together with a plain record of what it put in, so every later check has a known answer.",
       "fixtures": "A generated capture of 50,000 frames from seed 1 with lengths from 60 to 1,514 bytes, and beside it the generator's own record file giving each frame's timestamp, length and a checksum of its bytes.",
       "check": "The list command prints 50,000 frames whose timestamps, lengths and byte checksums equal the generator's record line for line, and reading the capture and writing it back gives a byte-identical file.",
       "followups": [

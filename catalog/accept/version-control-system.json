@@ -18,7 +18,7 @@
     {
       "theme": "Object store and snapshots",
       "kind": "add",
-      "intent": "I want a command that sets up a hidden store inside a folder and another that saves a snapshot of every file in the folder, storing each distinct file content only once.",
+      "intent": "I want to create a small version control system in Go called keep, a history tool for local folders with its own way of storing things on disk. To begin, I want a command that sets up a hidden store inside a folder and another that saves a snapshot of every file in the folder, storing each distinct file content only once.",
       "fixtures": "A generated folder of 300 small text files in 12 subfolders, with 40 of them exact copies of other files.",
       "check": "The setup command creates the hidden store, and the snapshot command reports 300 files saved as 260 distinct stored contents; a second snapshot with nothing changed adds no new content.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Issues, comments and workflows",
       "kind": "add",
-      "intent": "I want to create issues with a title, description, assignee and priority from the command line, add comments to them, and list and show them. Issues also need states like open, in progress, in review and done, with the allowed moves written in a settings file, and a command to move an issue from one state to the next. Make a sample backlog of about 300 issues so we have something real to try it on.",
+      "intent": "Please help me build an offline issue tracker in Go called trk that lives entirely in local files inside a project folder and works with no connection at all. To begin, I want to create issues with a title, description, assignee and priority from the command line, add comments to them, and list and show them. Issues also need states like open, in progress, in review and done, with the allowed moves written in a settings file, and a command to move an issue from one state to the next. Make a sample backlog of about 300 issues so we have something real to try it on.",
       "fixtures": "A generated backlog of 300 issues spread over 8 made-up assignees and 4 priorities, with 900 comments and every issue starting in the open state; a generated workflow settings file with 4 states and 6 allowed moves; plus a second generated backlog of 5,000 issues for timing later.",
       "check": "The list command prints 300 rows, showing one issue prints its title, description, assignee, priority, state and its comments in the order they were added, and a move that the settings file does not list is refused with a failure exit code and the state left as it was.",
       "followups": [

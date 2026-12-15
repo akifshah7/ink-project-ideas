@@ -18,7 +18,7 @@
     {
       "theme": "Sound file read and write",
       "kind": "add",
-      "intent": "I want to read and write the common uncompressed sound file format. Write a one-second 1 kilohertz tone at 48,000 samples per second, 16 bits, read it back, and report the header details and that every sample matches.",
+      "intent": "Let's write sigtool, a command-line signal processing toolbox in C that works on sound files and gives every result as numbers that can be checked. First, I want to read and write the common uncompressed sound file format. Write a one-second 1 kilohertz tone at 48,000 samples per second, 16 bits, read it back, and report the header details and that every sample matches.",
       "fixtures": "A generated one-second 1 kilohertz sine tone at 48,000 samples per second, 16 bits, one channel, 48,000 samples in all. Plus samples/mitdb/: ten real half-hour two-channel heart recordings, each a packed signal file with its text header file and beat annotation file, for the follow-up that reads them.",
       "check": "The printed header shows 48,000 samples per second, 16 bits, one channel and 48,000 samples, and the read-back comparison reports zero mismatching samples.",
       "followups": [

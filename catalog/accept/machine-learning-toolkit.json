@@ -18,7 +18,7 @@
     {
       "theme": "Data splitting and scaling",
       "kind": "add",
-      "intent": "I want to load a data table, mark which column is the target, and split the rows into training and test sets from a seed. Generate a sample of 10,000 rows with 20 columns and report the split sizes and class shares.",
+      "intent": "I want to put together a machine learning toolkit in Python called learnkit, with the classic learning methods written from scratch so that each one can be read and its scores trusted. To start, I want to load a data table, mark which column is the target, and split the rows into training and test sets from a seed. Generate a sample of 10,000 rows with 20 columns and report the split sizes and class shares.",
       "fixtures": "A generated table of 10,000 rows with 19 feature columns and a two-class target column split 70 to 30, loaded with seed 42 and a 20 percent test share. Plus samples/uci/iris/, samples/uci/wine/ and samples/uci/optdigits/: the real Iris, Wine and handwritten digits tables as published, each with its description file, for the follow-up that loads them.",
       "check": "The report shows 8,000 training and 2,000 test rows with no row in both, class shares printed for each part, and the same seed gives the same split twice.",
       "followups": [

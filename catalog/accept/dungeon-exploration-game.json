@@ -18,7 +18,7 @@
     {
       "theme": "Map display and movement",
       "kind": "add",
-      "intent": "Start the game: a hero on a map of floor and wall cells, drawn as text, moving in eight directions one step per turn. Commands should come from the keyboard or from a script file, and there should be a mode that prints the map and status as plain text after a script so a run can be checked. Make a hand-built test level of 80 by 24.",
+      "intent": "Let's build a dungeon exploration game for the terminal in C called deepdelve, where every run has freshly generated levels, items and monsters. Start the game: a hero on a map of floor and wall cells, drawn as text, moving in eight directions one step per turn. Commands should come from the keyboard or from a script file, and there should be a mode that prints the map and status as plain text after a script so a run can be checked. Make a hand-built test level of 80 by 24.",
       "fixtures": "A hand-built test level of 80 by 24 cells with 5 rooms joined by corridors and a hero start, plus a script file of 40 movement commands covering all eight directions and two bumps into walls.",
       "check": "Plain-text mode prints 24 lines of 80 characters with one hero mark at the cell worked out by hand from the script, a status line with turn count 38, and the two wall bumps use no turn.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Mesh file formats",
       "kind": "add",
-      "intent": "I need to get meshes in and out. Read and write a plain text triangle list and a binary triangle list where each triangle carries its own three corners and a facing direction, and make a few sample shapes yourself, a cube, a ball and a ring, to test with; print triangle counts and the bounding box.",
+      "intent": "I need a mesh repair and analysis toolkit in Rust called meshmend, which loads a triangle mesh meant for 3D printing, says exactly what is wrong, fixes what it can and measures the result. First, I need to get meshes in and out. Read and write a plain text triangle list and a binary triangle list where each triangle carries its own three corners and a facing direction, and make a few sample shapes yourself, a cube, a ball and a ring, to test with; print triangle counts and the bounding box.",
       "fixtures": "Three generated shapes: a unit cube of 12 triangles, a ball of 1,280 triangles with radius 1 and a ring of 2,048 triangles.",
       "check": "Each shape written and read back in both layouts prints the same triangle count, and the bounding boxes print as 1 by 1 by 1 for the cube and 2 by 2 by 2 for the ball.",
       "followups": [

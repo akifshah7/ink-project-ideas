@@ -18,7 +18,7 @@
     {
       "theme": "Particles and neighbours search",
       "kind": "add",
-      "intent": "Start with particles that have position, velocity and mass, and a fast way to find all neighbours within a radius. Fill a box with 20,000 particles and time the search.",
+      "intent": "What I want is a 2D particle-based liquid sandbox in C++ called tanklab, run from the command line, with results judged from numbers and saved files. Start with particles that have position, velocity and mass, and a fast way to find all neighbours within a radius. Fill a box with 20,000 particles and time the search.",
       "fixtures": "A generated box of 20,000 particles at seeded random positions with velocity and mass, plus a clumped layout with 80 percent of the particles in one corner.",
       "check": "The run prints the total number of neighbour pairs found within the radius and the search time, and the search is faster than testing every pair on the same data.",
       "followups": [

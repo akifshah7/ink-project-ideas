@@ -18,7 +18,7 @@
     {
       "theme": "Schema language and its parser",
       "kind": "add",
-      "intent": "I want to write message definitions in a small schema language of our own: named messages with numbered fields, the basic number, text, bytes and true-or-false types, lists, enumerations and messages inside messages. Give me a check command that reads a schema file and either prints a tidy summary of what it defines or says exactly where it is wrong.",
+      "intent": "I'm writing a schema and wire format compiler in Go called wirefmt: a schema language for the messages that services exchange, compiled into compact binary encoders and decoders. First, I want to write message definitions in a small schema language of our own: named messages with numbered fields, the basic number, text, bytes and true-or-false types, lists, enumerations and messages inside messages. Give me a check command that reads a schema file and either prints a tidy summary of what it defines or says exactly where it is wrong.",
       "fixtures": "A generated schema of 120 messages and 30 enumerations with about 1,500 fields in total, nested up to four deep, plus 40 generated broken schemas each with one known mistake and the line and column where it sits.",
       "check": "The check command prints 120 messages, 30 enumerations and the generator's field count for the good schema, and for each of the 40 broken schemas prints one message whose line and column equal the generator's record.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Problem files and fixed-step methods",
       "kind": "add",
-      "intent": "I want to describe a system of equations in a plain text file, the variables, their right-hand sides as formulas, parameters, starting values and the time span, and have it solved with a fixed step by a method I choose from a first set of explicit one-step methods of orders one to four. The output should be a table of time and values, and when the true solution is known I want the error printed beside it.",
+      "intent": "I want a suite of solvers for ordinary differential equations in Rust, called odesuite, driven from the command line by plain problem files. To start, I want to describe a system of equations in a plain text file, the variables, their right-hand sides as formulas, parameters, starting values and the time span, and have it solved with a fixed step by a method I choose from a first set of explicit one-step methods of orders one to four. The output should be a table of time and values, and when the true solution is known I want the error printed beside it.",
       "fixtures": "A built-in library of eight test problems with known closed-form solutions, including linear decay, a harmonic oscillator, a logistic curve and a three-variable linear system, written out as problem files by a generate command.",
       "check": "Each of the eight problems solves with each method, the classical fourth-order method reaches a final error below 1e-8 with 1,000 steps on all eight, and the printed table for the oscillator matches the closed form to the stated error at every tenth row.",
       "followups": [

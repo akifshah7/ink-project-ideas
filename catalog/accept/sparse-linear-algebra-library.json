@@ -18,7 +18,7 @@
     {
       "theme": "Sparse storage, matrix files and generators",
       "kind": "add",
-      "intent": "Start with holding a sparse matrix and getting it in and out. I want a matrix built from a list of row, column and value entries, kept in compressed row and compressed column form, multiplied by a vector, and read from and written to a plain text file. Since there is no data here, also generate the matrices my models give: grids in one, two and three dimensions with their neighbour couplings.",
+      "intent": "I'm putting together spsolve, a sparse linear algebra library in Rust with a command-line tool around it, for solving huge, mostly empty systems of linear equations. Start with holding a sparse matrix and getting it in and out. I want a matrix built from a list of row, column and value entries, kept in compressed row and compressed column form, multiplied by a vector, and read from and written to a plain text file. Since there is no data yet, also generate the matrices that models give: grids in one, two and three dimensions with their neighbour couplings.",
       "fixtures": "Generated grid matrices from a 100-point line up to a 300 by 300 plane grid with 90,000 unknowns and a 40 by 40 by 40 block with 64,000, plus 50 small random sparse matrices of size 20 to 60 whose products are checked against a plain full-matrix multiply inside the tests.",
       "check": "For the 50 small matrices the sparse product equals the full-matrix product to rounding, the plane grid matrix reports 448,800 nonzeros and is symmetric, and writing any matrix to a file and reading it back gives identical arrays.",
       "followups": [

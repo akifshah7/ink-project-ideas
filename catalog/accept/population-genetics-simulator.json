@@ -18,7 +18,7 @@
     {
       "theme": "One site under random drift",
       "kind": "add",
-      "intent": "Begin with the simplest model, done exactly. A population of fixed size, each generation formed by drawing parents at random from the last, and one site with two variants. I want a scenario file that gives the population size, the starting frequency, the number of generations and the number of replicates, and output of the variant's frequency over time for each replicate, all repeatable from a seed.",
+      "intent": "Help me build a population genetics simulator in Rust called driftsim, which carries whole populations forward generation by generation to show what patterns of genetic variation a given history would leave behind. Begin with the simplest model, done exactly. A population of fixed size, each generation formed by drawing parents at random from the last, and one site with two variants. I want a scenario file that gives the population size, the starting frequency, the number of generations and the number of replicates, and output of the variant's frequency over time for each replicate, all repeatable from a seed.",
       "fixtures": "Scenario files written by a generate command for populations of 50, 500 and 5,000 diploid individuals with starting frequencies 0.1, 0.5 and 0.9, each with 10,000 seeded replicates.",
       "check": "Across the 10,000 replicates the share in which the variant ends up fixed equals its starting frequency within the printed sampling error for all nine cases, the mean frequency stays at its starting value in every generation, and rerunning with the same seed gives identical output files.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Grid, zones and roads",
       "kind": "add",
-      "intent": "Start the game: a grid of land where I can mark residential, commercial and industrial zones and lay roads, by typed commands or from a script file. Print the map as text with a legend, and advance the clock in monthly steps. Make a sample 64 by 64 map with a river.",
+      "intent": "I'm making an original city-building game for the terminal in Go, called townloop, where the player zones land, lays roads, sets taxes and keeps services running while a simulated population reacts. Start the game: a grid of land where I can mark residential, commercial and industrial zones and lay roads, by typed commands or from a script file. Print the map as text with a legend, and advance the clock in monthly steps. Make a sample 64 by 64 map with a river.",
       "fixtures": "A generated 64 by 64 land map with a river 3 cells wide running top to bottom, and a script file of 25 commands that marks 3 zone patches, lays 2 roads and advances 6 months.",
       "check": "The map prints as 64 lines of 64 characters with a legend, the counts of each zone kind and of road cells match the script, the clock reads month 6, and running the script twice gives identical output.",
       "followups": [

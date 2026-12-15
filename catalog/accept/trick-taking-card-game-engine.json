@@ -18,7 +18,7 @@
     {
       "theme": "Deck, deal and trick play",
       "kind": "add",
-      "intent": "Start with the heart of it: shuffle and deal the 55-card Harrow deck to four seats from a seed, with three cards left face down as a stock, and play out a hand of thirteen tricks under the basic rules. A player must follow the suit led if able, the highest card of the suit led wins unless a trump is played, and the winner leads next. I want to feed it a script of plays and have it refuse illegal ones.",
+      "intent": "I'm building a rules engine in Rust called tricks for a family of trick-taking card games played with a five-suit deck called Harrow, so that rule changes can be tried by having the computer play thousands of hands. Start with the heart of it: shuffle and deal the 55-card Harrow deck to four seats from a seed, with three cards left face down as a stock, and play out a hand of thirteen tricks under the basic rules. A player must follow the suit led if able, the highest card of the suit led wins unless a trump is played, and the winner leads next. I want to feed it a script of plays and have it refuse illegal ones.",
       "fixtures": "A seeded dealer; 20 hand-written scripts of full hands with the expected winner of each of the 13 tricks; and 30 scripts that each contain one illegal play at a known step (not following suit, playing a card not held, playing out of turn).",
       "check": "Each deal gives 13 cards to each of four seats and 3 to the stock with all 55 cards present once, the 20 scripts produce the expected trick winners, and each of the 30 bad scripts is stopped at the known step with a message naming the rule broken.",
       "followups": [

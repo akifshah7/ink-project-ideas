@@ -18,7 +18,7 @@
     {
       "theme": "Simulated clock, network and leader election",
       "kind": "add",
-      "intent": "I want a cluster of nodes that live entirely inside one process: a simulated clock that moves in ticks, a network that carries messages between nodes with a seeded random delay, and per-node timers. On top of that the nodes should elect a single leader by voting in numbered terms, and elect a new one when the leader stops being heard from. The same seed must always give the same run, down to the last message.",
+      "intent": "I'm building quorum, a replicated log consensus simulator in Rust where a cluster of nodes elects a leader and keeps a replicated log in agreement. To start, I want a cluster of nodes that live entirely inside one process: a simulated clock that moves in ticks, a network that carries messages between nodes with a seeded random delay, and per-node timers. On top of that the nodes should elect a single leader by voting in numbered terms, and elect a new one when the leader stops being heard from. The same seed must always give the same run, down to the last message.",
       "fixtures": "Runs of 3, 5 and 7 nodes over 20,000 ticks each for 200 seeds, with message delays of 1 to 20 ticks; and a hand-worked three-node schedule of 14 events with the expected term and leader written out in a test.",
       "check": "Every one of the 600 runs ends with exactly one leader that a majority recognises, no term ever has two leaders, and the printed election time has a stated median and maximum; the hand-worked schedule ends in the expected term and leader; and running any seed twice gives byte-identical event logs.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Matrix games, dominance and pure equilibria",
       "kind": "add",
-      "intent": "I want to write a two-player game as a table of payoffs in a text file, with named strategies, and have the tool remove dominated strategies step by step, find each player's best replies, and list every equilibrium in pure strategies. Payoffs are whole numbers or fractions and must stay exact.",
+      "intent": "I want a game theory solver in Rust called payoff, a command-line tool that solves games exactly and shows its working step by step. To start, I want to write a two-player game as a table of payoffs in a text file, with named strategies, and have the tool remove dominated strategies step by step, find each player's best replies, and list every equilibrium in pure strategies. Payoffs are whole numbers or fractions and must stay exact.",
       "fixtures": "Eight classroom games written by hand with their answers in comments (a dilemma, a coordination game, a chicken game, matching coins and four others); and a seeded generator of 500 games from 2 by 2 to 8 by 8 that plants a chosen number of pure equilibria and dominated strategies and records them.",
       "check": "The eight classroom games give the answers in their comments, all 500 generated games report exactly the planted pure equilibria, the dominated strategies removed match the generator's record, and payoffs such as 7/3 print as fractions.",
       "followups": [

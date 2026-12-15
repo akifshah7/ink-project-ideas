@@ -18,7 +18,7 @@
     {
       "theme": "Whole numbers, signs and a calculator",
       "kind": "add",
-      "intent": "Start with the basics done properly. I want numbers of any length held as a list of machine words, with addition, subtraction, comparison and plain long multiplication, negative numbers on top, and reading and printing in decimal and hexadecimal. Put a calculator command over it that evaluates an expression I type with brackets and the usual precedence.",
+      "intent": "I'm building bigcalc, a Rust library for integers and fractions of any size with a calculator command on top. Start with the basics done properly. I want numbers of any length held as a list of machine words, with addition, subtraction, comparison and plain long multiplication, negative numbers on top, and reading and printing in decimal and hexadecimal. Put a calculator command over it that evaluates an expression I type with brackets and the usual precedence.",
       "fixtures": "A generated file of 5,000 expressions from seed 1 over operands of 1 to 2,000 digits, with expected answers worked out by a separate digit-by-digit decimal routine kept only in the tests, plus the factorials of 100 and 1,000 with their known digit counts and digit sums.",
       "check": "The calculator gives the expected answer for all 5,000 expressions, 100 factorial prints its 158 digits ending in 24 zeros, 1,000 factorial has 2,568 digits, and every number printed in decimal and read back equals itself.",
       "followups": [

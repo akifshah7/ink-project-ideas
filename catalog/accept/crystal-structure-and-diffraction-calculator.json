@@ -18,7 +18,7 @@
     {
       "theme": "Unit cells and the structure file",
       "kind": "add",
-      "intent": "Start with the repeating cell. I describe a cell by three edge lengths and three angles and place atoms in it by fractions of the edges; read that from a plain text structure file, convert between fractional positions and real positions in angstroms both ways, and print the cell volume. Write a generator for a handful of textbook structures so we have something to test on.",
+      "intent": "Let's build a command-line tool in C++ called xtal that builds a crystal from its repeating cell, its symmetry rules and a few atom positions, and then works out what its powder diffraction measurement should look like. Start with the repeating cell. I describe a cell by three edge lengths and three angles and place atoms in it by fractions of the edges; read that from a plain text structure file, convert between fractional positions and real positions in angstroms both ways, and print the cell volume. Write a generator for a handful of textbook structures so we have something to test on.",
       "fixtures": "Six generated structure files: a cubic cell with edge 4, a tetragonal, an orthorhombic and a hexagonal cell, a monoclinic cell with one angle of 100 degrees, and a triclinic cell (edges 5, 6, 7 and angles 80, 95, 105) whose volume is worked by hand in the test.",
       "check": "The cubic cell prints a volume of 64, the hexagonal cell with edges 3 and 5 prints 38.971, the triclinic volume matches the hand-worked figure to 6 digits, and converting 1,000 seeded fractional positions to real positions and back returns each within 1e-12.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Image files and the edit script",
       "kind": "add",
-      "intent": "I want to start by getting pictures in and out and telling the program what to do in a script. Read and write plain pixel-map image files in grey and colour, in both the text and the binary layout, at 8 and 16 bits per channel, and design a small script language with one command per line: load, crop, resize, flip, rotate by quarter turns, and save. Print the size, the histogram and a checksum of any picture.",
+      "intent": "I want to write a layered raster image editor in Rust called glaze, driven entirely from written scripts so that the same edit can be repeated on many pictures and checked by numbers. I want to start by getting pictures in and out and telling the program what to do in a script. Read and write plain pixel-map image files in grey and colour, in both the text and the binary layout, at 8 and 16 bits per channel, and design a small script language with one command per line: load, crop, resize, flip, rotate by quarter turns, and save. Print the size, the histogram and a checksum of any picture.",
       "fixtures": "Generated test pictures from fixed seeds: a 256 by 256 grey ramp, a 640 by 480 colour chart of 24 flat patches, a checkerboard of 8-pixel squares, and a 100 by 60 picture where every pixel's value encodes its own position.",
       "check": "Each picture written and read back in each layout and bit depth has the same checksum, the ramp's histogram has 256 pixels at every level, flipping twice or rotating four times restores the checksum, and the position-coded picture after a crop prints the expected corner values.",
       "followups": [

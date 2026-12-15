@@ -18,7 +18,7 @@
     {
       "theme": "Append-only topic log",
       "kind": "add",
-      "intent": "I want a topic that is just a file on disk I can keep adding messages to, where every message gets a number and I can read any of them back by that number. Make a sample topic with a few thousand messages so we can see it work.",
+      "intent": "The plan is a durable message queue in Go called mq, which hands work from one local program to another without losing or repeating messages. First, I want a topic that is just a file on disk I can keep adding messages to, where every message gets a number and I can read any of them back by that number. Make a sample topic with a few thousand messages so we can see it work.",
       "fixtures": "A generated topic of 5,000 text messages of 20 to 400 bytes each, built from a fixed seed so every body can be recomputed from its number.",
       "check": "Reading messages 0, 2,499 and 4,999 by number prints bodies equal to the recomputed ones, and the topic's message count prints as 5,000.",
       "followups": [

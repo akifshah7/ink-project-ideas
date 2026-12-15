@@ -18,7 +18,7 @@
     {
       "theme": "Board and move description language",
       "kind": "add",
-      "intent": "I want to describe a game in a text file: the board shape, the piece kinds, how each piece moves and the starting setup. Start with square boards and pieces that step, slide and jump, and write three small original sample games to prove the language.",
+      "intent": "I'm starting an abstract board game framework in C++ called boardkit, where a game's rules are written in a text file and the game can then be played, faced against a computer opponent and analysed. First I want to describe a game in a text file: the board shape, the piece kinds, how each piece moves and the starting setup. Start with square boards and pieces that step, slide and jump, and write three small original sample games to prove the language.",
       "fixtures": "Three generated game description files on square boards of 5 by 5, 6 by 6 and 8 by 8, each with 2 to 4 piece kinds that step, slide or jump.",
       "check": "Each file loads and prints its board size, piece kinds with move rules and the starting setup, and the piece counts on the board match the file.",
       "followups": [

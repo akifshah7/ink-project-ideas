@@ -18,7 +18,7 @@
     {
       "theme": "Sound files, sources and measuring tools",
       "kind": "add",
-      "intent": "Since I cannot judge anything by ear here, the first thing I need is a way to write sound files and a set of measuring commands I can trust. Please make vox write and read uncompressed sound files, generate a voiced buzz and a hiss as raw material, and measure pitch, loudness and the frequency content of any file.",
+      "intent": "The project is a formant speech synthesiser in C named vox: a command-line program that turns written English text into spoken sound files using a resonance model of the voice. Since I cannot judge anything by ear here, the first thing I need is a way to write sound files and a set of measuring commands I can trust. Please make vox write and read uncompressed sound files, generate a voiced buzz and a hiss as raw material, and measure pitch, loudness and the frequency content of any file.",
       "fixtures": "A generator command that writes 60 seeded test sounds at 16,000 and 22,050 samples per second: pure tones from 60 to 4,000 Hz, pulse trains from 70 to 400 Hz, white noise at 5 levels, tones with slow pitch glides, and mixtures, each with a side file of the true values built into the generator.",
       "check": "vox measure prints for the 60 files a pitch within 0.5 percent of the true value for every voiced file, 'unvoiced' for the noise files, loudness within 0.1 decibel of the level computed from the generator's amplitude, and the strongest frequency peak within one analysis step of the true tone; every file written reads back sample for sample.",
       "followups": [

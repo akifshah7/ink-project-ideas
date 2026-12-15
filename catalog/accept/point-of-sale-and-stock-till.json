@@ -18,7 +18,7 @@
     {
       "theme": "Price list and a till's sales journal",
       "kind": "add",
-      "intent": "I want to start with one till. Give me a price list of products with a code, a name, a price in whole pennies and a department, and a way to ring up a sale of several lines that is written to that till's journal file and printed as a receipt. Reopening the journal must give back exactly the receipts that were written, and a day's takings must come out of the journal alone.",
+      "intent": "I want a point of sale and stock till program in Go called tillbook, which records every sale, return and stock movement in a shop and shows at closing time whether the money and the shelves agree with the records. I want to start with one till. Give me a price list of products with a code, a name, a price in whole pennies and a department, and a way to ring up a sale of several lines that is written to that till's journal file and printed as a receipt. Reopening the journal must give back exactly the receipts that were written, and a day's takings must come out of the journal alone.",
       "fixtures": "A generated price list of 3,000 products in 12 departments and a generated trading script of 20,000 sales for one till, 1 to 15 lines each, with an answer sheet written by the generator giving the total of every receipt and the day's takings.",
       "check": "Running the script produces 20,000 numbered receipts whose totals equal the answer sheet line for line, the takings command prints the same day total as the sheet, and after closing and reopening the journal the takings and the receipt count are unchanged.",
       "followups": [

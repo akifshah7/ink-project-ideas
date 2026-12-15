@@ -18,7 +18,7 @@
     {
       "theme": "Compartment model",
       "kind": "add",
-      "intent": "Build the basic outbreak model where people move from susceptible to infected to recovered, and print the daily numbers for a town of 100,000.",
+      "intent": "I want to make an epidemic modelling workbench in Python called epi, for studying outbreaks in invented populations and fitting models to published case counts. To begin, build the basic outbreak model where people move from susceptible to infected to recovered, and print the daily numbers for a town of 100,000.",
       "fixtures": "A generated town of 100,000 people with 10 infected at day zero, a spread rate of 0.3 per day and a recovery time of 7 days.",
       "check": "A table of 200 daily rows prints susceptible, infected and recovered, the three sum to 100,000 on every row, and infected rises to one peak then falls.",
       "followups": [

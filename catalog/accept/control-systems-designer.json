@@ -18,7 +18,7 @@
     {
       "theme": "Transfer functions and block diagrams",
       "kind": "add",
-      "intent": "I want to enter a transfer function as numerator and denominator polynomials and get its poles, zeros and steady gain. Show it on a second-order example and a fifth-order one with known answers.",
+      "intent": "I want to write loopdesign, a design tool in Python for feedback control loops that runs with nothing else installed. First, I want to enter a transfer function as numerator and denominator polynomials and get its poles, zeros and steady gain. Show it on a second-order example and a fifth-order one with known answers.",
       "fixtures": "A generated second-order transfer function with known poles and a fifth-order one built by multiplying five known factors.",
       "check": "Printed poles, zeros and steady gain for both examples match the known values to six decimal places.",
       "followups": [

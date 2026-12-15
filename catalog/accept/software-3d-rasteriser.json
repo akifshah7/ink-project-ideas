@@ -18,7 +18,7 @@
     {
       "theme": "Lines and triangles",
       "kind": "add",
-      "intent": "I want to draw lines and filled triangles into a picture in memory and save it as a plain uncompressed image file. Draw a test pattern at 800 by 600 and report how many pixels each shape filled.",
+      "intent": "I want a software 3D rasteriser in C++ called raster, a complete triangle-drawing pipeline that turns meshes into image files with no graphics hardware involved. To begin, I want to draw lines and filled triangles into a picture in memory and save it as a plain uncompressed image file. Draw a test pattern at 800 by 600 and report how many pixels each shape filled.",
       "fixtures": "A generated test pattern of 12 lines and 8 filled triangles with known corner positions on an 800 by 600 picture.",
       "check": "The saved image file is 800 by 600, and the printed pixel count for each triangle is within 1 percent of its worked-out area and for each line equals its longer axis length plus one.",
       "followups": [

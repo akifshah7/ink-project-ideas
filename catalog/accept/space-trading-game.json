@@ -18,7 +18,7 @@
     {
       "theme": "Star map and travel",
       "kind": "add",
-      "intent": "Make a star map from a seed number: a few hundred systems with invented names, positions, a type (farming, mining, industrial, high-tech, frontier) and jump links, and let me travel between them using fuel and time.",
+      "intent": "The idea is an original space trading and exploration game in Go called startrade that runs in a terminal, with prices that follow supply and demand in each star system. To begin, make a star map from a seed number: a few hundred systems with invented names, positions, a type (farming, mining, industrial, high-tech, frontier) and jump links, and let me travel between them using fuel and time.",
       "fixtures": "A generated star map of 300 systems from seed 17 with invented names, positions, five types and about 600 jump links, plus a script of 10 jumps.",
       "check": "The same seed prints the same 300 systems and links twice, and after the 10 scripted jumps the fuel used and time passed equal the sums of the link costs.",
       "followups": [

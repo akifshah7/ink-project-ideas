@@ -18,7 +18,7 @@
     {
       "theme": "One-compartment curves from doses",
       "kind": "add",
-      "intent": "Start with the simplest body model: one well-mixed volume that the drug leaves at a rate set by clearance. Given a dose injected all at once, print the concentration at any list of times, along with the half-life and the total exposure, the area under the curve. Use a case I can work by hand so I can trust it.",
+      "intent": "The plan is to build a pharmacokinetic dosing modeller in Python called pkdose, a program that works out drug concentration over time from compartment models, fits them to measured blood levels and compares dosing plans against a target range. Start with the simplest body model: one well-mixed volume that the drug leaves at a rate set by clearance. Given a dose injected all at once, print the concentration at any list of times, along with the half-life and the total exposure, the area under the curve. Use a case I can work by hand so I can trust it.",
       "fixtures": "A hand-worked case built into the tests: 500 mg injected at once, volume 50 L, clearance 5 L per hour, with concentrations asked for at 25 times from 0 to 48 hours.",
       "check": "The output prints a starting concentration of 10.0 mg/L, a half-life of 6.931 hours, 5.0 mg/L at 6.931 hours and 2.5 mg/L at 13.863 hours, and a total exposure of 100 mg hours per litre.",
       "followups": [

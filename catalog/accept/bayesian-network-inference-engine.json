@@ -18,7 +18,7 @@
     {
       "theme": "Network files and brute-force queries",
       "kind": "add",
-      "intent": "Start with describing a network and asking it questions the slow, certain way. A text file names each variable with its states, its parents and a table of probabilities for each combination of parent states. I want it read and checked, and a query command that takes observed values for some variables and returns the probability of each state of another, by summing the full joint table. Slow is fine here; this becomes the reference for everything later.",
+      "intent": "I'd like a Bayesian network inference engine in Rust called bnq, for working out how likely each possible cause is when some effects have been observed. Start with describing a network and asking it questions the slow, certain way. A text file names each variable with its states, its parents and a table of probabilities for each combination of parent states. I want it read and checked, and a query command that takes observed values for some variables and returns the probability of each state of another, by summing the full joint table. Slow is fine here; this becomes the reference for everything later.",
       "fixtures": "Six hand-written networks of 3 to 8 variables with answers worked out on paper, including a classic two-cause alarm network and a small pump-and-valve system, and a generator that writes random networks of up to 18 variables from a seed.",
       "check": "Every paper answer is reproduced to six decimal places, the probabilities returned for each query sum to 1, a query with no evidence returns the variable's marginal as computed by hand, and for 200 generated networks the joint table sums to 1 within 1e-12.",
       "followups": [

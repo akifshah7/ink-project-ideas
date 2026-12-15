@@ -18,7 +18,7 @@
     {
       "theme": "Literals, classes, repetition and alternation",
       "kind": "add",
-      "intent": "I want to give the tool a pattern and a line of text and have it tell me where the first match starts and ends. To begin with the pattern can use plain characters, the any-character dot, bracketed character sets, the repeats star, plus, question mark and counted repeats in braces, and the bar for either-or choices.",
+      "intent": "I'd like a pattern matching engine and debugger in Rust called patmatch, which matches text patterns and can also show why a pattern matched or failed. To start, I want to give the tool a pattern and a line of text and have it tell me where the first match starts and ends. To begin with the pattern can use plain characters, the any-character dot, bracketed character sets, the repeats star, plus, question mark and counted repeats in braces, and the bar for either-or choices.",
       "fixtures": "A generated table of 140 pattern and text pairs: 60 using plain characters, dots and bracket sets and 80 covering star, plus, question mark, brace counts and the bar, each with the expected start and end offset or a no-match mark. For the file search, samples/gutenberg/: about a dozen real public-domain book texts as plain text files, plus a generated file of 3,000 lines with 120 planted matches for the exact position checks.",
       "check": "Running the tool on each of the 140 pairs prints the expected start and end offsets, including zero-length matches for star and question mark, and the pairs marked no-match print a no-match line.",
       "followups": [

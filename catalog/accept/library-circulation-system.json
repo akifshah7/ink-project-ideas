@@ -18,7 +18,7 @@
     {
       "theme": "Titles, copies, members and loans",
       "kind": "add",
-      "intent": "I want to start at one branch with the basics. Give me a catalogue of titles, each with one or more copies carrying a barcode, a list of members with a card number, and commands to lend a copy and take it back. Everything the desk does should be written to a ledger file so that closing and reopening gives exactly the same picture of what is on loan and to whom.",
+      "intent": "I want to build a library circulation system in Python called lendesk, a desk program that records who has what, when it is due, who is waiting for it and what is owed. To begin, start at one branch with the basics. Give me a catalogue of titles, each with one or more copies carrying a barcode, a list of members with a card number, and commands to lend a copy and take it back. Everything the desk does should be written to a ledger file so that closing and reopening gives exactly the same picture of what is on loan and to whom.",
       "fixtures": "A generated catalogue of 40,000 titles with 120,000 copies, 15,000 members, and a desk script of 200,000 lend and return actions over 90 days, with the generator's sheet of which copies are on loan to which member at the end of each day.",
       "check": "After the script, the on-loan list equals the generator's sheet for the last day copy for copy, the list for any earlier day asked for equals that day's sheet, and closing and reopening the ledger changes neither the list nor the count of ledger records.",
       "followups": [

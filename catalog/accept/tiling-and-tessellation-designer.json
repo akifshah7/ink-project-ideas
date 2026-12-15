@@ -18,7 +18,7 @@
     {
       "theme": "Periodic tilings from corner rules",
       "kind": "add",
-      "intent": "I want to describe a tiling by which regular polygons meet at each corner, such as four squares, or two triangles and two hexagons in turn, and have the program lay it out over a rectangle of a given size. Cover the three tilings of one polygon and the eight that mix polygons with every corner alike, write the tiles to a coordinate file, and print counts of tiles by shape, corners and edges.",
+      "intent": "The idea is a tiling and tessellation designer in Rust called tessera that builds tilings from written rules and gives exact coordinates, counts and pictures. As a first step, I want to describe a tiling by which regular polygons meet at each corner, such as four squares, or two triangles and two hexagons in turn, and have the program lay it out over a rectangle of a given size. Cover the three tilings of one polygon and the eight that mix polygons with every corner alike, write the tiles to a coordinate file, and print counts of tiles by shape, corners and edges.",
       "fixtures": "Rule files for the 11 tilings with every corner alike, each to be laid over a 20 by 20 unit region with edge length 1, with the expected tiles per unit area for each worked out from the polygon areas in a test.",
       "check": "All 11 tilings are produced, every interior corner has the polygons its rule names in the right order, the tile count per unit area in the interior matches the worked figure within 1 percent, and the coordinate file read back gives the same counts.",
       "followups": [

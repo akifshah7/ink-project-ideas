@@ -18,7 +18,7 @@
     {
       "theme": "Contracts and the first gross pay run",
       "kind": "add",
-      "intent": "I want to start with who is paid what. Keep employees and their contracts in plain files: salaried or hourly, full or part time, a start date, perhaps an end date, and a pay frequency. Then run a pay period and give me each person's gross pay, with joiners and leavers paid for the part of the period they worked. Money must be held as whole cents throughout, never as a fraction that can drift.",
+      "intent": "This is a payroll calculation engine in Rust called payrun. It works out pay runs for the staff of a company in Tavrenia, an invented country with its own tax bands, social contributions and labour rules, paid in crowns and cents. I want to start with who is paid what. Keep employees and their contracts in plain files: salaried or hourly, full or part time, a start date, perhaps an end date, and a pay frequency. Then run a pay period and give me each person's gross pay, with joiners and leavers paid for the part of the period they worked. Money must be held as whole cents throughout, never as a fraction that can drift.",
       "fixtures": "A generated company of 500 employees with a mix of salaried and hourly contracts, 30 joiners and 20 leavers inside the month, plus eight hand-worked employees whose gross for the month is written out, including a mid-month joiner and a part-timer on 60 percent.",
       "check": "The run for the month prints 500 gross lines whose sum equals the printed run total, the eight hand-worked employees match to the cent, a leaver whose contract ended before the period is absent from the run, and running the same period twice gives byte-identical output.",
       "followups": [

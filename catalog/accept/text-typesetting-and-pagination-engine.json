@@ -18,7 +18,7 @@
     {
       "theme": "Manuscript format, widths and first lines",
       "kind": "add",
-      "intent": "I want to start with words on lines. Design a plain manuscript format with paragraphs, headings, italic and bold runs, and a font width table format that gives every character's width at a nominal size plus pair adjustments for letters that tuck together. Set paragraphs into a given line width by filling each line as full as it will go, ragged on the right, and write a page file that lists every line with each word's horizontal position.",
+      "intent": "Let's make galley, a typesetting and pagination engine in Rust that takes a marked-up manuscript and sets it into finished pages with every word at an exact position. I want to start with words on lines. Design a plain manuscript format with paragraphs, headings, italic and bold runs, and a font width table format that gives every character's width at a nominal size plus pair adjustments for letters that tuck together. Set paragraphs into a given line width by filling each line as full as it will go, ragged on the right, and write a page file that lists every line with each word's horizontal position.",
       "fixtures": "A generated width table for a made-up roman, italic and bold face of 96 characters each with 150 pair adjustments, and a generated manuscript of 200 paragraphs of seeded words, about 20,000 words, with the widths of 10 chosen lines worked out by hand-style addition in a test.",
       "check": "No line is wider than the measure, every line except a paragraph's last could not take its next word, the 10 chosen lines print the widths from the test to the thousandth of a unit, and the word count in the page file equals the manuscript's.",
       "followups": [

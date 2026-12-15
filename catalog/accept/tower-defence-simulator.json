@@ -18,7 +18,7 @@
     {
       "theme": "Map and paths",
       "kind": "add",
-      "intent": "I draw my levels as text grids. Read a level file with ground, blocked squares, places where towers may be built, entry points and the base, and work out the path enemies will walk.",
+      "intent": "I'm working on towersim, a tower defence simulator in Rust that plays a level without anyone at the controls and tells whether the level is fair. Levels are drawn as text grids. To begin, read a level file with ground, blocked squares, places where towers may be built, entry points and the base, and work out the path enemies will walk.",
       "fixtures": "Three generated level grids of 20 by 15 squares, each with one entry, one base, about 40 blocked squares and 25 build squares.",
       "check": "For each level the command prints the path as a list of squares from entry to base and its length, and a test confirms each step is to a neighbouring open square.",
       "followups": [

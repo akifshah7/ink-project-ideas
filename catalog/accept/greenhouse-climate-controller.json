@@ -18,7 +18,7 @@
     {
       "theme": "Greenhouse model and clock",
       "kind": "add",
-      "intent": "Start with a simulated greenhouse: air temperature inside that responds to outside temperature, sunshine, a heater and vents, stepped by a simulated clock. Run one day with made-up weather and print the inside temperature every 15 minutes.",
+      "intent": "Please build greenctl with me: greenhouse climate controller logic in C that can be tested against a simulated house before it goes anywhere near real equipment. Start with a simulated greenhouse: air temperature inside that responds to outside temperature, sunshine, a heater and vents, stepped by a simulated clock. Run one day with made-up weather and print the inside temperature every 15 minutes.",
       "fixtures": "A made-up weather table for one day at 15-minute steps (96 rows) with outside temperature swinging from 4 to 16 degrees and a midday sun peak of 700 W per square metre, plus a fixed heater and vent pattern.",
       "check": "The run prints 96 lines of time and inside temperature; the value rises while the sun is up, is higher with the heater on than off for the same weather, and the same input gives identical output twice.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Pipeline file and step runner",
       "kind": "add",
-      "intent": "I want to describe a pipeline in a text file as named steps, each with input files, output files and a command to run, and have the tool run them in the order written. Make a sample pipeline with made-up sales files to try it on.",
+      "intent": "I'd like a local data pipeline runner in Go called flowrun that runs pipelines of steps over files, each step turning input tables into output tables. To begin, I want to describe a pipeline in a text file as named steps, each with input files, output files and a command to run, and have the tool run them in the order written. Make a sample pipeline with made-up sales files to try it on.",
       "fixtures": "A generated pipeline file of 5 named steps and three made-up sales files of 1,000 rows each for three regions, with one step set up to fail on request.",
       "check": "Running the pipeline prints the 5 step names in the order written, each with a success mark, and every output file named in the pipeline exists with the expected row count.",
       "followups": [

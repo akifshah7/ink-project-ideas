@@ -18,7 +18,7 @@
     {
       "theme": "Documents, paths and a first collection",
       "kind": "add",
-      "intent": "I want the document itself first: nested objects and arrays holding strings, whole numbers, decimal numbers, true and false, null, dates and raw bytes, read from a text form one document per line and kept in a compact binary form. Then a collection in a folder with commands to insert, fetch by identifier, delete and count, where every document gets a unique identifier if it does not bring one.",
+      "intent": "This project is docdb, a document store in Rust with its own query language, which keeps nested documents in one folder and is driven from the command line. I want the document itself first: nested objects and arrays holding strings, whole numbers, decimal numbers, true and false, null, dates and raw bytes, read from a text form one document per line and kept in a compact binary form. Then a collection in a folder with commands to insert, fetch by identifier, delete and count, where every document gets a unique identifier if it does not bring one.",
       "fixtures": "A generator command that writes 100,000 order documents from a seed, each with a customer object, 1 to 12 line items in an array, nested address fields, optional fields present in about half, and strings containing quotes, escapes and characters from several scripts; plus a list of 2,000 identifiers with the exact text each should come back as.",
       "check": "Loading the 100,000 documents and reopening the collection gives a count of 100,000; the 2,000 listed identifiers come back as text equal to the expected list byte for byte; a round trip of text to binary to text over all documents reports zero differences; and deleting 500 leaves 99,500.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Rule files and rewriting",
       "kind": "add",
-      "intent": "I want to begin with the rules themselves. Design a text format for a plant: a starting string of symbols and a list of rules that each replace one symbol with a string, all applied at once at every step. Read a rule file, grow it a given number of steps, and print the string or, when it gets long, its length and a count of each symbol.",
+      "intent": "This project is sprout, a plant growth and branching modeller in Rust that grows plants from written rules and produces drawings of them at any age. I want to begin with the rules themselves. Design a text format for a plant: a starting string of symbols and a list of rules that each replace one symbol with a string, all applied at once at every step. Read a rule file, grow it a given number of steps, and print the string or, when it gets long, its length and a count of each symbol.",
       "fixtures": "Six generated rule files with string lengths known from arithmetic: the two-symbol one from the smoke check, a doubling rule, a branching rule with brackets whose length after n steps follows a formula in a test, and three larger sets of 5 to 12 rules.",
       "check": "The two-symbol set prints lengths following the sum of the previous two for 20 steps, the doubling rule prints 2 to the power n, the bracket rule matches its formula at steps 1 to 10 with every opening bracket having its closing one, and the first 3 steps of each set print the exact strings written in the tests.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Grid and simple rules",
       "kind": "add",
-      "intent": "Start with a grid of on and off cells where each cell's next state depends on how many of its eight neighbours are on. Let me choose the birth and survival counts and step it.",
+      "intent": "I want to make calab, a cellular automata laboratory in Rust for running and studying grid-based rule systems. Start with a grid of on and off cells where each cell's next state depends on how many of its eight neighbours are on. Let me choose the birth and survival counts and step it.",
       "fixtures": "A generated 64 by 64 grid with a seeded random 30 percent of cells on, plus three hand-made small patterns: a still block, a three-cell blinker and a five-cell traveller.",
       "check": "Under birth on 3 and survival on 2 or 3, the block is unchanged after a step, the blinker returns after two, and the traveller reappears one cell along the diagonal after four.",
       "followups": [

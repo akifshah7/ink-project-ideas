@@ -18,7 +18,7 @@
     {
       "theme": "Continents and sea from a seed",
       "kind": "add",
-      "intent": "I want to type a seed and a size and get land and sea: a grid of heights with a few continents, island chains, mountain ranges and shallow shelves, not a uniform speckle. The same seed must always give the same world, and I want a summary printed and the heights saved to a world file I can build on in later sessions.",
+      "intent": "Let's build atlas, a procedural world and map generator in Rust that makes a whole world from a single seed, with land, climate, rivers, settlements and roads, and saves maps as plain image and text files. To start, I want to type a seed and a size and get land and sea: a grid of heights with a few continents, island chains, mountain ranges and shallow shelves, not a uniform speckle. The same seed must always give the same world, and I want a summary printed and the heights saved to a world file I can build on later.",
       "fixtures": "Generated worlds of 512 by 256 cells from seeds 1 to 20 with a target of 35 percent land, and a hand-made 8 by 8 height grid with a known count of land masses, a known coastline length and a known highest point.",
       "check": "Each of the 20 worlds prints a land share within 1 point of 35 percent and between 2 and 9 land masses larger than 500 cells; generating seed 5 twice gives world files with the same checksum; and a test on the 8 by 8 grid matches the known land mass count, coastline length and highest point.",
       "followups": [

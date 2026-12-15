@@ -18,7 +18,7 @@
     {
       "theme": "Map and tileset formats",
       "kind": "add",
-      "intent": "Start with the files. I need a tileset description (tile size, tile ids, names and properties like solid or water) and a map made of a grid of tile ids. Read, check, print and save both, and make sample maps to try it on.",
+      "intent": "I need a tile map and level toolkit in C++ called tilekit that builds and checks maps for a tile-based game from commands and files, so the work can be scripted and repeated. Start with the files. I need a tileset description (tile size, tile ids, names and properties like solid or water) and a map made of a grid of tile ids. Read, check, print and save both, and make sample maps to try it on.",
       "fixtures": "A generated tileset of 24 tiles with names and solid or water properties, and three sample maps of 20 by 15, 64 by 64 and 200 by 120 cells.",
       "check": "Each map and the tileset load without errors, print their size and tile count, and saving then reloading gives files identical to the first save.",
       "followups": [

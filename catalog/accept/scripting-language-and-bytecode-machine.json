@@ -18,7 +18,7 @@
     {
       "theme": "Expressions, variables and control flow",
       "kind": "add",
-      "intent": "I want to type a script with numbers, text, true and false, arithmetic, comparisons and variables, with if and else, while loops, counting for loops and the and/or operators that stop early, and have a print statement show the results. It should run a script file or take lines typed at a prompt. Compile to instructions and run them on the virtual machine from the start, not by walking the source.",
+      "intent": "I want to create quill, a scripting language written in C that is compiled to compact instructions and run by a virtual machine. To start, I want to type a script with numbers, text, true and false, arithmetic, comparisons and variables, with if and else, while loops, counting for loops and the and/or operators that stop early, and have a print statement show the results. It should run a script file or take lines typed at a prompt. Compile to instructions and run them on the virtual machine from the start, not by walking the source.",
       "fixtures": "A generated set of 27 script files of about 20 lines each with a file of expected printed lines for each: 12 using numbers, text, true and false, arithmetic, comparisons and variables, and 15 using if and else, while loops, counting loops and the and/or operators, including five where the right-hand side of and/or would print if it ran.",
       "check": "Running each of the 27 script files prints exactly its expected lines, in the five stop-early scripts the right-hand side's print line is absent, and feeding the first 12 scripts to the prompt through standard input gives the same output as running the files.",
       "followups": [

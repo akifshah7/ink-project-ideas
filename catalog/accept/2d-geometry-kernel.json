@@ -18,7 +18,7 @@
     {
       "theme": "Points, segments and robust predicates",
       "kind": "add",
-      "intent": "Start with the basics I can rely on: points, segments, and a test that says whether three points turn left, turn right or are in line, which must be right even when the points are almost in line. Show it on cases where plain arithmetic gets the wrong answer.",
+      "intent": "I want to build a 2D geometry kernel in C++ called flatgeom that combines, cuts, grows and triangulates polygons and stays correct when the input is awkward. Start with the basics I can rely on: points, segments, and a test that says whether three points turn left, turn right or are in line, which must be right even when the points are almost in line. Show it on cases where plain arithmetic gets the wrong answer.",
       "fixtures": "A generated set of 1,000 point triples, 400 of them exactly in line or off the line by the smallest possible step, plus 600 ordinary ones.",
       "check": "The exact test gives the right left, right or in-line answer on all 1,000 triples, and the output counts the near-in-line cases where plain arithmetic answers wrongly.",
       "followups": [

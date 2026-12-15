@@ -18,7 +18,7 @@
     {
       "theme": "Image files in and out",
       "kind": "add",
-      "intent": "Everything starts with reading and writing pictures, and I want that done properly with no outside code. Please give tessel its own readers and writers for a simple uncompressed format and for a compressed lossless format with check values, a generator of test pictures, and a command that prints what a picture file contains.",
+      "intent": "I'm making a photomosaic composer in C called tessel, a command-line program that rebuilds one large picture out of thousands of small tile pictures. Everything starts with reading and writing pictures, and I want that done properly with no outside code. Please give tessel its own readers and writers for a simple uncompressed format and for a compressed lossless format with check values, a generator of test pictures, and a command that prints what a picture file contains.",
       "fixtures": "A generator command that writes seeded pictures: 40 of sizes from 1 by 1 to 3,000 by 2,000 with gradients, blobs, stripes and noise, in 8-bit grey, 8-bit colour, colour with transparency and 16-bit colour, each with a side file holding the pixel checksum and per-channel sums computed by the generator.",
       "check": "tessel info prints width, height, channel count, bit depth and a pixel checksum equal to the side file for all 40 pictures in both formats; converting each picture from one format to the other and back gives an identical checksum; a file with one changed byte in the compressed data fails its check value with a message naming the chunk.",
       "followups": [

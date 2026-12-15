@@ -18,7 +18,7 @@
     {
       "theme": "Instruction set and simulator core",
       "kind": "add",
-      "intent": "Design a small 16-bit instruction set with eight registers, arithmetic, logic, shifts, load and store, branches, and call and return, write it down as a reference table, and build a simulator that runs a program given as numbers and prints the registers at the end.",
+      "intent": "This project, called sixteen, is a teaching toolchain in C for a made-up 16-bit processor: an assembler, a linker, a loader and a simulator that counts cycles. To begin, design a small 16-bit instruction set with eight registers, arithmetic, logic, shifts, load and store, branches, and call and return, write it down as a reference table, and build a simulator that runs a program given as numbers and prints the registers at the end.",
       "fixtures": "A generated set of 8 programs written as lists of 16-bit numbers, each 10 to 40 words long, with the expected final value of all eight registers.",
       "check": "The reference table lists every instruction with its encoding, and running each of the 8 programs prints final registers equal to the expected values.",
       "followups": [

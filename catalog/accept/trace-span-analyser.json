@@ -18,7 +18,7 @@
     {
       "theme": "Reading spans and assembling trees",
       "kind": "add",
-      "intent": "I have recordings of spans, one per line, each with a trace number, its own number, its parent's number, service, operation, start time and duration. Read a recording, group the spans into traces, build each trace's tree, and give me a summary plus a command that prints one trace as an indented tree with timings.",
+      "intent": "I want a trace span analyser in Go called spanlens that makes sense of recorded request traces: spans assembled into trees, the critical path through each request and where the time goes. The recordings hold spans, one per line, each with a trace number, its own number, its parent's number, service, operation, start time and duration. Read a recording, group the spans into traces, build each trace's tree, and give me a summary plus a command that prints one trace as an indented tree with timings.",
       "fixtures": "A seeded generator that builds 50,000 traces of 3 to 400 spans across 40 services (about 2,000,000 spans) and writes them shuffled, together with a record of each trace's span count, depth and root duration.",
       "check": "The summary prints 50,000 traces and the generator's span total, a sample of 1,000 traces has span count, depth and root duration equal to the generator's record, and the tree printed for a chosen trace lists children under parents in start-time order.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Sea chart, boat and typed orders",
       "kind": "add",
-      "intent": "I want the base of the game first: a sea generated from a seed with a depth for every square, and one boat I can command by typing orders for course, speed and depth, one turn of one minute at a time. Every turn should end in a short written report of where the boat is and what it is doing, and everything should be written to a patrol log. The same seed and the same orders must always give the same patrol.",
+      "intent": "I'd like a turn-based submarine patrol game in Go called deeprun, played entirely by typing orders and reading written reports. I want the base of the game first: a sea generated from a seed with a depth for every square, and one boat I can command by typing orders for course, speed and depth, one turn of one minute at a time. Every turn should end in a short written report of where the boat is and what it is doing, and everything should be written to a patrol log. The same seed and the same orders must always give the same patrol.",
       "fixtures": "A generated sea of 200 by 200 squares of 500 metres each from seed 7, with a coastline, a shelf, a deep basin and 12 shoals; an order script of 300 turns that changes course 20 times, speed 15 times and depth 10 times; and a hand-worked case of 10 turns on a flat sea whose positions are worked out on paper to the metre.",
       "check": "The hand-worked 10 turns print the positions worked out on paper, the 300-turn script ends at the same square, heading and depth on three runs with seed 7, and the patrol log holds exactly 300 turn entries whose last line matches the final report.",
       "followups": [

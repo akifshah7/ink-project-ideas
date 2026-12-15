@@ -18,7 +18,7 @@
     {
       "theme": "Table import and types",
       "kind": "add",
-      "intent": "I want to load a data table from a comma-separated file and have each column's type worked out: whole number, decimal, text, category, date or true/false. Generate a sample of 5,000 rows and 12 columns and print the column summary.",
+      "intent": "This project is a statistics package in Python called statpack that goes from raw data tables to tests, regression and a report that can be rerun. First, I want to load a data table from a comma-separated file and have each column's type worked out: whole number, decimal, text, category, date or true/false. Generate a sample of 5,000 rows and 12 columns and print the column summary.",
       "fixtures": "A generated comma-separated file of 5,000 rows and 12 columns covering whole numbers, decimals, text, categories, dates and true/false values.",
       "check": "The column summary lists 12 columns with the type the generator intended for each and a row count of 5,000.",
       "followups": [

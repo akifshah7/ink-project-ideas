@@ -18,7 +18,7 @@
     {
       "theme": "Interleaving scripts over an in-memory table",
       "kind": "add",
-      "intent": "I want to write down an exact ordering of steps from several transactions and have the engine run it. Give me a small script format where each line names a transaction and a step, begin, read a row, write a row, commit or roll back, running against tables held in memory, and print what each step returned. A rolled-back transaction must leave no trace.",
+      "intent": "The plan is a lock manager and transaction scheduler in Rust called txlab: an engine where several transactions read and write the same rows and it decides who waits, who goes and who is rolled back. First, I want to write down an exact ordering of steps from several transactions and have the engine run it. Give me a small script format where each line names a transaction and a step, begin, read a row, write a row, commit or roll back, running against tables held in memory, and print what each step returned. A rolled-back transaction must leave no trace.",
       "fixtures": "A generated set of 200 scripts from seed 1, each with 2 to 5 transactions and 10 to 60 steps over a table of 100 rows, where steps are ordered so no two open transactions touch the same row, with the expected final table for each script written by a separate plain replay.",
       "check": "All 200 scripts run to the expected final table, every read prints the value the plain replay recorded, and in the scripts that roll back a transaction none of its writes remain.",
       "followups": [

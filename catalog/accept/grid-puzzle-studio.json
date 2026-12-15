@@ -18,7 +18,7 @@
     {
       "theme": "Puzzle definition format",
       "kind": "add",
-      "intent": "I need a way to write puzzles down. Start with the classic digit-placement grid, nine by nine with each row, column and three-by-three box holding 1 to 9 once: define a text file format with the givens and some details like title and author, read a few sample puzzles you make, and print them as a neat grid.",
+      "intent": "gridsmith will be a grid puzzle studio in Python: one tool that makes number and logic grid puzzles, solves them the way a person would, grades how hard they are and lays them out as text. First I need a way to write puzzles down. Start with the classic digit-placement grid, nine by nine with each row, column and three-by-three box holding 1 to 9 once: define a text file format with the givens and some details like title and author, read a few sample puzzles you make, and print them as a neat grid.",
       "fixtures": "Five generated nine by nine puzzle files with 24 to 36 givens each, a title and an author field of invented names.",
       "check": "Each printed grid shows 9 rows and 9 columns with box dividers, and the givens and details match the file in a test.",
       "followups": [

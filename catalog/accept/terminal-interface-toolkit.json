@@ -18,7 +18,7 @@
     {
       "theme": "Cell buffer, attributes and text drawing",
       "kind": "add",
-      "intent": "Start with the screen itself: a buffer of character cells with colours and styles, and drawing calls for text, boxes, lines and filled areas with clipping. Since nobody will look at it, give me a dump command that prints the buffer as plain text and another that shows the attributes, so everything can be checked from output.",
+      "intent": "I want to write a library in C called tuikit for building text-mode interfaces: windows, lists, tables, forms and layouts drawn into a character screen buffer. Start with the screen itself: a buffer of character cells with colours and styles, and drawing calls for text, boxes, lines and filled areas with clipping. Since nobody will look at it, give me a dump command that prints the buffer as plain text and another that shows the attributes, so everything can be checked from output.",
       "fixtures": "A generated drawing script of 20,000 calls (text, boxes, lines, fills, clip changes) on a 200 by 60 buffer, with a second, deliberately simple cell-at-a-time implementation in the tests to compare against, and twelve hand-drawn expected screens.",
       "check": "After the 20,000 calls the buffer equals the simple implementation's cell for cell, including colours and styles, the twelve hand-drawn screens match their text dumps exactly, and nothing is drawn outside the clip area in a test that counts changed cells.",
       "followups": [

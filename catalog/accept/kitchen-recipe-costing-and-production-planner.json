@@ -18,7 +18,7 @@
     {
       "theme": "Ingredients, units and supplier prices",
       "kind": "add",
-      "intent": "Begin with what I buy. I need an ingredient list where each item knows how to convert between weight, volume and count, since a litre of oil is not a kilo and an egg is about 55 grams, and supplier price lists that quote by the case, sack or tray. From those, tell me the cost of any ingredient per gram, per millilitre or each, from the cheapest supplier and from each one. Generate a realistic larder to try it on.",
+      "intent": "I'd like a kitchen recipe costing and production planner in Python called mise, which works out what every dish really costs and what to prep and buy each day. Begin with what the kitchen buys. I need an ingredient list where each item knows how to convert between weight, volume and count, since a litre of oil is not a kilo and an egg is about 55 grams, and supplier price lists that quote by the case, sack or tray. From those, tell me the cost of any ingredient per gram, per millilitre or each, from the cheapest supplier and from each one. Generate a realistic larder to try it on.",
       "fixtures": "A generated larder from a fixed seed of 1,200 ingredients with densities and per-piece weights where they apply, and price lists from 8 suppliers with 600 to 1,000 lines each, quoted in pack sizes such as 12 by 1 L, 25 kg and tray of 30.",
       "check": "Oil at 38.40 for a case of 12 by 1 L with density 0.92 prints 3.20 per litre and 3.478 per kg, eggs at 6.60 a tray of 30 print 0.22 each and 4.00 per kg at 55 g, and for all 1,200 ingredients the cheapest-supplier cost matches a figure the generator worked out separately.",
       "followups": [

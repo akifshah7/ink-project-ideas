@@ -20,7 +20,7 @@ I am an operations analyst and I need a toolkit on my own machine for modelling 
 
 | # | Session theme (product move) | Turn-1 intent | Hidden checks / traps | Fixtures | Candidate turns | Deps before this session |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Event calendar and clock** (add) | Build the heart of it: a clock and a calendar of future events that fire in time order. | The fired-event log has 10,000 rows with non-decreasing times, and the clock at the end equals the latest event time. | A generated list of 10,000 events with seeded random fire times between 0 and 1,000, each carrying an id. | See S1 | None new |
+| 1 | **Event calendar and clock** (add) | I want to build a discrete-event simulation toolkit in Go called desim, for modelling queues, resources and processes such as clinics, warehouses and call centres. To begin, build the heart of it: a clock and a calendar of future events that fire in time order. | The fired-event log has 10,000 rows with non-decreasing times, and the clock at the end equals the latest event time. | A generated list of 10,000 events with seeded random fire times between 0 and 1,000, each carrying an id. | See S1 | None new |
 | 2 | **Resources and queues** (add) | Add things that are in short supply, such as servers, beds and machines, and the queues that form for them. | The log shows the server never serving two customers at once and customers served in arrival order, with a non-zero average wait printed. | A generated single-server set-up with seeded random arrivals averaging one every 10 minutes and service averaging 8 minutes, run for 100,000 customers. | See S2 | None new |
 | 3 | **Random streams and seeds** (add) | Randomness has to be trustworthy and repeatable. Build the random number source and the usual distributions from scratch. | The same seed prints the same first ten draws on every run, a different seed prints different ones, and the mean of the million is 0.5 within 0.001. | A generated seed value and a request for 1,000,000 uniform draws between zero and one from the new source. | See S3 | None new |
 | 4 | **Process language** (add) | I do not want to write programs for every model. Give me a small text language to describe arrivals, steps, waits, choices and routes. | The model text runs for an 8-hour day and prints jobs arrived, jobs finished and the average time in the system. | A generated model text of about 15 lines describing arrivals every 5 minutes on average, one service step using a clerk, and an exit. | See S4 | None new |
@@ -35,7 +35,7 @@ I am an operations analyst and I need a toolkit on my own machine for modelling 
 
 ### S1 — Event calendar and clock (add)
 
-**Turn-1 intent:** Build the heart of it: a clock and a calendar of future events that fire in time order.
+**Turn-1 intent:** I want to build a discrete-event simulation toolkit in Go called desim, for modelling queues, resources and processes such as clinics, warehouses and call centres. To begin, build the heart of it: a clock and a calendar of future events that fire in time order.
 
 **Fixtures:** A generated list of 10,000 events with seeded random fire times between 0 and 1,000, each carrying an id.
 

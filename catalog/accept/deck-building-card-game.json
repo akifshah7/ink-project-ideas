@@ -18,7 +18,7 @@
     {
       "theme": "Card and deck files",
       "kind": "add",
-      "intent": "I want to write my cards in plain text files, with a name, cost, type and what the card does, and have the tool load them and build each player's starting deck. Make a sample set of about 40 original cards so we have something to work with.",
+      "intent": "This project, decktool, is a Python tool for trying out an original deck-building card game: it loads card files, plays full games by the rules and simulates many games to show which cards are too strong. First, I want to write my cards in plain text files, with a name, cost, type and what the card does, and have the tool load them and build each player's starting deck. Make a sample set of about 40 original cards so we have something to work with.",
       "fixtures": "A generated card file of 40 original cards across 4 types with costs from 0 to 8, plus a starting-deck rule of 10 cards per player.",
       "check": "The load command prints 40 cards with name, cost, type and effect text, and each of two players gets a 10-card starting deck listed by name.",
       "followups": [

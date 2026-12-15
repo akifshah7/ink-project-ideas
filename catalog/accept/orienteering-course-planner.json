@@ -18,7 +18,7 @@
     {
       "theme": "Generated terrain with heights and ground cover",
       "kind": "add",
-      "intent": "I need land to plan on before anything else. Generate a terrain from a seed as a grid with a height for every cell and a ground cover type, open land, forest of several thicknesses, marsh, water, rock and out-of-bounds, with paths, tracks, streams and fences running through it. Write it to a terrain file and as a plain image file of the map, and give me a summary in numbers so I can tell what kind of area it is.",
+      "intent": "I want to make an orienteering course planner in Go called controls, which goes from a piece of terrain to a finished event with courses, start lists, results and split times. I need land to plan on before anything else. Generate a terrain from a seed as a grid with a height for every cell and a ground cover type, open land, forest of several thicknesses, marsh, water, rock and out-of-bounds, with paths, tracks, streams and fences running through it. Write it to a terrain file and as a plain image file of the map, and give me a summary in numbers so I can tell what kind of area it is.",
       "fixtures": "Generated terrains from seeds 1 to 50 at 512 by 512 cells of 5 metres (about 2.5 kilometres square), one terrain at 2,048 by 2,048 cells, and a hand-made 8 by 8 terrain in a text file with every height and cover typed in.",
       "check": "The hand-made terrain loads and prints back exactly as typed, each generated terrain's summary reports its height range, share of each cover type and total path length with shares summing to 100 percent, the same seed gives a byte-identical terrain file, and the map image has exactly 512 by 512 pixels with one colour per cover type counted in a test.",
       "followups": [

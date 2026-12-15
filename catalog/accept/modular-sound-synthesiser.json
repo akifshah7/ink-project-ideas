@@ -18,7 +18,7 @@
     {
       "theme": "Sound files, oscillators and measuring",
       "kind": "add",
-      "intent": "I want to begin with the raw materials and the means to check them. Write and read plain uncompressed sound files at 16 and 24 bits, one or two channels, at any sample rate, and make the basic waves: sine, saw, square, triangle and white noise, at a given pitch, level and length. Add a measure command that prints a file's length, peak level, average level and the pitch of its strongest tone.",
+      "intent": "Let's make a modular sound synthesiser in Rust called tonewire, described in a text file by wiring modules together and rendered to sound files that are checked by measurement instead of by ear. I want to begin with the raw materials and the means to check them. Write and read plain uncompressed sound files at 16 and 24 bits, one or two channels, at any sample rate, and make the basic waves: sine, saw, square, triangle and white noise, at a given pitch, level and length. Add a measure command that prints a file's length, peak level, average level and the pitch of its strongest tone.",
       "fixtures": "Generated one-second sound files at 48,000 samples a second: sines at 100, 440 and 5,000 hertz at half level, the four wave shapes at 220 hertz, and white noise from a fixed seed.",
       "check": "Each file written and read back has identical samples, the measured pitch of every sine is within 0.1 hertz of what was asked, the 440 hertz sine at half level prints a peak of minus 6.0 decibels and an average level 3.0 below that within 0.1, and the noise's average is near zero with its level as stated in a test.",
       "followups": [

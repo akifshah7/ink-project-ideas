@@ -18,7 +18,7 @@
     {
       "theme": "Event calendar and clock",
       "kind": "add",
-      "intent": "Build the heart of it: a clock and a calendar of future events that fire in time order.",
+      "intent": "I want to build a discrete-event simulation toolkit in Go called desim, for modelling queues, resources and processes such as clinics, warehouses and call centres. To begin, build the heart of it: a clock and a calendar of future events that fire in time order.",
       "fixtures": "A generated list of 10,000 events with seeded random fire times between 0 and 1,000, each carrying an id.",
       "check": "The fired-event log has 10,000 rows with non-decreasing times, and the clock at the end equals the latest event time.",
       "followups": [

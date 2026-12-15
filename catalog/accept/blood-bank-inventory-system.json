@@ -18,7 +18,7 @@
     {
       "theme": "Unit register and audit journal",
       "kind": "add",
-      "intent": "Begin with the register. Record each unit when it arrives: its donation number with a check character so typing slips are caught, the component type, blood group, collection date and where it came from. Every action must be written to a journal that is only ever added to, with who did it and when, and the current state of the stock must be rebuildable from that journal alone. Generate a realistic stock to work with.",
+      "intent": "We're making a blood bank inventory system in Go called hemobank that follows every donated unit from the moment it is collected or received until it is transfused, returned, discarded or recalled. Begin with the register. Record each unit when it arrives: its donation number with a check character so typing slips are caught, the component type, blood group, collection date and where it came from. Every action must be written to a journal that is only ever added to, with who did it and when, and the current state of the stock must be rebuildable from that journal alone. Generate a realistic stock to work with.",
       "fixtures": "A generated intake file from a fixed seed of 5,000 units over 60 days: red cells, platelets and plasma in the 8 groups in realistic proportions, each with a donation number carrying a check character from a scheme of your own, and 50 lines with planted single-character slips or swapped neighbours.",
       "check": "The 4,950 sound lines are registered and the 50 slipped ones are rejected naming the line, the stock count by group and component equals the generator's summary, and deleting the state file and replaying the journal rebuilds an identical stock listing.",
       "followups": [

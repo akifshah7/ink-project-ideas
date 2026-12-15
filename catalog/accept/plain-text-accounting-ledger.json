@@ -18,7 +18,7 @@
     {
       "theme": "Journal file format",
       "kind": "add",
-      "intent": "I write my books as dated entries in a text file: a date, a description, and two or more lines each naming an account and an amount, which must add up to zero. Read that file, and make a sample year of about 800 entries for a freelancer so we have something to test with.",
+      "intent": "I'm writing a plain-text accounting ledger in Rust called books, a command-line tool that reads bookkeeping kept in plain text files and gives balances, budgets and reports. The books are written as dated entries in a text file: a date, a description, and two or more lines each naming an account and an amount, which must add up to zero. Read that file, and make a sample year of about 800 entries for a freelancer so we have something to test with.",
       "fixtures": "A generated journal of 800 dated entries over one year for a freelancer, across 30 accounts, each entry with two to four lines that sum to zero.",
       "check": "The read command reports 800 entries and the total of all amounts is exactly zero, with first and last dates inside the sample year.",
       "followups": [

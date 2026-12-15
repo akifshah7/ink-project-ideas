@@ -18,7 +18,7 @@
     {
       "theme": "Song and pattern format",
       "kind": "add",
-      "intent": "I want to write a song as text: patterns made of rows, each row holding a note, instrument, volume and effect for each of several channels. Define the format, read a sample song with four channels and 64-row patterns, and print it back in a neat table.",
+      "intent": "Let's write a tracker music sequencer in C called gridsong that takes songs written as grids of notes in text files and turns them into sound files. First, I want to write a song as text: patterns made of rows, each row holding a note, instrument, volume and effect for each of several channels. Define the format, read a sample song with four channels and 64-row patterns, and print it back in a neat table.",
       "fixtures": "A generated sample song text file with four channels and two 64-row patterns holding about 120 notes, 3 instruments, volumes and a few effects.",
       "check": "The printed table has 64 rows and four channel columns per pattern, and every cell matches the source file in a test.",
       "followups": [

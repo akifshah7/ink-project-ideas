@@ -18,7 +18,7 @@
     {
       "theme": "Tokeniser, sentence splitter and word counts",
       "kind": "add",
-      "intent": "I want to point the tool at a folder of plain text files and get the text split into sentences and words, with a frequency list of every word. Splitting has to be sensible about punctuation, numbers, abbreviations, hyphens and apostrophes, and it must read accented and non-Latin text correctly.",
+      "intent": "I'm making a command-line toolkit in Rust called ngram that gathers dependable statistics from large text collections and builds language models from them. For a start, I want to point the tool at a folder of plain text files and get the text split into sentences and words, with a frequency list of every word. Splitting has to be sensible about punctuation, numbers, abbreviations, hyphens and apostrophes, and it must read accented and non-Latin text correctly.",
       "fixtures": "A seeded text generator with an invented vocabulary of 20,000 made-up words, where a few are very common and most are rare, that writes 2,000,000 words in sentences and records the true count of every word and of sentences; and a hand-written file of 60 tricky sentences with the expected tokens listed beside each.",
       "check": "The frequency list for the generated text equals the generator's recorded counts for every word, the sentence count matches, the 60 tricky sentences each split into the listed tokens, and the summary prints tokens, types and sentences.",
       "followups": [

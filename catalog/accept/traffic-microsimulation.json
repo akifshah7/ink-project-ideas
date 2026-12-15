@@ -18,7 +18,7 @@
     {
       "theme": "Road network format",
       "kind": "add",
-      "intent": "Give me a text file layout for a road network: junctions, road sections with lanes, lengths and speed limits, and which turns are allowed. Make up a town of a few hundred sections and load it.",
+      "intent": "The plan is to build trafficsim, a traffic microsimulation in C++ that moves individual vehicles through an invented town's road network. To start, give me a text file layout for a road network: junctions, road sections with lanes, lengths and speed limits, and which turns are allowed. Make up a town of a few hundred sections and load it.",
       "fixtures": "A generated town network file with 120 junctions and 340 road sections, each with 1 to 3 lanes, a length, a speed limit and a list of allowed turns.",
       "check": "Loading the file prints counts of 120 junctions and 340 sections with total lane length, and writing the loaded network back out gives the same file.",
       "followups": [

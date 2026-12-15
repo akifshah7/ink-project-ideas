@@ -18,7 +18,7 @@
     {
       "theme": "Staff, skills and shifts",
       "kind": "add",
-      "intent": "Start with the basics: staff with a grade, contracted hours and skills, and shift types with start and end times and the cover each one needs. Let me enter them, list them, and save a ward file that reopens; make a sample ward of 40 staff to try.",
+      "intent": "I am building a shift rostering planner in Python called roster that builds staff rosters for a hospital ward under legal rest rules, skill cover, contracted hours, leave and personal preferences. Start with the basics: staff with a grade, contracted hours and skills, and shift types with start and end times and the cover each one needs. Let me enter them, list them, and save a ward file that reopens; make a sample ward of 40 staff to try.",
       "fixtures": "A generated ward of 40 staff in 4 grades with contracted hours of 15 to 37.5 and 1 to 3 skills each, and 3 shift types (early, late, night) with cover needs.",
       "check": "The staff list prints 40 rows and the shift list prints 3 with start, end and cover, and the saved ward file reopens to give identical listings.",
       "followups": [

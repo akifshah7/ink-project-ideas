@@ -18,7 +18,7 @@
     {
       "theme": "Facts and rule parser",
       "kind": "add",
-      "intent": "I want to write facts like owns(alice, acme) and rules like 'a person controls a company if they own more than half of it' in a text file and have the tool read them and tell me what it understood. Make up a small set of companies, owners and accounts to try it on.",
+      "intent": "Help me make a logic rule engine in Python called rulecheck, so that policies can be written as facts and rules in plain text files and every conclusion can be explained. To start, I want to write facts like owns(alice, acme) and rules like 'a person controls a company if they own more than half of it' in a text file and have the tool read them and tell me what it understood. Make up a small set of companies, owners and accounts to try it on.",
       "fixtures": "A generated rule file with 120 facts about 15 companies, 25 owners and 40 accounts, plus 6 rules including the \"controls\" rule.",
       "check": "The tool prints a summary of 120 facts and 6 rules read, listing each fact name with its count and each rule in readable form.",
       "followups": [

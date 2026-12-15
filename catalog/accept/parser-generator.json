@@ -18,7 +18,7 @@
     {
       "theme": "Grammar file format",
       "kind": "add",
-      "intent": "Design a grammar file format (rules with alternatives, token definitions by pattern, a start rule, comments) and a reader that loads it and prints a tidy listing. Write sample grammars for arithmetic, a nested data notation and a small programming language.",
+      "intent": "I'm building a parser generator in Python called gramgen: it takes a grammar file, builds parse tables and a working parser, and explains why when the grammar is ambiguous. To begin, design a grammar file format (rules with alternatives, token definitions by pattern, a start rule, comments) and a reader that loads it and prints a tidy listing. Write sample grammars for arithmetic, a nested data notation and a small programming language.",
       "fixtures": "Three generated grammar files, for arithmetic (about 10 rules), a nested data notation (about 15 rules) and a small programming language (about 60 rules), each with token definitions, a start rule and comments.",
       "check": "The reader loads all three and prints a listing whose rule, alternative and token counts match hand counts, and reading the printed listing back in gives the same listing.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Rooms, materials and reverberation formulas",
       "kind": "add",
-      "intent": "Start with the quick estimate every job begins with. Let me describe a box room and what each surface is made of in a plain text file, with how much sound each material soaks up, and print the reverberation time from the two classic formulas: the simple one that divides volume by total absorption, and the one that uses the logarithm of the average absorption and behaves better in dead rooms.",
+      "intent": "This is roomtone, a room acoustics modeller in C++ that predicts how a room will sound before it is built: how long sound lingers and how clear speech and music will be at each seat. Start with the quick estimate every job begins with. Let me describe a box room and what each surface is made of in a plain text file, with how much sound each material soaks up, and print the reverberation time from the two classic formulas: the simple one that divides volume by total absorption, and the one that uses the logarithm of the average absorption and behaves better in dead rooms.",
       "fixtures": "A generated box room 10 m by 7 m by 3 m whose six surfaces all soak up 0.10 of the sound that hits them, and a second copy with a ceiling that soaks up 0.60.",
       "check": "The first room prints a volume of 210, a surface area of 242, a total absorption of 24.2 square metres, 1.397 seconds from the simple formula and 1.326 seconds from the logarithm formula. The second room prints shorter times from both, with the logarithm formula again the lower of the two.",
       "followups": [

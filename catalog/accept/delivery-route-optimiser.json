@@ -18,7 +18,7 @@
     {
       "theme": "Stops, vehicles and a first plan",
       "kind": "add",
-      "intent": "I want to give the tool a file of stops with positions and parcel weights, a file of vans with load limits, and one depot, and get back a plan: which van visits which stops in which order, with the distance of each route. Build the first plan by a sensible construction method and make sure no van is ever over its limit.",
+      "intent": "The plan here is routeplan, a command-line delivery route optimiser in Rust that turns a day's list of delivery stops into routes for vans. First, I want to give the tool a file of stops with positions and parcel weights, a file of vans with load limits, and one depot, and get back a plan: which van visits which stops in which order, with the distance of each route. Build the first plan by a sensible construction method and make sure no van is ever over its limit.",
       "fixtures": "A seeded generator that writes a day of 200 stops with weights of 1 to 40 kilograms around one depot and 12 vans of 600 kilograms each, plus a small hand-worked case of 6 stops and 2 vans whose best plan is written out in a comment.",
       "check": "The plan command prints 12 or fewer routes covering all 200 stops exactly once, every route's load is at or under 600, the printed total equals the sum of the route distances, and the 6-stop case gives the hand-worked distance.",
       "followups": [

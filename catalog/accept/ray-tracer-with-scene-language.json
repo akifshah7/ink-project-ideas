@@ -18,7 +18,7 @@
     {
       "theme": "Rays, spheres and image output",
       "kind": "add",
-      "intent": "I want to shoot rays from a camera at a few spheres and get a picture written to a plain uncompressed image file. Make a sample scene of five spheres at 640 by 480 and tell me the average brightness and how many pixels each sphere covers.",
+      "intent": "Build me a ray tracer in Rust called raytrace that reads a scene written in a small text language and writes the picture to an image file. To begin, I want to shoot rays from a camera at a few spheres and get a picture written to a plain uncompressed image file. Make a sample scene of five spheres at 640 by 480 and tell me the average brightness and how many pixels each sphere covers.",
       "fixtures": "A generated scene of five spheres of different radii and flat colours in front of a fixed camera, rendered at 640 by 480.",
       "check": "The image file has 640 by 480 pixels, the printed average brightness matches a value recomputed from the saved file, and the five per-sphere pixel counts plus background add up to 307,200.",
       "followups": [

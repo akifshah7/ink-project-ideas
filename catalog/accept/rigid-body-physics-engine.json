@@ -18,7 +18,7 @@
     {
       "theme": "Bodies and integration",
       "kind": "add",
-      "intent": "I want bodies with mass, position, angle, velocity and spin that move under gravity and applied forces with a fixed time step. Print a trace of a thrown ball and compare it with the exact formula.",
+      "intent": "The goal here is a 2D rigid-body physics engine in C++ called rigid2d that runs without any display and is checked by numbers from printed traces and saved files. To begin, I want bodies with mass, position, angle, velocity and spin that move under gravity and applied forces with a fixed time step. Print a trace of a thrown ball and compare it with the exact formula.",
       "fixtures": "A generated test scene with one 1 kg ball thrown at 10 m/s at 45 degrees, stepped 600 times at 1/240 s, plus a table of 12 shapes with known mass and spin resistance.",
       "check": "The printed trace gives position per step next to the exact formula, and the largest difference over the flight is under the stated tolerance.",
       "followups": [

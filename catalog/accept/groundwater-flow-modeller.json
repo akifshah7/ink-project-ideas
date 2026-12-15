@@ -18,7 +18,7 @@
     {
       "theme": "Steady flow in one confined layer",
       "kind": "add",
-      "intent": "Start with the simplest useful model: one layer of ground that stays full of water, divided into a grid of square cells, with the water level held fixed in some cells. Let me describe the grid, how easily the layer passes water and the fixed cells in a plain text model file, solve for the level in every other cell, and print the levels and the flow through the model. Use a case with a known answer.",
+      "intent": "I am building a groundwater flow modeller in C called aquifer. It works out where the water table sits and how far it drops when wells are pumped, for layered ground divided into a grid of cells. Start with the simplest useful model: one layer of ground that stays full of water, divided into a grid of square cells, with the water level held fixed in some cells. Let me describe the grid, how easily the layer passes water and the fixed cells in a plain text model file, solve for the level in every other cell, and print the levels and the flow through the model. Use a case with a known answer.",
       "fixtures": "A generated grid of 50 rows and 100 columns of 10 m cells with a transmitting capacity of 500 square metres per day everywhere, the level held at 10 m in the first column and 5 m in the last, whose answer is a straight line.",
       "check": "The printed levels fall by 0.0505 m from each column to the next, the same in every row, and the total flow leaving through the last column prints as 1,262.6 cubic metres per day, equal to the flow entering through the first.",
       "followups": [

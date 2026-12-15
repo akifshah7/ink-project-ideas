@@ -18,7 +18,7 @@
     {
       "theme": "Classes, pupils and marks entry",
       "kind": "add",
-      "intent": "I want to begin with the mark book itself. Give me year groups, teaching classes with a subject and a teacher, pupils placed in classes, pieces of assessed work with a maximum mark and a date, and a way to enter a set of marks for a class. Everything entered goes into a record file, and reopening it must give back exactly the same marks.",
+      "intent": "Help me build markbook, a school gradebook and report card program in TypeScript that keeps every mark and register entry for the school year and turns them into grades and written report cards. I want to begin with the mark book itself. Give me year groups, teaching classes with a subject and a teacher, pupils placed in classes, pieces of assessed work with a maximum mark and a date, and a way to enter a set of marks for a class. Everything entered goes into a record file, and reopening it must give back exactly the same marks.",
       "fixtures": "A generated school of 1,800 pupils in 6 year groups, 14 subjects and 420 teaching classes, with 9,000 pieces of work and 380,000 marks entered through a script, and the generator's sheet of every pupil's marks per subject.",
       "check": "After the script every pupil's marks per subject equal the generator's sheet, the class mark sheet for any class prints one row per pupil and one column per piece, and closing and reopening the record file changes neither the marks nor the record count.",
       "followups": [

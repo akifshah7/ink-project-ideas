@@ -18,7 +18,7 @@
     {
       "theme": "Network file and steady-state solve",
       "kind": "add",
-      "intent": "I want to describe a network in a text file, reservoirs with a fixed water level, junctions with an elevation and a demand, pipes with length, diameter and roughness, and get the flow in every pipe and the pressure at every junction for one moment in time. It has to handle loops, where water can reach a junction by more than one path.",
+      "intent": "I need a pipe network hydraulics solver in Rust called pipesolve, a command-line tool that works out the flow in every pipe and the pressure at every junction of a town's water network. To begin, I want to describe a network in a text file, reservoirs with a fixed water level, junctions with an elevation and a demand, pipes with length, diameter and roughness, and get the flow in every pipe and the pressure at every junction for one moment in time. It has to handle loops, where water can reach a junction by more than one path.",
       "fixtures": "A hand-worked case of two pipes in series and two in parallel with the answer in a comment; a generated tree network of 60 junctions where each pipe's flow is simply the sum of demands beyond it; and a generated looped grid of 100 junctions built backwards, by choosing heads first and deriving the demands that make them exact.",
       "check": "The hand-worked flows and pressures match to three figures, every pipe flow in the tree equals the summed demands beyond it, the looped grid's heads match the chosen ones to within a millimetre, and the solver prints its iteration count and a final balance error near zero.",
       "followups": [

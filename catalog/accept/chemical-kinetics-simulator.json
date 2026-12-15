@@ -18,7 +18,7 @@
     {
       "theme": "Mechanism files and the balance checker",
       "kind": "add",
-      "intent": "Start with reading what I write. A mechanism file lists species with their chemical formulas and charges, and reactions as left side, arrow, right side with a rate constant. I want the file read, every mistake pointed out, and every reaction checked for balance, the same count of each element and the same total charge on both sides, with the imbalance spelled out when it is not.",
+      "intent": "Let's write a chemical kinetics simulator in Rust called kinsim: a command-line program that takes a reaction mechanism written as plain text and shows how every concentration changes over time. Start with reading what I write. A mechanism file lists species with their chemical formulas and charges, and reactions as left side, arrow, right side with a rate constant. I want the file read, every mistake pointed out, and every reaction checked for balance, the same count of each element and the same total charge on both sides, with the imbalance spelled out when it is not.",
       "fixtures": "A generated set of 60 mechanism files from seed 1 with 5 to 200 species and 5 to 800 reactions built from real element symbols, in which the generator plants and records 90 unbalanced reactions (an atom short, a wrong coefficient, a lost charge) and 40 syntax mistakes.",
       "check": "The checker reports exactly the 90 planted imbalances, each with the element or charge and the size of the difference, the 40 syntax mistakes are reported with file line and column, and the sound files print species and reaction counts equal to the generator's record.",
       "followups": [

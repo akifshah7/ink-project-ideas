@@ -18,7 +18,7 @@
     {
       "theme": "Line parsing and running programs",
       "kind": "add",
-      "intent": "Build a shell that reads a command line, splits it into words, finds the program on the search path, runs it and reports the exit status. Test it by feeding it lines from generated script files rather than by typing.",
+      "intent": "I want my own command shell, written in C and called vesh, with its own scripting language. To begin, build a shell that reads a command line, splits it into words, finds the program on the search path, runs it and reports the exit status. Test it by feeding it lines from generated script files rather than by typing.",
       "fixtures": "Three generated script files of 40 command lines each that run small generated helper programs (one prints its arguments one per line, one exits with a chosen status), with a file of expected output and statuses.",
       "check": "Feeding each script to the shell gives output equal to the expected file, and the status reported after each line equals the helper's chosen exit status.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Floor map and tasks",
       "kind": "add",
-      "intent": "Let me describe a warehouse floor in a text file: a grid with shelves, open aisles, pick stations, drop stations and charging spots, plus a list of tasks that each say pick up here and deliver there. Load it, check it, and print a summary. Make a sample floor of about 60 by 40 cells.",
+      "intent": "I'm writing a planner in C++ called fleetplan that routes a fleet of warehouse floor robots through a grid of aisles without collisions. To begin, let me describe a warehouse floor in a text file: a grid with shelves, open aisles, pick stations, drop stations and charging spots, plus a list of tasks that each say pick up here and deliver there. Load it, check it, and print a summary. Make a sample floor of about 60 by 40 cells.",
       "fixtures": "A generated floor file of 60 by 40 cells with 8 shelf blocks, 6 pick stations, 4 drop stations and 3 charging spots, plus a task list of 50 pick-and-deliver tasks.",
       "check": "The summary prints 60 by 40, counts of each cell kind that add up to 2,400, the 13 stations by name and 50 tasks, and a check line saying the file is valid.",
       "followups": [

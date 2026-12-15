@@ -18,7 +18,7 @@
     {
       "theme": "Show file, fixture library and hanging positions",
       "kind": "add",
-      "intent": "I want one text file that describes a show: the stage size, the bars and booms that lights hang from, the kinds of light I own, and each light hung in the rig with its position, purpose, colour and unit number. Give me commands to add, move, list and remove lights and to print a summary, and make the file something I could read and correct by hand.",
+      "intent": "I want to make cuesheet, a command-line stage lighting plot designer in TypeScript that holds the whole rig for a show in one file and answers what is hung where, what is plugged into what, and what each cue does. To begin, I want one text file that describes a show: the stage size, the bars and booms that lights hang from, the kinds of light I own, and each light hung in the rig with its position, purpose, colour and unit number. Give me commands to add, move, list and remove lights and to print a summary, and make the file something I could read and correct by hand.",
       "fixtures": "A generated fixture library of 40 kinds of light (profile spots at five beam angles, soft-edged spots, floods, wash lights and moving lights, each with wattage, weight, beam and field angle, light output and number of control addresses), and generated show files of 60, 300 and 1,200 lights on 8 to 40 hanging positions, with totals recorded by the generator.",
       "check": "Loading each generated show and printing the summary gives the recorded number of lights per position and per kind; saving and reloading a show gives a byte-identical file; and adding, moving and removing a light changes the summary counts by exactly one in the right rows.",
       "followups": [

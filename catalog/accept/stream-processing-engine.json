@@ -18,7 +18,7 @@
     {
       "theme": "Replaying recordings through simple steps",
       "kind": "add",
-      "intent": "Start with the basics: read a recorded file of events, each with a timestamp, a key and some fields, and run it through a job made of simple steps, filter, transform, group and count, writing results to a file. I want to describe a job in a small text file and have the engine run it, with the same recording always giving the same output.",
+      "intent": "I'm starting a stream processing engine in Go called flowwin that processes streams of events replayed from recorded files, with windows over event time, joins between streams and results that stay the same after a crash and restart. Start with the basics: read a recorded file of events, each with a timestamp, a key and some fields, and run it through a job made of simple steps, filter, transform, group and count, writing results to a file. I want to describe a job in a small text file and have the engine run it, with the same recording always giving the same output.",
       "fixtures": "A seeded recording of 2,000,000 events over 10,000 keys with five fields, in timestamp order, a set of 12 job files combining filters, transforms and per-key counts and sums, and the expected output of each computed by a simple whole-file method in the tests.",
       "check": "Each of the 12 jobs produces output equal to the whole-file method's, running any job twice gives byte-identical output files, and the engine prints events read, events passed by each step and results written, with counts that add up.",
       "followups": [

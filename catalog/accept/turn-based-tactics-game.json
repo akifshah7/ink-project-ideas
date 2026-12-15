@@ -18,7 +18,7 @@
     {
       "theme": "Map, units and movement",
       "kind": "add",
-      "intent": "Start the game: a grid map with open ground, rough ground, walls and water, two squads of soldiers, and turns where each soldier can move up to its movement allowance. Print the map as text, and let me give moves as typed commands or from a script file so a match can be replayed exactly. Make a sample 24 by 16 map.",
+      "intent": "I want to make an original turn-based squad tactics game in Rust called squadline that plays in the terminal. Start the game: a grid map with open ground, rough ground, walls and water, two squads of soldiers, and turns where each soldier can move up to its movement allowance. Print the map as text, and let me give moves as typed commands or from a script file so a match can be replayed exactly. Make a sample 24 by 16 map.",
       "fixtures": "A generated 24 by 16 map with open ground, a patch of rough ground, 3 wall runs and a strip of water, two squads of 4 soldiers each, and a script file of 20 move commands.",
       "check": "The map prints as 16 lines of 24 characters with 8 soldier marks, running the script twice gives identical final maps, and a move longer than the allowance or into a wall or water is refused.",
       "followups": [

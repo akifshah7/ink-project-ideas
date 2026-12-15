@@ -18,7 +18,7 @@
     {
       "theme": "A country of regions, voters and issues",
       "kind": "add",
-      "intent": "Start with the voters. Generate an invented country from a seed: twelve regions with different populations, made up of voter groups such as young city renters, farmers and pensioners, each caring about a handful of issues to different degrees and holding a position on each. Parties take positions too, and a voter leans to the party closest on the issues they care about. Hold an election and show me who won where.",
+      "intent": "hustings is going to be a turn-based election campaign strategy game in Rust, set in an invented country and played by typing commands, where each player runs a party's campaign against other players and computer-run parties. Start with the voters. Generate an invented country from a seed: twelve regions with different populations, made up of voter groups such as young city renters, farmers and pensioners, each caring about a handful of issues to different degrees and holding a position on each. Parties take positions too, and a voter leans to the party closest on the issues they care about. Hold an election and show me who won where.",
       "fixtures": "A seeded country of 12 regions, 8 voter groups, 6 issues and 4 parties; a hand-worked village of three voter groups and two parties with the vote shares worked out in a comment; and 50 further seeds for checking the generator.",
       "check": "The hand-worked village gives the worked-out shares, in the seeded country each region's votes sum to its turnout and turnout never exceeds its electorate, the same seed prints the same country and result twice, and across the 50 seeds no party wins every region and none wins zero votes.",
       "followups": [

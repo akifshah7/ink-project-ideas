@@ -18,7 +18,7 @@
     {
       "theme": "Grid model and symmetry",
       "kind": "add",
-      "intent": "Start with the grid. I want to create a grid of a given size, set black squares, and see it printed as text, with the usual rule that the pattern looks the same when turned upside down.",
+      "intent": "I'm building a crossword construction studio in Python called xword, a terminal program for making crosswords from start to finish. Start with the grid. I want to create a grid of a given size, set black squares, and see it printed as text, with the usual rule that the pattern looks the same when turned upside down.",
       "fixtures": "Five generated grids of size 5, 9, 13, 15 and 21 squares a side, each with a list of 4 to 40 black square positions to set.",
       "check": "Each printed grid has the right number of rows and columns, and for every black square the square at the half-turn position is black too.",
       "followups": [

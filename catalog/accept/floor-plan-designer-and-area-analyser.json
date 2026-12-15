@@ -18,7 +18,7 @@
     {
       "theme": "Plan format, rooms and area schedule",
       "kind": "add",
-      "intent": "I want to start by writing a plan as text and getting an area schedule out of it. Design a readable format where a room has a name, a use such as bedroom or corridor, and an outline as a list of corner points in metres, including rooms that are L-shaped or have a slanted wall. Read a plan, and print a schedule with each room's area, perimeter and bounding size, grouped by use with subtotals and a grand total.",
+      "intent": "I'd like to build storey, a floor plan designer and area analyser in Rust. It reads a floor plan written as text and reports how big each room is, whether the furniture fits, and whether everyone can get out in an emergency. I want to start by writing a plan as text and getting an area schedule out of it. Design a readable format where a room has a name, a use such as bedroom or corridor, and an outline as a list of corner points in metres, including rooms that are L-shaped or have a slanted wall. Read a plan, and print a schedule with each room's area, perimeter and bounding size, grouped by use with subtotals and a grand total.",
       "fixtures": "A generated flat of 9 rooms, 6 rectangles, 2 L-shapes and 1 with a slanted wall, whose areas are known from the generator's own arithmetic, and a generated office floor of 60 rooms on a grid.",
       "check": "Every room's area and perimeter in the flat matches the generator's figures to two decimals, the subtotals by use add up to the grand total, the 60-room floor prints 60 rows, and the 4 by 3 room prints 12.00 and 14.00.",
       "followups": [

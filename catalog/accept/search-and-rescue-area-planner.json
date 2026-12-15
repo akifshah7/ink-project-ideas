@@ -18,7 +18,7 @@
     {
       "theme": "Terrain grid and travel times",
       "kind": "add",
-      "intent": "Start with the ground. I need a terrain grid, each cell with a height and a ground cover such as open, forest, scrub, rock, water or track, loaded from a plain text file, and from it the time a person on foot needs to get from one cell to another, allowing for slope and cover. Give me commands to describe a terrain file and to print the travel time and route between two points.",
+      "intent": "We're building a search and rescue area planner in C++ called gridsearch: it keeps a map of where a missing person is likely to be, updates it after each search, and plans where to send each team next. Start with the ground. I need a terrain grid, each cell with a height and a ground cover such as open, forest, scrub, rock, water or track, loaded from a plain text file, and from it the time a person on foot needs to get from one cell to another, allowing for slope and cover. Give me commands to describe a terrain file and to print the travel time and route between two points.",
       "fixtures": "A seeded terrain generator producing a 600 by 600 grid of 25-metre cells with hills, two valleys, a river with three bridges, a lake and a network of tracks; a flat open 50 by 50 grid on which travel times can be worked out by hand; and a list of 200 point pairs.",
       "check": "The describe command prints the grid size, height range and cell counts by cover adding up to 360,000; on the flat grid the travel time between two corners equals the hand-worked distance over walking speed to within 1 percent; and on the generated terrain no route among the 200 pairs crosses the river away from a bridge or enters the lake.",
       "followups": [

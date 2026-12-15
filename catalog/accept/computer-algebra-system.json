@@ -18,7 +18,7 @@
     {
       "theme": "Expression parser and printer",
       "kind": "add",
-      "intent": "I want to type expressions the way I write them, such as 3x^2 - 2x(x+1) + sin(2x)/4, and have them read correctly and printed back neatly. Give me a prompt and a one-shot command mode, and try it on a few dozen sample expressions.",
+      "intent": "I'm starting chalk, a computer algebra system in Python that does algebra and calculus exactly and shows its working step by step. First, I want to type expressions the way I write them, such as 3x^2 - 2x(x+1) + sin(2x)/4, and have them read correctly and printed back neatly. Give me a prompt and a one-shot command mode, and try it on a few dozen sample expressions.",
       "fixtures": "A generated file of 40 sample expressions using powers, brackets, fractions and function calls, each paired with its expected printed form.",
       "check": "The one-shot command prints the expected form for all 40, and piping the same lines into the prompt gives the same 40 outputs.",
       "followups": [

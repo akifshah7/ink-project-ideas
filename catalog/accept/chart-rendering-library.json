@@ -18,7 +18,7 @@
     {
       "theme": "Image writer and drawing basics",
       "kind": "add",
-      "intent": "I need a blank picture I can draw on and save as a PNG file that reads back correctly. Give me filled rectangles, straight lines and circles, and a command that reads a saved file and prints its size and the colour at any pixel I name.",
+      "intent": "This is the start of chartmaker, a chart rendering library in Python that turns a short text description of a chart into an image file, with nothing extra to install. First I need a blank picture I can draw on and save as a PNG file that reads back correctly. Give me filled rectangles, straight lines and circles, and a command that reads a saved file and prints its size and the colour at any pixel I name.",
       "fixtures": "A generated 640 by 480 picture holding 5 filled rectangles, 8 straight lines and 4 circles at fixed positions in known colours.",
       "check": "The saved PNG reads back as 640 by 480 and the inspect command prints the expected colour at 12 named pixels, inside and outside each shape.",
       "followups": [

@@ -18,7 +18,7 @@
     {
       "theme": "Network and item model",
       "kind": "add",
-      "intent": "I want to describe my supply network in a file: suppliers, warehouses, shops, the lanes between them and the items each one stocks. Generate a sample with 3 suppliers, 4 warehouses, 40 shops and 500 items, load it, and print a summary.",
+      "intent": "Help me build stocksim, a supply chain inventory simulator in Python for deciding how much stock to hold and when to reorder across suppliers, warehouses and shops. To start, I want to describe a supply network in a file: suppliers, warehouses, shops, the lanes between them and the items each one stocks. Generate a sample with 3 suppliers, 4 warehouses, 40 shops and 500 items, load it, and print a summary.",
       "fixtures": "A generated network file with 3 suppliers, 4 warehouses, 40 shops, 500 items and one supply lane into every warehouse and shop.",
       "check": "The printed summary shows 3 suppliers, 4 warehouses, 40 shops, 500 items and the lane count, each matching the generator's totals.",
       "followups": [

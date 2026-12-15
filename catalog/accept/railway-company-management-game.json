@@ -18,7 +18,7 @@
     {
       "theme": "Generated map and track building",
       "kind": "add",
-      "intent": "First the land and the rails. Generate a map from a seed with plains, hills, mountains, rivers and sea, scatter towns of different sizes on it, and let me build track tile by tile or by naming two ends and having the game find a route. Hills, bridges and tunnels cost more, and I want the map printed as text so I can follow it.",
+      "intent": "We are making railco, a turn-based railway company management game in Rust, played from the keyboard by typing commands against companies run by the computer. First the land and the rails. Generate a map from a seed with plains, hills, mountains, rivers and sea, scatter towns of different sizes on it, and let me build track tile by tile or by naming two ends and having the game find a route. Hills, bridges and tunnels cost more, and I want the map printed as text so I can follow it.",
       "fixtures": "Seeded maps of 64 by 64 and 128 by 128 tiles with about 12 and 40 towns; a hand-made 8 by 8 map with known terrain where the cheapest route between two corners is worked out in a comment; and a command script that builds six pieces of track.",
       "check": "The same seed prints the same map twice, every town sits on buildable land, the cheapest route on the hand-made map has the worked-out cost, the script's six builds are charged the sum of their tile costs, and building on sea or through a town centre the wrong way is refused with a reason.",
       "followups": [

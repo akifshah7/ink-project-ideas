@@ -18,7 +18,7 @@
     {
       "theme": "Image layout and block allocator",
       "kind": "add",
-      "intent": "Create a file-system image inside one ordinary file: a header block that describes the layout, a map of free blocks, and commands to format an image, allocate and free blocks, and print the layout.",
+      "intent": "I'm writing a small but complete file system in C called imgfs. It lives inside a single image file and is driven from the command line. To begin, create a file-system image inside one ordinary file: a header block that describes the layout, a map of free blocks, and commands to format an image, allocate and free blocks, and print the layout.",
       "fixtures": "A freshly formatted 64 MB image file with 4 kB blocks and a generated list of 500 allocate and free commands.",
       "check": "The layout command prints the header fields, the free-map position and a free-block count; after the 500 commands the free count equals the starting count minus the blocks still held, and the image file size is exactly 64 MB.",
       "followups": [

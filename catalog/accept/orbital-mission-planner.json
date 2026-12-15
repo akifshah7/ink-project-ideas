@@ -18,7 +18,7 @@
     {
       "theme": "Two-body orbits",
       "kind": "add",
-      "intent": "Make up a small planetary system with a star, four planets and a couple of moons, and let me put a craft in orbit around one body and step it forward in time. Print position, speed and total energy at chosen times.",
+      "intent": "The goal is an orbital mission planner in Rust called orbit, for working through mission design exercises in an invented planetary system. To start, make up a small planetary system with a star, four planets and a couple of moons, and let me put a craft in orbit around one body and step it forward in time. Print position, speed and total energy at chosen times.",
       "fixtures": "A generated system file with one star, four planets and two moons (masses, radii, starting positions and speeds) plus one craft in a 7,000 km circular orbit around the second planet.",
       "check": "Printed rows at ten chosen times show position, speed and total energy, with energy the same to at least six digits and the craft back at its start point after one period.",
       "followups": [

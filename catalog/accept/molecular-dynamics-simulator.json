@@ -18,7 +18,7 @@
     {
       "theme": "Particles and periodic box",
       "kind": "add",
-      "intent": "Set up a box of atoms that repeats in every direction, so an atom leaving one side comes back in the other. Fill it and print positions and speeds.",
+      "intent": "I'm writing a molecular dynamics simulator in C called mdsim that moves atoms under simple force laws so that energies and structure can be measured. To begin, set up a box of atoms that repeats in every direction, so an atom leaving one side comes back in the other. Fill it and print positions and speeds.",
       "fixtures": "A generated cubic box of side 10 units holding 500 atoms at seeded random positions with seeded random speeds.",
       "check": "A table of 500 rows prints positions and speeds, every position lies inside the box, and an atom moved past one face is printed back inside at the opposite face.",
       "followups": [

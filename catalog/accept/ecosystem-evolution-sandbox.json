@@ -18,7 +18,7 @@
     {
       "theme": "Seeded world with plants and grazers",
       "kind": "add",
-      "intent": "I want a world I can create from a seed and step forward: a grid of ground where plants grow back at a set rate, and grazers that move, eat, spend energy and starve. Two runs with the same seed must give exactly the same world, tick for tick, and a different seed must give a different one. Give me commands to create a world, step it, and print a census.",
+      "intent": "I'm building evo, an ecosystem evolution sandbox in Rust: a simulated world where creatures with heritable traits forage, hunt and breed, so that selection shows up in numbers. To start, I want a world I can create from a seed and step forward: a grid of ground where plants grow back at a set rate, and grazers that move, eat, spend energy and starve. Two runs with the same seed must give exactly the same world, tick for tick, and a different seed must give a different one. Give me commands to create a world, step it, and print a census.",
       "fixtures": "A generated 100 by 100 world from seed 7 with 400 grazers and plant cover on every cell, a second world from seed 8 with the same settings, and a hand-worked 3 by 3 world with one grazer whose position, energy and the plant energy of each cell are written out for five ticks.",
       "check": "Stepping seed 7 for 500 ticks twice prints the same census line and the same checksum of the whole world both times, seed 8 prints a different checksum, and a test steps the 3 by 3 world and matches the hand-worked positions and energies at each of the five ticks.",
       "followups": [

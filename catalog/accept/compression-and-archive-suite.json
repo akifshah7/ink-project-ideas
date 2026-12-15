@@ -18,7 +18,7 @@
     {
       "theme": "Dictionary and entropy coding",
       "kind": "add",
-      "intent": "Start with two simple methods: run-length coding, then a dictionary method that replaces repeated strings with references back to earlier data. Compress and decompress the real files in samples/canterbury/ and some generated test files, and prove the round trip is exact.",
+      "intent": "Let's make packbox, a compression and archive suite in Rust with its own compressor and archive format for shipping large bundles of files, built from first principles. Start with two simple methods: run-length coding, then a dictionary method that replaces repeated strings with references back to earlier data. Compress and decompress the real files in samples/canterbury/ and some generated test files, and prove the round trip is exact.",
       "fixtures": "samples/canterbury/: the 11 real files of the Canterbury corpus (English text, source code, a spreadsheet, a picture, a program and more). Plus three generated test files of 1 MB each for the exact size checks: text-like words drawn from a 2,000-word list, a repeated 64-byte pattern, and seeded random bytes.",
       "check": "For both methods each generated file and each of the 11 Canterbury files decompresses to bytes with the same length and checksum as the original, with each original's checksum also confirmed by the machine's own checksum command, and the repeated-pattern file comes out under 5 percent of its original size.",
       "followups": [

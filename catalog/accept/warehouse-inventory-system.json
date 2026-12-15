@@ -18,7 +18,7 @@
     {
       "theme": "Items and locations",
       "kind": "add",
-      "intent": "Set up the basics: items with a code, description, unit and size, and locations named by zone, aisle, bay and level. I want to add them, list them and see stock by item and by location, saved to a file that reopens.",
+      "intent": "Let's start on stock, a warehouse inventory system in Go that runs in the terminal and knows what is where and why. Set up the basics: items with a code, description, unit and size, and locations named by zone, aisle, bay and level. I want to add them, list them and see stock by item and by location, saved to a file that reopens.",
       "fixtures": "A generated starter warehouse of 50 items and 120 locations in 3 zones, with stock placed in 80 of the locations.",
       "check": "Stock by item and stock by location both total the same number of units, and after saving and reopening the file both listings print identical output.",
       "followups": [

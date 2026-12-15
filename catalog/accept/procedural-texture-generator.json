@@ -18,7 +18,7 @@
     {
       "theme": "Image buffers and image file writing",
       "kind": "add",
-      "intent": "Start with the ground everything else stands on: an image held in memory as floating-point values with one to four channels, and commands to write it out as image files and read them back. I want a plain greyscale and colour format first and then a compressed lossless format written by hand, including its checksums. Give me a test-card command so there is something to write.",
+      "intent": "This project is grain, a command-line procedural texture generator in C that builds seamless, tileable textures from a written recipe of noise and pattern sources, filters, blends and colour steps. Start with the ground everything else stands on: an image held in memory as floating-point values with one to four channels, and commands to write it out as image files and read them back. I want a plain greyscale and colour format first and then a compressed lossless format written by hand, including its checksums. Give me a test-card command so there is something to write.",
       "fixtures": "Generated test cards at 16, 256, 1024 and 4096 pixels square with 1, 3 and 4 channels (a horizontal ramp, a vertical ramp, a checkerboard of 8-pixel squares and a seeded random field), each with the checksum of its raw values recorded by the generator.",
       "check": "Every test card written in each format and read back gives pixel values identical to the 8-bit or 16-bit rounding of the original, the info command prints width, height, channels, bit depth and a checksum that matches the generator's record, and the 256-pixel ramp reports exactly 256 distinct grey levels.",
       "followups": [

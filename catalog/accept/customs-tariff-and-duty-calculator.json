@@ -18,7 +18,7 @@
     {
       "theme": "Tariff book and classification lookup",
       "kind": "add",
-      "intent": "I want to start with the tariff book. It is a tree: sections, chapters, headings and ten-digit codes, each with a description, a unit and a basic rate of duty. Load it from a text file, let me look a code up and see the whole path down to it, and help me find the right code for goods from a description. A code that is not a final line of the book must not be accepted for a declaration.",
+      "intent": "I want to build dutycalc, a Rust program that classifies goods in the tariff book of an invented trade area and works out exactly what duty and tax each consignment owes. Start with the tariff book. It is a tree: sections, chapters, headings and ten-digit codes, each with a description, a unit and a basic rate of duty. Load it from a text file, let me look a code up and see the whole path down to it, and help me find the right code for goods from a description. A code that is not a final line of the book must not be accepted for a declaration.",
       "fixtures": "A generated tariff book of 21 sections, 97 chapters, 1,200 headings and 14,000 ten-digit codes with descriptions built from a word list, and 5,000 lookup and search questions with the generator's answers, including 600 codes that are valid headings but not final lines and 400 that do not exist.",
       "check": "All 14,000 codes load with their paths, every lookup prints the generator's description, unit and rate, the 600 non-final and 400 unknown codes are refused with the reason and the nearest valid codes, and a text search for each of 1,000 generated descriptions has the right code in its first five results.",
       "followups": [

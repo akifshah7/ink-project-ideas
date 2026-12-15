@@ -18,7 +18,7 @@
     {
       "theme": "Players, sides and the match engine",
       "kind": "add",
-      "intent": "Start with a single match of kessel. Players have ratings for shooting, passing, tackling, keeping and stamina, a side fields seven with five on the bench, and the match is played minute by minute through four quarters: possession, passes, tackles, shots, saves, goals worth 1 from inside the arc and 2 from outside. I want a match report and a line of statistics for every player.",
+      "intent": "Here is the project: a sports league season simulator in Rust called kessel, which runs whole seasons of a made-up league for an invented seven-a-side ball game, also called kessel. Start with a single match of kessel. Players have ratings for shooting, passing, tackling, keeping and stamina, a side fields seven with five on the bench, and the match is played minute by minute through four quarters: possession, passes, tackles, shots, saves, goals worth 1 from inside the arc and 2 from outside. I want a match report and a line of statistics for every player.",
       "fixtures": "A seeded generator of players and sides with an overall strength I can set; two sides of equal strength and two with a large gap; and 20,000 seeded matches of each pairing.",
       "check": "One seeded match prints the same report twice, each side's score equals the sum of its players' goals with long goals counted double, shots equal goals plus saves plus misses, equal sides each win 45 to 55 percent of decided matches over 20,000, and the much stronger side wins at least 80 percent.",
       "followups": [

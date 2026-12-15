@@ -18,7 +18,7 @@
     {
       "theme": "Hex map generation",
       "kind": "add",
-      "intent": "Make me a hex map from a seed number: land and sea, hills, forest, desert, rivers, and a text printout I can read. The same seed must give the same map every time.",
+      "intent": "I want my own hex strategy game in C++ called hexrealm, an original empire game on a hex map that runs in a terminal and is driven by typed commands. To start, make me a hex map from a seed number: land and sea, hills, forest, desert, rivers, and a text printout I can read. The same seed must give the same map every time.",
       "fixtures": "Three generated maps of 40 by 25 hexes from seeds 1, 2 and 3, each with land, sea, hills, forest, desert and rivers.",
       "check": "Running seed 1 twice prints the same text map character for character, seeds 2 and 3 print different maps, and every terrain kind appears at least once.",
       "followups": [

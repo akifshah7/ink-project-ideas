@@ -18,7 +18,7 @@
     {
       "theme": "In-memory table and write-ahead log",
       "kind": "add",
-      "intent": "I want put, get and delete commands on a store folder. Keep recent writes in a sorted in-memory table and append every write to a log file first, so that reopening the store replays the log and nothing confirmed is lost.",
+      "intent": "I'm building a log-structured key-value store in Rust called kvstore, a fast store for keys and values that lives inside a program, with a command-line tool to drive and inspect it. To begin, I want put, get and delete commands on a store folder. Keep recent writes in a sorted in-memory table and append every write to a log file first, so that reopening the store replays the log and nothing confirmed is lost.",
       "fixtures": "A generated command script of 5,000 puts, 500 deletes and 1,000 gets over 2,000 keys, with a file of the expected final value of every key.",
       "check": "After running the script, closing and reopening the store, every get returns the expected value, the 500 deleted keys read as not found, and the log file holds one record per write.",
       "followups": [

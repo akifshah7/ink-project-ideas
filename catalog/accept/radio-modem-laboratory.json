@@ -18,7 +18,7 @@
     {
       "theme": "Tones and timed-code keying",
       "kind": "add",
-      "intent": "Start with tones. Write a WAV file with a tone at a chosen frequency, level and length, then read a WAV file and tell me which tones are in it and how strong each one is. Then the oldest mode: a tone switched on and off as short and long marks. Turn a text message into a keyed tone at a chosen speed, and decode such a sound file back to text.",
+      "intent": "I want a radio modem laboratory in C, named modembench, for trying out digital signalling modes on a computer: it turns messages into sound files, turns sound files back into messages, and adds noise and fading in between. Start with tones. Write a WAV file with a tone at a chosen frequency, level and length, then read a WAV file and tell me which tones are in it and how strong each one is. Then the oldest mode: a tone switched on and off as short and long marks. Turn a text message into a keyed tone at a chosen speed, and decode such a sound file back to text.",
       "fixtures": "A generated two-second WAV file at 8000 samples per second holding three tones at 600, 1000 and 1500 Hz at levels 1.0, 0.5 and 0.1. Plus a generated keyed-tone WAV file carrying a 40-character test message at 20 words per minute on a 700 Hz tone.",
       "check": "The analysis lists three tones within one analysis step of 600, 1000 and 1500 Hz, with strengths in the ratio 1.0 to 0.5 to 0.1 within 5 percent. Decoding the keyed file prints the 40-character message exactly, and the measured short mark length matches the chosen speed within 2 percent.",
       "followups": [

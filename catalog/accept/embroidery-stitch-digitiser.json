@@ -18,7 +18,7 @@
     {
       "theme": "Shape files and running stitches",
       "kind": "add",
-      "intent": "My artwork is a set of outlined shapes with straight and curved edges, each with a colour and a note saying how it should be sewn. I want satin to read a plain text shape file, sew every outline as a line of running stitches of a length I set, and print the stitch list with counts and total thread path length.",
+      "intent": "We are making satin, an embroidery stitch digitiser in C++. It is a command-line program that takes artwork drawn as outlined shapes and works out every needle point a machine must sew to stitch it. The artwork is a set of outlined shapes with straight and curved edges, each with a colour and a note saying how it should be sewn. To begin, I want satin to read a plain text shape file, sew every outline as a line of running stitches of a length I set, and print the stitch list with counts and total thread path length.",
       "fixtures": "A generator command that writes 50 seeded shape files in millimetres: lines, rectangles, circles, stars and curved blobs from 3 mm to 250 mm across, with straight segments, circular arcs and cubic curves, each with a side file giving the true outline length from the generator's formulas.",
       "check": "satin run on the 50 files prints per shape the stitch count, shortest and longest stitch and path length; path length is within 0.5 percent of the side file; no stitch is longer than the set 2.5 mm, and no stitch is shorter than 0.5 mm except a closing stitch that is reported; circles of 10 mm radius give the hand-worked count of 26 stitches.",
       "followups": [
