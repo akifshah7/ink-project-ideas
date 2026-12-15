@@ -1,9 +1,0 @@
-{
-  "project": "example-i1",
-  "machine": "configured-machine",
-  "model": "allowed-model",
-  "folder": "example-i1",
-  "ses_prefix": "ex1",
-  "seed": null,
-  "prompt_engine": "driver"
-}

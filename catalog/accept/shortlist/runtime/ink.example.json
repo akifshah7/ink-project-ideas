@@ -1,7 +1,0 @@
-{
-  "server": "root@worker.example.invalid",
-  "chat_user": "runner",
-  "folder": "/home/runner/work/example",
-  "local": "/absolute/path/to/local/worktree",
-  "chat_prefix": "example"
-}
