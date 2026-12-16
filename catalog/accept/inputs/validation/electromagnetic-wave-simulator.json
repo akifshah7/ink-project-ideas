@@ -1,0 +1,62 @@
+{
+  "idea": "electromagnetic-wave-simulator",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, fdtd, prints its name and runs a first smoke check: it steps a 200-cell one-dimensional vacuum line for 100 steps at a Courant number of exactly 1 and prints that the pulse peak moved 100 cells. Use only the C standard library with the maths library, no outside code and no network. Generated scene files, recorded signals, field pictures and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated run description for a 2,000-cell line with a 1 mm cell, a Gaussian pulse 30 steps wide launched at cell 200, and probes at cells 600 and 1,400; the expected arrival steps are worked out by hand from the cell size and the speed of light.",
+      "expected": "With a Courant number of 1 the pulse peak reaches the probe at cell 600 exactly 400 steps after it peaks at the source and the probe at cell 1,400 exactly 1,200 steps after, and the recorded shape at both probes equals the launched shape to 12 decimal places."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated scene of 400 by 400 cells with a point source in the middle, and a second scene of 600 by 300 cells holding a dielectric half-space of relative permittivity 4; field pictures are 8-bit grey files of at most 600 by 600 pixels.",
+      "expected": "In the empty scene the wave front after 150 steps is a ring whose radius measured along the axes and along the diagonals differs by less than 1.5 percent, the printed checksum of the saved picture is the same on two runs, and in the second scene a plane pulse reflects from the half-space with a ratio of minus 0.333 within 0.005."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated 200 by 200 cell test scene with a point pulse off-centre, and the same scene embedded in a 1,000 by 1,000 cell grid run in memory as the echo-free reference; nothing from the large run is saved.",
+      "expected": "Comparing probe signals against the large reference grid, the one-way edge leaves a worst-case echo of about minus 30 to minus 40 decibels, and a 10-cell absorbing layer leaves less than minus 70 decibels at every one of 16 probes, printed as a table."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 60 scene files, 40 of them deliberately broken in different ways (cut off halfway, numbers out of range, overlapping edge settings, zero-sized grids, non-numbers), plus closed-box scenes of 80 by 80 cells for the conservation checks.",
+      "expected": "Every broken scene gives a clear message and a non-zero exit with no crash; in the closed lossless box the staggered energy measure stays constant to 1 part in 1e9 over 100,000 steps; a run stopped at step 5,000 and resumed gives final field files byte-identical to an uninterrupted run; and each fault found is listed with its new test."
+    },
+    {
+      "n": 5,
+      "fixtures": "Generated scenes of 300 by 300 cells: an empty one for leakage, one with a dielectric slab 40 cells thick of relative permittivity 4, and one with a quarter-wave matching layer of permittivity 2 in front of a half-space of permittivity 4 designed for 10 GHz.",
+      "expected": "In the empty scene the field outside the injection box stays below minus 60 decibels of the incident peak at an angle of 30 degrees; the slab's reflection over 2 to 18 GHz at 81 frequencies agrees with the exact slab formula within 0.01 in magnitude; and the matched layer's reflection dips below 0.02 at 10 GHz within 1 percent in frequency."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated 1,000 by 1,000 cell scene with three materials, a 10-cell absorbing layer and 16 probes, run for 2,000 steps entirely in memory; and the 30 saved probe tables of the earlier test scenes as the reference for unchanged results.",
+      "expected": "A printed report gives cells per second and the share of time in the main update, the absorbing layer, the injection and the frequency sums before and after; the after figure is at least twice the before figure; and all 30 reference probe tables are identical to 12 significant figures."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated waveguide scene 46 by 20 by 240 cells with a 0.5 mm cell, giving a guide 22.86 mm by 10.16 mm in section within half a cell, driven over 7 to 13 GHz; and a closed box of 40 by 30 by 20 cells for the resonance check. Field slices are saved as grey pictures under 100 KB each.",
+      "expected": "The closed box's six lowest resonances agree with the closed-form values within 0.5 percent; in the empty guide a wave below the cutoff near 6.56 GHz dies away along the guide while at 10 GHz the measured guide wavelength is 39.7 mm within 1 percent; and the empty guide's reflection is below minus 40 decibels across 7 to 13 GHz."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated dipole scene of 60 by 60 by 100 cells with a 5 mm cell and a wire 0.5 mm in radius, lengths of 0.1 and 0.5 wavelength at 300 MHz, driven through 50 ohms with a pulse covering 100 to 500 MHz; pattern tables hold 37 by 72 directions.",
+      "expected": "The half-wave dipole's impedance at 300 MHz comes out near 73 plus 42j ohms, within 10 percent on each part, with resonance near 0.47 to 0.48 of a wavelength; its directivity is 1.64 within 3 percent; and the short dipole's pattern follows sine squared of the angle from the wire within 2 percent with directivity 1.5."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 45 saved scenes built up so far across one, two and three dimensions, each with its probe tables, spectra, pattern tables and state files recorded before the reorganisation.",
+      "expected": "The whole test suite passes, all 45 scenes give byte-identical tables and state files before and after, cells per second on the 1,000 by 1,000 benchmark is within 3 percent of the earlier figure, and the organisation notes describe the shared parts and how to add a source."
+    },
+    {
+      "n": 10,
+      "fixtures": "Generated scenes with a relaxing half-space (static permittivity 80, high-frequency 5, relaxation time 9 picoseconds), a free-electron metal slab and a single-resonance absorber, each with exact reflection worked out from the frequency-dependent formula; and a sweep description varying dipole length over 41 values.",
+      "expected": "Reflection from each of the three materials agrees with the exact frequency-dependent formula within 0.01 over 81 frequencies; the dipole-length sweep finds the resonant length within 0.5 percent of the single fine run; and a sweep stopped after 17 of 41 points resumes at point 18 and produces a final table identical to an uninterrupted sweep."
+    }
+  ]
+}

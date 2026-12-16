@@ -1,0 +1,62 @@
+{
+  "idea": "skeletal-animation-and-retargeting-toolkit",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder holds a package.json and src/main.ts run directly by Node, with a tests folder for node --test. Its command, rigkit, prints its name and runs a first smoke check: it builds a two-bone arm with bone lengths 0.30 and 0.25, bends the elbow by 90 degrees and prints tip=(0.300, 0.250, 0.000). Use only the Node.js standard library with no packages installed, no outside code and no network. Generated skeletons, clips, images and reports go under scratch/, which is not kept in the repository and is kept under 30 MB, with every single file under 8 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated biped skeleton of 52 joints with fingers, a generated quadruped of 38 joints, and 500 generated random poses per skeleton with the world position of every joint worked out by the generator through plain 4 by 4 matrix products.",
+      "expected": "For all 1,000 poses the printed world positions agree with the generator's matrix-product positions to within 1e-9 units, the skeleton summary prints 52 and 38 joints with the right chain lengths, and saving and reloading a skeleton file reproduces it byte for byte."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated walk cycle of 52 joints and 2,400 frames at 60 frames per second built from smooth formulas so the exact pose at any time is known, a generated clip with fast spins of up to 900 degrees per second, and a text clip file of about 4 MB with one row per frame.",
+      "expected": "Sampling the walk at 5,000 random times gives joint positions within 0.2 mm of the formula's on a 1.7 m figure, resampling from 60 to 24 and back to 60 frames per second keeps the worst joint error under 2 mm, and trimming then rejoining the two halves reproduces the original frames exactly."
+    },
+    {
+      "n": 3,
+      "fixtures": "Generated edge-case rotations (identity, exact half-turns about every axis, angles of 1e-12, non-unit and zero quaternions), 60 malformed skeleton and clip files, a clip of 300 joints and 3,000 frames in binary (about 7 MB), and a clip of one frame and one of zero frames.",
+      "expected": "Every command over the whole set either succeeds or stops with a clear message and a non-zero exit, with no uncaught exception; an independent matrix-only evaluation of 2,000 sampled poses agrees with the quaternion path within 1e-9; and the reply lists each fault found with the test that now covers it."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 52-joint biped, a generated 12-joint tail chain, 5,000 generated reachable hand and foot targets made by posing the skeleton and recording where the end landed, and 500 unreachable targets beyond full extension.",
+      "expected": "For all 5,000 reachable targets the solved end position is within 0.1 mm of the target, no solved joint is outside its limits, the 500 unreachable targets give a fully stretched limb pointing at the target with the remaining distance printed, and the tail reaches 98 per cent of its targets within 1 mm in under 30 rounds."
+    },
+    {
+      "n": 5,
+      "fixtures": "Generated walk, run and idle clips of 52 joints with foot-down markers, the walk at 1.4 m per second with a 1.1 second cycle and the run at 3.5 m per second with a 0.7 second cycle, a generated upper-body wave clip, and a walk that turns 90 degrees over 3 seconds.",
+      "expected": "A half-and-half blend of walk and run, aligned by stride, travels at a speed within 2 per cent of the expected blended figure with feet still landing on markers; a cross-fade's joint speeds show no jump larger than the clips' own peak; the wave layered on the walk leaves leg joint positions unchanged within 1e-9; and looping the turning walk four times ends facing the start within 0.1 degrees."
+    },
+    {
+      "n": 6,
+      "fixtures": "Fifty saved command lines covering every command so far with their saved outputs from before the session, and the complete test suite.",
+      "expected": "All fifty saved runs give byte-identical output afterwards, the whole test suite passes unchanged, and the notes on how the program is organised describe the new pose and track types."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated walk of 1,800 frames with true contact intervals known, to which the generator adds foot slide of up to 4 cm per contact, ground penetration of up to 2 cm and float of up to 3 cm; a generated uneven ground given as a height grid; a clip of a character carrying a box with both hands.",
+      "expected": "Detected contact intervals overlap the true ones by at least 95 per cent; after clean-up the largest movement of a planted foot is under 0.5 mm, no foot is more than 1 mm below the ground or more than 1 mm above it while planted, the hips move by under 1.5 cm from the original, and the pop finder reports no jumps."
+    },
+    {
+      "n": 8,
+      "fixtures": "A workload built in memory and discarded after the run: a 52-joint clip of 36,000 frames sampled at 100,000 random times, a four-clip blend over 36,000 frames, and foot clean-up over 36,000 frames; the saved outputs of the fifty earlier runs.",
+      "expected": "A printed table gives time and peak memory before and after for sampling, blending and clean-up, each at least twice as fast, with joint positions equal to the earlier results within 1e-12 and the fifty saved runs byte-identical."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 52-joint biped as source; three generated targets: one 20 per cent shorter with 30 per cent longer arms, one with 3 spine joints where the source has 5 and different joint names, and one whose rest pose has arms down where the source's are out to the sides; walk, run, reach and carry clips of 1,200 frames each with contact markers.",
+      "expected": "For each target the transferred walk has the same contact intervals as the source within 2 frames, planted feet move under 1 mm, feet stay within 1 mm of the ground, stride length scales with leg length within 2 per cent, and the angle between corresponding limb directions in source and target averages under 3 degrees."
+    },
+    {
+      "n": 10,
+      "fixtures": "Walk, run, idle and reach clips of 52 joints and 3,600 frames each (about 1.5 MB each in the raw binary format), and a generated clip with long holds and sudden fast moves.",
+      "expected": "At a tolerance of 1 mm each compressed clip is under one tenth of its raw size, the worst world-space joint error measured on every original frame is at or below 1 mm, contact markers are preserved, and unpacking gives a clip every other command accepts."
+    }
+  ]
+}

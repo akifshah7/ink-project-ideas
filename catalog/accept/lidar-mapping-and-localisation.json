@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "id": "lidar-mapping-and-localisation",
+  "title": "Lidar mapping and localisation",
+  "name": "gridslam",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want a tool that takes the range scans and wheel odometry a robot records while driving round a building and produces both a map of the building and the path the robot actually took. The hard part is that odometry drifts, so walls smear and corridors bend, and the only cure is to line each scan up against what has been seen before and to recognise a place on returning to it, then spread the correction back over the whole path without tearing the map. It needs a building and sensor simulator with a known true path, an occupancy grid, scan matching, a graph of poses with loop closing and sparse optimisation, submaps that move with the corrected poses, localisation inside a saved map from an unknown start, saved sessions that can be resumed, and accuracy reports against the true path and floor plan.",
+  "persona": "Warehouse robotics developer who runs each change on simulated drives through generated buildings and reports the path errors, map scores and timings the commands printed.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, gridslam, with a CTest smoke test. Its first smoke check casts a single range beam from the centre of a 10 m square room built in code, at 30 degrees to the wall, and prints the hit point and the range, which must equal the worked value of 5.7735 m to four decimals. Use only the C++ standard library, no outside code and no network. Generated buildings, drive recordings, map images and report tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Building, robot and sensor simulator",
+      "kind": "add",
+      "intent": "This project is a lidar mapping and localisation tool in C++, to be called gridslam, which builds a map of a building from range scans and odometry while working out where the robot is. Before any mapping I need data with a known answer: a simulator that generates a floor plan of walls, shelving and doorways, drives a robot along a route through it, and writes a recording of timed odometry readings and range scans, with the true pose kept in a separate truth file the mapper is never shown.",
+      "fixtures": "A generated warehouse from seed 1, 60 m by 40 m, with outer walls, 8 aisles of shelving, 3 rooms and doorways, about 400 wall segments; a 600 m drive at up to 1.2 m/s that goes round the aisles twice, recorded as 3,000 scans of 360 beams with 30 m reach at 5 Hz and odometry at 20 Hz; the recording stays under 7 MB in a compact binary form.",
+      "check": "The recording's summary prints scan count 3,000, odometry count 12,000, duration 600 s and path length within 1 m of 600 m; with noise switched off every beam's range equals an independent brute-force intersection against all segments to 1e-9 m in a test over 10,000 beams; the same seed produces a byte-identical recording twice.",
+      "followups": [
+        {
+          "when": "After noise-free ranges match the brute-force test",
+          "intent": "Ray casting against 400 segments for every beam is slow. Put the segments in a spatial index so a beam only tests walls near its line, and keep the brute-force version in the tests as the reference.",
+          "check": "Generating the 3,000-scan recording takes at least 8 times less time than brute force, both timings printed, and all 1,080,000 ranges are identical between the two."
+        },
+        {
+          "when": "With fast ray casting",
+          "intent": "Make the sensor realistic: range noise that grows with distance, beams that return nothing beyond reach or off glancing surfaces, a few random dropouts, and the fact that the robot moves while one sweep is being taken.",
+          "check": "Measured noise at 2 m and 20 m matches the configured 1 cm and 4 cm within 10 percent over 50,000 beams, between 1 and 3 percent of beams are marked no-return, and at 1.2 m/s the first and last beam of a sweep are cast from positions about 0.24 m apart."
+        },
+        {
+          "when": "Once sweeps account for motion",
+          "intent": "Model odometry the way wheels behave: left and right wheel travel with a small scale error on each, slip in turns and random noise, integrated into a drifting pose. I want the drift to be bad enough to matter.",
+          "check": "With the default error settings the odometry-only pose at the end of the 600 m drive is between 3 m and 15 m from truth with a heading error over 5 degrees, and with errors set to zero it is within 1 mm."
+        },
+        {
+          "when": "Should the recording format need to carry more",
+          "intent": "Lay the recording out as typed records with a header that gives sensor mounting offset, beam angles, reach and units, a check value per record, and a dump command that prints any range of records as text.",
+          "check": "The dump of records 100 to 110 prints kind, time and fields for each, a recording with one flipped byte reports the record number that fails its check value, and a sensor mounted 0.2 m ahead of the wheel axis is reflected in the scan origins."
+        },
+        {
+          "when": "Since records are typed",
+          "intent": "Add moving things: people and a second vehicle crossing the aisles on scripted paths, marked in the truth file, because a real building is never static.",
+          "check": "With 6 movers enabled between 1 and 4 percent of beams end on a mover according to the truth file, and a count per scan is printed in the summary."
+        },
+        {
+          "when": "Given a full recording with movers",
+          "intent": "Generate other buildings from the same tool: a long featureless corridor, an open hall with pillars, and an office floor with many similar rooms, each with a route and a truth file.",
+          "check": "Three more recordings are produced from seeds 2 to 4, each under 7 MB, and their summaries print wall count, route length and the fraction of beams at maximum reach, which exceeds 30 percent in the open hall."
+        }
+      ]
+    },
+    {
+      "theme": "Occupancy grid from known poses",
+      "kind": "add",
+      "intent": "Now the map itself, first under the easy assumption that the poses are known. I want an occupancy grid where each cell holds the evidence for being free or occupied, updated along every beam, and commands that build the grid from a recording using either the true poses or raw odometry and save it as a plain image file plus a small description file. Then I can see by numbers how good a map from perfect poses is and how bad one from odometry is.",
+      "fixtures": "The seed 1 warehouse recording with its truth file; the floor plan rasterised at 5 cm as the reference grid of 1,200 by 800 cells; a hand-built 3 m room with one scan whose expected cell states are listed by hand.",
+      "check": "The hand-built room test matches the listed free, occupied and unknown cells exactly; the map from true poses agrees with the reference floor plan on at least 97 percent of the cells both have decided, with walls no thicker than 3 cells; the map from raw odometry scores below 75 percent; both images are written as 1,200 by 800 greyscale files under 1 MB with their checksums printed.",
+      "followups": [
+        {
+          "when": "After the true-pose map scores above 97 percent",
+          "intent": "Walk each beam through the grid with an exact cell-by-cell traversal so that no cell the beam crosses is skipped and none is visited twice, including beams that run exactly along a cell edge or through a corner.",
+          "check": "A test of 100,000 random beams compares the visited cells with a slow reference that samples every millimetre and finds no missing and no extra cell, and axis-aligned and corner-crossing beams have their own cases."
+        },
+        {
+          "when": "With exact traversal",
+          "intent": "Store evidence as a clamped log-odds value per cell with separate increments for a hit and a pass-through, and let me set them. Show how quickly the map forgets a mover that has gone.",
+          "check": "A cell hit 10 times then passed through reads free again after a stated number of passes that matches the clamp arithmetic, and with movers enabled fewer than 0.2 percent of finally-occupied cells lie on mover paths."
+        },
+        {
+          "when": "Should the building be larger than the first guess",
+          "intent": "The grid must grow as the robot explores, without my giving its size in advance. Store it in tiles created on demand and report memory used.",
+          "check": "Mapping the warehouse without size hints produces the same image as the fixed-size grid over the common area, memory is under 12 MB, and untouched regions hold no tiles."
+        },
+        {
+          "when": "Where beams hit walls at a shallow angle",
+          "intent": "Account for beam width and range noise in the update so that distant, glancing hits do not paint thick or stepped walls.",
+          "check": "Mean wall thickness measured across 200 sampled wall points falls from over 2.5 cells to under 1.8 cells with the model on, and the agreement score does not drop."
+        },
+        {
+          "when": "Now that walls are thin",
+          "intent": "Give me map comparison tools: agreement with a reference by cell class, a distance score between two maps' wall cells using a distance transform, and a text rendering of any region at a coarse scale.",
+          "check": "Comparing the true-pose map with the floor plan prints a mean wall distance under 4 cm, the odometry map's is over 40 cm, and a 60 by 20 character rendering of the whole warehouse shows the eight aisles."
+        },
+        {
+          "when": "Assuming maps that can be compared",
+          "intent": "Correct each sweep for the robot's motion during it, using the odometry between the first and last beam, and measure what that buys.",
+          "check": "With true poses, turning correction on lowers the mean wall distance on the drive's fast turns by a printed amount of at least 20 percent, and with a stationary robot it changes nothing."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening recordings, grids and geometry",
+      "kind": "reliability",
+      "intent": "Everything from here stands on the recording reader, the grid and the geometry, so go through them now looking for faults and fix what you find, each with a test that would have caught it. Cover recordings that are damaged, cut short or inconsistent, geometric corner cases in ray casting and traversal, very large and very small maps, and interrupted saves. Compare against independent slow methods wherever one exists and tell me what turned up.",
+      "fixtures": "A generated set of 50 damaged recordings from a seeded mangler: cut off mid-record, wrong check values, scans with the wrong beam count, times going backwards, ranges that are negative, infinite or not a number, odometry gaps of 5 s, and a header with zero beams; a 300 m by 300 m sparse site; a 1 m cupboard; 1 million random beams generated in memory.",
+      "check": "Each damaged recording is reported with the record number and reason and either processed with the bad records skipped and counted or refused, by a stated rule, with no crash and a clean run under the compiler's address and undefined-behaviour checks; traversal and ray casting agree with the slow references on all 1 million beams; the reply lists each fault found and its test.",
+      "followups": [
+        {
+          "when": "After all 50 damaged recordings are handled",
+          "intent": "Check angles everywhere: headings must wrap consistently, differences of headings near plus and minus 180 degrees must be small, and averaging headings must not go through zero by mistake.",
+          "check": "A test over 100,000 seeded heading pairs finds every difference in the half-open range of one turn, and a drive that spins on the spot 20 times ends with a heading error under 1e-9 radians in the noise-free case."
+        },
+        {
+          "when": "With headings wrapping safely",
+          "intent": "Look at saving: a map image and its description being written when the program is stopped, a full disk, and loading a description whose image is missing or the wrong size.",
+          "check": "Stopping the save at 10 points leaves either the old pair of files or the new pair and never a mix, and each mismatched or missing file case prints a specific message and exit status 2."
+        },
+        {
+          "when": "Should odometry and scans disagree on time",
+          "intent": "Scans and odometry come from different clocks. Interpolate the pose at each scan's time properly, cope with a scan before the first or after the last odometry reading, and detect a constant offset between the two.",
+          "check": "With a 50 ms offset injected, the estimate printed is within 5 ms, interpolated poses on a noise-free recording match truth to 1 mm, and scans outside the odometry span are skipped with a count."
+        },
+        {
+          "when": "Where the map is huge or tiny",
+          "intent": "Run the sparse 300 m site and the 1 m cupboard through mapping and saving, and fix anything that assumes a typical building: index overflow, images too large to write, empty tiles, a map with no occupied cell.",
+          "check": "The 300 m site maps with under 25 MB of memory and saves as tiles each under 2 MB, the cupboard yields a 20 by 20 cell map with walls on all sides, and an all-free recording saves without error."
+        },
+        {
+          "when": "As soon as extreme sizes pass",
+          "intent": "Throw generated nonsense at the reader: random bytes, valid headers followed by random lengths, and recordings spliced together. It must never read past a buffer or loop forever.",
+          "check": "20,000 seeded random and spliced inputs generated in memory all return within a bounded time with an error or a partial result, and the checked build reports no memory fault."
+        }
+      ]
+    },
+    {
+      "theme": "Scan matching to correct odometry",
+      "kind": "add",
+      "intent": "Now stop trusting odometry. For each new scan I want the pose found by lining the scan up with the map built so far, using odometry only as the first guess, and the scan added to the map at the corrected pose. Start with a straightforward search over a window of shifts and turns around the guess, scored against the grid, followed by a fine adjustment, and show me how much of the drift it removes.",
+      "fixtures": "The four generated recordings with default odometry errors and their truth files; 500 single-scan test cases cut from the warehouse, each with a known pose and a starting guess off by up to 0.5 m and 10 degrees.",
+      "check": "On the 500 single-scan cases the matched pose is within 3 cm and 0.3 degrees of truth in at least 95 percent; over the full warehouse drive the end-of-path error falls from several metres with odometry to under 1 m, the map's agreement with the floor plan rises above 90 percent, and per-scan corrections are printed in a table.",
+      "followups": [
+        {
+          "when": "After single scans line up to centimetres",
+          "intent": "Score a candidate pose against a smoothed likelihood of the map, built from the distance to the nearest occupied cell, so the score has a slope to follow and does not jump with cell quantisation.",
+          "check": "The score as a function of sideways shift printed over plus and minus 30 cm is single-peaked at truth with the smoothed field and visibly stepped without it, and match accuracy on the 500 cases improves."
+        },
+        {
+          "when": "With a smooth score",
+          "intent": "Follow the window search with a fine adjustment by iterated least squares on the smooth field, using its gradient, so the result is not limited to the search step.",
+          "check": "With a search step of 5 cm and 1 degree, the refined pose's median error on the 500 cases is under 1 cm and 0.1 degrees, and the refinement converges in under 10 iterations in 99 percent of cases."
+        },
+        {
+          "when": "Should a scan see mostly a moving vehicle",
+          "intent": "Leave out beams that disagree strongly with the map after a first alignment, so a person or a truck in view does not pull the pose.",
+          "check": "In test cases where 30 percent of beams end on a mover, the matched pose error stays under 5 cm with rejection on and exceeds 15 cm without it in a majority of cases."
+        },
+        {
+          "when": "Whenever the corridor gives no grip along its length",
+          "intent": "In a long plain corridor the match is well fixed sideways and loose lengthways. Work out the uncertainty of each match from the shape of the score around its peak and rely on odometry in the loose direction.",
+          "check": "On the corridor recording the reported covariance's long axis lies along the corridor within 5 degrees with a ratio of at least 10 to 1, and the lengthways drift is no worse than odometry alone where an unweighted matcher slides by metres."
+        },
+        {
+          "when": "Now that each match has an uncertainty",
+          "intent": "Blend odometry and the scan match by their uncertainties instead of taking the match outright, and reject a match whose score is poor or that disagrees wildly with odometry.",
+          "check": "With 2 percent of scans replaced by scans from elsewhere in the building, every bad scan is rejected and the path error is within 10 percent of the clean run."
+        },
+        {
+          "when": "Assuming matches that are weighed and checked",
+          "intent": "Do not add every scan to the map. Choose key scans by distance travelled and angle turned, match the rest for pose only, and show the saving.",
+          "check": "With key scans every 0.3 m or 10 degrees the warehouse map uses about a third of the 3,000 scans, its agreement score is within 0.5 points of using all of them, and mapping time falls."
+        },
+        {
+          "when": "In the open hall with few returns",
+          "intent": "When most beams return nothing the match has little to work on. Detect that from the number of usable beams and the score's shape and fall back to odometry with growing uncertainty, saying so.",
+          "check": "In the open hall recording the stretches with under 20 percent usable beams are listed as odometry-only, and no pose jumps by more than 0.2 m at their ends."
+        }
+      ]
+    },
+    {
+      "theme": "Pose graph and loop closing",
+      "kind": "add",
+      "intent": "Scan matching slows drift but does not remove it: by the second lap of the warehouse the aisles are doubled. I want the path kept as a graph of key poses joined by measured relative moves, with the tool recognising when the robot has come back to a place it mapped earlier, adding that as a new link, and then adjusting every pose so all links fit as well as they can. After that the second lap must land on top of the first.",
+      "fixtures": "The warehouse recording with two laps, the office recording with 14 look-alike rooms, and a generated figure-of-eight drive of 900 m; 200 pose graphs generated from seed 5 with 50 to 2,000 poses, known true poses, noisy links and a stated number of loop links.",
+      "check": "On the 200 generated graphs the optimiser lowers the total weighted error on every graph and recovers poses with mean error under a tenth of the starting error; on the warehouse at least 20 loop links are found on the second lap with none joining different aisles, the mean position error over the whole path falls below 15 cm after optimisation, and the map agreement rises above 95 percent.",
+      "followups": [
+        {
+          "when": "After the second lap lands on the first",
+          "intent": "Write the optimiser as iterated linearised least squares over all poses, with each link weighted by its covariance and the heading handled as an angle, and with a damping step so a bad start does not make it diverge.",
+          "check": "On a hand-worked three-pose triangle the first step's update matches the hand calculation to 1e-9, and on the 200 graphs no run ends with a higher error than it started with."
+        },
+        {
+          "when": "Having got the optimiser converging",
+          "intent": "The equations are sparse, since each link touches two poses. Store and solve them as sparse, with a fill-reducing ordering and a sparse factorisation written here, and compare with the dense solve.",
+          "check": "For the 2,000-pose graph the sparse solve gives the same update as the dense one to 1e-8 and one iteration takes under 50 ms against seconds for dense, with non-zero counts before and after ordering printed."
+        },
+        {
+          "when": "Should a place look like another",
+          "intent": "A wrong loop link wrecks the map. Before accepting one, verify it by matching scans both ways, require several consistent neighbours, and make the optimiser able to switch off a link that fights all the others.",
+          "check": "In the office with 14 similar rooms no false link survives verification, and when 10 false links are injected into a generated graph the robust optimiser's final pose error is within 20 percent of the uninjected result."
+        },
+        {
+          "when": "Where the search for revisits takes long",
+          "intent": "Do not try every earlier pose. Limit candidates by the uncertainty accumulated along the graph since that pose, and use a compact description of each key scan to shortlist places that look alike.",
+          "check": "Candidates tested per key scan average under 5 on the warehouse run against hundreds for try-everything, and the set of accepted loop links is the same."
+        },
+        {
+          "when": "Once candidates are shortlisted",
+          "intent": "Finding the relative pose for a loop candidate needs a wide search since drift may be metres. Do that with a coarse-to-fine search that cannot miss the best cell, and report its score against the runner-up.",
+          "check": "For 300 loop test pairs with starting offsets up to 4 m and 30 degrees, the wide search finds the pose within 5 cm and 0.5 degrees in at least 95 percent, and ambiguous pairs with a runner-up within 5 percent of the best are declined."
+        },
+        {
+          "when": "Since loops close safely",
+          "intent": "Fix the first pose so the solution does not float, and report after each optimisation how far poses moved and which links carry the largest remaining error.",
+          "check": "The first pose is unchanged to 1e-12 after every optimisation, and the report lists the ten worst links with their error in units of their own sigma."
+        },
+        {
+          "when": "Given a path that is consistent",
+          "intent": "Save the graph in a text file of pose and link records that the tool can reload and optimise again, so a session can be continued or examined.",
+          "check": "Saving and reloading the warehouse graph reproduces the same optimised poses to the last printed digit, and a link that names a missing pose is refused with its line number."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring the single grid for submaps",
+      "kind": "remove",
+      "intent": "The one big grid that scans are painted into as they arrive has become the problem: when a loop closes and poses move, everything already painted is in the wrong place and the only fix is to throw the grid away and repaint all scans. I want that single running grid taken out for good and replaced by small submaps tied to poses in the graph, which move rigidly when the graph is adjusted and are combined into a full map only when one is asked for. Everything that used the old grid, matching included, has to move over.",
+      "fixtures": "The four recordings, the saved maps and path tables from the previous sessions as the comparison, and a generated 1,500 m drive of five laps with 40 loop closures.",
+      "check": "No code path builds or reads the old running grid and its option is gone from the command line with a message for anyone who still passes it; scan matching, loop verification and map output all work from submaps; final maps for the four recordings score within 0.5 points of the earlier ones or better; on the five-lap drive the time spent after each loop closure falls from seconds of repainting to under 50 ms.",
+      "followups": [
+        {
+          "when": "After the old grid is gone from every command",
+          "intent": "Decide when a submap is finished and a new one begun, with consecutive submaps overlapping so there is always enough map to match against, and match each scan against the current and previous submap.",
+          "check": "The warehouse run produces between 25 and 60 submaps of about 80 scans each with every scan in two, and scan match accuracy on the 500 test cases is not worse than before."
+        },
+        {
+          "when": "With scans going into overlapping submaps",
+          "intent": "Combine submaps into one map on request at their current poses, resampling rotated submaps properly so walls do not come out dotted or doubled.",
+          "check": "The combined warehouse map has mean wall thickness under 2 cells and no isolated occupied cells inside aisles in a count over the whole image, and combining takes under 2 s."
+        },
+        {
+          "when": "As soon as combined maps are clean",
+          "intent": "Loop closing should now be between a scan and an old submap, and between pairs of submaps. Move the candidate search and verification over and add the links between submap poses and scan poses to the graph.",
+          "check": "The warehouse run finds at least as many verified loop links as before, the graph holds both kinds of pose, and the path error after optimisation is at or below the earlier 15 cm."
+        },
+        {
+          "when": "Should a session be saved midway",
+          "intent": "Define a session folder: the graph, each submap as its own file, and an index. Save incrementally so only new or changed submaps are written, and resume mapping from a saved session with a second recording.",
+          "check": "Mapping the first lap, saving, then resuming with the second lap gives a final map and path identical to one uninterrupted run, and the second save writes only the submaps created since the first."
+        },
+        {
+          "when": "Now that sessions resume",
+          "intent": "Old sessions saved with a single grid image should not become useless. Give a one-time convert command that turns an old saved map into a session with one fixed submap, and remove the old loader.",
+          "check": "The converted warehouse map loads as a session whose combined map is cell-for-cell identical to the old image, and the old load path no longer exists in the program."
+        }
+      ]
+    },
+    {
+      "theme": "Finding the robot in a saved map",
+      "kind": "add",
+      "intent": "Once a building is mapped, a robot switched on somewhere inside it has to work out where it is from scratch and then keep track of itself as it drives, without changing the map. I want a locate command that takes a saved session and a new recording and reports the pose over time, starting with no idea of position, using a cloud of weighted pose guesses that is moved by odometry, weighed against each scan and resampled.",
+      "fixtures": "The saved warehouse and office sessions; 100 new generated drives of 60 m each from random start points with their truth files, 20 of them in the office with look-alike rooms; 10 drives where the robot is silently moved to another place halfway; a drive with 30 pallets added that are not in the map.",
+      "check": "From an unknown start with 20,000 guesses, 90 of the 100 drives converge to within 0.3 m and 3 degrees of truth inside the first 20 m and stay within 0.15 m afterwards; in the office drives the tool reports several candidate places until the route settles which room it is; all 10 moved-robot drives are noticed and re-found within 25 m; results are printed per drive.",
+      "followups": [
+        {
+          "when": "After most drives converge from an unknown start",
+          "intent": "Weigh each guess with a proper beam model that allows for range noise, unexpected obstacles, missing returns and random readings, using a precomputed distance field of the map and only a subset of beams.",
+          "check": "With 30 unmapped pallets in view the pose error stays under 0.2 m with the mixed model and more than doubles with a pure noise-only model, and using 36 of the 360 beams changes accuracy by under 10 percent."
+        },
+        {
+          "when": "With a robust beam model",
+          "intent": "Resample without throwing away diversity: only when the weights have become uneven by a measured amount, with a low-variance scheme, and with motion noise matched to the odometry model.",
+          "check": "A test shows the low-variance scheme keeps each guess a number of times within one of its expected count, and the effective number of guesses printed per step triggers resampling only when it drops below half."
+        },
+        {
+          "when": "Should twenty thousand guesses be wasteful once settled",
+          "intent": "Adapt the number of guesses to how spread out they are, many while lost and few once sure, with a statistical bound deciding the count.",
+          "check": "The count printed over a drive falls from 20,000 to under 800 after convergence and rises again within 3 scans of a silent move, with accuracy unchanged against the fixed-count run."
+        },
+        {
+          "when": "Where rooms look the same",
+          "intent": "Report honestly when the position is ambiguous: cluster the guesses, list each cluster's pose and share of the weight, and give one answer only when one cluster dominates.",
+          "check": "In the office drives the output lists two or more clusters with their weights until a distinguishing doorway is passed, after which one cluster holds over 95 percent, and no single wrong answer is reported before that."
+        },
+        {
+          "when": "Once the tool admits ambiguity",
+          "intent": "Add recovery from being wrong: watch the average scan agreement over a short and a long window, and inject fresh guesses across the map when the short one drops well below the long one.",
+          "check": "For the 10 moved-robot drives the drop is flagged within 5 scans and the pose is re-found in all 10, while the 90 undisturbed drives trigger no injection after convergence."
+        },
+        {
+          "when": "Given a settled pose",
+          "intent": "For the final answer, polish the best cluster's pose with the scan matcher against the submaps and report a covariance, so the output is as accurate as mapping was.",
+          "check": "After polishing, median position error over the converged parts of the 100 drives is under 4 cm, down from the cloud's own figure which is printed beside it."
+        }
+      ]
+    },
+    {
+      "theme": "Faster matching and graph solving",
+      "kind": "optimise",
+      "intent": "Mapping has to keep up with a robot that produces five scans a second, and a large site makes both the wide loop search and the graph solve slow. Measure a full mapping run on the five-lap drive and a large generated graph, tell me where the time goes, and then bring it down with before and after figures and the same maps and paths coming out.",
+      "fixtures": "The 1,500 m five-lap recording; a generated graph of 20,000 poses and 60,000 links built in memory; 300 loop test pairs; the saved final paths and maps of the four recordings as the reference for unchanged results.",
+      "check": "A printed profile splits time between local matching, loop search, verification, graph optimisation and map combination; afterwards the five-lap run processes at more than 25 scans per second and at least 4 times faster than first measured, the 20,000-pose optimisation takes under 2 s, and final paths for the four recordings match the saved ones to within 1 mm with map scores unchanged.",
+      "followups": [
+        {
+          "when": "After the profile names the wide loop search",
+          "intent": "Speed the wide search with a stack of coarser grids that each hold the best score any finer cell could reach, and explore candidates best-first so whole regions are ruled out without scoring them. The answer must be the same as the full search.",
+          "check": "On the 300 loop pairs the result equals the exhaustive search's in every case, candidates scored fall by at least a factor of 50, and time per search drops below 30 ms."
+        },
+        {
+          "when": "With the wide search bounded",
+          "intent": "Do not rebuild and refactorise the whole system every time a link is added. Update the solution incrementally for new poses and links and do a full solve only when the ordering has degraded.",
+          "check": "Adding one pose and two links to the 20,000-pose graph updates in under 5 ms against the full solve's time, and after 1,000 incremental steps the poses agree with a batch solve to 1e-6."
+        },
+        {
+          "when": "Should scoring beams against the field dominate",
+          "intent": "Tighten the inner loop of local matching: precomputed beam directions per heading step, fixed-point lookups into the distance field, and no memory allocation per scan.",
+          "check": "Local matching time per scan falls by at least a factor of 3, allocations per scan measured by a counting allocator in the tests are zero after start-up, and matched poses agree to 1e-6 m."
+        },
+        {
+          "when": "Once the single-thread path is tight",
+          "intent": "Move loop search and verification onto background threads so scans keep flowing while candidates are checked, with results folded in deterministically so that runs repeat.",
+          "check": "Two runs with 4 threads give identical final paths, peak delay between a scan arriving and its pose being printed stays under 100 ms on the five-lap run, and thread counts of 1 and 4 give the same loop links."
+        }
+      ]
+    },
+    {
+      "theme": "Accuracy reports against the true path",
+      "kind": "add",
+      "intent": "I need to state how accurate this is in terms others can check. Using the truth files, which until now only the tests have looked at, I want a report command that compares the estimated path with the true one after the best rigid alignment, measures drift over fixed distances, scores the map against the floor plan, and runs a whole batch of generated buildings so the figures do not rest on one lucky drive.",
+      "fixtures": "A generated batch of 30 buildings from seeds 100 to 129 across the four building styles with drives of 300 m to 900 m, each recording under 7 MB and regenerated on demand so that no more than three are on disk at once; three hand-built paths of 5 poses with alignment and errors worked by hand.",
+      "check": "For the hand-built paths the report prints exactly the hand-worked alignment and error figures; across the 30 buildings it prints per run the root-mean-square and maximum path error after alignment, drift per 10 m and per 100 m travelled, heading error, map agreement and wall distance, and a summary by building style with medians and worst cases; the batch resumes from the last finished run if stopped.",
+      "followups": [
+        {
+          "when": "After the hand-built paths score exactly",
+          "intent": "Do the alignment in closed form as the rigid motion that minimises squared distance between matched poses, pairing by time with interpolation, and offer alignment on the first few metres only as an alternative that shows drift growth.",
+          "check": "Aligning a path with a rotated, shifted copy of itself returns the applied motion to 1e-9, and for the odometry-only path the start-aligned error grows along the route while the fully aligned error is spread evenly."
+        },
+        {
+          "when": "With alignment in closed form",
+          "intent": "Report relative accuracy as well: for every pair of poses a fixed distance apart along the route, compare the estimated relative move with the true one, for distances of 1, 10 and 100 m.",
+          "check": "The table for the warehouse shows relative translation error rising from under 2 cm at 1 m to a larger figure at 100 m for scan-matching-only, and staying nearly flat once loops are closed."
+        },
+        {
+          "when": "Should the tool's own uncertainty be trusted",
+          "intent": "Check the covariances the graph reports against real errors: the fraction of poses whose true position lies inside the stated 95 percent region, per run.",
+          "check": "Across the 30 runs the coverage printed lies between 85 and 99 percent for at least 25 runs, and runs outside that range are listed with their building style."
+        },
+        {
+          "when": "Where a run does badly",
+          "intent": "Give me the means to see why from files alone: a table of error against distance travelled, the events along the way such as loop closures and rejected matches, and a text plot of the estimated and true paths over the map outline.",
+          "check": "For a run with loop closing disabled the table shows error growing to over 1 m with no closure events, and the 100 by 40 character plot shows the two paths separating on the second lap."
+        },
+        {
+          "when": "Since failures can be read from files",
+          "intent": "Add an ablation mode to the batch: run every building with scan matching off, with loop closing off, with robust links off and with everything on, and print one comparison.",
+          "check": "The comparison has 120 rows and a summary in which each feature turned off raises the median path error, with odometry-only the worst by a wide margin."
+        },
+        {
+          "when": "Given figures for every building style",
+          "intent": "Score localisation in the same report: time and distance to converge, steady error, and the rate of wrong confident answers, over the generated relocation drives.",
+          "check": "The localisation section lists convergence distance percentiles and a wrong-confident rate that is zero on the office drives where ambiguity was reported."
+        }
+      ]
+    },
+    {
+      "theme": "One pipeline shared by mapping and locating",
+      "kind": "refactor",
+      "intent": "Mapping, resuming a session, locating in a saved map and the batch reports each wire the same steps together in their own way, with their own copies of the scan preparation and their own ideas about settings and progress output. I want one pipeline with clearly separated stages that all four are built from, so that a change to how scans are prepared or matched is made once and a new mode is a matter of choosing stages. Nothing printed or saved may change.",
+      "fixtures": "The saved outputs of 36 sample runs from fixed seeds: mapping on four building styles, resumed sessions, locate runs with and without relocation, converted old maps, and the full report for 6 buildings.",
+      "check": "The full test suite passes and all 36 sample runs give byte-identical paths, session folders, map images and reports before and after; scan preparation, matching, graph handling and output exist once each and are used by every mode; the notes on how the program is organised describe the stages, what each owns and the order of data through them.",
+      "followups": [
+        {
+          "when": "After the 36 runs match byte for byte",
+          "intent": "Poses, relative moves and covariances are passed as loose triples and arrays, and composing or inverting them is written out by hand in dozens of places. Give them proper types with the operations defined once and tested.",
+          "check": "Tests cover compose, inverse and relative for 10,000 random poses to 1e-12, no file outside the geometry module does the trigonometry by hand, and outputs are unchanged."
+        },
+        {
+          "when": "Having got pose arithmetic in one place",
+          "intent": "Gather every tunable into one settings structure loaded from a file, validated, and saved inside each session so a resumed or located run uses what the map was built with unless I override it.",
+          "check": "A session resumed with a different grid resolution is refused with both values printed, an override option is recorded in the session, and the settings in force are written at the top of every report."
+        },
+        {
+          "when": "Once settings travel with the session",
+          "intent": "Make the session files carry a format version and keep reading sessions written before this tidy-up, with a test that loads one saved from each earlier stage of the project.",
+          "check": "Sessions saved before the change load and continue to identical results, and a session with a higher version than the program knows is refused with a clear message."
+        },
+        {
+          "when": "Now that formats are versioned",
+          "intent": "Unify progress and diagnostics: one event stream that every stage writes to with a time, a kind and fields, selectable verbosity, and no stage printing directly.",
+          "check": "With verbosity at zero the commands print only results, at two the event list for the warehouse includes every loop closure and rejected match with counts equal to the old output's, and output files are unchanged."
+        },
+        {
+          "when": "Assuming one event stream",
+          "intent": "Finish by bringing the organisation notes fully up to date and proving the stages can be recombined: add a map-only mode that takes poses from a file and skips matching, built purely from existing stages.",
+          "check": "The map-only mode fed the truth poses reproduces the true-pose map from the second session with an identical checksum, it adds no new stage code, and the notes walk through how it was assembled."
+        }
+      ]
+    }
+  ]
+}

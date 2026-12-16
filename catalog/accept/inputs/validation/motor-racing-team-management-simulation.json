@@ -1,0 +1,62 @@
+{
+  "idea": "motor-racing-team-management-simulation",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder holds a package.json and src/main.ts run directly by Node, with a tests folder for node --test. Its command, pitwall, prints its name and runs a first smoke check: it simulates a three-lap race between two cars on a made-up circuit from seed 1 and prints laps=3 cars=2 followed by the winner's car number and total time. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated seasons, saves, race records and reports go under scratch/, which is not kept in the repository and is kept under 30 MB, with every single file under 8 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated world file with 10 invented teams, 20 drivers with skill, consistency and racecraft ratings, and 12 invented circuits with lap length, base lap time and lap count; a seed list of 2,000 seeds for repeated races.",
+      "expected": "A race from a given seed prints the same classification and total times on every run; over the 2,000 seeded races the average finishing position of each car follows its pace rank, the fastest car winning between 35 and 60 per cent of the time, and every race's gaps add up consistently with the printed lap times."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 12 circuits each given a tyre-wear rating, a fuel use per lap, a fuel time penalty per kilogram and a pit-lane time loss; six preset stop plans from one stop to three stops; 1,000 seeds per circuit.",
+      "expected": "For each circuit a printed table gives the average race time of each preset plan for a car alone on track over 1,000 seeds; the best plan differs between the lowest-wear and highest-wear circuits, one stop on the first and at least two on the second, and a car's lap times show the expected saw-tooth, getting slower through a stint and quicker after a stop."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 12 circuits each given a rain chance and a safety-car likelihood; car reliability ratings per team; 3,000 seeded race weekends; a scripted weekend where rain is forced to arrive on lap 20 and a safety car on lap 31.",
+      "expected": "Over the 3,000 weekends the share of wet races per circuit matches its rain setting within 3 points, retirements per race average between 2 and 4 with the least reliable team retiring most, safety cars appear at each circuit's set rate within 3 points, and in the scripted weekend every car is on wet tyres within 3 laps of the rain and the field's spread shrinks to under 15 seconds behind the safety car."
+    },
+    {
+      "n": 4,
+      "fixtures": "Saved lap charts and classifications of 300 seeded race weekends covering dry, wet, safety-car and high-retirement races, written before the session, and the complete test suite.",
+      "expected": "All 300 weekends produce byte-identical lap charts and classifications afterwards, the whole test suite passes unchanged, and the notes on how the program is organised describe the race state, the event list and the order in which rules run each lap."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 12 circuits; a brute-force search over every legal plan for a shortened 20-lap race on three circuits, used as the independent answer; 1,000 seeded full races with all teams on the planner and, for comparison, the same races on the best preset plan.",
+      "expected": "On the three shortened races the planner's plan equals the brute-force best to the thousandth of a second; over the 1,000 full races a team on the planner finishes on average at least 0.4 places higher than the same team on the best preset plan; and when a safety car appears, cars that had not yet stopped pit under it in a printed majority of cases."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 300 saved race weekends, of which those recorded with preset plans are re-recorded once on the planner at the start of the session; command scripts and world files from earlier sessions that name a preset plan; the full test suite.",
+      "expected": "No command, setting, world-file field or source file refers to a preset plan any more, old scripts and world files that name one are met with a clear message saying what to use instead, the re-recorded weekends reproduce byte for byte, and the test suite passes with the preset tests replaced by planner equivalents."
+    },
+    {
+      "n": 7,
+      "fixtures": "The generated world extended with team budgets, sponsor offers, driver contracts and wages, a 16-race calendar, and a development tree of about 60 projects across engine, aerodynamics, chassis and reliability; a scripted season of player commands; 200 seeded seasons played with no player input.",
+      "expected": "The scripted season ends with printed drivers' and teams' standings whose points add up race by race under the stated points table, a year-end account in which opening balance plus income minus spending equals closing balance to the unit, a car measurably quicker after completed projects, and a save file made mid-season that loads and finishes the season with identical results."
+    },
+    {
+      "n": 8,
+      "fixtures": "Eighty generated damaged or hand-altered save files, 50 command scripts with wrong, missing and out-of-order commands, a set of extreme worlds (a team with no money, a race where every car retires, a season with one race, 40 drivers for 20 seats), and 30 seeded fifty-season games played with no player input.",
+      "expected": "Every damaged save is refused with the section and reason and never half-loaded, every bad command gets a message naming what was wrong and leaves the game state untouched, every extreme world plays without an uncaught exception, the 30 long games finish with ledgers that balance in every season, and the reply lists each fault found with its test."
+    },
+    {
+      "n": 9,
+      "fixtures": "200 seeded unattended seasons of 16 races and 20 cars for the first measurement and 2,000 for the final one, run in memory with only a summary of a few hundred kilobytes written; the saved results of the 300 race weekends and the 30 long games.",
+      "expected": "A printed table gives seasons per minute and peak memory before and after, with at least a fivefold gain in seasons per minute, final standings of all 200 measured seasons identical to before, and the 300 saved weekends and 30 long games reproducing byte for byte."
+    },
+    {
+      "n": 10,
+      "fixtures": "The world extended with a personality profile per team (cautious, gambler, long-term builder, money-first), a generated pool of 60 young drivers with hidden potential, and 2,000 seeded twenty-season games played with every team, including the player's, under computer control.",
+      "expected": "Across the 2,000 games no team wins more than 45 per cent of all championships, at least six of the ten teams win a title in more than 10 per cent of games, fewer than 3 per cent of team-seasons end bankrupt, the champion changes on average at least once every four seasons, and the printed development and spending patterns differ visibly between the four personalities."
+    }
+  ]
+}

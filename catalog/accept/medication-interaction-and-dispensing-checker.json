@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "id": "medication-interaction-and-dispensing-checker",
+  "title": "Medication interaction and dispensing checker",
+  "name": "rxcheck",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a system that checks every prescription for a patient against an invented formulary before anything is handed out, and then manages the handing out. The hard part is that the checks depend on each other and on the patient: a dose that is fine for an adult is an overdose for a 14 kg child or for someone whose kidneys clear the medicine slowly, two products with different names can hold the same ingredient, and a warning that fires on everything gets ignored. It needs a formulary of products, ingredients and classes, a reader for prescription shorthand with exact dose arithmetic, interaction and duplicate-therapy checks over overlapping courses, dose limits by age, weight, body surface and kidney function, allergy and condition checks, ranked alerts, dispensing from stock by lot and expiry, substitutions, and an override record that cannot be quietly changed.",
+  "persona": "Hospital pharmacist who tries each change on generated wards of patients and prescriptions with planted problems and reports which alerts, quantities and register entries the commands printed.",
+  "stack": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder holds a package.json and src/main.ts run directly by Node, with a tests folder for node --test. The command, rxcheck, prints its name and runs a first smoke check: it reads one built-in prescription line for an invented product, 250 mg three times a day for 7 days, and prints the single dose, the daily dose of 750 mg, the 21 doses needed and the line smoke: 1 prescription, daily 750 mg, 0 alerts. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated formularies, patient files, stock, journals and reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Formulary and prescription shorthand",
+      "kind": "add",
+      "intent": "I'm putting together a medication interaction and dispensing checker in TypeScript, to be called rxcheck: it checks prescriptions against an invented formulary for clashes, duplicates, wrong doses and allergies, and manages dispensing. The first step is the groundwork. I want a formulary file format for products (name, form, route, strength, pack sizes) built from ingredients that belong to classes, and a reader for prescriptions the way they are written: dose with unit, route, frequency shorthand such as twice daily, every 8 hours, at night or when needed up to four times a day, and duration. From these work out the single dose, the daily dose per ingredient and the total quantity, exactly.",
+      "fixtures": "A seeded generator that writes an invented formulary of 3,000 products over 900 ingredients and 120 classes (about 1 MB) with made-up names, and 50,000 prescription lines (about 4 MB) in the shorthand with the expected single dose, daily dose per ingredient and total quantity computed by the generator in exact fractions.",
+      "check": "All 50,000 lines are read and the single dose, daily dose per ingredient and total quantity equal the generator's exact values; a combination product reports a daily dose for each of its ingredients; and 500 planted unreadable lines are each refused with the position of the problem.",
+      "followups": [
+        {
+          "when": "After daily doses match exactly",
+          "intent": "Do the dose arithmetic in exact fractions with units: micrograms, milligrams, grams, millilitres, units, drops, and strengths such as 250 mg per 5 mL or 0.1 percent weight in volume. Refuse sums that mix units which cannot be converted, and never show a rounded figure as exact.",
+          "check": "A table of 300 conversions and dose sums equals hand-worked or generator fractions exactly, 0.1 mg plus 200 micrograms prints 300 micrograms, and adding millilitres to milligrams with no strength known is refused."
+        },
+        {
+          "when": "With units exact",
+          "intent": "Read the full range of frequency and timing shorthand: fixed times, every N hours, N times a day, on alternate days, weekly on named days, with meals, when needed with a maximum, a loading dose followed by a maintenance dose, and tapering courses that step down every few days.",
+          "check": "For 2,000 generated lines covering 30 shorthand patterns the administration times produced for a 14-day course equal the generator's schedule, including a taper of four steps."
+        },
+        {
+          "when": "Where a prescription can be read two ways",
+          "intent": "Catch dangerous ambiguity instead of guessing: a decimal with no leading zero, a trailing zero after the decimal point, a unit abbreviation that could mean two things, a dose written in tablets for a product with several strengths. Each gets a specific warning and no silent interpretation.",
+          "check": "Of 400 planted ambiguous lines of eight kinds each is flagged with the right kind, and 400 clear look-alikes pass without warning."
+        },
+        {
+          "when": "Should a product name be misspelt or shortened",
+          "intent": "Match written names to formulary products with care: exact first, then close spellings ranked, with pairs of names known to be confused marked for a deliberate confirmation, and never an automatic choice between two products that are both close.",
+          "check": "For 1,000 misspelt names the intended product is the first suggestion in at least a stated share, and for 100 planted confusable pairs the output asks for confirmation every time."
+        },
+        {
+          "when": "Once names resolve safely",
+          "intent": "Validate the formulary itself on loading: every product's ingredients and classes exist, strengths have convertible units, pack sizes are positive, no two products share a code, class trees have no loops, with file and line in each message.",
+          "check": "Fifteen formulary files with one planted defect each are refused with the defect and line named, and the clean 3,000-product formulary loads with a printed summary equal to the generator's counts."
+        },
+        {
+          "when": "Given liquid and divisible forms",
+          "intent": "Turn doses into what is actually given: whole and half tablets where the product may be split, volumes of liquid rounded to a measurable amount, the nearest practical dose with the percentage difference shown, and a refusal when the product cannot deliver the dose within a stated tolerance.",
+          "check": "For 1,500 generated doses the units to give and the percentage difference equal the generator's, and a dose needing a quarter of an unsplittable capsule is refused."
+        }
+      ]
+    },
+    {
+      "theme": "Interactions and duplicate therapy",
+      "kind": "add",
+      "intent": "Now check a new prescription against everything else the patient is taking. I want an interaction table that can state a clash between two ingredients, between an ingredient and a whole class, or between two classes, each with a severity and a short reason, and the checker has to find every clash between the new item and the active ones. It should also catch duplicates: the same ingredient under two product names, or two medicines of the same class where only one is normally wanted. A patient's current medicines are kept in a patient file for now.",
+      "fixtures": "A generated interaction table of 20,000 entries (ingredient pairs, ingredient to class, class to class) with four severities; 4,000 patient files with 3 to 25 active prescriptions each (about 5 MB); and 20,000 new prescriptions with the expected interaction and duplication findings computed by the generator by brute force over ingredient pairs.",
+      "check": "For all 20,000 new prescriptions the interactions and duplications reported equal the generator's lists exactly, with severity and the pair of ingredients named; a clash through a combination product names the ingredient inside it; and the worst severity sets the exit status.",
+      "followups": [
+        {
+          "when": "After findings match the brute-force lists",
+          "intent": "Respect time: only courses that overlap can clash, a medicine that was stopped yesterday may still matter for a stated washout period that depends on the ingredient, and a course that starts next week should be checked against what will be active then.",
+          "check": "For 3,000 generated timelines the reported clashes equal the generator's, including 200 cases that only clash through a washout period and 200 future-dated courses."
+        },
+        {
+          "when": "With overlapping courses handled",
+          "intent": "Resolve classes through a tree: an ingredient belongs to a class which belongs to a wider class, and a rule on the wider class applies to everything beneath it unless a more specific rule says otherwise. The most specific rule wins and the output shows which rule was applied.",
+          "check": "On a hand-worked tree of 30 classes with 12 rules, 60 test pairs give the hand-determined rule and severity each, including three where a specific exception lowers the severity."
+        },
+        {
+          "when": "Where route decides whether a clash is real",
+          "intent": "Take route and form into account: an eye drop rarely interacts with a tablet, while some skin preparations do reach the bloodstream. Let rules be limited to systemic routes or to named routes, with each product's reach into the body stated in the formulary.",
+          "check": "1,000 generated pairs involving a topical product are reported or not exactly as the generator's route-aware answer says."
+        },
+        {
+          "when": "Should two acceptable medicines add up to a problem",
+          "intent": "Add cumulative effects: several medicines that each carry some weight for the same effect (drowsiness, bleeding risk, effect on heart rhythm) should raise a finding when their total weight crosses a limit, even though no pair of them is in the interaction table.",
+          "check": "300 planted patients whose combined weights cross a limit are each flagged with the contributing medicines and weights listed, and 300 just under the limit are not."
+        },
+        {
+          "when": "Now that duplicates are detected by ingredient and class",
+          "intent": "Tell intended from unintended duplication: a short-acting and a long-acting form of the same ingredient, a regular and a when-needed order whose combined maximum must be checked, and a switch where the old course ends the day the new one starts.",
+          "check": "For 600 generated cases of the three patterns the findings equal the generator's, and for regular plus when-needed orders the combined daily maximum is computed and compared."
+        },
+        {
+          "when": "For reviewing a whole medication list at once",
+          "intent": "Add a review command for a patient that checks every active medicine against every other, reports each clash once, and orders the findings by severity then by the date the pair first overlapped.",
+          "check": "For 4,000 patients the pairwise review reports each generator-listed clash exactly once, and the total equals the sum of per-prescription findings after removing mirrored pairs."
+        },
+        {
+          "when": "Having the interaction table as a file people edit",
+          "intent": "Check the interaction table on loading: unknown ingredients or classes, the same pair entered twice with different severities, a rule shadowed entirely by another, and report how many ingredient pairs the table covers once classes are expanded.",
+          "check": "A table with 25 planted defects reports all 25 with their lines, and the expanded pair count for the clean table equals the generator's figure."
+        }
+      ]
+    },
+    {
+      "theme": "Dose limits by age, weight and kidney function",
+      "kind": "add",
+      "intent": "The same dose is not right for everybody. I want dose rules in the formulary: the usual and maximum single dose and daily dose, by age band, stated per kilogram or per square metre of body surface where that is how it is dosed, with caps, and with reductions for poor kidney function in bands. rxcheck must work out the patient's figures from their details, pick the rule that applies, and say whether a prescription is under, within or over, by how much, showing the working.",
+      "fixtures": "Dose rules for 900 ingredients (about 6,000 rule rows); 10,000 generated patients from newborn to 98 years with weight, height, sex and a kidney blood result with its date; 40,000 prescriptions with the expected verdict and limit computed by the generator in exact fractions; and 60 hand-worked cases.",
+      "check": "The verdict, the applicable limit and the percentage of the limit equal the generator's for all 40,000 prescriptions and the 60 hand-worked cases; the working printed for a child's dose shows weight, the per-kilogram rule, the cap and the result; and a patient with no recorded weight on a weight-based rule gives a specific warning, not a pass.",
+      "followups": [
+        {
+          "when": "After verdicts match on all 40,000",
+          "intent": "Estimate kidney function from age, weight, sex and the blood result using the usual bedside formula, with the weight chosen by rule (actual, ideal from height, or adjusted when the patient is far above ideal), and a separate height-based formula for children.",
+          "check": "Estimates for 200 hand-worked or generator-computed patients match to one decimal place, including 30 children and 30 patients far above ideal weight where the adjusted weight is used."
+        },
+        {
+          "when": "With kidney function estimated",
+          "intent": "Apply the reductions properly: bands of kidney function that cut the dose, lengthen the interval, or rule the medicine out, a blood result too old to trust flagged, and a falling trend across the last three results mentioned even when the latest is still in band.",
+          "check": "For 5,000 patients with reduced function the adjusted limit and verdict equal the generator's, a result older than the stated number of days gives the stale warning, and 100 planted falling trends are noted."
+        },
+        {
+          "when": "Where children are dosed by weight or surface area",
+          "intent": "Handle paediatric rules in full: age in days for newborns with corrections for babies born early, per-kilogram doses with an absolute cap at the adult dose, surface area from height and weight, and a plausibility check that the weight fits the age.",
+          "check": "60 hand-worked newborn and child cases match exactly, a per-kilogram dose for a 70 kg adolescent is capped at the adult maximum, and a weight of 140 kg entered for a 2-year-old is flagged as implausible."
+        },
+        {
+          "when": "Should the daily total come from several orders",
+          "intent": "Add up an ingredient across all of the patient's active orders and combination products, including when-needed orders at their maximum, and check the total against the daily limit over any rolling 24 hours, not just calendar days.",
+          "check": "400 planted patients exceeding a daily maximum only through a combination product plus a single-ingredient product are all flagged with each contribution listed, and the rolling 24-hour total is right across a midnight case worked by hand."
+        },
+        {
+          "when": "Once totals are summed across orders",
+          "intent": "Add limits over a course and a lifetime for the ingredients that have them: maximum days of continuous treatment, cumulative dose per course, and lifetime cumulative dose per square metre, tracked across admissions in the patient's file.",
+          "check": "For 300 generated histories the running cumulative dose equals the generator's and the order that would cross the lifetime limit is flagged with the amount remaining."
+        },
+        {
+          "when": "Given infusions and rates",
+          "intent": "Check doses given as rates: micrograms per kilogram per minute from a bag of stated concentration at a pump rate in millilitres per hour, loading doses over a set time, and the hours a bag will last.",
+          "check": "For 500 generated infusions the dose rate, the verdict against the rate limits and the bag duration equal the generator's exact values, and a tenfold pump-rate slip is flagged as over."
+        }
+      ]
+    },
+    {
+      "theme": "Screening a whole hospital quickly",
+      "kind": "optimise",
+      "intent": "Each evening every active prescription in the hospital is re-screened, and whenever the formulary or the interaction table is updated everything is screened again. That is around 200,000 prescriptions over 20,000 patients, and I am told it takes far too long. Measure first on that size, with patients generated in memory and nothing over 6 MB written out: where does the time go between reading, dose rules and interactions? Then make it faster and show before and after figures with every finding unchanged.",
+      "fixtures": "20,000 patients with 200,000 active prescriptions generated in memory from a seed; the 3,000-product formulary, 20,000-entry interaction table and 6,000 dose rule rows; and the saved findings of the earlier sessions with checksums.",
+      "check": "A printed table shows prescriptions per second and peak memory before and after for each stage, with the full screen faster by a stated factor; a checksum of all findings for the 200,000 prescriptions is identical before and after; and the saved findings of earlier sessions are unchanged.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Index the interaction rules so a pair is looked up directly instead of scanning the table: expand class rules ahead of time where that is cheap, look up through the class tree where it is not, and report the memory the index takes.",
+          "check": "Rules examined per prescription, printed by the profiler, falls from thousands to a small stated average, index memory is reported, and findings are identical."
+        },
+        {
+          "when": "With pair lookups direct",
+          "intent": "Speed up the exact arithmetic: most doses are small whole numbers of micrograms, so keep them as integers in a base unit and fall back to big fractions only when needed, without changing a single result.",
+          "check": "Dose-check time falls by a stated factor, a test compares the fast path with the fraction path on 100,000 seeded sums with zero differences, and the big-fraction fallback is exercised by a planted case."
+        },
+        {
+          "when": "Where the same question is asked thousands of times",
+          "intent": "Remember answers that only depend on the formulary: the ingredients of a product, the ancestors of a class, the rule for an ingredient and age band. Clear exactly the right entries when a table is reloaded.",
+          "check": "Repeat lookups drop to a printed small share of calls, and after reloading a formulary with 50 changed products the findings equal those of a cold start."
+        },
+        {
+          "when": "Should a table update touch only a few ingredients",
+          "intent": "Re-screen selectively: when the interaction table or the dose rules change, work out which ingredients and classes are affected and re-screen only patients with an active order that could be touched, and prove it by comparing with a full run.",
+          "check": "After an update touching 12 ingredients only a printed few thousand patients are re-screened, and the findings afterwards equal a full re-screen of all 20,000."
+        },
+        {
+          "when": "Once one thread is as fast as it gets",
+          "intent": "Spread the evening screen over worker threads by patient, sharing the read-only tables without copying them per worker, with findings written in a fixed order whatever the number of workers.",
+          "check": "A table shows the rate at 1, 2 and 4 workers, the findings checksum is the same at each, and peak memory grows by less than a stated amount per worker."
+        }
+      ]
+    },
+    {
+      "theme": "Allergies, conditions and ranked alerts",
+      "kind": "add",
+      "intent": "Next the patient's own history. Check each prescription against recorded allergies, including cross-sensitivity where an allergy to one ingredient makes related ones risky and allergy to inactive ingredients such as dyes; against conditions the patient has that rule a medicine out or call for care; and against pregnancy and breastfeeding. Then bring all the findings so far together into one ranked list per prescription, because a pharmacist shown forty warnings reads none of them: the few that matter must be on top and the trivial ones held back.",
+      "fixtures": "Allergy and condition records for the 10,000 patients, with 2,500 planted allergy conflicts (direct, cross-sensitivity, inactive ingredient) and 2,000 planted condition conflicts; cross-sensitivity groups and condition rules in table files; and 30,000 prescriptions with the generator's expected findings and expected top-ranked finding.",
+      "check": "All 4,500 planted conflicts are found with their kind and none is reported for the patients without them; the top-ranked finding for each of the 30,000 prescriptions equals the generator's; and the count of alerts shown at the default level is printed beside the count held back.",
+      "followups": [
+        {
+          "when": "After planted conflicts are all found",
+          "intent": "Record allergies with the detail that matters: the substance, the reaction and how severe it was, how sure the record is, and whether it is a true allergy or an intolerance. Use that so a recorded stomach upset does not block a medicine the way a recorded severe reaction does.",
+          "check": "For 600 generated records the alert level equals the generator's, with severe reactions giving the top level and intolerances a note only."
+        },
+        {
+          "when": "With reaction severity shaping the level",
+          "intent": "Model cross-sensitivity as groups with a stated strength, strong within a close family and weak between related families, and match free-text allergy entries to ingredients and groups, leaving unmatched text as an unresolved allergy that always shows.",
+          "check": "On a hand-worked set of 5 families, 40 test prescriptions give the hand-determined level each, and of 500 free-text entries the share matched is printed with the 50 planted unmatchable ones shown as unresolved."
+        },
+        {
+          "when": "Where a condition changes what is safe",
+          "intent": "Write condition rules with conditions of their own: contraindicated, use with care, or dose to be reduced, optionally depending on a lab value, age or another medicine, and for pregnancy by stage, with the rule's reason shown.",
+          "check": "2,000 planted condition conflicts are flagged with the right rule, and 300 cases where the lab value puts the patient on the safe side of the rule are not."
+        },
+        {
+          "when": "Should the list of warnings grow long",
+          "intent": "Rank and thin the findings: an overall priority from severity, how well documented, and how specific to this patient; one line per underlying problem when several checks report the same thing; and a level setting per ward below which findings are filed, not shown.",
+          "check": "For 30,000 prescriptions the average number of findings shown at the default level is printed and below a stated figure, no top-severity finding is ever held back, and merged findings list every check that contributed."
+        },
+        {
+          "when": "Once ranking is in place",
+          "intent": "Explain any finding on request: the rule, the patient facts used, the arithmetic, the table entry with its file and line, and what would make the finding go away.",
+          "check": "For 20 hand-picked findings the explanation names the expected table line and facts, and for a dose finding the arithmetic shown reproduces the limit exactly."
+        },
+        {
+          "when": "Given findings that depend on missing facts",
+          "intent": "Treat missing information as a finding in itself: no weight for a weight-based dose, no kidney result for a medicine cleared by the kidneys, allergy status never recorded. List what is needed, ranked by how much it could change the outcome.",
+          "check": "For 1,000 patients with planted gaps each gap is listed against the prescriptions it affects, and filling a gap in the patient file removes the item and produces the real verdict."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening the clinical checks",
+      "kind": "reliability",
+      "intent": "A wrong pass here could hurt someone, so go hunting for faults yourself and fix what you find, each with a test that would have caught it. Work through every boundary in the rules: ages on birthdays, weights at band edges, kidney function exactly on a cut-off, doses exactly at the maximum. Feed every reader malformed and absurd input. Write a second, independent and deliberately simple checker for doses and interactions and compare the two over everything. Tell me what you found.",
+      "fixtures": "A boundary generator producing 60,000 prescriptions in memory that sit on, just under and just over every band edge in the dose rules; a mangler producing 20,000 damaged formulary, table, patient and prescription inputs in memory; and an independent plain checker of about 250 lines sharing no code with the main one.",
+      "check": "Main and independent checkers agree on all 60,000 boundary cases and on the 200,000-prescription set; all 20,000 damaged inputs end in a clear message with no uncaught exception; no case is found where a check that cannot be completed reports a pass; and the reply lists each fault found with its test.",
+      "followups": [
+        {
+          "when": "After the two checkers agree everywhere",
+          "intent": "Look at dates and ages: age on the day of each dose, not the day of prescribing, across a birthday that changes the band, leap-day births, newborn ages in hours, courses across a clock change, and patient records with a birth date in the future.",
+          "check": "A table of 80 date edge cases with hand-reasoned answers passes, including a course during which the child crosses into the next age band partway."
+        },
+        {
+          "when": "Next, absurd but possible inputs",
+          "intent": "Check plausibility guards: weight in pounds entered as kilograms, height in metres entered as centimetres, a dose a thousand times too large from a unit slip between micrograms and milligrams, a frequency of 24 times a day. Each should be caught as implausible before any limit is even consulted.",
+          "check": "2,000 planted unit-slip and scale errors are each flagged with the suspected slip named, and 2,000 unusual but genuine values are not blocked."
+        },
+        {
+          "when": "Where a table is incomplete",
+          "intent": "Make gaps in the knowledge visible: a product with no dose rule, an ingredient absent from the interaction table altogether, an age band with no row. The result must say not checked and why, never silence, and a coverage report must list the gaps.",
+          "check": "With 40 dose rules and 30 ingredients deleted from the tables, every affected prescription reports not checked for that aspect, and the coverage report lists exactly the 70 gaps."
+        },
+        {
+          "when": "Should a patient file be damaged or half written",
+          "intent": "Protect the patient files: write to a temporary name and rename, carry a check value, detect a file cut off or altered, and refuse to screen against a damaged medication list while saying how to restore the last good copy.",
+          "check": "Stopping a save at 40 points always leaves a readable old or new file, 300 seeded cuts and byte flips are all detected, and screening a damaged file is refused."
+        },
+        {
+          "when": "With patient files protected",
+          "intent": "Run a long randomised session against a model: thousands of random prescriptions, stops, changes of weight and lab results and table reloads, checking after every step that the active list and the open findings equal those of a from-scratch recomputation.",
+          "check": "50 seeded sessions of 5,000 steps each report zero differences from the recomputation, with the seed printed for each."
+        }
+      ]
+    },
+    {
+      "theme": "Dispensing from stock by lot and expiry",
+      "kind": "add",
+      "intent": "Once a prescription has passed the checks the medicine has to be supplied. I want stock held by product, lot and expiry date in more than one location, and a dispense command that works out the quantity for the course, picks the lots that expire first, rounds to what can actually be supplied, takes it off the stock and prints the label text. Part supplies, repeat supplies and returns all have to work, and the strictly controlled medicines need a register with a running balance that always agrees with the shelf.",
+      "fixtures": "Generated stock of 3,000 products in 9,000 lots across 4 locations kept in a stock file; a scripted fortnight of 30,000 dispensing events (supplies, part supplies, repeats, returns, expired-stock removals, deliveries) with the expected stock by lot and the expected controlled register after every day, from the generator.",
+      "check": "After the scripted fortnight the stock of every lot equals the generator's, no lot was supplied past its expiry, the controlled register's running balance equals the stock of those products at every entry, and an attempt to supply more than is on the shelf is refused with what is available.",
+      "followups": [
+        {
+          "when": "After stock by lot matches the script",
+          "intent": "Work out supply quantities carefully: doses times days, rounded up to whole tablets or to the nearest measurable volume, whole packs only for products that must not be broken, and for a course that outlasts a lot's expiry use that lot only for the part it covers.",
+          "check": "For 3,000 generated supplies the quantity and the lots picked equal the generator's, and a 60-day course drawn from a lot expiring in 20 days takes only 20 days' worth from it."
+        },
+        {
+          "when": "With lot picking respecting expiry",
+          "intent": "Handle part supplies and what is owed: when the shelf cannot cover the course, supply what there is, record the balance owed, and settle it from the next delivery in the order the debts arose, with repeats tracked against the number authorised and their earliest dates.",
+          "check": "A scripted shortage creates the expected 120 owed balances, a delivery settles them oldest first, and a repeat asked for before its earliest date or beyond the number authorised is refused."
+        },
+        {
+          "when": "Where the controlled register must balance",
+          "intent": "Keep the controlled register as numbered entries that are never altered: every receipt, supply, return, destruction and correction is a new entry with two named staff, and a stock count that disagrees with the balance opens a discrepancy that must be resolved by an entry.",
+          "check": "After 2,000 controlled events entry numbers run without gaps, the balance column equals receipts minus issues at every line, and a count short by 2 produces an open discrepancy that blocks the day's close until resolved."
+        },
+        {
+          "when": "Should a lot be recalled",
+          "intent": "Add recall handling: mark a lot as recalled so it can no longer be picked, list every patient who was supplied from it with dates and quantities, and move what is left to quarantine.",
+          "check": "Recalling 3 lots lists exactly the patients the generator recorded as supplied from them, later supplies skip those lots, and quarantined quantities equal what remained."
+        },
+        {
+          "when": "Once recalls trace to patients",
+          "intent": "Print label text with what must be on it: patient, product, strength, form, directions in plain words built from the shorthand, quantity, lot and expiry, and the cautions the formulary attaches, within fixed line and width limits.",
+          "check": "Labels for 500 supplies match stored expected text, directions for 30 shorthand patterns read as the plain-word forms in a reference table, and no line exceeds the width limit."
+        },
+        {
+          "when": "Given stock in several locations",
+          "intent": "Manage the shelves themselves: transfers between locations, reorder levels with a list of what to order, stock about to expire within a stated number of days, and a stock-count command that records differences.",
+          "check": "The reorder list and the expiring-soon list on day 10 of the script equal the generator's, and transfers leave the hospital-wide total of every lot unchanged."
+        },
+        {
+          "when": "Before supplying anything flagged",
+          "intent": "Tie dispensing to the checks: a prescription with an unresolved top-level finding cannot be supplied, lower findings need an acknowledgement, and for now a force option lets a pharmacist go ahead with a typed reason that is saved in the patient file.",
+          "check": "Supply is refused for 200 prescriptions with top-level findings, goes ahead with the force option and a reason, and the reason appears in the patient file each time."
+        }
+      ]
+    },
+    {
+      "theme": "Substitutions and the override record",
+      "kind": "add",
+      "intent": "Two things happen at the counter every day that the system must do properly. When the prescribed product is not on the shelf, another product with the same ingredient may be supplied instead, but only if it is truly equivalent and the patient has no reason against it. And when a pharmacist decides to go ahead in spite of a warning, that decision must be recorded with who, when, why and what the warning was, in a record that cannot be changed later and that I can analyse. Build both, with the record as an append-only journal.",
+      "fixtures": "Equivalence data for the 3,000 products (same ingredient, strength, form and release type, plus a not-interchangeable flag on 150 of them); a scripted week of 8,000 supply requests of which 1,500 hit an empty shelf; and 3,000 scripted override decisions by 20 named staff with roles, with the expected journal contents.",
+      "check": "For the 1,500 empty-shelf requests the substitute offered equals the generator's choice or none where none is allowed; the journal after the scripted week holds exactly the 3,000 override entries expected and verifies intact; changing one byte of the journal is reported at the right entry; and an override by a role not allowed for that severity is refused.",
+      "followups": [
+        {
+          "when": "After substitutes match the expected choices",
+          "intent": "Define equivalence strictly: same ingredients and amounts, same route, same release behaviour, a form the patient can take, and never across products flagged as not interchangeable. Where strength differs but a whole number of units gives the same dose, offer it with new directions.",
+          "check": "For 2,000 generated pairs the equivalent or not verdict equals the generator's, and a 500 mg tablet out of stock is offered as two 250 mg tablets with rewritten directions and quantity."
+        },
+        {
+          "when": "With equivalence strict",
+          "intent": "Re-run the patient checks on the substitute before offering it, since the inactive ingredients differ and may hit an allergy, and the pack or form may not suit the patient. Rank candidates by fit, expiry and cost.",
+          "check": "For 200 planted patients allergic to an inactive ingredient in the first-choice substitute, that product is skipped and the next safe candidate offered, with the reason shown."
+        },
+        {
+          "when": "Where the same class but a different ingredient is the only option",
+          "intent": "Support therapeutic substitution under a written protocol: tables that map a dose of one ingredient to the equivalent dose of another in the same class, allowed only for listed pairs and requiring the prescriber's approval step to be recorded.",
+          "check": "For 300 generated cases the converted dose equals the protocol table's figure exactly, pairs not in the protocol are refused, and supply waits until the approval entry exists."
+        },
+        {
+          "when": "Should the journal's integrity be questioned",
+          "intent": "Chain the journal: every entry carries a number, the actor, the time, the finding overridden with its full text, the reason code and free reason, and a check value covering the previous entry, appended safely so an interrupted write leaves a valid journal.",
+          "check": "Editing, deleting or reordering any entry is detected at that entry, and stopping an append at 40 points leaves a journal that verifies with or without the last entry."
+        },
+        {
+          "when": "Once the journal is chained",
+          "intent": "Put rules around overriding: which roles may override which severities, a second person required for the top level, reasons from a coded list, and an override that lapses when the dose or the patient's facts change so the finding returns.",
+          "check": "A table of 120 attempted overrides is accepted or refused exactly as marked, and after a weight change the previously overridden dose finding is shown again."
+        },
+        {
+          "when": "Having a week of overrides on record",
+          "intent": "Analyse the overrides: rates per rule, per ward and per member of staff, rules overridden almost every time and so candidates for retuning, and top-level overrides listed in full for review.",
+          "check": "The report's counts equal those from the script generator, the 5 planted always-overridden rules head the retuning list, and all top-level overrides appear in the review listing."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring whole-file records and the force option",
+      "kind": "remove",
+      "intent": "The journal has shown up two early shortcuts. Patient medication lists and the stock are still kept as files rewritten in full on every change, which loses the history and is fragile, and dispensing still has the force option that bypasses findings with nothing but a typed reason. Take both out for good. Every change to a patient's medicines and to stock should be an entry in the journal with the current state rebuilt from it, every bypass should go through the override record, and existing patient and stock files must be brought across once without losing anything.",
+      "fixtures": "The 4,000 patient files, the stock file and the saved reasons from forced supplies of the earlier sessions; the scripted dispensing fortnight and override week to replay on the new footing; and the expected patient lists, stock by lot and register from before the change.",
+      "check": "After conversion the rebuilt medication list of every patient and the stock of every lot equal the old files exactly; replaying the fortnight and the week gives the same stock, register and findings as before; the force option no longer exists and is refused with a pointer to the override command; and no code path reads or writes the old files apart from the one-time conversion.",
+      "followups": [
+        {
+          "when": "After converted state equals the old files",
+          "intent": "Make the conversion safe and repeatable: it checks the old files first, writes the journal entries with their original dates where known, can be stopped and resumed, refuses to run twice, and leaves a report of what was carried over including the old forced-supply reasons as override entries marked as converted.",
+          "check": "Stopping the conversion at 50 points and resuming always ends with the same journal checksum, a second run is refused, and the 200 forced supplies appear as marked override entries."
+        },
+        {
+          "when": "With everything arriving through the journal",
+          "intent": "Rebuilding state by reading the whole journal will get slow. Add periodic snapshots with a check value so opening reads the latest good snapshot plus the entries after it, and falls back to an older one when the newest is damaged.",
+          "check": "Opening after 300,000 journal entries reads only the entries after the last snapshot by a printed count, the state equals a full rebuild, and a damaged newest snapshot is skipped with a notice."
+        },
+        {
+          "when": "Where history is now available",
+          "intent": "Use the history the old files could not give: show a patient's medication list as it stood at any past moment, and say what the checker would have known when a past supply was made.",
+          "check": "For 300 chosen patient and time pairs the list as of that time equals the generator's, and re-screening a past supply with facts as of then reproduces the findings in the journal."
+        },
+        {
+          "when": "Should two pharmacy stations work at once",
+          "intent": "Guard the journal against two writers: a lock that names its holder, appends that are atomic, and a clear refusal or wait for the second station, with a test that runs two processes against the same folder.",
+          "check": "Two processes making 2,000 supplies each leave a journal of 4,000 well-formed entries whose stock adds up, with no lot driven below zero."
+        }
+      ]
+    },
+    {
+      "theme": "One screening pipeline and one rule shape",
+      "kind": "refactor",
+      "intent": "The checks were added one at a time and it shows: interactions, duplicates, dose limits, allergies and conditions each load their tables in their own way, each fetch the patient's facts for themselves, and each produce findings in a slightly different form that the ranking code then patches up. Adding a new kind of check means touching six places. Tidy this so that every check is the same shape, taking the prescription and one prepared patient picture and returning findings of one form, and all the knowledge tables load through one path. No finding, quantity or journal entry may change.",
+      "fixtures": "Forty saved sample runs covering shorthand reading, interactions, dose limits, allergies, ranking, dispensing, substitution, overrides and the journal conversion, with checksums of every output and of the journals, taken before the tidy-up.",
+      "check": "The whole test suite passes; the same 40 saved samples give byte-identical findings, labels, registers and journals before and after; the independent checker still agrees on the 60,000 boundary cases; evening-screen speed is within a stated small margin; and the notes on how the program is organised describe the check shape, the patient picture and the table loader.",
+      "followups": [
+        {
+          "when": "After the saved samples come out identical",
+          "intent": "Build the patient picture once per screen: age at each dose, weights, surface area, kidney estimate with its date, active courses with washout tails, allergies resolved to ingredients and groups, conditions, and gaps. No check should work any of these out for itself.",
+          "check": "A search finds the kidney estimate and age calculations called from one module only, each check has a test that runs from a hand-built picture with no files, and the samples are unchanged."
+        },
+        {
+          "when": "With one patient picture",
+          "intent": "Load every knowledge table (formulary, interactions, dose rules, cross-sensitivity, conditions, equivalence, protocols) through one loader with the same validation, line-numbered messages, versions and effective dates, and one registry that says which version of each was used for any finding.",
+          "check": "Messages for the planted-defect table files are byte-identical to before, every finding in a sample run carries the table versions used, and the seven bespoke loaders are gone."
+        },
+        {
+          "when": "Where findings differ in form",
+          "intent": "Give findings one type, with check, severity, subject ingredients, facts used, working, table reference and what would clear it, and delete the patch-up code in ranking, explanation and the override record that papered over the differences.",
+          "check": "Ranked lists, explanations and journal entries in the 40 samples are byte-identical, and the reply states how many lines of conversion code were removed."
+        },
+        {
+          "when": "Next, the command line",
+          "intent": "Commands have grown their own option parsing and their own output habits. Put them on one small command framework with consistent options, exit statuses and a machine-readable output mode alongside the text.",
+          "check": "A table-driven test runs 60 invocations checking output and exit status, the text output of the saved samples is unchanged, and the machine-readable mode parses for every command."
+        },
+        {
+          "when": "Once commands share a framework",
+          "intent": "Prove the new shape by adding a small check the easy way: a warning when a medicine that must be swallowed whole is prescribed for a patient recorded as fed through a tube, driven by a flag in the formulary.",
+          "check": "The new check is one file plus its registration and tests, flags the 80 planted cases and no others, and with it switched off the 40 samples remain byte-identical."
+        }
+      ]
+    }
+  ]
+}

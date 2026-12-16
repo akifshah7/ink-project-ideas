@@ -1,0 +1,17 @@
+# mass-spectrometry-analysis-toolkit fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | A run simulator, seeded, written as part of the project: 300 survey scans in profile form with 40,000 points each cut down to the occupied ranges so the file is about 6 MB, built from 2,000 planted peaks per scan of known centre, height and width plus noise; the simulator writes the list of planted peaks. |
+| 2 | Simulated survey scans holding 30,000 planted peptide clusters in total, with masses from 600 to 5,000, charges 1 to 5, intensities over four orders of magnitude and 8 percent of clusters overlapping another; isotope shapes come from exact compositions of random peptide sequences, not from the average model. |
+| 3 | A generated protein file of 2,000 random sequences averaging 400 residues with realistic amino-acid frequencies, about 0.8 MB, including 100 pairs of proteins that share long stretches; a hand-worked table of 30 peptides with masses and fragment masses; the index stays under 8 MB. |
+| 4 | A simulated run of 3,000 fragment spectra, about 5 MB: 2,400 generated from peptides in the 2,000-protein database with 60 percent of fragments present, mass error of 3 parts per million and 60 noise peaks each, and 600 generated from peptides that are not in the database; the simulator writes the true peptide of each scan. |
+| 5 | A generator of 500 awkward inputs: empty spectra, one-peak spectra, peaks with zero intensity, duplicate masses, masses beyond the instrument range, proteins of one residue, sequences with unknown letters or the two ambiguous-residue letters, peptides at the exact edge of the tolerance; plus 20,000 random peptides with random modifications for the mass comparison. |
+| 6 | A 20,000-protein database and 20,000 fragment spectra generated in memory by the seeded simulator and discarded after the run; and the saved result tables of the 3,000-spectrum run and four smaller runs as the reference. |
+| 7 | A simulated run of 6,000 fragment spectra in two files of about 5 MB: 3,600 from database peptides and 2,400 from peptides not in the database or from pure noise, so that the true number of wrong matches at any threshold is known; the 2,000-protein database with the 100 overlapping pairs and 300 proteins truly present. |
+| 8 | A writer in the simulator that emits the existing 3,000-spectrum run in the markup format with 64-bit masses and 32-bit intensities, about 7 MB, plus variants with 32-bit masses, a missing index, a wrong index and scans out of order; and the saved outputs of every earlier stage for the text version. |
+| 9 | Six simulated runs in two groups of three, generated one at a time with survey scans already picked so each file is about 4 MB and removed after its feature table is written: 300 proteins with planted ratios between the groups of 1 to 1 for 200, 2 to 1 for 50 and 1 to 4 for 50, a smooth retention drift of up to 2 minutes per run, and 5 percent run-to-run loading differences. |
+| 10 | The 35 saved outputs from all earlier sessions: peak lists, cluster and feature tables, indexes, result tables, the three linked identification tables and the quantification tables for the six runs, recorded before the reorganisation. |

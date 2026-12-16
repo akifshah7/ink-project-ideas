@@ -1,0 +1,62 @@
+{
+  "idea": "satellite-positioning-solver",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, gnssfix, with a CTest smoke test. Its first smoke check converts one fixed point from latitude, longitude and height on the reference ellipsoid to Earth-centred coordinates and back, and prints both forms with the round-trip difference in millimetres, which must be below 0.001. Use only the C standard library and the maths library that ships with the compiler, no outside code and no network. Generated orbit files, measurement files and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated orbit file from seed 1 with 30 satellites in 6 orbit planes at about 26,560 km radius and 55 degrees inclination, each with small non-zero correction terms; a second generated file with every correction term set to zero and eccentricities from 0 to 0.02.",
+      "expected": "For the zero-correction file, positions printed every 60 seconds over 12 hours agree to better than 1 cm with a separate fixed-step numerical integration of two-body motion written only for the test; every satellite's radius stays within the range implied by its eccentricity, and the eccentric angle solver reports convergence to 1e-13 in at most 10 steps for all 30 satellites."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated measurement file for a static receiver at latitude 47.1, longitude 8.5, height 500 m with a clock error of 0.3 ms, 2,880 epochs at 30 s spacing over one day, with no noise; a second file with 0.5 m random noise on each range from seed 2.",
+      "expected": "On the noise-free file every epoch's fix is within 1 mm of the true position and 0.01 ns of the true clock error, converging in at most 6 iterations from a start at the Earth's centre; on the noisy file the three-dimensional error over the day has a root-mean-square between 0.5 m and 3 m and the printed mean error is below 0.2 m in each of east, north and up."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated one-day static file at 30 s spacing with code ranges on two frequencies, where the simulator applies a slab ionosphere with a daily bump peaking at 14:00 local time (zenith delay 2 m to 12 m on the first frequency), a troposphere from a standard atmosphere at the receiver height, satellite clock errors from the orbit file, and noise of 0.3 m at zenith rising towards the horizon; the truth for each delay is written to a side table.",
+      "expected": "With no corrections the daily root-mean-square error exceeds 15 m; adding satellite clocks, then the eight-coefficient broadcast-style ionosphere model, then the troposphere model brings it below 3 m; the two-frequency combination that cancels the ionosphere brings the mean height error below 0.3 m, and the printed table shows each step."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated set of 60 damaged files made from the day files by a seeded mangler: cut-off rows, missing fields, letters in number fields, epochs out of order, duplicate satellites in one epoch, ranges of zero or 1e12, element sets with eccentricity of 1 or more or a negative orbit size, and files ending mid-line; plus 500 random single epochs of four to twelve satellites.",
+      "expected": "All 60 damaged files end with a message naming the file, line and field and a non-zero exit status, with no crash and no memory error under the compiler's address checking build; on the 500 random epochs the iterated fix agrees with a closed-form algebraic four-unknown solution to better than 1 micrometre for noise-free four-satellite cases; the reply lists each fault found with its test."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated one-hour file at 1 s spacing (3,600 epochs) with 0.5 m noise, plus fault scripts from seed 5: 200 epochs with one range stepped by 20 m to 200 m, 50 epochs with two faulty ranges, a slow ramp of 0.1 m/s on one satellite for 10 minutes, and a clean copy for the false-alarm count.",
+      "expected": "On the clean file the residual test raises alarms in fewer than 0.5 percent of epochs at the configured false-alarm rate of 0.1 percent; of the 200 single faults at least 195 are detected and the right satellite excluded, after which the fix error is back under 5 m; the ramp is caught before the position error passes its printed protection limit."
+    },
+    {
+      "n": 6,
+      "fixtures": "A day of 86,400 epochs generated in memory from seed 6 and not written to disk, and a 6 MB text measurement file of 7,200 epochs for the reader, deleted after the run; the saved results of the 2,880-epoch day files as the reference for unchanged output.",
+      "expected": "A printed profile splits time between reading, satellite position, corrections, least squares and integrity; after the work the 86,400-epoch run is at least 4 times faster than the first measurement, both timings are printed, and the results on the reference day files match the saved ones to the last printed digit."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated 30-minute vehicle run at 1 s spacing along a path with straights, turns at up to 3 m/s2 and two stops, with code noise 0.5 m and Doppler noise 0.05 m/s; a copy with a 20-second stretch where only three satellites are visible, and a copy with a 40 m range fault during a turn.",
+      "expected": "Single-epoch Doppler velocity has a root-mean-square error below 0.15 m/s in each axis; the filtered position error is at least 40 percent lower than the single-epoch one over the run; through the 20-second three-satellite stretch the filter keeps printing a position whose error stays inside its own three-sigma bound; the 40 m fault is rejected by the filter's innovation test."
+    },
+    {
+      "n": 8,
+      "fixtures": "The saved outputs of 40 sample runs covering every command and option so far: day files, fault files, vehicle runs, filter and smoother runs, all generated from fixed seeds.",
+      "expected": "The whole test suite passes, all 40 sample runs give byte-identical output before and after, each of the four solvers calls the shared measurement code with no local copy of the corrections left, and the notes on how the program is organised describe the new layout with one worked example of adding a measurement type."
+    },
+    {
+      "n": 9,
+      "fixtures": "Binary logs generated from the same seeds as the text day file and the 30-minute vehicle run, each under 3 MB, with measurement messages every epoch and orbit messages repeated every 30 seconds; a damaged set of 30 logs with flipped bytes, cut-off frames, a false sync pattern inside a payload and unknown message types.",
+      "expected": "Processing the binary logs gives results identical to the last printed digit to the text files for the day run and the vehicle run; a convert command turns text to binary and back with every value preserved to the format's stated resolution; all 30 damaged logs are read to the end, with each bad frame skipped and counted by reason."
+    },
+    {
+      "n": 10,
+      "fixtures": "Generated pairs of measurement files from seed 10 for a base and a second receiver 2 km apart, 20 minutes at 1 s spacing, with phase noise of 3 mm, code noise 0.4 m, independent random whole-cycle offsets per satellite and receiver, and shared atmosphere; further pairs at 10 km and 30 km separation, a pair with 12 scripted cycle slips, and a pair where the second receiver drives a known path.",
+      "expected": "For the 2 km static pair the float solution converges to under 0.3 m and the integer search fixes all ambiguities to the simulator's true values within 60 seconds, after which the vector error stays below 2 cm horizontally and 4 cm vertically for the rest of the file; the acceptance ratio printed at each fix is above the threshold, and a deliberately wrong integer set fails it."
+    }
+  ]
+}

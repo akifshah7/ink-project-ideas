@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "id": "age-of-sail-fleet-battle-simulator",
+  "title": "Age-of-sail fleet battle simulator",
+  "name": "broadside",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want an original simulation of fleet battles between sailing warships, played turn by turn through typed commands and provable from printed tables and logs. The hard part is that everything hangs on the wind: a ship cannot sail straight into it, turns through it slowly or not at all, drifts to leeward and blocks the wind of ships behind, so position takes many turns to win and one mistake to lose, while gunnery, damage, crew and morale all feed back into how a ship sails and fights. It needs a wind and sailing model, movement with collisions, gunnery with arcs and raking fire, damage to hull, rigging and crew, boarding, morale and surrender, flag signals with delay and misreading, formations, computer admirals that plan for a whole fleet, scenario files, a full battle log with exact replay, a scenario generator with points values, and balance runs over thousands of battles.",
+  "persona": "Tabletop wargame designer who has each change played through scripted order files with fixed seeds and reports back the turn tables, logs and battle statistics the commands printed.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, broadside, prints its name and runs a first smoke check: with the wind from the north it asks a 74-gun ship to steer north, north-east and east and prints wind=N followed by in-irons, close-hauled and beam-reach with a speed in knots for each. Use only the C standard library, no outside code and no network. Generated scenarios, battle logs and reports go under scratch/, which is not kept in the repository and is kept under 30 MB, with every single file under 8 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Wind, sailing performance and movement",
+      "kind": "add",
+      "intent": "Let's build broadside, a turn-based simulator of sailing-ship fleet battles written in C and played from the command line. The first thing to get right is how a square-rigged ship moves: speed depends on the angle to the wind, the sail she carries and the strength of the wind, she cannot point closer than about six compass points to it, and she slides sideways as she goes. Give me ships on an open sea that I can order about turn by turn, with their tracks printed.",
+      "fixtures": "A generated table of four ship classes, 100-gun first rate, 74-gun third rate, frigate and sloop, each with a speed curve by wind angle for three sail settings; a script of 300 turns of helm and sail orders for six ships; hand-worked tracks for three short cases of five turns each.",
+      "check": "The three hand-worked cases match the printed positions and headings exactly; over the 300-turn script no ship ever makes headway while pointing closer to the wind than her class allows; the frigate is fastest on every point of sailing and the first rate slowest; and the same script gives a byte-identical track file on a second run.",
+      "followups": [
+        {
+          "when": "After the hand-worked tracks match",
+          "intent": "Keep every position, heading and speed in whole-number units, headings in the 32 points of the compass with fractions and positions in fixed small steps, with your own sine and cosine tables, so that a battle replays identically on any machine.",
+          "check": "A test sails a ship round a closed 32-leg course and shows she returns within one position unit of her start, and the track file's checksum is pinned in a test."
+        },
+        {
+          "when": "With exact arithmetic underneath",
+          "intent": "Model turning through the wind both ways: tacking, bow through the wind, which is quick but can fail and leave the ship stopped in irons and drifting backwards, and wearing, stern through the wind, which always works but takes more sea room and time.",
+          "check": "Over 2,000 seeded tacks the failure rate matches the class and wind-strength table within 2 points, a ship in irons makes sternway for the stated number of turns, and wearing through the same change of heading loses a printed distance to leeward."
+        },
+        {
+          "when": "Where the wind does not stay put",
+          "intent": "Let the wind change: direction veering or backing by a point or two at seeded intervals, strength moving between light airs, breeze, gale and storm, with gusts, and each strength changing how much sail is safe and how fast ships go.",
+          "check": "Over 10,000 turns the printed share of time at each wind strength matches the scenario's weather table within 2 points, and a ship carrying full sail in a gale takes rigging damage at the stated rate."
+        },
+        {
+          "when": "Given sail that can be set and taken in",
+          "intent": "Add sail handling: battle sail, plain sail and full sail, each change taking turns that depend on crew numbers, plus backing sails to stop and heaving to. Leeway should grow when close-hauled and under reduced sail.",
+          "check": "A ship ordered from full sail to battle sail completes the change in the turns given by her crew table, a hove-to ship drifts to leeward at the stated rate, and printed leeway close-hauled is at least three times that on a broad reach."
+        },
+        {
+          "when": "Should two ships try to share the same water",
+          "intent": "Detect collisions between hulls using each ship's real length and beam at her heading, and resolve them: ships fall aboard each other, both lose way, and rigging can become entangled so they stay locked together.",
+          "check": "A scripted crossing puts two ships in contact on the expected turn, both are stopped, and over 500 seeded contacts the share that end entangled matches the stated chance within 3 points."
+        },
+        {
+          "when": "For a ship to windward of another",
+          "intent": "Model wind shadow: a ship directly to windward and close takes part of the wind from the one to leeward, more for a big ship, and work out for any pair who holds the weather position.",
+          "check": "A frigate in the lee of a first rate at one cable prints a speed loss of the stated share, the loss fades to nothing by four cables, and a status command names the windward ship of any pair."
+        }
+      ]
+    },
+    {
+      "theme": "Gunnery, arcs and damage",
+      "kind": "add",
+      "intent": "Now the guns. A sailing warship fires almost only to the sides, so where she points decides what she can hit. I'd like broadsides with firing arcs, range bands, the choice of what to load, the devastating effect of firing down the length of an enemy from ahead or astern, and damage that lands on hull, rigging, guns and crew and changes what the damaged ship can do next.",
+      "fixtures": "The four ship classes with gun decks by weight of shot, 32, 24, 18 and 9 pounders and short-range heavy guns; hit and damage tables as data files; 5,000 seeded one-on-one duels at set ranges and angles; three hand-worked broadsides with fixed dice.",
+      "check": "The three hand-worked broadsides print the expected hits and damage exactly; over the seeded duels a raking broadside does between two and three times the crew loss of the same broadside from abeam, hit rate falls with each range band, and a 74 beats a frigate at close range in at least 95 per cent of duels.",
+      "followups": [
+        {
+          "when": "After the hand-worked broadsides agree",
+          "intent": "Work out for every pair of ships which battery bears, how much of it, and at what angle to the target's keel, using both hulls' real outlines, including bow and stern chasers and the dead ground straight ahead and astern.",
+          "check": "A sweep command prints, for a target circling at three cables, the bearing guns at each of 32 positions, with full broadside abeam, only chasers ahead and astern, and partial batteries in between matching a hand-drawn table in a test."
+        },
+        {
+          "when": "With arcs decided",
+          "intent": "Add ammunition choice with different jobs: round shot for hulls at any range, chain shot for rigging at medium range, grape for crew at close range, and double-shotting for a heavier but shorter-ranged first broadside.",
+          "check": "Over 2,000 seeded broadsides per type, chain shot does at least three times the rigging damage of round shot, grape at pistol range does the most crew loss, and double shot outranges nothing beyond two cables."
+        },
+        {
+          "when": "Where damage should change behaviour",
+          "intent": "Make damage bite: rigging loss cuts speed and can bring down a mast, which fouls the guns on one side until cleared; hull damage leads to flooding that needs men at the pumps; guns can be dismounted; and a steering hit leaves the ship unable to turn.",
+          "check": "A ship with 50 per cent rigging loss sails at the stated reduced speed, a fallen mast silences the affected battery for the stated turns, and an unchecked flooding ship founders on the turn the flooding table predicts."
+        },
+        {
+          "when": "Given guns that take time to load",
+          "intent": "Track loading per battery: reload time depends on gun weight, crew quality and how many men are left to work the guns, the first broadside of a battle is the most accurate, and a ship fighting both sides at once is short-handed on each.",
+          "check": "A crack crew fires three broadsides in the time a poor crew fires two over 20 turns, a ship engaged on both sides reloads each battery at the stated slower rate, and first broadsides hit a printed share more than later ones."
+        },
+        {
+          "when": "Should smoke build up between the fleets",
+          "intent": "Add powder smoke: each broadside leaves a bank that drifts downwind and thins over turns, cutting accuracy for anyone firing through it and hiding ships from view, which matters more in light wind.",
+          "check": "In a light breeze the hit rate of the leeward ship in a sustained duel falls by a printed margin compared with the windward ship, and in a gale the difference is under a quarter as large."
+        },
+        {
+          "when": "For fire that passes over a low target",
+          "intent": "Account for heel and aim: a ship heeling to the wind fires high from her windward side and low from her leeward side, and captains can order aim at hull or at rigging. Make the wind gauge a real trade-off.",
+          "check": "Windward-side fire shifts a printed share of hits from hull to rigging as wind strength rises, and in a fresh gale the lowest gun ports on the leeward side cannot be opened, reducing that broadside by the lower deck's guns."
+        },
+        {
+          "when": "Now that single duels behave",
+          "intent": "Let me fight a duel interactively or from a script: each turn I give helm, sail, load and fire orders, the opponent follows a simple fixed rule, and the turn report prints positions, what fired, hits and the state of both ships.",
+          "check": "A 30-turn scripted duel prints 30 turn reports, the damage totals in the final report equal the sum of hits listed turn by turn, and the same script and seed give identical output."
+        }
+      ]
+    },
+    {
+      "theme": "Crew, morale, boarding and fire",
+      "kind": "add",
+      "intent": "Ships are fought by people, and battles of this kind ended with ships giving up far more often than sinking. Add the crew as a resource that has to be divided between sailing, guns, repairs and boarding, morale that rises and falls with what the men see, surrender, boarding actions between ships that are locked together, and fire on board as the thing every sailor feared most.",
+      "fixtures": "Crew tables per ship class with seamen, gunners, marines and officers and quality grades from raw to crack; a morale event table as a data file; 4,000 seeded close actions between pairs of ships; a scripted boarding with fixed dice worked by hand.",
+      "check": "The hand-worked boarding matches turn by turn; over the 4,000 actions at least 70 per cent end in one ship striking her colours and fewer than 10 per cent in a sinking, crack crews outlast raw crews at equal strength in at least 75 per cent of cases, and no crew total ever goes negative or exceeds its complement.",
+      "followups": [
+        {
+          "when": "After actions mostly end in surrender",
+          "intent": "Make the crew a pool I assign each turn: so many to the guns of each side, to sail handling, to pumps and repairs, to a boarding party, with every job slower or impossible when short of hands and the assignment taking a turn to change.",
+          "check": "A ship that sends half her gunners to the pumps reloads at the stated slower rate and gains on the flooding at the stated rate, and an assignment summing to more than the men available is refused with the shortfall."
+        },
+        {
+          "when": "With hands allotted to jobs",
+          "intent": "Build morale as a number moved by events with listed weights: casualties, being raked, a mast falling, the captain hit, a friend striking or blowing up, an enemy striking, being outnumbered close by, the admiral's flag still flying, each tested against crew quality.",
+          "check": "A morale trace command prints every change with its cause for one ship across a battle, the changes sum to the difference between start and end, and each event in the table has a test."
+        },
+        {
+          "when": "Where a ship has had enough",
+          "intent": "Add striking the colours as a staged thing: wavering, where fire slackens, then striking; a struck ship stops fighting, may be taken in possession by a prize crew, and may rehoist her colours if no enemy is near enough to claim her.",
+          "check": "Over 2,000 seeded surrenders, struck ships left unclaimed for the stated turns rehoist at the stated rate within 3 points, and a prize crew reduces the captor's own complement by its size."
+        },
+        {
+          "when": "Given two ships locked together",
+          "intent": "Model boarding: grappling to hold an enemy alongside, a boarding party crossing against defenders, rounds of close fighting on the upper deck decided by numbers, marines, quality and morale, with the option to cut free.",
+          "check": "With equal quality, a party at two to one carries the deck in at least 85 per cent of 1,000 seeded boardings, at one to two under 15 per cent, and cutting free succeeds at the stated chance per turn."
+        },
+        {
+          "when": "Should a fire take hold",
+          "intent": "Add fire: started by certain hits and by burning wreckage alongside, spreading turn by turn unless enough men fight it, jumping to ships in contact, and ending in an explosion if it reaches the magazine, which damages and shakes everyone nearby.",
+          "check": "An unfought fire reaches the magazine in the turns the table gives, a ship blowing up causes damage and a morale test on every ship within two cables, and over 4,000 battles explosions stay under 2 per cent of ship losses."
+        },
+        {
+          "when": "For officers who matter",
+          "intent": "Give each ship a captain with ability and boldness and each squadron an admiral, let them become casualties, and make their loss slow the ship's response to orders and test morale, with the first lieutenant taking over at lower ability.",
+          "check": "A ship whose captain falls takes one extra turn to act on new orders for the stated period, and over 2,000 seeded cases her morale test failure rate is the stated amount higher."
+        }
+      ]
+    },
+    {
+      "theme": "Fleet play, order files and battle logs",
+      "kind": "add",
+      "intent": "It is time to fight whole battles. I'd like scenario files that set out two fleets, the wind and the victory conditions, a turn sequence in which both sides give orders and everything is resolved together, a command language for my ships, and a complete log of each battle from which it can be replayed exactly and questioned afterwards.",
+      "fixtures": "Six generated scenario files from a 2 against 2 frigate action up to 27 ships against 33 in two columns against a line; an order script for each side of the largest scenario covering 120 turns; a log of that battle of about 3 MB.",
+      "check": "The largest scenario plays 120 turns from its two order scripts and writes a log; replaying the log reproduces every ship's position, damage and crew on every turn with no random numbers drawn; a state checksum printed every 10 turns is identical between the original run and the replay; and the result line names the winner by the scenario's victory conditions.",
+      "followups": [
+        {
+          "when": "After the replay matches turn for turn",
+          "intent": "Define the scenario format properly with several record kinds: sea and wind, fleets, squadrons, ships with class, name, crew quality and starting state, positions by formation or by coordinates, victory conditions and a turn limit, all validated with line numbers in every message.",
+          "check": "Twenty generated bad scenario files each give a distinct message with line number, and a valid scenario written back out by the program is identical to the input after normalising spacing."
+        },
+        {
+          "when": "With scenarios loading",
+          "intent": "Fix the turn sequence and make it simultaneous: both sides' orders are collected first, then wind, movement, collisions, gunnery, boarding, fire, morale and repairs are resolved in a stated order with no advantage to whoever is listed first.",
+          "check": "Swapping the order in which the two fleets are listed in the scenario, and nothing else, gives the mirror-image result for a symmetric scenario over 200 seeds."
+        },
+        {
+          "when": "Given a fleet of thirty ships to command",
+          "intent": "Give me an order language that scales: orders to one ship, to a squadron or to the fleet, such as steer a heading, steer for a point, close with or keep station on a named ship, engage the nearest enemy to windward, change sail, and standing orders that persist until countermanded.",
+          "check": "A 12-line order script moves a squadron of nine through a turn in succession, each ship turning at the point where the leader turned, and an order naming an unknown ship is refused with the line number."
+        },
+        {
+          "when": "Should I want to know what happened and why",
+          "intent": "Write the log as typed records, orders given, moves, shots with their dice, damage, morale changes, surrenders, and add commands that question a log: one ship's story, all fire between two ships, losses by turn, the moment the battle turned.",
+          "check": "The ship-story command for a named ship lists every order, hit taken and morale change in turn order, and the losses-by-turn totals equal the final casualty returns."
+        },
+        {
+          "when": "Where a battle is stopped half-way",
+          "intent": "Save a battle in progress to a file and resume it later, and let a replay be branched: load the log up to turn 60, give different orders from there and carry on as a new battle.",
+          "check": "A battle saved at turn 45 and resumed ends with the same state checksum as the uninterrupted one, and a branch from turn 60 shares the first 60 turns of log byte for byte."
+        },
+        {
+          "when": "For results worth arguing over",
+          "intent": "Decide victory with some subtlety: points for ships taken, sunk and driven off weighted by rate, objectives such as breaking through to leeward or protecting a convoy of merchantmen, and levels of victory from marginal to decisive.",
+          "check": "The convoy scenario is scored as a defender's victory when at least the stated share of merchantmen escape even with heavier warship losses, and each victory level has a scripted test."
+        },
+        {
+          "when": "Once a whole battle can be printed",
+          "intent": "Draw the sea as a plain text chart each turn on request, ships as symbols with heading marks, wind arrow, smoke, and a key, and also write a track chart of the whole battle as a plain image file checked by pixel counts.",
+          "check": "The text chart for turn 1 of the largest scenario shows 60 ship symbols in their formation, and the track image is 1000 by 1000 with a count of track-coloured pixels for each fleet printed and stable between runs."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening replay, files and edge cases",
+      "kind": "reliability",
+      "intent": "Exact replay and sound files are what make this usable for design work, so I want them attacked before more is built on top. Go looking for faults yourself: logs and saves that are cut off or altered, scenario and order files with every kind of mistake, battles at the extremes, and any place where a result could differ between runs. Fix what you find, with a test for each, and tell me what turned up.",
+      "fixtures": "Sixty damaged or truncated logs and saves, 40 malformed scenario and order files, extreme scenarios (one ship, 200 ships, dead calm for the whole battle, a storm, every ship starting entangled, a fleet with no crew quality given), and 500 seeded battles each run twice.",
+      "check": "Every damaged file is refused or recovered up to the last whole turn with a clear message, never a crash; every extreme scenario plays to an end without a memory fault under the compiler's address and undefined-behaviour checks; all 500 battles give identical logs on both runs; and the reply lists each fault found with its test.",
+      "followups": [
+        {
+          "when": "After the damaged files are handled",
+          "intent": "Give every log and save record a length and a check value and the file a closing record, so a cut-off file is known to be incomplete and a replay can stop cleanly at the last whole turn and say so.",
+          "check": "A log cut at 30 random byte positions always replays to the last complete turn and prints that turn number, and one flipped byte is reported with its record number."
+        },
+        {
+          "when": "With records carrying check values",
+          "intent": "Hunt for anything that could make two runs differ: use of uninitialised memory, dependence on the order of items in a table keyed by address, the system's own random numbers or clock, and floating-point leaking into results. Build with every warning on and fix what it shows.",
+          "check": "The build passes with warnings treated as errors, the 500 doubled battles match, and a test confirms the state checksum for a pinned scenario and seed is one fixed value."
+        },
+        {
+          "when": "Whenever numbers get large",
+          "intent": "Check every whole-number calculation for overflow and rounding trouble: positions at the far edge of the sea, 200 ships' worth of damage totals, angles wrapping past north, long battles of 2,000 turns.",
+          "check": "Tests place ships at the extreme corners and run 2,000 turns with no overflow reported by the undefined-behaviour checks, and a heading that wraps through north compares correctly in every arc test."
+        },
+        {
+          "when": "For orders that make no sense",
+          "intent": "Go through every order for impossible requests: firing an unloaded battery, boarding a ship that is not alongside, setting sail with a fallen mast, orders to a struck or sunk ship. Each should be refused or ignored by a stated rule and noted in the log.",
+          "check": "A script of 80 impossible orders produces 80 log notes with reasons, changes no state checksum compared with the same battle without them, and each kind has a test."
+        },
+        {
+          "when": "Given rules that interact",
+          "intent": "Look for clashes between rules that were each written alone: a ship that strikes while boarding, one that sinks while entangled, a fire on a prize, a collision in irons, both ships of a boarding action losing their captain in one turn.",
+          "check": "Each clash has a scripted test with a defined outcome, and the reply names any combination that used to leave a ship in a contradictory state."
+        },
+        {
+          "when": "Should totals fail to add up anywhere",
+          "intent": "Add an auditor that walks a finished log and recomputes each ship's final hull, rigging, guns and crew from the recorded hits alone, by the simplest code possible, and compares them with the simulator's final state.",
+          "check": "The auditor reports zero differences over the 500 battles, and a log with one altered damage record is reported with ship and turn."
+        }
+      ]
+    },
+    {
+      "theme": "Flag signals and fleet formations",
+      "kind": "add",
+      "intent": "An admiral did not steer his ships; he hoisted signals and hoped they were seen, understood and obeyed. I'd like orders to squadrons to travel as flag signals that take time, can be hidden by smoke or distance and can be misread, formations that ships keep station in by themselves, and captains who use their own judgement when no signal reaches them.",
+      "fixtures": "A generated signal book of 60 numbered signals as a data file; the largest scenario with frigates posted to repeat signals; a scripted battle in which the flagship is wrapped in smoke from turn 20; 1,000 seeded runs of a line of 12 ordered to tack in succession.",
+      "check": "In the 1,000 runs the printed delay from hoisting to the last ship acting averages between 3 and 6 turns and grows with the length of the line; with repeating frigates removed the share of ships that never receive the signal rises by a printed margin; in the smoke script ships beyond visibility act on their standing orders; and station-keeping holds a line of 12 within half a cable of their stations on a steady course.",
+      "followups": [
+        {
+          "when": "After signals take their time to arrive",
+          "intent": "Work out who can see whose flags: line of sight between mastheads blocked by smoke banks and by other ships' hulls and sails, limited by distance and by fading light, with repeating frigates passing a signal on a turn later.",
+          "check": "A visibility command prints for any turn which ships can read the flagship directly, which through a repeater and which not at all, and a test with a smoke bank placed between two ships shows the link cut."
+        },
+        {
+          "when": "With sight lines decided",
+          "intent": "Model the signal itself: a hoist of numbered flags from the book, time to hoist, an acknowledgement from each ship, a chance of misreading that depends on distance and signal crew, and what a misread signal turns into, a neighbouring number, not nonsense.",
+          "check": "Over 5,000 seeded hoists the misread rate by distance band matches the table within 1 point, every misread is another valid signal from the book, and the flagship's log shows which ships have acknowledged."
+        },
+        {
+          "when": "Where ships must hold a formation",
+          "intent": "Add station keeping for line ahead, line abreast and bow-and-quarter line: each ship adjusts sail and helm to hold her distance and bearing from her next ahead or from the guide, without me giving her orders.",
+          "check": "A line of 12 on a steady course holds each interval within half a cable for 50 turns, and after the leader alters course by four points the line re-forms on the new course within a printed number of turns."
+        },
+        {
+          "when": "Given a line that must turn",
+          "intent": "Distinguish manoeuvres in succession, each ship turning where the leader turned, from manoeuvres together, all turning at once, for tacking, wearing and altering course, and handle the ship that fails her tack in the middle of the line.",
+          "check": "After tacking in succession the line has the same order of ships on the new tack, after tacking together the order is reversed, and a ship missing stays is passed to leeward by her next astern without a collision in 95 per cent of 500 seeded runs."
+        },
+        {
+          "when": "Should no signal get through",
+          "intent": "Give captains initiative governed by boldness and by the admiral's standing instructions: support a neighbour in trouble, close with the enemy when the line has broken down, or stay rigidly in station, so that a fleet's doctrine changes how it fights when control is lost.",
+          "check": "With the flagship hidden from turn 20, a fleet with a free-initiative doctrine has a printed higher share of ships engaged by turn 40 than one with a rigid doctrine, over 500 seeds."
+        },
+        {
+          "when": "For a flagship that is knocked out",
+          "intent": "Handle the loss of the flagship: command passes to the next senior officer after a delay, signals in the air are lost, squadrons carry on under their own flag officers, and the fleet takes a morale test.",
+          "check": "In a scripted battle the flagship strikes on turn 25, no fleet signal is accepted until the stated turn when the next flag officer takes over, and the log records the change of command."
+        }
+      ]
+    },
+    {
+      "theme": "Turn resolution split into clear phases",
+      "kind": "refactor",
+      "intent": "The code that resolves a turn has become a thicket: movement knows about smoke, gunnery reaches into morale, signals poke at orders, and ship state is spread across several structures that have to be kept in step by hand. Reshape it so each phase of the turn is its own piece working on one ship record through a small set of calls, and adding a new rule or a new kind of damage is a local change. No battle may come out differently.",
+      "fixtures": "The 500 seeded battle logs saved before the session, the six scenarios' saved turn reports, and the complete test suite.",
+      "check": "All 500 logs and the six sets of turn reports are byte-identical afterwards, the whole test suite passes unchanged including under the address and undefined-behaviour checks, and the notes on how the program is organised describe the phases, the ship record and who may change what.",
+      "followups": [
+        {
+          "when": "After the 500 logs match",
+          "intent": "Bring everything about one ship into one record with clear sections, sailing state, batteries, damage, crew, morale, orders, and give each phase read access to all of it but write access only through a few named functions that also write the log record.",
+          "check": "A scan test shows no phase file writes a ship field directly, and every state change in a sample battle has a matching log record, confirmed by the auditor."
+        },
+        {
+          "when": "With one ship record",
+          "intent": "Make each phase a separate source file with one entry function taking the battle state, and put the order of phases in one table, so the turn sequence can be read in one place and a phase can be tested alone.",
+          "check": "Each phase has at least one test that runs it alone on a prepared state, and reordering two phases in the table in a test changes results, proving the table is what drives the sequence."
+        },
+        {
+          "when": "Once phases stand apart",
+          "intent": "Move every rule table, hit chances, damage effects, morale weights, signal book, sailing curves, out of the code into data files loaded and validated at start, with the built-in defaults written from the same files.",
+          "check": "Running with the shipped data files gives the 500 identical logs, a data file with a missing column is refused with file and line, and changing one morale weight in a copy changes a traced battle as expected."
+        },
+        {
+          "when": "Given memory handled in many styles",
+          "intent": "Settle on one way of owning memory for a battle, a single arena freed at the end, with fixed limits checked on loading, and remove the scattered allocations and their clean-up paths.",
+          "check": "A leak check over all six scenarios reports nothing left allocated at exit, and a scenario over the ship limit is refused on loading with the limit stated."
+        },
+        {
+          "when": "Should the command handling still be one long function",
+          "intent": "Split command reading from command execution with one table of commands, their arguments and help text, shared by interactive play, order scripts and replay. Bring the organisation notes up to date with how to add a command and a phase.",
+          "check": "The help output is generated from the table, every order script from earlier sessions runs unchanged, and the notes' steps for adding a command are followed by a test that adds one."
+        }
+      ]
+    },
+    {
+      "theme": "Computer admirals and captains",
+      "kind": "add",
+      "intent": "I need an opponent worth playing and two computer fleets that can fight each other for balance work. Build computer admirals that read the situation, choose a plan for the whole fleet, such as holding the line to windward, doubling the enemy's rear or breaking through his line, issue it through the signal system like anyone else, and change it when it fails, with computer captains who handle their own ships sensibly within it.",
+      "fixtures": "The six scenarios plus four new ones built to favour different plans; three admiral temperaments as data files, cautious, orthodox and aggressive; 2,000 seeded computer-against-computer battles; a fixed-rule opponent from the duel session as the baseline.",
+      "check": "Over 2,000 battles each temperament beats the fixed-rule baseline with an equal fleet in at least 80 per cent of battles, no temperament beats another in more than 65 per cent of even battles, the plan chosen varies with the scenario in a printed table, and a computer captain never sails into irons or collides with a friend more often than in 2 per cent of ship-turns.",
+      "followups": [
+        {
+          "when": "After the admirals beat the baseline",
+          "intent": "Give the captain level real ship handling: find a course to a wanted position that respects the wind, by searching over headings and tacks to minimise time, deciding whether to tack or wear, and avoiding friends and smoke on the way.",
+          "check": "For 1,000 random pairs of start and target dead to windward, the computed route arrives within 10 per cent of the time found by an exhaustive search on a coarse grid, and never includes a heading closer to the wind than allowed."
+        },
+        {
+          "when": "With captains able to get where they want",
+          "intent": "Teach captains to fight their ship: choose a position that brings the broadside to bear while keeping out of the enemy's, go for a rake when the chance is there, pick ammunition and aim by range and target state, and move hands between guns, pumps and sails.",
+          "check": "In 1,000 seeded duels between a computer captain and the fixed-rule opponent in equal ships, the computer captain delivers at least twice as many raking broadsides as it receives and wins at least 75 per cent."
+        },
+        {
+          "when": "Where the admiral reads the battle",
+          "intent": "Have the admiral build a picture each turn from what he can actually see: who holds the weather gauge, relative strength by section of the line, gaps in the enemy's line, his own ships in trouble, and score a short list of candidate plans against it.",
+          "check": "An explain command prints the admiral's picture and each candidate plan's score for any turn of a logged battle, and hiding half the enemy in smoke changes the printed picture accordingly."
+        },
+        {
+          "when": "Given a plan to be carried out",
+          "intent": "Turn a plan into signals and squadron tasks over time: which squadron leads, where to break the line, when to tack, with checkpoints, and replan when a checkpoint is missed, the wind shifts or losses mount.",
+          "check": "In the scenario built for breaking the line, the aggressive admiral's log shows the plan chosen, the signals hoisted, the turn the line was cut and at least one enemy ship raked from both sides, in at least 60 per cent of 500 seeds."
+        },
+        {
+          "when": "Should an admiral judge the day lost",
+          "intent": "Let admirals break off: judge when the battle is lost or not worth the cost, signal a withdrawal to leeward or to windward as the position allows, cover damaged ships, and let a cautious admiral decline battle from an inferior position at the start.",
+          "check": "Over 2,000 battles the losing side withdraws with at least a third of its ships in a printed majority of cases, and the cautious admiral, outnumbered three to two and to leeward, declines in most runs."
+        },
+        {
+          "when": "For plans that look ahead",
+          "intent": "Add look-ahead for the big decisions: before committing, play the next 15 turns forward quickly for each candidate plan against the enemy's likely reply, a few times each with chance included, and choose on the outcome.",
+          "check": "With look-ahead on, the orthodox admiral's win rate against the same admiral without it is at least 58 per cent over 1,000 even battles, and the time per decision is printed and stays under half a second."
+        },
+        {
+          "when": "Now that the computer can play both sides",
+          "intent": "Let me play any scenario against a computer admiral, commanding my fleet through signals only or ship by ship as I choose, with a hint command that says what the computer would do in my place and why.",
+          "check": "A scripted player battle against the aggressive admiral runs 100 turns, the hint command prints a plan and its top three reasons, and the log replays exactly including the computer's decisions."
+        }
+      ]
+    },
+    {
+      "theme": "Running thousands of battles quickly",
+      "kind": "optimise",
+      "intent": "Balance work needs each scenario fought thousands of times by the computer admirals, and I expect the big fleet actions to be far too slow for that. Measure 200 runs of the 60-ship scenario and tell me where the time and memory go, then make it several times faster while every battle log stays exactly the same.",
+      "fixtures": "200 seeded computer-against-computer runs of the 60-ship scenario for the first measurement and 3,000 for the last, with logs kept in memory and discarded and only a summary of under 1 MB written; the 500 saved battle logs for comparison.",
+      "check": "A printed table gives battles per minute and peak memory before and after with at least a fourfold gain, the 500 saved logs reproduce byte for byte, and the state checksums of the 200 measured battles are unchanged.",
+      "followups": [
+        {
+          "when": "After the first timing is in",
+          "intent": "Split a battle's time by phase and by admiral thinking for me, sight lines, arcs, movement, gunnery, morale, signals, look-ahead, so the worst offender is known before anything is touched.",
+          "check": "A printed breakdown gives each part's share for the 60-ship scenario, the shares sum to 100 per cent within rounding, and the reply names the two largest."
+        },
+        {
+          "when": "With the pairwise checks exposed as the cost",
+          "intent": "Stop testing every ship against every other for sight, arcs, wind shadow and collisions: put ships in a grid of sea cells and only examine pairs that are near enough to matter for each kind of check.",
+          "check": "Pair tests per turn for 60 ships fall by a printed factor of at least five, and the 500 saved logs still match."
+        },
+        {
+          "when": "Next, the smoke and sight lines",
+          "intent": "Make sight-line tests cheap: keep smoke banks in the same grid, walk only the cells a line passes through, and remember each turn's answers since many phases ask the same question about the same pair.",
+          "check": "The share of time in sight lines falls to under a third of its first figure on a printed breakdown, with identical visibility tables for 50 sampled turns."
+        },
+        {
+          "when": "Should look-ahead dominate what is left",
+          "intent": "Make the admirals' look-ahead lighter: copy only the state that changes, skip logging and reporting inside it, and share the work between candidate plans where their first turns are the same.",
+          "check": "Time per admiral decision falls by at least a factor of three on a printed line and every plan chosen in the 500 saved battles is the same as before."
+        },
+        {
+          "when": "Given a machine with several cores",
+          "intent": "Run separate battles on separate threads from one batch command, each with its own seed and memory arena, and write the summary in seed order so it does not depend on thread count.",
+          "check": "The summary of 3,000 battles is byte-identical with one, four and eight threads, the printed time falls as threads are added, and peak memory per thread is printed and bounded."
+        }
+      ]
+    },
+    {
+      "theme": "Scenario generator, points values and balance",
+      "kind": "add",
+      "intent": "The last piece is what I need as a designer: a way to make fair scenarios and to know they are fair. I'd like a points value for every ship worked out from results and not guessed, a generator that builds varied scenarios to a points budget, and a balance command that fights a scenario thousands of times and tells me who it favours, by how much and why.",
+      "fixtures": "The four ship classes extended to eight with crew quality grades; 3,000 seeded computer battles per candidate scenario run through the fast batch runner; a set of 12 generated scenarios at 500, 1,000 and 2,000 points a side.",
+      "check": "Points values are printed for every class and quality grade; fleets of equal points drawn at random from different mixes win between 42 and 58 per cent against each other over 3,000 battles; generated scenarios load, play to an end and come out within that band in at least 10 of the 12 cases; and the balance report for a deliberately lopsided scenario names the favoured side with a win rate and a confidence range.",
+      "followups": [
+        {
+          "when": "After equal-points fleets fight evenly",
+          "intent": "Derive ship values from many small battles between mixed forces: fit a value per class and grade so that the difference in total value best predicts who wins, and show how good the fit is.",
+          "check": "The printed fit predicts the winner in at least 75 per cent of 5,000 held-back battles, and one first rate comes out worth more than two frigates but less than five."
+        },
+        {
+          "when": "With values fitted",
+          "intent": "Account for things the plain sum misses: the weather gauge, numbers concentrated against part of a line, and crew quality mattering more in a long fight. Report the value of starting to windward in points.",
+          "check": "A printed table shows the windward side winning a printed share more often at equal points, and a points handicap for the leeward side that brings 3,000 battles back inside the 42 to 58 band."
+        },
+        {
+          "when": "Given a budget and a seed",
+          "intent": "Generate scenarios: choose fleets to a points budget with sensible mixes, name ships from built-in invented name lists, set formations, wind, weather and time of day, and pick a type, meeting engagement, chase, convoy defence or attack on an anchored line.",
+          "check": "The same seed gives the same scenario file, 500 generated scenarios all pass the scenario validator, and each of the four types appears with its own victory conditions."
+        },
+        {
+          "when": "Should a scenario be meant to be uneven",
+          "intent": "Support deliberately unequal scenarios made fair by victory conditions: a chase where the weaker side wins by escaping, a rearguard that wins by delay. Tune the conditions automatically until each side wins about half the time.",
+          "check": "For a chase with a two to one points advantage, the tuner prints the escape share it settled on and 3,000 battles give the weaker side between 42 and 58 per cent of wins."
+        },
+        {
+          "when": "For the report I will actually read",
+          "intent": "Make the balance report explain itself: win rates with confidence ranges, average losses by class, how long battles last, which plan each admiral chose how often, and which early events best predict the result.",
+          "check": "The report for one scenario over 3,000 battles prints each of those sections, the win rates and draws sum to 100 per cent, and the same seeds give the same report."
+        },
+        {
+          "when": "Once single battles are balanced",
+          "intent": "String scenarios into a short campaign file: ships carry damage and crew losses from one battle to the next, repairs take time in port, prizes join the victor's fleet, and the campaign is saved between battles.",
+          "check": "A three-battle scripted campaign shows a ship dismasted in battle one starting battle two with partial repairs as the port table gives, a prize fighting under her captor's flag, and a campaign save that reloads to identical state."
+        }
+      ]
+    }
+  ]
+}

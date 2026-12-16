@@ -1,0 +1,62 @@
+{
+  "idea": "point-cloud-processing-toolkit",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, cloudkit, prints its name and runs a first smoke check: it builds the eight corner points of a 4 by 3 by 2.5 metre room in memory and prints points=8 and extent=4.000x3.000x2.500. Use only the Rust standard library, no outside crates and no network. Generated scans, meshes and reports go under scratch/, which is not kept in the repository and is kept under 30 MB, with every single file under 8 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated scan of a 6.0 by 4.0 by 2.7 metre room with a 0.9 metre door opening and one 0.3 metre square column, 150,000 points from one station with 2 mm range noise, written in both formats (binary about 3 MB, text about 7 MB), with the generator's own record of the room dimensions and the station pose.",
+      "expected": "The summary command prints 150,000 points, a bounding box within 1 cm of 6.0 by 4.0 by 2.7 metres and the station position; converting text to binary and back gives a text file identical to the first at the printed precision; rotating a cloud by 90 degrees about the vertical four times returns every coordinate to within 0.001 mm."
+    },
+    {
+      "n": 2,
+      "fixtures": "The single-room scan of 150,000 points with 1,500 stray points added at random positions inside and outside the room and a patch scanned twice so that its density is four times the rest; a generated flat wall and a generated cylinder of 20,000 points each with their true normals recorded by the generator.",
+      "expected": "Index searches agree with a plain scan over all points on 2,000 random queries; estimated normals on the wall and the cylinder are within 3 degrees of the true normals for at least 98 per cent of points; stray-point removal takes out at least 1,450 of the 1,500 strays while removing under 0.5 per cent of true surface points; thinning to 2 cm leaves no two points closer than 1 cm."
+    },
+    {
+      "n": 3,
+      "fixtures": "Two generated scans of the same furnished room from stations 2.5 m apart, 120,000 points each with about 60 per cent overlap, the second scan saved in its own station frame with the true transform recorded; a second pair taken in a long plain corridor where sliding along the corridor is poorly constrained.",
+      "expected": "From a starting guess off by 10 degrees and 30 cm, the refined transform is within 0.05 degrees and 2 mm of the true one, the printed root-mean-square distance over matched points is within 20 per cent of the scanner noise, and for the corridor pair the report names the sliding direction as weakly constrained."
+    },
+    {
+      "n": 4,
+      "fixtures": "A cloud of 600,000 points and a pair of 300,000-point scans, generated in memory for the measurement and never written to disk; the saved outputs of the earlier cleaning recipe and the furnished-room alignment for comparison.",
+      "expected": "A printed table gives build time, one million k-nearest searches, normal estimation and a full alignment before and after, with each at least twice as fast, and the cleaning recipe output and the final alignment transform are identical to the saved ones."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated scan of 200,000 points of an L-shaped room with eight wall faces, floor, a ceiling with a 15 cm step, two boxes standing on the floor, three pipes of 5, 8 and 11 cm diameter, and the generator's true label for every point and true parameters for every plane and pipe.",
+      "expected": "The command reports 11 planes whose normals are within 0.3 degrees and offsets within 2 mm of the true ones, both ceiling levels as separate planes, 5 objects, and pipe diameters within 2 mm; at least 97 per cent of points carry the same label as the generator's after matching label names."
+    },
+    {
+      "n": 6,
+      "fixtures": "Four generated station files of the two-room scene in the gridded form, each a grid of 500 by 250 cells (125,000 cells, about 2 MB each) with around 8 per cent empty cells, a header record, a pose record and row records; the same four scans as plain clouds; and the saved outputs of earlier sessions.",
+      "expected": "Converting each gridded file to a plain cloud gives the same points as the plain version within 0.01 mm with empty cells skipped, converting back reproduces the grid cell for cell, and every saved output from earlier sessions is byte-identical when rerun."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated loop of 10 stations round four rooms and a corridor, 40,000 points per station, each station's pose known to the generator and each starting pose given with errors of up to 5 cm and 2 degrees; six sphere targets seen by two or more stations.",
+      "expected": "Chained pairwise alignment leaves a printed gap of several centimetres where the loop closes; after the joint adjustment every station is within 4 mm and 0.05 degrees of its true pose relative to station 1, the loop gap is under 3 mm, and the merged cloud has one copy of every wall, shown by wall thickness statistics."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated set of awkward clouds: empty, one point, all points identical, all on one line, all on one plane, 50,000 points with not-a-number coordinates mixed in, coordinates near 1e7 metres, two scans with no overlap at all, and 40 damaged or cut-off files of each format.",
+      "expected": "Every command run over the whole awkward set either succeeds with a sensible result or stops with a clear message and a non-zero exit, with no panic; the reply lists each fault found and the test added for it, and the full test suite passes."
+    },
+    {
+      "n": 9,
+      "fixtures": "The merged L-shaped room cloud with true floor area 31.50 square metres and volume 82.35 cubic metres known to the generator; a generated spoil heap of 80,000 points over a flat yard with a true volume worked out by the generator from its height formula; a wall leaning 9 mm over 2.7 m and a floor falling 14 mm across 6 m.",
+      "expected": "Printed floor area is within 0.3 per cent and room volume within 0.5 per cent of the true values, opposite-wall distances are within 2 mm, the lean is reported as 9 mm within 1 mm and the fall as 14 mm within 1.5 mm, and the heap volume from the rebuilt surface is within 1 per cent of the true volume."
+    },
+    {
+      "n": 10,
+      "fixtures": "Forty saved command lines covering every command with their saved outputs from before the session, and the complete test suite.",
+      "expected": "All forty saved runs give byte-identical output after the tidy-up, the whole test suite passes unchanged, and the notes on how the program is organised describe the new layout."
+    }
+  ]
+}

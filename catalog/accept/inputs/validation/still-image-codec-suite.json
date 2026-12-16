@@ -1,0 +1,62 @@
+{
+  "idea": "still-image-codec-suite",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, imgcodec, written in C, with a CTest smoke test. The smoke check prints the name and the size and pixel checksum of a built-in 64 by 64 grey ramp picture. Use only the C standard library, with no outside code and no network access. Generated pictures, compressed files, damaged copies and reports go under scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated set of 20 pictures at 512 by 512, 12 colour and 8 grey, about 12 MB in scratch/: smooth ramps, cloud-like texture, sharp shapes, line art, blocks of small lettering, pure noise and rings of rising fineness.",
+      "expected": "Each of the 20 pictures written and read back in text and binary layouts gives the same pixel checksum, the printed sizes are 512 by 512, and comparing a picture with itself prints zero differing pixels."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 20 generated pictures, plus 16-bit versions of 4 of them.",
+      "expected": "All 20 pictures decode to byte-identical pixels, bits per pixel are printed for each, the smooth ramps come out under 3 bits per pixel and the noise picture at no more than 8.1."
+    },
+    {
+      "n": 3,
+      "fixtures": "5,000 seeded pictures from 1 by 1 up to 67 by 53 generated in memory, and 600 damaged files generated from them in memory, none written to disk.",
+      "expected": "All 5,000 pictures restore exactly, all 600 damaged files end in a clear message or a flagged partial picture with no crash and no hang, and the reply lists each fault found beside its new test."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 20 generated pictures, with the cloud texture and lettering pictures as the main cases, encoded at 10 quality settings from 5 to 95.",
+      "expected": "For every picture both file size and decibels rise with each step of quality, the cloud texture at quality 75 prints above 32 decibels at under 2 bits per pixel, and decoding the same file twice gives identical pixels."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 20 generated pictures in both formats, and a generated stream of 1,000,000 decisions with known odds held in memory.",
+      "expected": "Lossless files still restore exactly, lossy files decode to the same pixels as their prefix-coded twins, total size falls by at least 8 percent for lossless and 5 percent for lossy over the set, and the pictures that needed under 1 bit per pixel in theory now take under 1 bit."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 20 pictures encoded both ways before the removal, with the decoded checksums and sizes of the arithmetic-coded files saved as the reference.",
+      "expected": "After the removal every arithmetic-coded file decodes to its saved checksum, an old prefix-coded file is refused with a message naming its version, the help text no longer offers the option, and the printed count of source lines is lower than before."
+    },
+    {
+      "n": 7,
+      "fixtures": "Reference outputs saved in scratch/ before the work: 120 compressed files (20 pictures, both formats, 3 settings) and the checksums of their decoded pixels, about 9 MB.",
+      "expected": "The whole test suite passes, all 120 compressed files are byte-identical before and after, decoded checksums match, and the notes describe the container layer and the stages."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 20 pictures at quality 75 written in progressive order with 6 passes, and cut copies made in memory at each pass edge and at 100 evenly spaced byte positions.",
+      "expected": "Decoding after each of the 6 passes gives a full-size picture whose decibels rise with every pass, the complete decode is pixel-identical to the non-progressive file, and bytes and decibels per pass are printed."
+    },
+    {
+      "n": 9,
+      "fixtures": "A 1000 by 1000 colour cloud-texture picture generated in memory, and the 120 saved reference files with their decoded checksums.",
+      "expected": "A table prints megapixels per second for encode and decode in both formats before and after with time split by stage, the after figures are higher, and the 120 reference files and checksums are unchanged."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 20 pictures in both formats, and 2,000 damaged copies made in memory from seeds: scattered bit flips at three rates, 64-byte stretches zeroed, tails cut off, single bytes inserted or dropped.",
+      "expected": "None of the 2,000 damaged copies causes a crash or a hang, a single 64-byte hit in a lossy file changes under 5 percent of pixels against the clean decode on average, and the extra size the pick-up points cost is printed and under 3 percent."
+    }
+  ]
+}

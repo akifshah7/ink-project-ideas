@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "clinical-trial-data-manager",
+  "title": "Clinical trial data manager",
+  "name": "trialdesk",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a system that runs the data side of a clinical trial: it defines the study's forms and visit schedule, randomises participants, checks what sites enter, tracks the questions raised with sites, locks clean data and exports the tables for analysis. The hard part is trust: nothing may ever be overwritten or lost, every change needs who, when and why, the treatment arm must stay hidden from those who must not see it, and randomisation has to be balanced, unguessable and reproducible. It ends up with a study definition language, typed fields with partial dates, a tamper-evident change history with views of any past moment, stratified block randomisation and minimisation with pack numbers, edit checks and derived values, queries, verification and locks, medical term coding, blinded and unblinded exports with a column description, and fast runs on large studies.",
+  "persona": "Clinical data manager who tries each change on a generated study with scripted site entries and reports the counts, refusals and tables the commands printed.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest. Its command, trialdesk, prints its name and runs a first smoke check: it randomises 8 made-up participants in two permuted blocks of 4 from seed 1 and prints the arms with the line balance 4 and 4. Use only the Python standard library, no outside code and no network. Generated study files, entry files, histories and exports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Study definition, forms and visit schedule",
+      "kind": "add",
+      "intent": "The plan is a clinical trial data manager written in Python, with the command name trialdesk: it holds a trial's forms and visit schedule, randomises participants, validates what sites enter, tracks queries and locks, and exports tables for analysis with a full change history. Start with the definition of a study. I want to describe the forms, their fields and the schedule of visits in a study file, have it checked, and then enter data for participants from entry files and print back what is held.",
+      "fixtures": "A generated study file for an invented two-arm trial with 14 forms, about 220 fields and 9 scheduled visits, and entry files from a fixed seed for 60 participants at 4 sites, about 30,000 field values, plus 5 participants whose printed record is written out by hand.",
+      "check": "The study file loads and prints 14 forms, 220 fields and 9 visits; the entry files load with every value stored; the printed records of the 5 hand-written participants match exactly; the current data is saved in one study data file that reloads to the same thing.",
+      "followups": [
+        {
+          "when": "After the hand-written records match",
+          "intent": "Give fields proper types and refuse values that do not fit: whole numbers, decimals with a stated number of places, dates, times, one choice or several from a coded list, and free text with a maximum length. Dates need care: a site often knows only the month or the year, so partial dates must be storable as what they are.",
+          "check": "A set of 60 values, 30 valid and 30 invalid across all types, is accepted or refused as expected with the field and reason, and the partial dates 2031-05 and 2031 are stored and printed as entered, not padded to a made-up day."
+        },
+        {
+          "when": "With typed fields",
+          "intent": "Work out each participant's visit schedule: every visit has a target day counted from the baseline visit and a window either side. Print the schedule with the dates due, the dates attended and whether each was inside its window, and allow unscheduled visits.",
+          "check": "For a hand-worked participant the 9 target dates and windows print as expected, a visit 4 days outside its window is marked with the number of days, and an unscheduled visit appears in date order without disturbing the others."
+        },
+        {
+          "when": "When a form holds a list, not single answers",
+          "intent": "Adverse events and other medicines are running lists: a participant has any number of rows, each with its own fields. Support repeating forms with rows that are added, changed and marked as entered in error but never silently renumbered.",
+          "check": "A participant with 7 adverse event rows prints them with stable row numbers, a row marked entered-in-error stays visible with its mark, and the row after it keeps its number."
+        },
+        {
+          "when": "Once lists are supported",
+          "intent": "Some forms and fields only apply to some people: a pregnancy test only where relevant, a details field only when the answer before it was yes. Let the study file state these conditions, and distinguish a field that is not applicable from one that is simply missing.",
+          "check": "For 20 seeded participants the list of expected forms and fields differs by the stated conditions, and a skipped field prints as not applicable while an unanswered required one prints as missing."
+        },
+        {
+          "when": "Should the study file itself be wrong",
+          "intent": "Check the study file thoroughly and report every problem with its line: a field name used twice, an unknown coded list, a visit that calls for a form that is not defined, windows of neighbouring visits that overlap, a condition that refers to a field on a later visit.",
+          "check": "A study file with 16 planted mistakes is refused with all 16 listed by line, and the clean study file reports none."
+        },
+        {
+          "when": "Next, to see what is still outstanding",
+          "intent": "Print a completeness status per participant and per site: forms expected by now given the visit dates, forms complete, forms partly filled and forms missing. Also print each form blank, with field names, types and coded lists, as a reference book for the sites.",
+          "check": "The status counts for the 60 participants equal the generator's, a participant with a visit due yesterday shows that visit's forms as missing, and the blank form book lists all 220 fields."
+        }
+      ]
+    },
+    {
+      "theme": "Entries with a full change history",
+      "kind": "add",
+      "intent": "Nothing in a trial may be overwritten. Every value entered or changed has to be recorded with who did it, when, the old value, the new value and, for a change, the reason, and I must be able to see the data exactly as it stood at any past moment. Add that history alongside the current data, and put users with roles behind every action.",
+      "fixtures": "The 60 participants with a generated sequence of 45,000 entries and corrections by 12 users in 4 roles over a simulated 90 days, and one participant whose complete history of 40 changes is written out by hand.",
+      "check": "The history of the hand-written participant prints its 40 changes in order with user, time, old value, new value and reason; the current data equals the result of applying all 45,000 entries; a view as of day 30 matches the generator's state for that day.",
+      "followups": [
+        {
+          "when": "After the history prints in full",
+          "intent": "A first entry needs no reason but every later change does, chosen from a short list with optional free text. Refuse a change without one, and refuse a change that sets a value to what it already is.",
+          "check": "500 planted changes without a reason are all refused naming the field, 200 no-op changes are refused, and neither kind leaves any trace in the current data."
+        },
+        {
+          "when": "With reasons enforced",
+          "intent": "Show the data as of any moment, and the difference between two moments, for one participant, one site or the whole study.",
+          "check": "The difference between day 30 and day 60 for a site lists exactly the generator's 1,140 changed values, and the view as of a moment before the first entry is empty."
+        },
+        {
+          "when": "When someone alters the history file by hand",
+          "intent": "Make tampering evident. Each history entry carries a checksum that covers the entry before it, and a verify command walks the chain and says where it breaks.",
+          "check": "Verify passes on the 45,000 entries, and after a test changes one character in entry 20,117, removes an entry or swaps two, verify names the first broken entry number each time."
+        },
+        {
+          "when": "Next, who may do what",
+          "intent": "Site staff may enter and change data for their own site only, monitors may read and raise questions, data managers may do most things, and nobody may act without a known user name and role. Record refused attempts as well.",
+          "check": "A test of 80 actions, half allowed and half not, gets the expected outcome for each, a site user is refused on another site's participant, and the 40 refusals appear in the history marked as refused."
+        },
+        {
+          "when": "Given forms that are entered twice",
+          "intent": "For the critical forms, support a second, independent entry by a different user. Compare the two, list the fields that differ, and let a third user settle each difference, with all three steps in the history.",
+          "check": "On 300 double-entered forms with 90 planted differences exactly 90 are listed, the same user is refused as second enterer, and after settlement the stored value and its history show all three users."
+        },
+        {
+          "when": "Where results come from a laboratory file",
+          "intent": "Laboratory results arrive as a file with a header, result rows and a trailer with a count, not typed in by sites. Load them as entries by a named import user, matching each to a participant and visit, and set aside rows that match nobody.",
+          "check": "A file of 4,000 result rows loads 3,940 as entries with the import user in the history, 60 planted unmatched rows are listed with reasons, and a file whose trailer count is wrong is refused whole."
+        },
+        {
+          "when": "Should two people change the same field",
+          "intent": "An entry file states the version of the value it was based on. If the value has moved on since, refuse the change as a conflict and show both, so the later one never silently wins.",
+          "check": "Of 50 planted pairs of clashing changes the first of each is stored and the second refused with the current value shown, and resubmitting against the new version succeeds."
+        }
+      ]
+    },
+    {
+      "theme": "Randomisation with stratification",
+      "kind": "add",
+      "intent": "Participants have to be assigned to the treatment arms at random, in a way that keeps the arms balanced within each site and each important subgroup, cannot be guessed in advance, and can be reproduced exactly from a seed. Build randomisation with permuted blocks inside strata, reveal an assignment only at the moment an eligible participant is randomised, and record it in the history.",
+      "fixtures": "1,200 generated participants arriving in a seeded order at 20 sites with sex and age band as further strata, 120 strata in all, and a hand-worked stratum of 12 participants with blocks of 4 for which the tests derive the expected sequence from the seed by a separate short routine.",
+      "check": "Every completed block has equal numbers in each arm, no stratum is ever out of balance by more than half its largest block, the same seed gives the same 1,200 assignments and a different seed a different list, and the hand-worked stratum matches the separate routine.",
+      "followups": [
+        {
+          "when": "After blocks balance in every stratum",
+          "intent": "Nobody is randomised unless the eligibility form is complete and every criterion is met, and nobody is randomised twice. A refused attempt is recorded with the criterion that failed.",
+          "check": "Of 1,260 attempts the 60 planted ineligible or repeat ones are refused with the reason, use up no position in any block, and appear in the history as refused."
+        },
+        {
+          "when": "With eligibility as a gate",
+          "intent": "The sequence must never change because the language's own random functions change. Write the generator ourselves from a published simple method, fix its output with known values in the tests, and check the block orders for evenness.",
+          "check": "The first 10 outputs for 3 seeds equal the values fixed in the tests, and over 60,000 generated blocks of 4 each of the 6 possible orders appears with a frequency whose chi-square statistic is below the stated limit."
+        },
+        {
+          "when": "When sites could guess the next arm",
+          "intent": "Fixed block sizes let a site work out the last assignment in each block. Mix block sizes of 2, 4 and 6 at random and measure how often a best-guess strategy is right for fixed and for mixed blocks.",
+          "check": "A simulation of 2,000 studies prints the share of correct guesses for fixed blocks of 4 and for mixed blocks, with the mixed figure lower, and balance still holds at the end of every block."
+        },
+        {
+          "when": "Next, for trials with many strata",
+          "intent": "With many strata blocks stay half-empty and balance suffers. Add minimisation: each new participant goes with a set probability to the arm that most reduces imbalance across the totals of each factor. Compare it with blocks.",
+          "check": "Across 1,000 simulated studies of 200 participants and 4 factors, minimisation with probability 0.8 gives a lower average imbalance per factor level than stratified blocks, both figures printed, and a hand-worked run of 10 participants matches step by step."
+        },
+        {
+          "when": "Given that staff must not learn the arm",
+          "intent": "Randomising should hand out a treatment pack number, not an arm. Keep a stock of numbered packs per site with expiry dates, issue an in-date pack of the right arm, and show the arm only to the one role allowed to see it.",
+          "check": "Each of the 1,200 randomisations issues a distinct unexpired pack held by that site, a site with no pack left for the arm gets a clear message, and a test that searches every output available to the other roles finds no arm name."
+        },
+        {
+          "when": "Where one participant's arm must be revealed",
+          "intent": "In an emergency an authorised user may reveal one participant's arm, with a reason. Record it, count it, and keep everyone else blind.",
+          "check": "Revealing 3 participants records user, time and reason for each, a report counts 3 by site, and an attempt by an unauthorised role is refused and recorded."
+        },
+        {
+          "when": "For ratios other than one to one",
+          "intent": "Support two to one allocation and three arms, in both blocks and minimisation, and the case where a participant was randomised under the wrong stratum by mistake: the assignment stands, and both the stratum used and the corrected one are kept.",
+          "check": "With 2 to 1 allocation every completed block of 6 holds 4 and 2, three arms balance in blocks of 3 and 6, and a corrected stratum leaves the assignment and the block position unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening files, history and allocation",
+      "kind": "reliability",
+      "intent": "Go looking for faults yourself across everything built so far and fix what you find, each with a test that would have caught it. Start with the files people and systems feed in: every way a study file, an entry file or a laboratory file can be malformed, cut short, wrongly encoded or inconsistent must give a clear message with file and line, never a traceback and never half-loaded data. Tell me what you found.",
+      "fixtures": "A generated folder in scratch/ of 180 broken study, entry and laboratory files from a fixed seed, each damaged in one named way with the message expected, under 3 MB, and 2,000 simulated studies of 300 participants generated in memory for the allocation checks.",
+      "check": "All 180 broken files give a message naming file and line with a non-zero exit code and no traceback, nothing from a refused file is stored, and the reply lists each fault found beside the test added for it.",
+      "followups": [
+        {
+          "when": "After the readers hold up",
+          "intent": "Make sure an interruption can never damage the history. Stop the program at many points while entries are being recorded, then reopen: the history must end at a complete entry, the chain must verify, and the current data must agree with it.",
+          "check": "A test stops recording at 12 different points, and each time the reopened study verifies, holds either all or none of the interrupted entry, and the current data equals a rebuild from the history."
+        },
+        {
+          "when": "With interrupted writes safe",
+          "intent": "Check the current data against an independent way of getting it: rebuild every participant from nothing by replaying the history with a deliberately simple routine in the tests, and compare with what is stored.",
+          "check": "For all 60 participants and for 300 seeded random sequences of entries the rebuilt data equals the stored data, and each difference found along the way is kept as a named test."
+        },
+        {
+          "when": "Whenever randomness is involved",
+          "intent": "Test the allocation as a statistician would: over the simulated studies the arm proportions, the balance within strata, the absence of runs that are too long, and that activity at one site never alters the sequence at another.",
+          "check": "Over 2,000 simulated studies overall arm shares are within the stated limits, no stratum exceeds its imbalance bound, and reordering arrivals at other sites leaves a chosen site's sequence identical."
+        },
+        {
+          "when": "Next, the awkward records",
+          "intent": "Try the participants nobody plans for: 300 adverse event rows, every date partial, a visit on the day of randomisation, withdrawal before the first visit, 29 February, and text containing commas, quotes, line breaks and accented letters.",
+          "check": "A test of 40 such participants stores, prints and reloads each without loss, and the text with commas, quotes and line breaks comes back character for character."
+        },
+        {
+          "when": "In case a rule about roles has a gap",
+          "intent": "Sweep every command against every role and site, and check the outcome against a table of what should be allowed. Pay special attention to anything that could show the arm.",
+          "check": "A test runs every one of the commands under each of the 4 roles for own and other sites, every outcome matches the table, and no output outside the permitted role contains an arm or a pack-to-arm link."
+        },
+        {
+          "when": "Having covered files, history and allocation",
+          "intent": "Check the visit arithmetic with an independent count of days: windows across month ends, year ends and leap years, and target days counted from a baseline that is later corrected.",
+          "check": "For 5,000 seeded baseline dates the target dates agree with a day-by-day count in the tests, and correcting a baseline date moves every later target by the same number of days."
+        }
+      ]
+    },
+    {
+      "theme": "Edit checks and derived values",
+      "kind": "add",
+      "intent": "Entered data has to be checked against the rules of the study, and typed-in mistakes caught while the site can still correct them. I want checks written in the study file in a small rule language, ranges, comparisons between fields, between forms and between visits, run as data arrives and over the whole study on demand, with each failure recorded as a discrepancy against the fields involved. Values that are worked out from others should be computed by the same means.",
+      "fixtures": "60 checks written for the invented study and 400 generated participants, about 180,000 values, into which the generator plants 1,500 errors of known kinds and knows which check each should trip.",
+      "check": "A whole-study run reports exactly the 1,500 planted discrepancies, each naming participant, visit, form, fields and check, with no others, and entering a bad value reports its discrepancy at once.",
+      "followups": [
+        {
+          "when": "After the planted errors are all found",
+          "intent": "Cover checks that span forms and visits: an adverse event that starts before consent, visit dates out of order, weight changing by more than 10 percent between consecutive visits, a medicine stopped before it started.",
+          "check": "20 hand-built participants, each breaking one cross-form or cross-visit rule, each raise exactly that discrepancy, and correcting the value removes it on the next run."
+        },
+        {
+          "when": "With cross-visit checks working",
+          "intent": "A check must not fire on a field that was rightly skipped, nor pass one that is wrongly empty. Give the rule language proper handling of missing, not applicable and not done, so a comparison with one of those is neither true nor false.",
+          "check": "A table of 36 hand-worked comparisons involving the three kinds of absence gives the expected outcome, and the whole-study run still reports exactly 1,500."
+        },
+        {
+          "when": "When dates are only partly known",
+          "intent": "Comparing a partial date with a full one has three answers: certainly before, certainly not, or cannot tell. Fire a check only when the violation is certain, and list the cannot-tell cases separately at a lower severity.",
+          "check": "An event dated 2031-05 against consent on 2031-06-10 is certainly before, against 2031-05-20 is cannot-tell, and 120 planted cannot-tell cases are listed apart from the definite ones."
+        },
+        {
+          "when": "Next, laboratory values",
+          "intent": "Laboratory results come in different units and have normal ranges that depend on sex and age. Convert to one unit per test with the factor for that test, mark each result low, normal or high, and grade how far outside the range it is.",
+          "check": "For 12 tests a table of hand-converted values matches to the stated places, 200 planted out-of-range results get the expected mark and grade, and a result in an unknown unit raises a discrepancy, not a guess."
+        },
+        {
+          "when": "Given values that follow from others",
+          "intent": "Compute derived values by rule: body mass index, age at consent, study day of each event, change from baseline. Recompute when an input changes, and keep them in the history marked as derived with the rule that made them.",
+          "check": "Hand-worked derived values for 10 participants match with the stated rounding, changing a height recomputes that participant's index at every visit, and the history shows the old and new derived values."
+        },
+        {
+          "when": "Once checks and derivations share a language",
+          "intent": "When one value changes, run only the checks and derivations that read it, and get the same result as a whole run.",
+          "check": "For 2,000 seeded single-value changes the set of discrepancies after the partial run equals that after a whole-study run, and the count of checks evaluated per change prints as a small fraction of 60."
+        },
+        {
+          "when": "So that a check can itself be trusted",
+          "intent": "Let each check in the study file carry examples that should pass and fail, run them with a command, and give the set of checks a version. When a check is altered, re-evaluate and retire discrepancies it no longer raises.",
+          "check": "All 60 checks pass their examples, a check with a deliberately wrong example is named, and loosening one range retires exactly the 35 discrepancies that no longer apply, each marked with the check version."
+        }
+      ]
+    },
+    {
+      "theme": "Queries, verification and locks",
+      "kind": "add",
+      "intent": "A discrepancy becomes a question to the site, a query, with a life of its own: opened, answered by the site, then closed or sent back. Monitors also raise queries by hand and mark values as verified against the source documents. When everything is clean, forms are frozen and participants and finally the whole study locked, after which nothing may change. Build that whole process with every step in the history.",
+      "fixtures": "The 400 participants with their 1,500 discrepancies, a generated script of 6,000 query actions by sites, monitors and data managers over 60 simulated days, and one participant taken by hand from first query to lock.",
+      "check": "The hand-worked participant's queries pass through the expected states to lock; after the script the counts of open, answered and closed queries equal the generator's; any change to a locked participant is refused.",
+      "followups": [
+        {
+          "when": "After queries move through their states",
+          "intent": "A query should close itself when the site corrects the value so the check passes, come back if the value later fails again, and never be opened twice for the same problem.",
+          "check": "Correcting 400 values closes exactly their 400 queries with the correcting entry noted, 30 that fail again reopen the same query with its earlier conversation, and no field has two open queries from one check."
+        },
+        {
+          "when": "With queries tied to the data",
+          "intent": "Let monitors mark fields as verified against source, for all fields or for the critical ones a plan names. A later change to a verified value must clear the mark and say so.",
+          "check": "Verification status prints per participant as a percentage of required fields, changing 25 verified values clears those 25 marks with a note in the history, and the percentage drops accordingly."
+        },
+        {
+          "when": "When a form or participant is ready",
+          "intent": "Freeze a form, lock a participant and lock the study, each refused unless its conditions hold: no open queries, all expected forms complete, required verification done. Say exactly what is blocking.",
+          "check": "A lock attempt on a participant with 2 open queries and 1 missing form lists those 3 items, the lock succeeds once they are cleared, and the study lock is refused while any participant is unlocked."
+        },
+        {
+          "when": "Should something turn up after a lock",
+          "intent": "Unlocking is allowed for a named role with a reason, down to a single form, and locking again must re-check the conditions. Everything changed while unlocked is reported.",
+          "check": "Unlocking one form records user and reason, the change made is listed in an after-lock report, other forms of that participant still refuse changes, and re-locking is refused until the new query is closed."
+        },
+        {
+          "when": "Next, the investigator's approval",
+          "intent": "Each participant's data needs an approval statement recorded by the site's investigator before lock. A change to the data after approval makes it lapse.",
+          "check": "Approval is refused for a user without the investigator role, lock is refused without a current approval, and a change after approval marks it lapsed with the changing entry named."
+        },
+        {
+          "when": "For keeping an eye on the sites",
+          "intent": "Report on the queries: open by site and by age, median days to answer, queries per hundred fields, the checks that fire most.",
+          "check": "The report's counts by site add to the totals, the median days to answer equals a test's own figure from the script, and the 5 most-fired checks match the generator's."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring the rewritten study data file",
+      "kind": "remove",
+      "intent": "Since the first session the current data has lived in one study data file that is rewritten on every change, with the history added beside it later. Two records of the truth is one too many, and rewriting the whole file on each entry cannot last. Take the study data file out for good: the history becomes the only record, and the current data is built from it, with checkpoints so opening a study stays quick. Move everything that read the old file over, and nothing about what the commands print may change.",
+      "fixtures": "Saved in scratch/ before any change: 60 command outputs across participants, schedules, discrepancies, queries, locks and views as of past moments, plus 3 study folders in the old layout, one of them with its data file deliberately out of step with its history.",
+      "check": "All 60 outputs are byte-identical afterwards, no study data file is written or read anywhere, the option and command that referred to it are gone from the help, and a search of the source finds no mention of it.",
+      "followups": [
+        {
+          "when": "After the data file is gone",
+          "intent": "Existing study folders still have one. Add a one-way conversion that confirms the old file agrees with the history before discarding it, and refuses, listing the differences, when they disagree.",
+          "check": "The 2 consistent old folders convert and give the same outputs as before, and the inconsistent one is refused with the 4 planted differing values named and left untouched."
+        },
+        {
+          "when": "With old folders converted",
+          "intent": "Write a checkpoint of the built data every so many entries, so that opening reads the latest checkpoint and replays only what came after. A damaged or missing checkpoint must fall back to an earlier one or to a full replay.",
+          "check": "Opening a study of 180,000 entries replays fewer than 5,000 according to a printed counter, and with the latest checkpoint corrupted in a test the open still succeeds with identical data and a notice."
+        },
+        {
+          "when": "Next, views of the past",
+          "intent": "The as-of views used to be built their own way. Build them from the nearest earlier checkpoint plus replay, like everything else.",
+          "check": "Views as of 50 seeded moments equal those saved before the change, and each prints how many entries it replayed, never more than the checkpoint spacing."
+        },
+        {
+          "when": "When a study folder has to be moved",
+          "intent": "Add backup and restore: one archive of the history, checkpoints and study file with checksums, and a restore that verifies the chain before accepting it.",
+          "check": "A restored folder gives byte-identical outputs for the 60 saved commands, the archive of the 400-participant study is under 8 MB, and an archive with one byte changed is refused."
+        },
+        {
+          "when": "Seeing what else leaned on the old file",
+          "intent": "Go through the tests, the notes and the messages for anything that still describes or relies on the rewritten file, and bring them into line with the history being the only record.",
+          "check": "The test suite passes with no test creating or reading a study data file, and the notes describe opening, checkpoints and conversion with no reference to the retired file."
+        }
+      ]
+    },
+    {
+      "theme": "Field handling and access rules in one place",
+      "kind": "refactor",
+      "intent": "Two areas have grown awkward. Each field type is handled separately in entry validation, in the rule language, in printing and in comparison, so a new type means edits in many files; and the rules about which role may do what are written into each command. Reorganise both so a field type is declared once with everything it needs, and the access rules live in one table that every command consults. Behaviour must not change: the whole test suite passes and saved outputs are identical. Bring the notes on how the program is organised up to date.",
+      "fixtures": "Saved in scratch/ before any change: 70 outputs covering entry refusals, printed records, discrepancy runs, query reports, the role sweep results and the messages for the 180 broken files.",
+      "check": "All 70 saved outputs and the 180 messages are byte-identical before and after, the whole test suite passes, and the notes name the one module where field types are declared and the one table of access rules.",
+      "followups": [
+        {
+          "when": "After the outputs match",
+          "intent": "Prove the field side by adding a new type in one place: a duration in hours and minutes, with its validation, printing, comparison and use in checks.",
+          "check": "The duration type is one declaration plus tests, a check comparing two durations works and prints correctly, and the 70 saved outputs are still identical."
+        },
+        {
+          "when": "With field types declared once",
+          "intent": "Prove the access side by adding a role, a medical coder who may read adverse events and other medicines and nothing else, as rows in the table with no command edited.",
+          "check": "The role sweep extended to 5 roles matches the table, the coder is refused on every other form, and no command's source changed according to the reply's list of files touched."
+        },
+        {
+          "when": "Next, dates and partial dates",
+          "intent": "Full dates, partial dates, times, study days and windows are handled by helper code repeated in several modules. Give them one module with the three-way comparison in it.",
+          "check": "A search finds no date parsing or comparison outside the module, the 36-row absence table and the partial-date cases still pass, and outputs are byte-identical."
+        },
+        {
+          "when": "When messages are worded in many places",
+          "intent": "Refusals and discrepancies build their text wherever they arise. Gather every message into one place with a code, keeping the wording exactly as it is.",
+          "check": "The 180 broken-file messages and all refusal texts are byte-identical, each now carries a code, and a test confirms every code is listed once in the notes."
+        },
+        {
+          "when": "Seeing each command parse its own options",
+          "intent": "Describe all commands and their options in one table that drives parsing, help text and the access lookup.",
+          "check": "The help text of every command is identical to the saved copy, an unknown option suggests the nearest valid one, and the suite passes."
+        }
+      ]
+    },
+    {
+      "theme": "Analysis tables, coding and history export",
+      "kind": "add",
+      "intent": "The point of all this is the data set handed over for analysis. Export one table per subject area, participants, visits, vital signs, laboratory results, adverse events, medicines and how each participant ended the study, with standard columns and the derived values, as plain delimited files, together with a document describing every column. The arm must appear only in the export for those allowed to see it, and the full change history must be exportable too.",
+      "fixtures": "The locked 400-participant study, an invented dictionary of 3,000 medical terms in a three-level hierarchy with 800 synonyms, 2,400 adverse event descriptions as sites would type them, and expected export rows written by hand for 3 participants.",
+      "check": "Seven tables are written with one row per participant, visit, result or event as appropriate, the rows for the 3 hand-written participants match exactly, row counts equal the generator's, and the blinded export contains no arm.",
+      "followups": [
+        {
+          "when": "After the hand-written rows match",
+          "intent": "Write the describing document from the study file and the export rules: every table and column with type, coded list, the form field or derivation rule it came from. Then check the files against it.",
+          "check": "A test reads all 7 tables and confirms every column, type and coded value matches the document, and a column added to a table without a description makes the test fail."
+        },
+        {
+          "when": "With the tables described",
+          "intent": "Code adverse event descriptions to the dictionary: exact match, then match after tidying case, spacing and punctuation, then synonyms, with the rest queued for a person to code. Each coded event carries the term, its group and its body system, and the dictionary version.",
+          "check": "Of 2,400 descriptions the generator's 2,050 automatic matches are coded to the expected terms, 350 are queued, hand-coding one from the queue records the coder, and no description is coded to two terms."
+        },
+        {
+          "when": "When the dictionary is updated",
+          "intent": "A new dictionary version moves and retires terms. Recode against it, report every event whose term, group or body system changed, and leave manual codings alone unless their term was retired.",
+          "check": "Against a second version with 120 moved and 40 retired terms, the report lists exactly the affected events, and the 15 manual codings on retired terms go back to the queue."
+        },
+        {
+          "when": "Next, for those who must stay blind",
+          "intent": "Produce two exports: one with the real arm for the role allowed to see it, and one for everybody else with a scrambled stand-in arm so analysis programs can be written and tested blind.",
+          "check": "The stand-in arm has the same counts per arm but agrees with the real one no more often than chance allows over 400 participants, and a search of the blinded files finds no real arm or pack link."
+        },
+        {
+          "when": "Given a cut of the data at a moment",
+          "intent": "Export a snapshot as of a past moment for an interim look, and be able to produce the very same files again later from the history.",
+          "check": "A snapshot as of day 45 exported now and again after 5,000 further entries is byte-identical, and its row counts equal the generator's for that day."
+        },
+        {
+          "when": "For the record of every change",
+          "intent": "Export the change history as a table, one row per change with participant, form, field, old value, new value, user, time and reason, plus the queries with their conversations.",
+          "check": "The history table has one row per stored change, 180,000 for this study in files each under 8 MB, and its last value per field equals the value in the analysis tables for 1,000 sampled fields."
+        }
+      ]
+    },
+    {
+      "theme": "Speed on a large multi-site study",
+      "kind": "optimise",
+      "intent": "A real study is far larger than 400 participants. Measure first: generate a study of 3,000 participants over 12 visits in memory, about 1.3 million values, then time opening it, the whole-study check run and the full export, and tell me where the time and memory go. Then make them much faster with every discrepancy and every exported row unchanged, and report before and after.",
+      "fixtures": "A 3,000-participant study at 40 sites generated in memory from a fixed seed and not written to disk, with checksums of the discrepancy list and of each export table recorded before any change; history files written for the opening test are each under 8 MB and deleted after.",
+      "check": "A printed table gives seconds and peak memory for opening, the check run and the export before and after, the check run is at least 6 times faster, and the checksums of the discrepancy list and all tables are identical.",
+      "followups": [
+        {
+          "when": "After the first gain is measured",
+          "intent": "Checks are read and interpreted afresh for every participant. Turn each check into something ready to run once, and look values up by participant, form and visit directly, without scanning.",
+          "check": "The table shows the check run's time after this step, a counter shows each check prepared once, and the discrepancy checksum is unchanged."
+        },
+        {
+          "when": "With checks prepared once",
+          "intent": "The export builds everything in memory and then sorts it. Write rows as they are produced in the order needed, participant by participant.",
+          "check": "Peak memory during export falls by at least half in the printed figures, and every table's checksum is identical."
+        },
+        {
+          "when": "Next, verifying the history",
+          "intent": "Verifying the checksum chain from the first entry every time is slow on a long history. Verify from the last verified checkpoint by default, keeping the full walk as an option, without weakening what tampering it catches.",
+          "check": "Default verification of a long history takes under a tenth of the full walk's time, and the three tampering tests from the second session are still caught in both modes."
+        },
+        {
+          "when": "Where sites can be worked on apart",
+          "intent": "Sites do not depend on each other for checks. Run the check run over several processes by site, with the result merged in a fixed order so it is the same for any number of processes.",
+          "check": "Runs with 1, 2, 4 and 8 processes print identical discrepancy checksums, with seconds for each in a table."
+        },
+        {
+          "when": "Should the status reports slow down",
+          "intent": "Completeness and query reports recount everything each time. Keep running tallies that are updated as entries arrive, and prove they never drift from a full recount.",
+          "check": "After 100,000 seeded entries the tallies equal a full recount for every site, and the report time printed before and after falls by at least 10 times."
+        }
+      ]
+    }
+  ]
+}

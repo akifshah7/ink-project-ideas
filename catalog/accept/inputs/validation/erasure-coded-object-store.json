@@ -1,0 +1,62 @@
+{
+  "idea": "erasure-coded-object-store",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder holds a Cargo binary project, shardstore, with src/main.rs. Its first smoke check splits the 12-byte text \"hello shards\" into 4 data fragments and 2 coded fragments, throws away any 2, rebuilds the text and prints it with the fragment sizes. Use only the Rust standard library, with no outside crates and no network access. Simulated disks, generated objects and reports go in scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Generated files of 0, 1, 4,095, 4,096, 65,537 and 1,000,000 bytes from fixed seeds, coded with 4 plus 2, 6 plus 3 and 10 plus 4 fragments.",
+      "expected": "For 6 plus 3 every one of the 84 ways of keeping 6 fragments decodes to a file with the original checksum, for all six sizes; decoding with only 5 fragments is refused with a count of what is missing; field multiplication agrees with a slow bit-by-bit reference for all 65,536 pairs."
+    },
+    {
+      "n": 2,
+      "fixtures": "A store of 12 simulated disks of 2 MB each with 6 plus 3 coding, and 300 generated objects from 100 bytes to 200,000 bytes (about 9 MB of data, 14 MB on disk).",
+      "expected": "All 300 objects come back with matching checksums; no disk holds two fragments of the same object; the status command prints per-disk used and free bytes that sum to the fragment files actually present; deleting 100 objects frees their space."
+    },
+    {
+      "n": 3,
+      "fixtures": "A test layer over the file calls that can stop after the N-th write, rename or flush and can drop writes that were not flushed; a scripted workload of 400 puts, overwrites and deletes on a 12-disk store.",
+      "expected": "For every stopping point in the workload, several thousand in all, reopening gives a store where each object is entirely the old or entirely the new version with a correct checksum, no metadata entry lacks its fragments, and orphan fragments are found and removed; the faults found are listed with their tests."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 12-disk store with 300 objects, a script that fails 3 disks outright and flips single bytes in 50 fragment files on other disks, and the list of original object checksums.",
+      "expected": "With 3 disks failed every get still returns the right checksum and reports itself as a degraded read; scrub lists exactly the 50 corrupted fragments plus those on failed disks; after repair onto the 9 healthy disks plus 3 fresh ones every object again has 9 good fragments on 9 distinct disks and a second scrub is clean."
+    },
+    {
+      "n": 5,
+      "fixtures": "A store of 24 disks in 8 groups of 3 with mixed capacities of 1 and 2 MB, 500 objects of up to 100,000 bytes with 6 plus 2 coding, and scripted changes: add a group, retire a disk, double one disk's weight.",
+      "expected": "Every object has its 8 fragments in 8 different groups; fill levels of disks are within 10 percent of each other relative to capacity; after adding a ninth group the share of fragments that move is within a few points of the ideal one ninth; losing any whole group leaves every object readable."
+    },
+    {
+      "n": 6,
+      "fixtures": "Three stores created with the take-turns method (12 disks with 300 objects, one with 2 failed disks, one mid-repair), their object checksum lists, and the complete test suite.",
+      "expected": "Each of the three stores converts in place, with interruptions at 100 points tested, and afterwards every object's checksum matches, scrub is clean and placement follows the map; the option and the code for the old method no longer exist, shown by a search of the source in a test; the index is smaller by a printed amount."
+    },
+    {
+      "n": 7,
+      "fixtures": "Objects of 1 to 6 MB stored in stripes of 256 KB on the 24-disk store, and a code of 12 data fragments in 2 local groups of 6 with 2 local and 2 global extra fragments, with all 1,820 four-fragment loss patterns enumerated.",
+      "expected": "A single lost fragment under the local code is repaired by reading 6 fragments, not 12, with the count printed; every 3-fragment loss pattern decodes; of the 1,820 four-fragment patterns the decoder recovers exactly those that are recoverable in principle, the number being confirmed by a separate matrix rank check; range reads touch only the covering stripes."
+    },
+    {
+      "n": 8,
+      "fixtures": "64 MB of seeded random bytes generated in memory for the coding measurements, and the 24-disk store with 500 objects for the repair timing; only a small results file is written.",
+      "expected": "The results file gives encode, decode-with-losses and single-fragment repair speeds before and after for the three codes; all fragment checksums are identical to those recorded before the work; the full-disk repair time is lower by a printed factor."
+    },
+    {
+      "n": 9,
+      "fixtures": "Six saved stores from earlier sessions in known states (healthy, 2 disks failed, mid-rebalance, versioned objects, packed tiny objects, mixed codes) with recorded outputs of status, inspect, scrub and repair for each.",
+      "expected": "The whole test suite passes; run on copies of the six stores, every command prints byte-identical output before and after apart from timings, and the fragment files written by a fixed workload are byte-identical; coding speeds are within 5 percent of the earlier results file."
+    },
+    {
+      "n": 10,
+      "fixtures": "A 24-disk store of 1 MB disks with 400 small objects, a simulated year in hourly steps from fixed seeds, failure settings from mild (2 disk failures a year) to brutal (one a day with 3-day replacement), all within the scratch/ size rule.",
+      "expected": "Under the mild setting the run ends with zero objects lost and every object matching the judge's checksum; under the brutal one the lost objects reported equal exactly those the judge finds unreadable; the same seed gives the same event list and report twice; the closest-call table shows the lowest spare-fragment count reached."
+    }
+  ]
+}

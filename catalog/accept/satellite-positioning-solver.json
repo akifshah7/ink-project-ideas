@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "id": "satellite-positioning-solver",
+  "title": "Satellite positioning solver",
+  "name": "gnssfix",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a solver that takes the ranges a receiver measures to navigation satellites and works out where the receiver is, how fast it is moving and what its clock error is, all from simulated measurements whose true answer is known. The hard part is accuracy: metres are lost to the Earth turning while the signal travels, to the atmosphere, to satellite clocks and to one bad measurement, and getting from metres to centimetres means resolving whole-cycle counts on the carrier wave correctly. It needs orbit models from broadcast elements, a measurement simulator, least-squares fixes with quality figures, ionosphere and troposphere corrections, outlier rejection with integrity limits, Doppler velocity, a filter over time, a text and a binary measurement format, and precise relative positioning between two receivers.",
+  "persona": "Surveying equipment tester who feeds each new piece simulated measurement files with a known true position and reports the errors, residuals and test results the commands printed.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, gnssfix, with a CTest smoke test. Its first smoke check converts one fixed point from latitude, longitude and height on the reference ellipsoid to Earth-centred coordinates and back, and prints both forms with the round-trip difference in millimetres, which must be below 0.001. Use only the C standard library and the maths library that ships with the compiler, no outside code and no network. Generated orbit files, measurement files and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Satellite orbits from broadcast elements",
+      "kind": "add",
+      "intent": "I want to build a satellite positioning solver in C called gnssfix that works out a receiver's position, velocity and clock error from measured ranges to navigation satellites. Start with the satellites themselves: define a text orbit file holding the broadcast-style elements for each satellite (orbit size, eccentricity, inclination, node, perigee, mean angle at a reference time, their rates and the six small sine and cosine correction terms), and a command that prints each satellite's Earth-centred position at any requested time. Also give me a generator that writes a believable constellation from a seed.",
+      "fixtures": "A generated orbit file from seed 1 with 30 satellites in 6 orbit planes at about 26,560 km radius and 55 degrees inclination, each with small non-zero correction terms; a second generated file with every correction term set to zero and eccentricities from 0 to 0.02.",
+      "check": "For the zero-correction file, positions printed every 60 seconds over 12 hours agree to better than 1 cm with a separate fixed-step numerical integration of two-body motion written only for the test; every satellite's radius stays within the range implied by its eccentricity, and the eccentric angle solver reports convergence to 1e-13 in at most 10 steps for all 30 satellites.",
+      "followups": [
+        {
+          "when": "After positions agree with the numerical integration",
+          "intent": "Apply the correction terms properly: the corrections to the angle along the orbit, the radius and the inclination, plus the rate of the node and the Earth's turn rate so the answer is in the Earth-fixed frame. Show me one satellite worked step by step.",
+          "check": "A verbose option prints every intermediate quantity for one satellite and time, and a hand-worked case stored in the tests matches each printed value to 1e-9 relative; with corrections on, positions differ from the zero-correction run by between 1 m and 500 m."
+        },
+        {
+          "when": "With Earth-fixed positions printing",
+          "intent": "I also need satellite velocity, worked out analytically from the same elements, not by differencing two positions.",
+          "check": "Analytic velocities for all 30 satellites at 100 times agree with a central difference of positions over plus and minus 0.5 s to better than 0.1 mm/s, and speeds fall between 3.7 and 4.0 km/s in the Earth-centred inertial sense."
+        },
+        {
+          "when": "Once velocity is in place",
+          "intent": "Handle time properly: times in the files are a week number and seconds of week, element sets have a reference time and a validity span, and a request just after a week boundary must pick the right set and the right time difference.",
+          "check": "A request 30 seconds after a week rollover uses the element set from the end of the previous week with a time difference of a few thousand seconds, not minus 600,000; a request outside every set's validity span prints the satellite as unavailable with the reason."
+        },
+        {
+          "when": "Should a satellite have several element sets in the file",
+          "intent": "Pick the set whose reference time is nearest and still valid, and report the jump in position where one set hands over to the next so I can see the generator's sets are consistent.",
+          "check": "For a file with element sets every 2 hours, the printed hand-over table shows position jumps below 2 m at each boundary, and the selected set number for each request is listed."
+        },
+        {
+          "when": "Since the right element set is chosen",
+          "intent": "Add each satellite's clock model: an offset, drift and drift rate polynomial about a clock reference time, plus the small periodic term that comes from the orbit's eccentricity.",
+          "check": "The clock command prints offset in nanoseconds per satellite and time; the polynomial part matches a hand-worked case to 0.001 ns and the eccentricity term peaks at the expected size for e = 0.02, about 45 ns, with the right sign pattern around the orbit."
+        },
+        {
+          "when": "Given clocks and orbits both printing",
+          "intent": "Give me a sky view as a table: for a receiver position I name, the elevation and azimuth of every satellite at a time, and which are above a cut-off angle.",
+          "check": "For a receiver on the equator at zero longitude the table lists between 6 and 14 satellites above 10 degrees at each of 24 hourly times, and a satellite placed by the test directly overhead prints elevation 90.000."
+        }
+      ]
+    },
+    {
+      "theme": "Measurement simulator and single-epoch fix",
+      "kind": "add",
+      "intent": "Now I need measurements and a first position fix. Write a simulator that, for a receiver at a known place with a known clock error, produces the code range to every visible satellite at each epoch into a text measurement file, and a solve command that reads that file and the orbit file and recovers position and clock error by iterated least squares. The signal's travel time and the Earth's turn during it must be handled so that with no added errors the fix is essentially exact.",
+      "fixtures": "A generated measurement file for a static receiver at latitude 47.1, longitude 8.5, height 500 m with a clock error of 0.3 ms, 2,880 epochs at 30 s spacing over one day, with no noise; a second file with 0.5 m random noise on each range from seed 2.",
+      "check": "On the noise-free file every epoch's fix is within 1 mm of the true position and 0.01 ns of the true clock error, converging in at most 6 iterations from a start at the Earth's centre; on the noisy file the three-dimensional error over the day has a root-mean-square between 0.5 m and 3 m and the printed mean error is below 0.2 m in each of east, north and up.",
+      "followups": [
+        {
+          "when": "After the noise-free fix is exact",
+          "intent": "Show me how much each physical effect matters by switching it off in the solver only: the travel-time correction to the satellite's transmit time, and the Earth's turn during the flight.",
+          "check": "A printed table gives the position error with each effect off: tens of metres for the Earth's turn and well over a hundred metres for ignoring travel time, against under 1 mm with both on."
+        },
+        {
+          "when": "With the solver converging from the Earth's centre",
+          "intent": "Report the geometry quality for every epoch: the dilution figures for position, horizontal, vertical and time, worked out in the local east, north, up frame.",
+          "check": "Each epoch prints four dilution figures; for a test geometry of four satellites placed by hand the figures match hand-worked values to 1e-6, and across the day the vertical figure is larger than the horizontal one in more than 90 percent of epochs."
+        },
+        {
+          "when": "Where the noisy file gives metre-level scatter",
+          "intent": "Print the fix in latitude, longitude and height as well as Earth-centred metres, and give errors against a reference position I pass in as east, north and up with a daily summary of mean, root-mean-square and 95th percentile.",
+          "check": "The summary for the noisy file prints nine figures plus the horizontal 95th percentile, and the scatter in up divided by the scatter in east is close to the ratio of the average vertical to east dilution, within 20 percent."
+        },
+        {
+          "when": "Should an epoch have fewer than four satellites",
+          "intent": "Do not print nonsense: say the epoch cannot be solved and why, and also catch geometries that have four satellites but are nearly flat, using the conditioning of the equations.",
+          "check": "An epoch with three satellites prints unsolved with the count; a hand-built epoch with four satellites almost in one plane is flagged as poorly conditioned with its dilution above a stated limit instead of a position thousands of kilometres off."
+        },
+        {
+          "when": "Now that every epoch is either solved or explained",
+          "intent": "Write the least-squares core on a proper factorisation with pivoting, not by inverting the normal matrix naively, and give me the covariance of the fix scaled by the residual variance.",
+          "check": "A test with a nearly dependent 8 by 4 design matrix shows the factorised solver matches a high-precision reference to 1e-9 where the naive inverse is off by more than 1e-4, and the printed formal sigma for the noisy file is within 30 percent of the observed scatter."
+        },
+        {
+          "when": "Assuming a covariance for each fix",
+          "intent": "Let the simulator move the receiver: a path file of timed waypoints with straight legs and constant-rate turns, so I can generate a vehicle run with a known true track.",
+          "check": "A generated 20-minute path of 12 legs at 1 s spacing gives noise-free fixes within 1 mm of the true track at all 1,200 epochs, and the printed distance travelled matches the sum of the legs to 1 cm."
+        }
+      ]
+    },
+    {
+      "theme": "Atmosphere, clock and weighting corrections",
+      "kind": "add",
+      "intent": "Real ranges are bent and delayed, so have the simulator add the delays and the solver take them out. I want the ionosphere delay on two frequencies, the troposphere delay with its dependence on elevation and height, the satellite clock errors and the receiver noise growing at low elevation. The solver should correct with models it is allowed to know, and I want to see how much each correction buys.",
+      "fixtures": "A generated one-day static file at 30 s spacing with code ranges on two frequencies, where the simulator applies a slab ionosphere with a daily bump peaking at 14:00 local time (zenith delay 2 m to 12 m on the first frequency), a troposphere from a standard atmosphere at the receiver height, satellite clock errors from the orbit file, and noise of 0.3 m at zenith rising towards the horizon; the truth for each delay is written to a side table.",
+      "check": "With no corrections the daily root-mean-square error exceeds 15 m; adding satellite clocks, then the eight-coefficient broadcast-style ionosphere model, then the troposphere model brings it below 3 m; the two-frequency combination that cancels the ionosphere brings the mean height error below 0.3 m, and the printed table shows each step.",
+      "followups": [
+        {
+          "when": "After the correction table shows each step helping",
+          "intent": "Compare the solver's modelled delays against the simulator's truth table per satellite, so I can see the model error by elevation and time of day and not only its effect on position.",
+          "check": "A report bins the ionosphere and troposphere model errors by 10-degree elevation bands and by hour; the troposphere error is below 5 cm above 30 degrees and the single-frequency ionosphere model removes between 50 and 90 percent of the true delay in every hour."
+        },
+        {
+          "when": "With modelled delays compared to truth",
+          "intent": "Weight the measurements by elevation and by reported signal strength in the least squares, and show whether the weighted fix is really better than the unweighted one on the same file.",
+          "check": "On the one-day file the weighted solution's horizontal root-mean-square error is at least 10 percent lower than the unweighted one, and a test with one deliberately noisy low satellite shows its influence on the fix drops by the expected factor."
+        },
+        {
+          "when": "As soon as weighting is in",
+          "intent": "The two-frequency combination is noisier than either range alone. Add smoothing of the code ranges with the carrier phase over a window I choose, resetting when the phase jumps, and have the simulator produce the phases.",
+          "check": "With a 100-epoch smoothing window the two-frequency fix's scatter falls by at least a factor of 3 against the unsmoothed one while its mean error stays within 5 cm of it, and an inserted phase jump triggers one printed reset for that satellite only."
+        },
+        {
+          "when": "Should the receiver sit well above sea level",
+          "intent": "Make sure the troposphere model scales properly with height, and let me pass measured pressure, temperature and humidity in place of the standard atmosphere when I have them.",
+          "check": "For simulated receivers at 0 m, 1,500 m and 4,000 m the modelled zenith delay matches the simulator's to 2 cm, falling from about 2.4 m to about 1.5 m; passing the simulator's own weather values reduces the residual below 5 mm."
+        },
+        {
+          "when": "Where two frequencies are present on only some satellites",
+          "intent": "Mix them sensibly: use the combination where both ranges exist and the model where only one does, with weights that reflect the different noise, and say per satellite which was used.",
+          "check": "On a file where 30 percent of rows lack the second frequency every epoch still solves, the per-satellite listing marks each as combined or modelled, and the daily error lies between the all-model and all-combined results."
+        },
+        {
+          "when": "Since single and dual frequency rows mix",
+          "intent": "There is a group delay difference between the two frequencies inside each satellite, given in the orbit file. Apply it with the right factor for single-frequency use and none for the combination.",
+          "check": "With group delays of up to 10 ns in the generated orbit file, leaving the term out shifts the single-frequency fix by more than 1 m while applying it restores the earlier error level, and the combined-frequency result is unchanged to 1 mm either way."
+        },
+        {
+          "when": "Given every correction in place",
+          "intent": "Add the cut-off angle and a minimum signal strength as options, and print how the number of satellites, the dilution and the error trade off as the cut-off goes from 5 to 25 degrees.",
+          "check": "A five-row table for cut-offs of 5, 10, 15, 20 and 25 degrees shows satellite count falling and vertical dilution rising in every row, with the lowest daily error at one of the middle settings."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening the file readers and the fix",
+      "kind": "reliability",
+      "intent": "Before going further, go looking for ways this can go wrong and fix each one with a test that would have caught it. Work through every way an orbit file or a measurement file can be malformed, cut off or internally inconsistent, and every awkward situation for the solver itself, and check the fixes against a completely independent way of getting a position. Tell me what you found.",
+      "fixtures": "A generated set of 60 damaged files made from the day files by a seeded mangler: cut-off rows, missing fields, letters in number fields, epochs out of order, duplicate satellites in one epoch, ranges of zero or 1e12, element sets with eccentricity of 1 or more or a negative orbit size, and files ending mid-line; plus 500 random single epochs of four to twelve satellites.",
+      "check": "All 60 damaged files end with a message naming the file, line and field and a non-zero exit status, with no crash and no memory error under the compiler's address checking build; on the 500 random epochs the iterated fix agrees with a closed-form algebraic four-unknown solution to better than 1 micrometre for noise-free four-satellite cases; the reply lists each fault found with its test.",
+      "followups": [
+        {
+          "when": "After every damaged file gives a clear message",
+          "intent": "Decide what a bad row should cost. One unreadable satellite row should not throw away the epoch or the file: skip the row, count it, carry on, and give me a strict option that stops at the first problem.",
+          "check": "A file with 25 bad rows among 28,800 processes fully in the default mode and prints 25 skipped rows by reason, the day's error is within 1 cm of the clean file's, and the strict option stops at the first with its line number."
+        },
+        {
+          "when": "With the closed-form solution agreeing",
+          "intent": "Push the solver on starting points and geometry: start from the far side of the Earth, from a point 1,000 km up, with a clock error of a full second, and with all satellites in the same half of the sky.",
+          "check": "A test over 200 seeded cases shows convergence to the true position from every start within 10 iterations, the one-second clock case included, and cases that cannot converge stop at an iteration limit with a stated reason, not a wrong answer."
+        },
+        {
+          "when": "Should the receiver be near a pole or on the date line",
+          "intent": "Check the coordinate conversions and the local frame at the awkward places: both poles, longitude 180, height minus 400 m and height 20,000 km.",
+          "check": "Round trips at 1,000 seeded points including those special ones return within 0.01 mm, longitude at the poles is reported as 0 by a stated rule, and the east, north, up errors printed at longitude 179.9999 and minus 179.9999 for the same true offset agree."
+        },
+        {
+          "when": "Whenever numbers get very large or very small",
+          "intent": "Go through the arithmetic for lost precision: differences of ranges near 2e7 m, seconds of week near 604,800 added to small travel times, and phase counts of hundreds of millions of cycles. Fix what loses digits.",
+          "check": "A test at the end of the week with ranges of 2.6e7 m still reproduces the noise-free fix to 1 mm, and the reply names each expression that was reordered or split with the size of the error it had."
+        },
+        {
+          "when": "Once precision is accounted for",
+          "intent": "Look at long runs: process a file while the output folder is unwritable, with the results table half written and the run stopped, and with the same output named twice. Results files should either be whole or absent.",
+          "check": "A test that stops the run partway finds no partial results table under the final name, a rerun produces a table whose checksum equals an uninterrupted run's, and the unwritable folder case exits with a message and status 2."
+        }
+      ]
+    },
+    {
+      "theme": "Outlier rejection and integrity limits",
+      "kind": "add",
+      "intent": "One bad range can drag a fix off by hundreds of metres with nothing in the output to show it. I want the solver to test its own residuals at every epoch, find and drop a faulty satellite when there are enough others to do it, and print a bound on how wrong the position could be given the geometry. I need to be able to prove on simulated faults that it catches what it should and rarely cries wolf.",
+      "fixtures": "A generated one-hour file at 1 s spacing (3,600 epochs) with 0.5 m noise, plus fault scripts from seed 5: 200 epochs with one range stepped by 20 m to 200 m, 50 epochs with two faulty ranges, a slow ramp of 0.1 m/s on one satellite for 10 minutes, and a clean copy for the false-alarm count.",
+      "check": "On the clean file the residual test raises alarms in fewer than 0.5 percent of epochs at the configured false-alarm rate of 0.1 percent; of the 200 single faults at least 195 are detected and the right satellite excluded, after which the fix error is back under 5 m; the ramp is caught before the position error passes its printed protection limit.",
+      "followups": [
+        {
+          "when": "After single faults are found and removed",
+          "intent": "The detection threshold must come from the chi-square distribution for the number of spare measurements, computed in the program, not a table of magic numbers.",
+          "check": "The program's own chi-square quantiles for 1 to 20 degrees of freedom at probabilities 0.999 and 0.99999 match values worked out by an independent numerical integration in the tests to four significant figures."
+        },
+        {
+          "when": "Having got thresholds worked out from the distribution",
+          "intent": "Print horizontal and vertical protection limits for each epoch from the satellite slopes, and flag the epoch as unavailable when the limit exceeds an alert limit I give.",
+          "check": "Across the clean hour the true error never exceeds the printed protection limit, the limit grows when the test removes the satellite with the steepest slope, and with an alert limit of 40 m the availability percentage is printed."
+        },
+        {
+          "when": "Should two ranges be faulty at once",
+          "intent": "Try excluding pairs when single exclusion does not bring the test back under the threshold, with a cap on the work, and say plainly when the epoch cannot be trusted.",
+          "check": "Of the 50 double-fault epochs at least 40 are repaired by pair exclusion and the rest are marked untrusted with no position printed as valid; the number of subset solutions tried per epoch is printed and stays under the cap."
+        },
+        {
+          "when": "Where only five satellites are in view",
+          "intent": "Be honest about what is possible: with five you can detect but not identify, with four you can do neither. Report the integrity state per epoch as full, detect-only or none.",
+          "check": "On a file thinned to five satellites a 100 m fault is detected in every faulty epoch and none is excluded, and on four satellites every epoch prints integrity none alongside its fix."
+        },
+        {
+          "when": "Since integrity states print",
+          "intent": "Add a robust alternative that down-weights large residuals by iteration, and compare it against exclude-and-refit on the fault files for error and for time taken.",
+          "check": "A table shows both methods' 95th percentile error and run time on the single-fault and double-fault files, and both hold the single-fault file under 5 m."
+        }
+      ]
+    },
+    {
+      "theme": "Faster processing of long measurement runs",
+      "kind": "optimise",
+      "intent": "Processing is going to be run over long files many times, so measure it properly. Generate a full day at 1 s spacing in memory, 86,400 epochs with about ten satellites each, run the corrected and integrity-checked fix over it, and tell me where the time goes. Then make it markedly faster and show before and after figures with identical results.",
+      "fixtures": "A day of 86,400 epochs generated in memory from seed 6 and not written to disk, and a 6 MB text measurement file of 7,200 epochs for the reader, deleted after the run; the saved results of the 2,880-epoch day files as the reference for unchanged output.",
+      "check": "A printed profile splits time between reading, satellite position, corrections, least squares and integrity; after the work the 86,400-epoch run is at least 4 times faster than the first measurement, both timings are printed, and the results on the reference day files match the saved ones to the last printed digit.",
+      "followups": [
+        {
+          "when": "After the profile shows where time goes",
+          "intent": "Satellite positions are recomputed from the elements for every iteration of every epoch. Avoid the repeated work without changing a digit of the answer.",
+          "check": "The count of full orbit evaluations per epoch printed by a statistics option falls by at least a factor of 3, and positions used by the solver are bit-identical to the direct evaluation in a test over 10,000 samples."
+        },
+        {
+          "when": "With orbit work reduced",
+          "intent": "Start each epoch's iteration from the previous fix instead of from scratch, and make sure a receiver that jumps or a gap in the file does not break that.",
+          "check": "Average iterations per epoch drop from about five to two or fewer on the long run, and a file with a 500 km jump between epochs still converges with results identical to the cold-start run."
+        },
+        {
+          "when": "Should reading the text file dominate",
+          "intent": "Speed up the reader: no per-field allocation, numbers parsed in one pass, and memory that does not grow with file length.",
+          "check": "Reading the 6 MB file gets at least 3 times faster with the same parsed values in a comparison test, and peak memory for the 86,400-epoch run printed before and after is flat with length."
+        },
+        {
+          "when": "As soon as reading and solving are both quick",
+          "intent": "The pair-exclusion search is the expensive case. Reuse the factorisation when a satellite is dropped, by updating it, in place of solving every subset from nothing.",
+          "check": "On the double-fault file the time per faulty epoch falls by at least half, and the excluded satellites and final positions are identical to the earlier method on all 250 fault epochs."
+        }
+      ]
+    },
+    {
+      "theme": "Doppler velocity and filtering over time",
+      "kind": "add",
+      "intent": "So far every epoch stands alone. I want velocity from the Doppler measurements, and then a recursive filter that carries position, velocity, clock error and clock drift from epoch to epoch with their covariance, predicting forward and correcting with each new set of measurements. On a moving receiver the filtered track should be clearly smoother and more accurate than the single-epoch fixes, and it should coast sensibly through a short loss of satellites.",
+      "fixtures": "A generated 30-minute vehicle run at 1 s spacing along a path with straights, turns at up to 3 m/s2 and two stops, with code noise 0.5 m and Doppler noise 0.05 m/s; a copy with a 20-second stretch where only three satellites are visible, and a copy with a 40 m range fault during a turn.",
+      "check": "Single-epoch Doppler velocity has a root-mean-square error below 0.15 m/s in each axis; the filtered position error is at least 40 percent lower than the single-epoch one over the run; through the 20-second three-satellite stretch the filter keeps printing a position whose error stays inside its own three-sigma bound; the 40 m fault is rejected by the filter's innovation test.",
+      "followups": [
+        {
+          "when": "After velocity from Doppler checks out",
+          "intent": "Have the simulator produce Doppler from the true relative velocity including the satellite clock drift, and solve for velocity and receiver clock drift by least squares with the same weighting and residual test as position.",
+          "check": "On a noise-free run velocity is recovered to 0.1 mm/s and clock drift to 0.001 ns/s, and a 2 m/s Doppler fault on one satellite is detected and excluded."
+        },
+        {
+          "when": "With the filter running on the vehicle path",
+          "intent": "Check the filter is honest about its own uncertainty: the normalised innovations should average to one and the normalised state errors should sit inside their bounds over many runs.",
+          "check": "Over 50 seeded runs the mean normalised innovation squared lies within the 95 percent bounds for its degrees of freedom, and the fraction of epochs with position error inside the printed one-sigma ellipsoid is between 15 and 25 percent, as three-dimensional statistics predict."
+        },
+        {
+          "when": "Should the vehicle turn hard or stop",
+          "intent": "Tune the motion model so it does not lag in turns or wander at a standstill, and let me choose between a constant-velocity model and one with acceleration states. Report the lag.",
+          "check": "A table gives position error separately for straights, turns and stops for both models, the turn error with the acceleration model is lower than with constant velocity, and the wander at the two stops is under 0.3 m root-mean-square."
+        },
+        {
+          "when": "Where the covariance update loses symmetry",
+          "intent": "Use a numerically safe form of the update so the covariance stays symmetric and positive over long runs, and prove it on a day-long static run.",
+          "check": "After 86,400 updates on a generated in-memory static day the covariance's smallest eigenvalue printed by a test is positive and the asymmetry is below 1e-12 of its size, where the plain textbook form in the test drifts measurably."
+        },
+        {
+          "when": "Since the forward filter is sound",
+          "intent": "For files processed after the fact, add a backward pass that combines with the forward one so every epoch benefits from measurements on both sides.",
+          "check": "On the 30-minute run the smoothed track's error is lower than the forward filter's at more than 80 percent of epochs and its overall root-mean-square is at least 20 percent lower, with the printed sigma smallest mid-run."
+        },
+        {
+          "when": "Given smoothing in both directions",
+          "intent": "Model the receiver clock properly with a two-state random walk whose noise I set from the oscillator's quality, and handle the millisecond clock jumps some receivers make.",
+          "check": "With simulated 1 ms clock jumps every 5 minutes the filter detects each jump, resets only the clock states and prints six jumps, and the position error over the run is within 5 percent of the run without jumps."
+        },
+        {
+          "when": "In case the run is stopped and resumed",
+          "intent": "Let the filter save its state and covariance to a file and carry on from it in a later run, so a long file can be processed in pieces.",
+          "check": "Processing the 30-minute run in three pieces with saved state gives positions identical to the last printed digit to one uninterrupted run, and a state file from a different orbit file is refused with a message."
+        }
+      ]
+    },
+    {
+      "theme": "One measurement model shared by every solver",
+      "kind": "refactor",
+      "intent": "The single-epoch fix, the integrity subsets, the velocity solver and the filter each build their own predicted range, corrections and partial derivatives, and the copies have started to differ in small ways. I want one place that turns a satellite, a receiver state and a measurement type into a predicted value, its derivatives and its weight, so that adding a new measurement type means writing it once. Nothing the program prints may change.",
+      "fixtures": "The saved outputs of 40 sample runs covering every command and option so far: day files, fault files, vehicle runs, filter and smoother runs, all generated from fixed seeds.",
+      "check": "The whole test suite passes, all 40 sample runs give byte-identical output before and after, each of the four solvers calls the shared measurement code with no local copy of the corrections left, and the notes on how the program is organised describe the new layout with one worked example of adding a measurement type.",
+      "followups": [
+        {
+          "when": "After all 40 runs match byte for byte",
+          "intent": "The correction options are passed around as a growing list of flags. Gather them into one configuration that is read once, checked for contradictions and printed at the top of every results file.",
+          "check": "Each results file starts with the same configuration block, contradictory options such as the two-frequency combination with a single-frequency file are refused at start with a message, and the 40 outputs are identical apart from that header."
+        },
+        {
+          "when": "With one configuration in place",
+          "intent": "Separate the linear algebra into its own small module with clear ownership of memory, so the solvers stop allocating scratch arrays in loops, and test it on its own.",
+          "check": "The module has its own tests for factorisation, solve, rank-one update and symmetric eigenvalues against hand-worked 3 by 3 and 4 by 4 cases, and a memory-checking build of the full suite reports no leaks."
+        },
+        {
+          "when": "Once the maths module stands alone",
+          "intent": "Give every measurement, satellite and epoch a single time type so week number and seconds are never juggled as loose pairs of numbers, and remove the conversions scattered through the solvers.",
+          "check": "A search-style test confirms no solver file does week arithmetic directly, the week-rollover tests still pass, and outputs for the 40 runs are unchanged."
+        },
+        {
+          "when": "Now that time is handled in one place",
+          "intent": "Split the command-line handling from the processing so each command is a thin wrapper, and make the error messages and exit statuses consistent across commands. Bring the organisation notes up to date with the final shape.",
+          "check": "Every command prints usage in the same format on a bad option and exits with status 2, the 60 damaged files give the same messages as before, and the notes list each module with what it owns."
+        },
+        {
+          "when": "Assuming thin command wrappers",
+          "intent": "Prove the shared measurement code's derivatives are right once and for all with a numerical check, since everything now leans on them.",
+          "check": "A test compares analytic partial derivatives with central differences for code range, Doppler and phase at 1,000 random geometries and finds agreement to 1e-7 relative in every element."
+        }
+      ]
+    },
+    {
+      "theme": "Binary receiver log as second input",
+      "kind": "support",
+      "intent": "Some receivers write a compact binary log rather than text, and I want gnssfix to take that as well without disturbing anything that reads the text files. Define a framed binary format with a sync pattern, message type, length and checksum, carrying measurement messages and orbit element messages mixed in one stream, and have every command accept either kind of input and produce the same results.",
+      "fixtures": "Binary logs generated from the same seeds as the text day file and the 30-minute vehicle run, each under 3 MB, with measurement messages every epoch and orbit messages repeated every 30 seconds; a damaged set of 30 logs with flipped bytes, cut-off frames, a false sync pattern inside a payload and unknown message types.",
+      "check": "Processing the binary logs gives results identical to the last printed digit to the text files for the day run and the vehicle run; a convert command turns text to binary and back with every value preserved to the format's stated resolution; all 30 damaged logs are read to the end, with each bad frame skipped and counted by reason.",
+      "followups": [
+        {
+          "when": "After binary and text inputs give the same results",
+          "intent": "The binary fields are scaled integers. State the resolution of each field, check that packing loses nothing that matters, and handle ranges or phases that overflow their field by a documented rule.",
+          "check": "A printed field table gives scale and span for every field, a round trip of 100,000 seeded measurements differs by at most half a unit of resolution, and a value beyond the span is stored as the invalid marker and reported."
+        },
+        {
+          "when": "With frames resynchronising after damage",
+          "intent": "Orbit elements now arrive in pieces during the run instead of all up front. Use a satellite only once its full element set has been received, and switch to a newer set when one arrives.",
+          "check": "At the start of the binary day log the number of usable satellites rises over the first 30 seconds as sets arrive, the first solved epoch is printed with its time, and later results equal the text run's."
+        },
+        {
+          "when": "Should the log come from a receiver with a different byte order",
+          "intent": "Read both byte orders, detected from the sync pattern, and make sure nothing in the reader depends on the machine it is built on or on structure padding.",
+          "check": "Logs written in both byte orders by the generator give identical output, and the reader assembles every field from single bytes, shown by a test that reads from an unaligned buffer."
+        },
+        {
+          "when": "Where the log is still being written",
+          "intent": "Let the solve command follow a file that grows: process whole frames as they appear, wait for more, and stop cleanly after a quiet period I set.",
+          "check": "A test that appends the vehicle log as 50 chunks with a partial frame at each cut gets the same 1,800 fixes as the one-shot run, and the command exits after the configured quiet time."
+        },
+        {
+          "when": "Since growing files are followed",
+          "intent": "Add an inspect command for binary logs: counts by message type, time span, gaps in the epoch sequence, satellites seen and checksum failures.",
+          "check": "For the day log the inspect output lists 2,880 measurement messages, the orbit message count, zero gaps and zero failures, and for a log with 12 epochs removed it lists the 12 gaps with their times."
+        }
+      ]
+    },
+    {
+      "theme": "Centimetre positioning between two receivers",
+      "kind": "add",
+      "intent": "The last piece is precise relative positioning: a base receiver at a known point and a second receiver nearby, both measuring carrier phase, with the vector between them found to a centimetre. I want differences between receivers and between satellites formed so the clocks and most of the atmosphere cancel, the unknown whole-cycle counts estimated first as real numbers and then fixed to integers by a proper search, and a test that says whether the fixed answer can be trusted.",
+      "fixtures": "Generated pairs of measurement files from seed 10 for a base and a second receiver 2 km apart, 20 minutes at 1 s spacing, with phase noise of 3 mm, code noise 0.4 m, independent random whole-cycle offsets per satellite and receiver, and shared atmosphere; further pairs at 10 km and 30 km separation, a pair with 12 scripted cycle slips, and a pair where the second receiver drives a known path.",
+      "check": "For the 2 km static pair the float solution converges to under 0.3 m and the integer search fixes all ambiguities to the simulator's true values within 60 seconds, after which the vector error stays below 2 cm horizontally and 4 cm vertically for the rest of the file; the acceptance ratio printed at each fix is above the threshold, and a deliberately wrong integer set fails it.",
+      "followups": [
+        {
+          "when": "After the 2 km vector is good to centimetres",
+          "intent": "Show me the differencing itself: choose the reference satellite sensibly, print the double differences, and confirm on noise-free data that both clocks drop out completely.",
+          "check": "On noise-free files with receiver clock errors of 1 ms and 0.2 ms, the double-differenced phase residuals at the true vector are whole cycles to within 1e-6 cycle, and the reference satellite is the highest one, changing twice in the 20 minutes with the changes printed."
+        },
+        {
+          "when": "Having got double differences forming cleanly",
+          "intent": "The float ambiguities are strongly correlated, so a rounding search fails. Decorrelate them with an integer-preserving transformation and then search the integer candidates inside a shrinking ellipsoid for the best and second-best sets.",
+          "check": "A test on 200 seeded float solutions shows the transformed search finds the same best integer set as an exhaustive search over a small box in every case, while simple rounding is wrong in more than 30 percent of them; the candidates examined per search are printed."
+        },
+        {
+          "when": "Should a carrier phase jump by whole cycles",
+          "intent": "Detect cycle slips on each receiver and satellite from the two-frequency phase combinations and the phase rate, and re-estimate only the affected ambiguity.",
+          "check": "All 12 scripted slips, from 1 cycle to 50 cycles, are detected at the right epoch and satellite with no false detections in the clean file, and the fixed solution continues without a jump larger than 3 cm."
+        },
+        {
+          "when": "Where the receivers are 10 km or 30 km apart",
+          "intent": "The atmosphere no longer cancels fully. Report how the fix success and accuracy degrade with distance, and add the option to estimate a residual ionosphere term or use the ionosphere-cancelling combination on long lines.",
+          "check": "A table for 2 km, 10 km and 30 km gives time to first fix, percentage of epochs fixed and vector error; the 30 km line with the long-line option holds under 5 cm horizontally where the short-line settings either fail the ratio test or are off by more than 10 cm."
+        },
+        {
+          "when": "Once long lines behave",
+          "intent": "Use the wide-lane combination of the two phases to fix the easy long-wavelength ambiguities first, then the narrow ones, and compare time to fix against doing it in one step.",
+          "check": "Wide-lane integers are fixed correctly within 10 seconds on all three separations, and the staged approach reaches a full fix on the 10 km line in less time than the single-step one, both times printed."
+        },
+        {
+          "when": "Assuming a second receiver that is moving",
+          "intent": "Run the relative solution through the filter with the vector as moving states, keep fixed ambiguities held while the satellites stay tracked, and bring in rising satellites without losing the fix.",
+          "check": "Along the driven path the fixed vector matches the true track to 3 cm at more than 95 percent of epochs, two rising satellites are added with their ambiguities fixed within 30 seconds each, and no epoch reverts to float."
+        },
+        {
+          "when": "In case the integers are fixed wrongly",
+          "intent": "Guard against a wrong fix that passes the ratio test: keep checking the fixed residuals afterwards and fall back to float and search again if they grow.",
+          "check": "A test that forces one ambiguity off by one cycle sees the residual monitor reject the fix within 20 epochs, return to float, and re-fix to the true integers, with each state change printed."
+        },
+        {
+          "when": "Finally, with fixes guarded",
+          "intent": "Give me a survey-style report for a static line: the vector in Earth-centred and east, north, up form, its length, the formal and observed scatter, the percentage of epochs fixed and the second receiver's absolute position from the base's known one.",
+          "check": "The report for the 2 km pair prints a length within 5 mm of the simulator's true 2,000.000 m line, observed scatter below 1 cm horizontally, 95 percent or more epochs fixed, and an absolute position consistent with base plus vector to 1 mm."
+        }
+      ]
+    }
+  ]
+}

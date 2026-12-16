@@ -1,0 +1,62 @@
+{
+  "idea": "railway-signal-interlocking-checker",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, interlock, prints its name and runs a first smoke check: it builds a tiny built-in layout of one set of points, three track sections and two signals, and prints the two routes it finds from the entry signal with the point position each needs, ending with the line smoke: 2 routes, 1 conflict. Use only the Rust standard library, no outside crates and no network. Generated layouts, tables, saved states and traces go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator that writes station layouts of chosen size (from 2 points to 60 points, up to 400 track sections and 150 signals, each file under 200 KB) and, with them, a side file listing every section's neighbours in each direction; plus 25 hand-written layouts with one planted mistake each.",
+      "expected": "The 30 generated layouts load and the neighbours printed for every section equal the side files; each of the 25 faulty layouts is refused with a message naming the file, line and item; and a summary command prints counts of sections, points, crossings and signals equal to the generator's."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 30 generated layouts with the generator's own route lists (the 60-point station has about 900 routes); eight hand-worked small layouts with full route tables written out by hand; and 20 hand-written route tables carrying planted errors of six kinds.",
+      "expected": "The routes found for every generated layout equal the generator's lists as sets, with sections, point positions and overlaps the same; the eight hand-worked tables are reproduced exactly; and each planted error in the 20 faulty tables is reported with route name and item."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 30 generated layouts; the eight hand-worked layouts with hand-written conflict matrices and control tables; and the generator's conflict matrix for each generated station (about 400,000 route pairs for the 60-point one, held as a file under 2 MB).",
+      "expected": "Conflict matrices equal the generator's for all 30 layouts with the reason codes the same; the control tables for the eight hand-worked layouts match row for row; and every matrix printed is symmetric with an empty diagonal."
+    },
+    {
+      "n": 4,
+      "fixtures": "For each of 10 generated layouts, 200 seeded event scripts of 50 to 500 events with the expected signal aspects and locked items after every event, produced by the generator's own slow reference written as plain table lookups; plus 30 hand-written short scripts for the awkward cases.",
+      "expected": "For all 2,000 scripts the state after every event equals the reference; the 30 hand-written scripts give the hand-written outcomes; and a refused request always prints the first unmet condition from the route's row."
+    },
+    {
+      "n": 5,
+      "fixtures": "Checksums of the control tables, conflict matrices and difference reports for all 30 generated and 8 hand-worked layouts, and the full event records of the 2,000 scripts, all saved before the tidy-up.",
+      "expected": "The whole test suite passes; the tables, matrices and reports are byte-identical before and after; all 2,000 event records are byte-identical; and the notes on how the program is organised describe the condition model and its three users."
+    },
+    {
+      "n": 6,
+      "fixtures": "Six small layouts (2 to 8 points) with correct generated logic; 40 variants of them in which the generator removes or weakens one locking condition and records whether that makes the station unsafe and the length of the shortest unsafe sequence, worked out by the generator's own plain breadth-first search over a simpler model.",
+      "expected": "The six correct layouts are reported safe with state counts printed; for the 40 weakened variants the safe-or-unsafe verdict equals the generator's in every case, and each counterexample has the recorded shortest length and replays through the interlocking to a state that really breaks the named rule."
+    },
+    {
+      "n": 7,
+      "fixtures": "The six small layouts and 40 weakened variants with their known verdicts and lengths; three larger generated stations of 12, 16 and 24 points; all state sets held in memory only, with nothing over 5 MB written to scratch/.",
+      "expected": "A printed table gives states explored, states per second and peak memory before and after on the 12-point station, improved by stated factors; the 16-point station now completes; and all 46 known verdicts and shortest lengths are unchanged."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated timetables of 40 to 600 trains over a day for 8 station layouts, with running times from section lengths and speeds; three hand-worked timetables of 4 trains whose event times are computed by hand; event records kept under 3 MB per run.",
+      "expected": "The hand-worked timetables give the hand-computed event times to the second; a 600-train day on a 24-point station finishes with every train accounted for and zero safety violations logged by the built-in rule monitor; and the same seed gives a byte-identical event record on two runs."
+    },
+    {
+      "n": 9,
+      "fixtures": "A fault-script generator producing 3,000 seeded runs with injected faults over 10 layouts; a mangler producing 20,000 damaged layout, route-table, script and saved-state files in memory; the slow table-lookup reference from the engine session; and the 46 known proof verdicts.",
+      "expected": "Across the 3,000 fault runs the rule monitor logs zero safety violations and every signal that should have dropped did so at the faulty event; all 20,000 damaged files end in a clear message with no panic; engine and reference agree on 2,000 fresh scripts; and the reply lists each fault found with its new test."
+    },
+    {
+      "n": 10,
+      "fixtures": "Five station folders (layout, route table, rules, timetable) from 6 to 24 points, each in two versions differing by a generated alteration whose effects the generator records; expected sign-off reports for two hand-worked stations.",
+      "expected": "The sign-off pack for each of the five stations is written as text files totalling under 4 MB per station, is byte-identical on two runs, and matches the stored expected reports for the two hand-worked ones; the comparison between versions lists exactly the generator's recorded effects."
+    }
+  ]
+}

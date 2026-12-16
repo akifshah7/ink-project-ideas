@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "id": "risc-v-system-emulator-and-debugger",
+  "title": "RISC-V system emulator and debugger",
+  "name": "rvemu",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need an emulator for a 64-bit RISC-V machine that I can run test programs on and step through when they misbehave. The hard part is being exact: every instruction, trap and privilege rule has to match the written specification down to the bit, including page-table walks with their access and dirty bits and the priority order of interrupts, while still running fast enough for programs of hundreds of millions of instructions. It needs an executor for the base integer instructions with multiply, atomic and compressed forms, an assembler and disassembler for test programs, machine, supervisor and user levels with control registers and traps, three-level paged virtual memory, a timer, a console and an interrupt controller, saved machine snapshots, and a debugger with breakpoints, watchpoints, stepping in both directions and execution traces.",
+  "persona": "Systems programmer who assembles small test programs, runs each change on them under the debugger's command scripts, and reports the register dumps, traces and test counts the commands printed.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, rvemu, prints its name and runs a first smoke check: it decodes the instruction word 0x00500093, executes it on a fresh machine and prints addi x1, x0, 5 followed by x1=5. Use only the C standard library, no outside code and no network. Generated test programs, memory images, traces and snapshots go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Base integer instructions on flat memory",
+      "kind": "add",
+      "intent": "I want to build an emulator for a 64-bit RISC-V machine in C called rvemu, with its own assembler for test programs and a debugger for stepping through them. To begin, I want it to load a raw binary image into flat memory at a base address, run the base 64-bit integer instructions until the program stops, and print the registers. Every instruction has to behave exactly as the specification says, including the 32-bit word forms that sign-extend their results.",
+      "fixtures": "Instruction words encoded by a small helper inside the tests: every base instruction with 20 operand sets each, including the edge values 0, -1 and the smallest and largest 64-bit numbers, with expected results worked out by a separate plain-arithmetic table in the test; and three small programs as raw images under scratch/ (the sum of 1 to 100, a bubble sort of 64 words, a copy of 4,096 bytes).",
+      "check": "Every instruction case passes, more than 900 in all; the sum program ends with a0=5050, the sort leaves its 64 words in rising order, the copy leaves the two 4,096-byte regions equal, and the register dump prints all 32 registers and the pc in hexadecimal.",
+      "followups": [
+        {
+          "when": "After the three programs give the right registers",
+          "intent": "Settle how a program ends: a breakpoint instruction or a store to a chosen stop address ends the run, the stored value becomes the exit status of rvemu, and the run prints how many instructions it executed. Add a step limit so a runaway program cannot spin forever.",
+          "check": "A program storing 7 to the stop address makes rvemu exit with status 7 and print its instruction count; an endless loop run with a limit of 1,000,000 steps stops with a message naming the limit and the pc it reached."
+        },
+        {
+          "when": "With runs ending cleanly",
+          "intent": "Make every way a program can go off the rails stop the run with a clear report instead of undefined behaviour in the emulator: a word that is no instruction, a load or store outside memory, a jump to an odd address, a misaligned instruction fetch.",
+          "check": "Tests for each of the four cases show a one-line report with the kind of fault, the pc, the instruction word and the offending address, and a non-zero exit status; none of them crashes the emulator."
+        },
+        {
+          "when": "Once faults are reported",
+          "intent": "Go over the fine print of the base set and test each point on its own: register zero never changes, shifts use six bits of the amount and five in the word forms, the word forms sign-extend from bit 31, the set-less-than pair differs on signed and unsigned values, and jump-and-link clears the lowest bit of its target.",
+          "check": "A test file with at least 60 named cases covers each rule, for example an arithmetic right shift of the word 0x80000000 by 31 giving all ones in 64 bits, and all pass."
+        },
+        {
+          "when": "For loads and stores of every width",
+          "intent": "Check little-endian byte order and the sign and zero extension of byte, half, word and double loads, including accesses that are not aligned and accesses that touch the last bytes of memory.",
+          "check": "A test stores the bytes 0x80 to 0x87, reads them back at every width and offset and compares against values listed by hand in the test; a double load starting 4 bytes before the end of memory reports an access fault."
+        },
+        {
+          "when": "Should one flat block of memory prove too limiting",
+          "intent": "Let me describe the machine's memory on the command line as several regions, each with a base, a size and whether it can be written and executed, and refuse stores to read-only regions and fetches from regions that are not executable.",
+          "check": "With a read-only region at 0x1000 and a writable one at 0x80000000, a program runs from the first and writes to the second; a store to the first and a jump into the second each stop with a fault naming the region."
+        },
+        {
+          "when": "Before moving on",
+          "intent": "Add a way to print memory and registers in a form tests can compare: a hexadecimal dump of a chosen address range and the registers under both their numbers and their conventional names, also as one line per register in a file.",
+          "check": "The dump of the sorted 64 words prints 512 bytes in 32 lines with addresses; the register file has 33 lines and shows a0 and x10 as the same register."
+        }
+      ]
+    },
+    {
+      "theme": "Assembler and disassembler for test programs",
+      "kind": "add",
+      "intent": "Encoding instruction words by hand is not workable for real tests. I want an assembler that turns a text source with labels, directives and the usual shorthand instructions into an image rvemu can run, and a disassembler that prints any image back as readable text. A program that is assembled, disassembled and assembled again should give the same bytes.",
+      "fixtures": "A seeded generator that writes 300 assembly sources of 50 to 2,000 lines covering every instruction form, label use forwards and backwards and every directive, plus one generated source of 20,000 lines (about 500 KB); the three programs of the first session rewritten as source.",
+      "check": "All 300 sources assemble; disassembling and re-assembling each gives byte-identical images; the three rewritten programs produce the same final registers as their hand-encoded images; the 20,000-line source assembles in under a second.",
+      "followups": [
+        {
+          "when": "After the round trip is byte-identical",
+          "intent": "Add the shorthand instructions people expect: load any 64-bit constant, load an address, call, return, move, negate, the compare-with-zero branches and the plain jump. Loading a constant must pick the shortest correct sequence, which is fiddly because the lower twelve bits are sign-extended when added.",
+          "check": "For 10,000 random 64-bit constants plus the edge values, the assembled load sequence run in the emulator leaves exactly that constant in the register; constants that fit in twelve bits take one instruction and those that fit in 32 bits take at most two."
+        },
+        {
+          "when": "With shorthand instructions working",
+          "intent": "Support data and layout directives: bytes, halves, words and doubles, text with and without a closing zero, alignment, reserved space, named constants, and separate code and data sections placed at addresses I give. Operands may be expressions over numbers and symbols.",
+          "check": "A source with a data table, an aligned buffer and a string assembles to an image whose symbol addresses match those listed by hand in the test, and the expression (end - start) >> 3 evaluates to the table's entry count."
+        },
+        {
+          "when": "When a source has mistakes in it",
+          "intent": "Report every mistake in one pass with the file, line and column and a plain message: unknown instruction, wrong operand count, a constant that does not fit, a label used but never defined, a label defined twice. Do not stop at the first one.",
+          "check": "A generated set of 40 faulty sources, each with a known list of planted mistakes, yields exactly the planted lines and kinds; a source with five mistakes reports all five and writes no image."
+        },
+        {
+          "when": "Where a branch target is too far away",
+          "intent": "Conditional branches reach only about 4 KiB. When a target is further, rewrite the branch as the opposite condition over a long jump, and repeat until sizes settle, since growing one branch can push another out of range.",
+          "check": "A generated source with 200 branches across a 16 KiB gap assembles, runs to the same result as a version with short distances, and the listing marks which branches were widened; the sizing loop is reported to settle within a stated number of passes."
+        },
+        {
+          "when": "Given far branches that assemble",
+          "intent": "Write a listing file with address, bytes and source line side by side, and a symbol file, and let the disassembler use the symbol file to print labels instead of bare addresses.",
+          "check": "The listing of the sort program has one row per source line with the right addresses; the disassembly with symbols prints the loop label at the branch target and no raw address for any known symbol."
+        },
+        {
+          "when": "Next, for longer test programs",
+          "intent": "Add macros with parameters and a way to include one source file in another, with a limit on nesting so a file that includes itself is caught.",
+          "check": "A macro that saves and restores a list of registers expands correctly for three and for eight registers; a self-including file stops with a message naming the include chain and the depth limit."
+        },
+        {
+          "when": "As soon as macros expand correctly",
+          "intent": "Besides raw images, write and load the standard 64-bit executable file format for this machine, with program segments, an entry point and a symbol table, so the emulator places each segment at its address and starts at the entry point.",
+          "check": "The sort program written as an executable file loads with its code at 0x80000000 and data at 0x80010000, runs to the same result as the raw image, and a header-printing command lists two segments, the entry point and the symbol count."
+        }
+      ]
+    },
+    {
+      "theme": "Multiply, atomic and compressed instructions",
+      "kind": "add",
+      "intent": "Add the multiply and divide instructions, the atomic instructions and the 16-bit compressed instructions, in the executor, the assembler and the disassembler alike. Division has defined results for dividing by zero and for the one overflowing case, and compressed code means an instruction can start on any even address, which changes the rules for fetches and branch targets.",
+      "fixtures": "Encoded cases for the 13 multiply and divide instructions with 40 operand pairs each, the 22 atomic instructions with 10 cases each, and every compressed form with 10 cases; the 300 generated sources of the second session assembled again with compression switched on.",
+      "check": "All cases pass, including -1 for division by zero and the smallest number divided by -1 giving itself with remainder 0; each of the 300 programs gives the same final registers and memory with and without compression.",
+      "followups": [
+        {
+          "when": "After the divide edge cases pass",
+          "intent": "The high half of a 64 by 64 bit product needs care for the signed, unsigned and mixed forms. Work it out without leaning on any compiler-specific wide integer type, and check it against a slow schoolbook multiplication on 32-bit pieces kept in the test.",
+          "check": "For 200,000 random operand pairs and all pairs of edge values, the three high-half instructions agree with the schoolbook method; the build passes with compiler extensions switched off."
+        },
+        {
+          "when": "With the high halves right",
+          "intent": "Get the reserve-and-store-conditional pair right: the conditional store succeeds only if the reservation is still held for that address, and the reservation is lost on any other conditional store and on a trap. Add the atomic swap, add, logic and signed and unsigned minimum and maximum forms in both widths.",
+          "check": "A test shows the conditional store writing 0 to its result register on success and non-zero after the reservation was dropped, and a spin lock written with the pair increments a counter 10,000 times to exactly 10,000."
+        },
+        {
+          "when": "Once atomics pass",
+          "intent": "Have the assembler choose the compressed form by itself wherever an instruction qualifies, and report how many bytes that saved. Branch widening has to keep working now that instruction sizes vary.",
+          "check": "Across the 300 generated sources the report shows total size with and without compression, a saving of at least 20 percent, and identical results in the emulator for every program."
+        },
+        {
+          "when": "For compressed words that are not valid",
+          "intent": "Treat the all-zero word and each reserved compressed form as an illegal instruction, and handle the awkward fetches: a 32-bit instruction that starts two bytes before the end of memory and one that straddles two memory regions.",
+          "check": "Tests show the zero word and six reserved forms each reported as illegal with the pc, a straddling fetch across two executable regions succeeding, and one running off the end of memory reporting an access fault at the right address."
+        },
+        {
+          "when": "Having settled the fetch rules",
+          "intent": "Teach the disassembler to print compressed instructions under their own names with the full instruction they stand for alongside, and to step correctly through code that mixes 16-bit and 32-bit instructions.",
+          "check": "The disassembly of a compressed build of the sort program shows each two-byte instruction with its expansion, and re-assembling the output gives the same bytes."
+        }
+      ]
+    },
+    {
+      "theme": "Executor checked against a second model",
+      "kind": "reliability",
+      "intent": "Before more is built on the executor I want it checked hard. Please write a second, deliberately simple model of every instruction straight from the wording of the specification, kept apart from the executor's code, run both on large numbers of random instructions and operand values, and hunt down every disagreement. Fix whatever you find, add a test for each fault, and tell me what turned up.",
+      "fixtures": "A seeded generator, run in memory in batches, of 2,000,000 random valid instruction words with random register contents; 50,000 random 32-bit words most of which are not instructions; and 500 random programs of 200 to 2,000 instructions assembled from generated source, none larger than 20 KB.",
+      "check": "The two models agree on every register, every touched memory byte and the pc after each of the 2,000,000 instructions; every invalid word stops with an illegal-instruction report; and the reply lists each fault found, its fix and the name of the test that now covers it.",
+      "followups": [
+        {
+          "when": "After the two models agree on random instructions",
+          "intent": "Check the decoder exhaustively where that is possible: classify all 65,536 sixteen-bit patterns as valid or not against a table written from the specification, and for every valid one confirm that disassembling and re-assembling returns the same pattern.",
+          "check": "A test walks all 65,536 patterns, prints the count of valid ones, finds no disagreement with the table and no round-trip mismatch."
+        },
+        {
+          "when": "With the decoder covered",
+          "intent": "Attack the assembler with hostile sources: lines cut off halfway, numbers far too large, a line of 100,000 characters, bytes that are not text, macros nested 1,000 deep, a label of 10,000 characters. Each must end in a message with a line number.",
+          "check": "A generated set of 2,000 damaged sources is assembled with no crash and no hang over two seconds, and every run that fails prints at least one message with file and line; faults found are listed with their tests."
+        },
+        {
+          "when": "Next, on the loading side",
+          "intent": "Go through every way an executable file or raw image can be malformed: a header cut short, a segment that runs past the end of the file, segments that overlap, an entry point outside every segment, sizes that overflow when added. Each needs a clear refusal.",
+          "check": "For 300 files made by damaging good ones at seeded positions, the loader either loads a file that passes its own consistency check or prints a message naming the bad field; none reads outside its buffers."
+        },
+        {
+          "when": "Whenever C itself leaves behaviour undefined",
+          "intent": "Look for places where the emulator leans on undefined behaviour in C: shifts by the full width, signed overflow in add and multiply, casts of misaligned pointers, negative shift counts. Add a second build setting that turns on the compiler's runtime checks for these and for memory errors, and get the whole suite clean under it.",
+          "check": "A CTest configuration with the runtime checks enabled runs the full suite and the 2,000,000-instruction comparison with zero reports; the reply names each construct that was rewritten."
+        },
+        {
+          "when": "At the edges of the address space",
+          "intent": "Probe the boundaries: accesses at the last byte of each region, addresses that wrap past the top of 64 bits, a pc that runs off the end of a region, and a store that would change the instruction about to run.",
+          "check": "Tests for each boundary case pass, including a wrapped address reporting an access fault and a program that rewrites its next instruction executing the new one."
+        }
+      ]
+    },
+    {
+      "theme": "Debugger with breakpoints, watchpoints and traces",
+      "kind": "add",
+      "intent": "When a test program goes wrong I need to see why. Give rvemu a debugger that works both from typed commands at a prompt and from a command script, with breakpoints, single-stepping, register and memory inspection, and a trace of executed instructions written to a file. Everything it prints should be plain text so that a whole session can be captured and compared.",
+      "fixtures": "Three assembled programs with symbols (a recursive factorial of 10, the 64-word sort, a string reversal) and 25 debugger command scripts with their expected transcripts, where each expected value follows from how the program was written, such as the argument register counting down from 10 at successive breakpoint hits.",
+      "check": "All 25 scripts produce exactly their expected transcripts; a breakpoint at the factorial's entry is hit 11 times with a0 running from 10 down to 0, and the trace file of the sort has one line per executed instruction matching the printed instruction count.",
+      "followups": [
+        {
+          "when": "After the scripted sessions match",
+          "intent": "Add watchpoints: stop when an address or a range is read, written or both, and when a register changes, and print the old and new value and the pc of the instruction that did it.",
+          "check": "A write watchpoint on the fifth word of the sort's array stops at every swap touching it, each time printing the old value, the new value and the pc, and the number of stops equals the count worked out by a plain sort in the test."
+        },
+        {
+          "when": "With watchpoints stopping correctly",
+          "intent": "Let a breakpoint carry a condition written as an expression over registers, memory and symbols, plus a hit count and an ignore count. The expression language needs comparison, arithmetic, bit operations and memory dereference at a chosen width.",
+          "check": "A breakpoint at the factorial's entry with the condition a0 == 3 stops exactly once; one set to ignore its first five hits stops on the sixth; a malformed condition is refused with the column of the mistake."
+        },
+        {
+          "when": "Once conditions work",
+          "intent": "Make the debugger symbol-aware: break at a label, print the pc as label plus offset, and show a call chain by walking the saved frame pointers and return addresses on the stack.",
+          "check": "Stopped at the innermost factorial call, the call chain prints 11 frames each naming the factorial label and one frame for the entry code, and it ends cleanly instead of walking into garbage."
+        },
+        {
+          "when": "For stepping through calls",
+          "intent": "Add stepping over a call, running until the current function returns, and running until a given address, all of which must cope with recursion where the same address is passed at different depths.",
+          "check": "At depth 4 of the factorial, step-over lands on the instruction after the call with depth still 4, and run-to-return stops in the caller with the right return value in a0; the transcript matches the expected one."
+        },
+        {
+          "when": "Now that stepping is solid",
+          "intent": "Make the trace useful: each line gives the pc, the instruction word, its disassembly and any register or memory it changed; filters limit it to an address range; a ring of the last few thousand instructions is kept even with tracing off and printed when a fault stops the run. Cap a trace file at 8 MB.",
+          "check": "A faulting program prints its last 2,000 instructions leading to the fault; a trace filtered to the sort's inner loop contains only pcs in that range; a long run stops writing at 8 MB and says how many lines were dropped."
+        },
+        {
+          "when": "Given a full trace format",
+          "intent": "Add snapshots: save the entire machine, registers, memory and counters, to a file with a version and a check value, and restore it later so the run continues exactly as it would have.",
+          "check": "A run snapshotted after 50,000 instructions, restored in a fresh process and continued produces a trace byte-identical to the uninterrupted run from that point; a snapshot with one changed byte is refused."
+        },
+        {
+          "when": "Building on snapshots",
+          "intent": "Give me stepping backwards: keep periodic snapshots in memory during a run, and go back one instruction, or back to the last write of a watched address, by restoring the nearest snapshot and re-running forward to just before the target.",
+          "check": "After running the sort to its end, going back to the last write of the array's first word lands on the instruction and instruction count that the forward trace shows for that write, and stepping back 1,000 times one at a time retraces the forward trace in reverse."
+        }
+      ]
+    },
+    {
+      "theme": "Privilege levels, control registers and traps",
+      "kind": "add",
+      "intent": "Make it a proper machine with machine, supervisor and user levels. That means the control and status registers with their read-only and partly writable fields, environment calls, the return-from-trap instructions, and exceptions that arrive at the right handler with the right cause, saved pc and trap value. Machine level must be able to hand chosen exceptions down to supervisor level as the specification describes.",
+      "fixtures": "60 assembled test programs, each of which installs its handlers, provokes one situation and stores a pass or fail code to the stop address; the expected cause number, saved pc and trap value are written into each program by its generator.",
+      "check": "All 60 programs stop with the pass code, among them an environment call from each of the three levels arriving with causes 8, 9 and 11, and a return from the machine handler resuming at the instruction after the call at the level it came from.",
+      "followups": [
+        {
+          "when": "After the 60 trap programs pass",
+          "intent": "Cover all six control-register instructions and their side rules: writing a read-only register is an illegal instruction, so is touching a register of a higher level, and the set and clear forms with register zero as source must read without writing.",
+          "check": "A table-driven test over every implemented register and all six forms from each level matches a table of expected outcomes written from the specification, more than 1,000 cases."
+        },
+        {
+          "when": "With the register rules in place",
+          "intent": "Get the status register right: on trap entry the interrupt-enable bit moves to its saved copy and the previous level is recorded, the return instructions undo that, and the supervisor's status register is a restricted window onto the machine one, not a separate register.",
+          "check": "Tests show the enable and previous-level fields before a trap, inside the handler and after return for both levels, and a write through the supervisor view changing only the permitted bits of the machine register."
+        },
+        {
+          "when": "Where exceptions are delegated",
+          "intent": "Implement the delegation registers so that a delegated exception raised in user or supervisor level goes to the supervisor handler with the supervisor's cause, saved pc and trap value registers, while the same exception raised in machine level always stays in machine level.",
+          "check": "With illegal-instruction delegated, the same faulting instruction run from user level reaches the supervisor handler and run from machine level reaches the machine handler; the machine-side cause register is untouched in the first case."
+        },
+        {
+          "when": "For each kind of exception",
+          "intent": "Fill in the trap value properly: the faulting address for misaligned and access faults, the instruction word for an illegal instruction, zero where the specification says so. Support both the direct and the vectored trap-vector modes.",
+          "check": "A test per exception kind checks cause, saved pc and trap value; in vectored mode an interrupt-style cause of 7 enters at base plus 28 while exceptions still enter at base."
+        },
+        {
+          "when": "Once trap values are right",
+          "intent": "Add the cycle, time and instructions-retired counters with the enable registers that decide whether lower levels may read them, and the instruction that waits for an interrupt, plus the status bits that make certain supervisor instructions trap to machine level.",
+          "check": "Reading the retired-instruction counter twice five instructions apart differs by exactly five; a user-level read with the enable bit clear raises an illegal instruction; a supervisor return executed with its trap bit set arrives in the machine handler."
+        },
+        {
+          "when": "Should the debugger still think in one level",
+          "intent": "Teach the debugger about levels: show the current level, print control registers by name with their fields spelled out, stop on a trap with an optional cause filter, and mark trap entries and returns in the trace.",
+          "check": "A script that breaks on cause 8 stops at the user-level environment call, prints the level as user, shows the status fields by name, and the trace has a marked line for the entry and for the return."
+        },
+        {
+          "when": "In case a handler itself faults",
+          "intent": "Handle the nasty cases: a trap whose handler address is unmapped, a fault inside a handler before it has saved anything, and a return instruction executed at a level that is not allowed to use it. The emulator must stay well defined and the debugger must be able to show what happened.",
+          "check": "A program with a bad handler address is detected as an endless trap loop after a stated number of repeats and stopped with a report of the two alternating causes; a machine return executed in user level raises an illegal instruction."
+        }
+      ]
+    },
+    {
+      "theme": "Faster instruction dispatch for long runs",
+      "kind": "optimise",
+      "intent": "Long test programs are going to matter soon, so measure how fast rvemu runs. Use three generated workloads of about 300 million executed instructions each, say where the time goes per instruction, and make the main loop substantially faster without changing a single result. Report instructions per second before and after.",
+      "fixtures": "Three workloads assembled from generated source: a prime sieve over 2,000,000 numbers, a 64-bit checksum over a 1 MB buffer repeated 40 times, and a recursive sort of 200,000 words filled by a seeded generator inside the program; each image is under 100 KB and carries its expected final checksum. Nothing large is written under scratch/.",
+      "check": "A printed table gives instructions per second for each workload before and after, with at least a twofold gain on each; final registers, checksums and instruction counts are identical, and the 2,000,000-instruction comparison against the second model still agrees.",
+      "followups": [
+        {
+          "when": "After the first measurements are in",
+          "intent": "Stop decoding the same instruction again and again: keep decoded instructions in a table keyed by address, and make sure a store into code throws away the affected entries so self-modifying programs still behave.",
+          "check": "The timing table shows the gain from the decoded table; a test program that patches an instruction inside its own loop on every pass gives the same result as with the table switched off."
+        },
+        {
+          "when": "With decoding no longer the main cost",
+          "intent": "Look at memory access next. Finding the region for every load and store should not be a search each time; add a fast path for the common case and keep the fault behaviour at region edges exactly as it was.",
+          "check": "The checksum workload reports its before and after rate, and the boundary tests of the fourth session pass unchanged."
+        },
+        {
+          "when": "Should the debugger hooks be slowing plain runs",
+          "intent": "Make sure breakpoints, watchpoints, the trace ring and the reverse-step snapshots cost close to nothing when they are not in use, and measure a run with 100 breakpoints set and one with a watchpoint on a busy page.",
+          "check": "A table shows a plain run within 3 percent of the rate with the debugger compiled out, and gives the measured rates with 100 idle breakpoints and with one watchpoint; all debugger transcripts are unchanged."
+        },
+        {
+          "when": "Once the easy gains are taken",
+          "intent": "Add a profile command that reports the hottest addresses and the mix of instructions for a run, use it to find pairs of instructions worth executing as one step, and run straight-line stretches of code without returning to the outer loop between instructions.",
+          "check": "The profile of the sieve lists its inner loop addresses with over 80 percent of executed instructions; the final table shows a further gain on at least two workloads, with instruction counts still exact, including when a step limit falls in the middle of a stretch."
+        }
+      ]
+    },
+    {
+      "theme": "Timer, console and interrupt controller",
+      "kind": "add",
+      "intent": "A machine needs devices. Add a timer with a compare register that raises the timer interrupt, a console device with transmit and receive registers connected to standard input and output or to files, and an interrupt controller that gathers device interrupts by priority. Interrupts must be taken only when enabled for the current level, in the priority order the specification gives, and be delegable to supervisor level like exceptions.",
+      "fixtures": "Generated programs with designed outcomes: a tick counter that takes 1,000 timer interrupts and then stops, a console echo fed a 64 KB generated input file, and a priority test in which eight interrupt sources are raised at once and the handler records the order it saw them.",
+      "check": "The tick counter stops with exactly 1,000 in its counter; the echoed output file equals the 64 KB input byte for byte; the eight sources are recorded in descending priority, with equal priorities broken by lower source number.",
+      "followups": [
+        {
+          "when": "After the three device programs pass",
+          "intent": "Make time repeatable: by default the machine clock advances with executed instructions at a rate I can set, so two runs of the same program are identical down to the trace. Keep wall-clock time as an option that tests never use.",
+          "check": "Two runs of the tick counter produce byte-identical traces; halving the instructions-per-tick setting halves the instruction count at which the thousandth interrupt arrives."
+        },
+        {
+          "when": "With a repeatable clock",
+          "intent": "When the program waits for an interrupt, jump the clock straight to the next timer event instead of spinning, and report idle time apart from executed instructions.",
+          "check": "A program that sleeps between 1,000 ticks finishes with an executed-instruction count under 100,000 while the machine clock shows the full elapsed ticks, and the run report prints both figures."
+        },
+        {
+          "when": "On the receiving side of the console",
+          "intent": "Give the console a 16-byte receive queue with a data-ready interrupt and an overrun flag, and let input come from a script that says at which instruction count each burst of bytes arrives, so interrupt-driven input can be tested exactly.",
+          "check": "An interrupt-driven reader receives all 64 KB when bursts are 16 bytes or fewer; a scripted burst of 40 bytes with interrupts held off sets the overrun flag and the program reports exactly 24 lost bytes."
+        },
+        {
+          "when": "For the interrupt controller's protocol",
+          "intent": "Implement per-source priorities, a threshold per target, and the claim and complete steps, with separate targets for machine and supervisor level. A source claimed but not completed must not be delivered again.",
+          "check": "Tests show a source below the threshold staying pending, claim returning the highest pending source and zero when none, and a re-raised source held back until its completion is written."
+        },
+        {
+          "when": "Where several interrupts are pending at once",
+          "intent": "Add software interrupts and the pending and enable registers for both levels, and get the ordering right when external, software and timer interrupts are pending together, when some are delegated, and when an interrupt arrives during a handler.",
+          "check": "A test with all three pending takes them in the order external, software, timer at machine level; a delegated supervisor timer interrupt does not interrupt machine-level code; nesting happens only after the handler re-enables interrupts."
+        },
+        {
+          "when": "Next, for inspecting devices",
+          "intent": "Add a command that prints the machine's address map with each device, and debugger commands to show device registers by name and to stop when a chosen interrupt is taken. Accesses to gaps between devices or at unsupported widths must raise access faults.",
+          "check": "The map lists memory, timer, console and controller with base and size; a break on the timer interrupt stops 1,000 times in the tick counter; a load from a gap and a byte write to a word-only register each raise an access fault."
+        }
+      ]
+    },
+    {
+      "theme": "One bus for memory, one path for traps",
+      "kind": "refactor",
+      "intent": "The memory regions, the devices, the debugger's watchpoints and the decoded-instruction table have each grown their own way of reaching memory, and exceptions and interrupts are raised from many places. Before virtual memory goes in, bring this into order: one bus that every access passes through and one place where a trap is taken, so that adding address translation or a new device touches a single spot. Nothing may behave differently afterwards.",
+      "fixtures": "The whole CTest suite, and 120 saved runs recorded under scratch/ before the change, each with the program, its console output, final registers and the first 20,000 trace lines, about 12 MB together.",
+      "check": "Every test passes, all 120 saved runs reproduce byte-identical console output, registers and traces, the three speed workloads stay within 3 percent of the rates measured in the speed session, and the notes on how the program is organised describe the bus and the trap path.",
+      "followups": [
+        {
+          "when": "After the saved runs match",
+          "intent": "Give devices one common shape, a small table of read, write, tick and reset functions plus an address range, and prove it by adding a tiny test device that returns seeded pseudo-random numbers and can end the run.",
+          "check": "The new device is added without editing the bus or the executor, its source is under 120 lines, and a test program reads the same 100 numbers from it as the generator in the test."
+        },
+        {
+          "when": "With devices behind one interface",
+          "intent": "Replace the long chains of special cases for control registers with one table that gives each register its number, lowest level, writable bits and any read or write hook, and drive the instructions, the debugger's names and the snapshot from that table.",
+          "check": "The table-driven register test of the privilege session passes unchanged with over 1,000 cases, and a new listing command prints every register with its number, level and writable mask from the same table."
+        },
+        {
+          "when": "Once the register table is in",
+          "intent": "Remove every global variable from the machine so that all state lives in one structure and two machines can run in the same process.",
+          "check": "A test steps two machines running different programs in alternation, 1,000 instructions at a time, and each ends with the same registers and console output as when run alone."
+        },
+        {
+          "when": "Where the decoder, assembler and disassembler repeat each other",
+          "intent": "Describe each instruction once, its name, encoding, operand layout and executor, and have the three tools read that single description, so that adding an instruction is one new row.",
+          "check": "The 65,536-pattern test, the 300-source round trip and the two-model comparison all pass unchanged, and the notes show the single row that defines one sample instruction."
+        },
+        {
+          "when": "For snapshots written before the tidy-up",
+          "intent": "The snapshot layout follows the machine structure, which has now changed. Give the new layout a new version number and keep reading the old version, converting it on load.",
+          "check": "Ten snapshots saved before the change restore under the new build and continue with traces identical to the saved ones; the notes describe both layouts."
+        }
+      ]
+    },
+    {
+      "theme": "Paged virtual memory with a translation cache",
+      "kind": "add",
+      "intent": "The last big piece is three-level paged virtual memory for supervisor and user code. Addresses must be translated through page tables held in emulated memory with every rule honoured: the permission bits, the user bit, the access and dirty bits, large pages, and the three kinds of page fault with the right trap value. Then I want a small supervisor program that builds page tables, runs two user programs in separate address spaces and switches between them on the timer.",
+      "fixtures": "80 assembled page-table tests, each building its own tables and provoking one case whose expected outcome is written into the program; and a generated supervisor demonstration of about 1,500 source lines that runs two user programs, each printing 200 numbered lines to the console.",
+      "check": "All 80 tests stop with the pass code; the demonstration's console output holds 400 lines, 200 from each program in order within each program, with at least 20 switches between them, and each user program reads its own value at the same virtual address.",
+      "followups": [
+        {
+          "when": "After the two user programs run side by side",
+          "intent": "Cover large pages at the second and top table levels, which must fault when their lower address bits in the table entry are not zero, and virtual addresses whose upper bits are not a proper sign extension, which must fault before any table is read.",
+          "check": "Tests map a 2 MiB and a 1 GiB page and read through both; a misaligned large-page entry and an address with bad upper bits each raise the right page fault with the full faulting address as trap value."
+        },
+        {
+          "when": "With large pages working",
+          "intent": "Implement the status bits that bend the rules: supervisor access to user pages, treating execute-only pages as readable, and making machine-level loads and stores use the translation of the previous level.",
+          "check": "Each bit has a pair of tests, set and clear, with opposite outcomes; with the previous-level bit set a machine-level load goes through the user page tables while its instruction fetches do not."
+        },
+        {
+          "when": "For the access and dirty bits",
+          "intent": "Have the table walk set the access bit on any use and the dirty bit on a store, writing them into the table entry in emulated memory, and never set dirty through a page that is not writable. A walk that reaches a table entry in memory that cannot be read must raise an access fault, not a page fault.",
+          "check": "After a load and then a store through a fresh mapping, reading the table entry back shows access set and then dirty set; a store to a read-only page faults and leaves dirty clear; a table pointer aimed outside memory gives an access fault."
+        },
+        {
+          "when": "Should every access be walking three levels",
+          "intent": "Add a translation cache tagged with the address-space number, and the flush instruction in all its forms. A stale entry must never survive a flush, and a program that changes a table entry without flushing may legitimately keep seeing the old mapping, so test what is guaranteed and nothing more.",
+          "check": "The 80 tests and the demonstration give identical console output and final state with the cache on and off; a test that remaps a page and flushes that one address sees the new page, and one that flushes a different address-space number does not disturb the current one."
+        },
+        {
+          "when": "Now that translation is cached",
+          "intent": "Measure what paging costs: run the three speed workloads in user level under page tables and compare with the bare rates, then bring the paged rate within one and a half times the bare time without changing results.",
+          "check": "A table gives bare and paged instructions per second for the three workloads before and after the work, the paged runs end with the same checksums, and the cache hit rate printed for each is above 99 percent."
+        },
+        {
+          "when": "Inside the debugger",
+          "intent": "Let the debugger work in virtual addresses: a command that shows a translation step by step with each table entry read, a dump of an address space's mappings, memory inspection through translation, and breakpoints tied to one address space.",
+          "check": "The translate command prints three levels of entries and the final physical address for a mapped page and the level at which a bad one fails; a breakpoint tied to the first user program never stops in the second, although both run at the same virtual address."
+        },
+        {
+          "when": "Given a working supervisor demonstration",
+          "intent": "Extend the demonstration supervisor to map pages only when first touched and to share pages between a program and its copy until one of them writes, which exercises faults, restarts of the faulting instruction and the dirty bit together.",
+          "check": "A user program that touches 64 of its 1,024 reserved pages causes exactly 64 page faults; after a copy is made and one side writes 10 pages, the supervisor reports 10 copied pages and the two sides print different values for those pages and equal values for the rest."
+        }
+      ]
+    }
+  ]
+}

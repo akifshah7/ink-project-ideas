@@ -1,0 +1,62 @@
+{
+  "idea": "optimising-compiler-back-end",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs. The command, ssaopt, prints its name and runs a first smoke check: it parses a built-in four-line function in the intermediate form that adds 40 and 2 and returns the sum, interprets it and prints result=42 with the word interpreted. Use only the Rust standard library, no outside crates and no network. Generated programs, emitted assembly, binary images and measurement tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "40 hand-written programs in the intermediate form with known answers, such as the greatest common divisor of 1071 and 462 being 21, the sum of 1 to 100 being 5050, 168 primes below 1,000 and 111 steps for the halve-or-triple-plus-one walk from 27; and 2,000 seeded random programs of about 300 instructions each, built to terminate, under 8 MB together.",
+      "expected": "The 40 programs print their known answers; parsing, printing and parsing again gives identical text for all 2,040 programs; and the interpreter prints each result with a count of instructions executed that repeats exactly."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 2,040 programs; and 30 hand-drawn graphs, among them a diamond, nested loops, a loop with two entrances and a long chain, each with its expected dominator tree and expected merge placement written out.",
+      "expected": "The 30 graphs give exactly the expected trees and merge points; after conversion every program prints the same output as before on 5 inputs; no promotable slot remains; and the checker confirms each value has one definition that dominates all its uses."
+    },
+    {
+      "n": 3,
+      "fixtures": "The stored printed single-assignment text of all 2,040 programs and the 30 hand-drawn graphs, and their stored interpreter outputs.",
+      "expected": "The whole test suite passes; every stored text and output is reproduced byte for byte; and the notes on how the program is organised describe values, the editing operations and how analyses are requested and invalidated."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 2,040 programs, of which 500 have constant conditions and repeated expressions planted by the generator with a record of each; and 60 small hand cases with the expected optimised text.",
+      "expected": "The 60 hand cases print exactly the expected text; all programs give unchanged outputs on 5 inputs; every planted constant branch is gone; and the mean executed-instruction count falls by at least 25 percent, printed per program group."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 2,040 programs with 5 inputs each, and 10 small functions with the expected assembly text written out by hand.",
+      "expected": "Compiled code run on the target interpreter prints the same output as the intermediate-form interpreter for every program and input; the 10 small functions give exactly the expected assembly; and executed instructions and memory accesses are printed per program."
+    },
+    {
+      "n": 6,
+      "fixtures": "30,000 seeded random programs generated in memory, each run on 4 inputs unoptimised, optimised and compiled; and 400 malformed program texts made from sound ones by deleting, repeating and swapping pieces.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the final 30,000 programs print zero differences among the three ways of running; and each of the 400 malformed texts gets a message with a line number and no abnormal exit."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 2,040 programs; and 25 generated interference graphs built to be colourable with a known number of colours.",
+      "expected": "Outputs equal the intermediate-form interpreter's for every program and input; against the simple generator, memory accesses fall by at least 60 percent and executed instructions by at least 35 percent, printed; and the 25 graphs are coloured within their known numbers."
+    },
+    {
+      "n": 8,
+      "fixtures": "The stored assembly, binary images and outputs of all 2,040 programs from the allocator path, and the list of tests that name the simple mode.",
+      "expected": "A search finds no trace of the simple generator or its option; asking for the old mode gives a clear message that it is gone and what to use; allocator-path assembly and images are byte-identical to the stored ones; and the test suite passes with no fewer tests than before."
+    },
+    {
+      "n": 9,
+      "fixtures": "The large module and the giant function, both generated in memory from seeds, and checksums of their emitted images and of the 2,040 programs' images stored before any change.",
+      "expected": "A table gives time per step and peak memory for both inputs before and after; the reply says where the time went in the three slowest steps; those three are measurably faster; and every image checksum equals the stored one."
+    },
+    {
+      "n": 10,
+      "fixtures": "300 generated loop-heavy programs, with nested array loops, index arithmetic and small helper functions called inside loops; and 50 hand cases with the expected optimised text.",
+      "expected": "The 50 hand cases print exactly the expected text; every program gives unchanged output on 5 inputs; the allocation verifier passes; and executed target instructions on the loop-heavy set fall by at least 30 percent against the start of the session, printed."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "transaction-monitoring-and-case-engine",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package whose command, txwatch, prints its name and runs a first smoke check: it loads five built-in transactions on one account, three of them cash deposits of 9,900.00 on consecutive days, applies a built-in rule for deposits just under 10,000.00 and prints smoke: 5 transactions, 1 alert (3 deposits, total 29,700.00). Use only the Go standard library, no outside modules and no network. Generated transaction files, profile stores, case stores and reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator that writes 30 daily files totalling 300,000 transactions across 20,000 accounts and 12,000 customers in 6 currencies (each file under 1.5 MB, about 25 MB in all with reference files, older days removed once stored), a rates file, and an answer file with per-account, per-day and per-currency totals.",
+      "expected": "After loading the 30 days the store holds 300,000 transactions; per-account and per-currency totals equal the answer file to the smallest unit; converted reporting-currency totals equal the generator's exact figures; and a query for one account's month prints its transactions in order with a running balance."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 30-day data set with 400 planted schemes of 8 types (structuring, large cash, dormant wake-up, round amounts, in-and-out, many small inbound then one large outbound, high-risk country, velocity), a rule file of 25 rules, and the generator's list of which accounts and days each rule must fire on.",
+      "expected": "Running the 25 rules over the 30 days produces alerts on exactly the account-days in the generator's list for each rule, with no extra and none missing; each alert lists the contributing transactions; and a rule file with a mistake is refused with line and column."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated 180 days for 5,000 accounts produced in memory and fed day by day (about 900,000 transactions, never stored whole; the profile store stays under 6 MB), with 300 planted behaviour changes of 6 kinds and 300 planted innocent seasonal patterns such as salary days and month-end supplier runs.",
+      "expected": "At least a stated share of the 300 planted changes are alerted within 3 days of starting and no more than a stated number of the 300 seasonal patterns; stopping and restarting on any day gives profiles and alerts identical to an uninterrupted run; and each alert names the measures that departed and by how much."
+    },
+    {
+      "n": 4,
+      "fixtures": "An invented watch list of 40,000 entries with aliases, birth dates and countries (under 4 MB); 100,000 party names from the transaction data, into which the generator plants 2,000 true matches disguised by 10 kinds of variation and 2,000 near-miss names of different people, with a truth file.",
+      "expected": "At the default threshold at least a stated share of the 2,000 planted true matches are found and no more than a stated share of the 2,000 near-misses are flagged, with the confusion table printed; each match shows the list entry, the score and the reasons; and the screening of 100,000 names completes in a printed time."
+    },
+    {
+      "n": 5,
+      "fixtures": "Saved outputs of the earlier sessions: the alerts of the 25 rules over 30 days, the profile alerts over 180 days, the name matches for 100,000 parties, with checksums of each alert listing after sorting, taken before the tidy-up.",
+      "expected": "The whole test suite passes; the three sets of alerts are identical before and after once written in the old listing formats; a day is processed in one pass over its transactions; restart at any day gives the same results; and the notes on how the program is organised describe the event path and the alert shape."
+    },
+    {
+      "n": 6,
+      "fixtures": "A disorder generator that takes 60 days of 200,000 transactions in memory and delivers them late (up to 5 days), duplicated, reordered and with 3 corrected days; a mangler producing 20,000 damaged input files in memory; and a from-scratch recomputer of about 200 lines that derives every window figure and alert directly from the full sorted history.",
+      "expected": "After the disordered delivery the final alerts equal those from clean in-order delivery; all 20,000 damaged files are rejected whole or loaded correctly with a reason and no panic; incremental and from-scratch figures agree for every account; and the reply lists each fault found with its test."
+    },
+    {
+      "n": 7,
+      "fixtures": "A 90-day generated set of 250,000 transactions over 20,000 accounts fed from memory, containing 60 planted rings of 3 to 8 accounts, 80 collector accounts with fan-in of 15 to 200, 70 pass-through chains of 3 to 6 hops and 100 groups sharing attributes, with a truth file of members.",
+      "expected": "The rings, collectors, chains and shared-attribute groups reported contain every planted structure's members at or above stated shares, with false structures below a stated count; each finding lists its members, the payments that form it and the amounts; and results are identical on two runs."
+    },
+    {
+      "n": 8,
+      "fixtures": "The alerts from the 90-day run (about 6,000) with the networks found; a scripted month of analyst actions (assign, note, request information, escalate, decide, reopen) of 4,000 steps by 12 named analysts with roles; and the generator's expected final state of every case.",
+      "expected": "The 6,000 alerts gather into a printed number of cases with every alert in exactly one; after the scripted month each case's status, owner and decision equal the expected state; actions not allowed for a role are refused; and the record verifies intact and reports the exact entry after one byte is changed."
+    },
+    {
+      "n": 9,
+      "fixtures": "One generated day of 500,000 transactions over 100,000 accounts with 60 days of prior state built in memory (store files written during the run stay under 20 MB and are deleted straight after); the saved alert sets of the earlier sessions for the unchanged-results proof.",
+      "expected": "A printed table shows seconds and peak memory per stage before and after, the whole run faster by a stated factor; the checksum of the day's sorted alerts is identical before and after; and the saved alert sets from earlier sessions are unchanged."
+    },
+    {
+      "n": 10,
+      "fixtures": "Six months of stored history summarised to under 18 MB (alerts, case decisions and compact per-account daily figures, raw transactions kept for the last 30 days only), with 1,200 decided cases; five candidate rule changes whose effects the generator computes separately from its own truth data.",
+      "expected": "For each of the five candidate changes the report's added and removed alerts and the confirmed cases gained or lost equal the generator's figures; the monthly oversight report's totals equal counts taken directly from the case store by a separate pass; and nothing in the live alert or case stores is changed by a back-test."
+    }
+  ]
+}

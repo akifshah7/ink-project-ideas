@@ -1,0 +1,62 @@
+{
+  "idea": "lidar-mapping-and-localisation",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, gridslam, with a CTest smoke test. Its first smoke check casts a single range beam from the centre of a 10 m square room built in code, at 30 degrees to the wall, and prints the hit point and the range, which must equal the worked value of 5.7735 m to four decimals. Use only the C++ standard library, no outside code and no network. Generated buildings, drive recordings, map images and report tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated warehouse from seed 1, 60 m by 40 m, with outer walls, 8 aisles of shelving, 3 rooms and doorways, about 400 wall segments; a 600 m drive at up to 1.2 m/s that goes round the aisles twice, recorded as 3,000 scans of 360 beams with 30 m reach at 5 Hz and odometry at 20 Hz; the recording stays under 7 MB in a compact binary form.",
+      "expected": "The recording's summary prints scan count 3,000, odometry count 12,000, duration 600 s and path length within 1 m of 600 m; with noise switched off every beam's range equals an independent brute-force intersection against all segments to 1e-9 m in a test over 10,000 beams; the same seed produces a byte-identical recording twice."
+    },
+    {
+      "n": 2,
+      "fixtures": "The seed 1 warehouse recording with its truth file; the floor plan rasterised at 5 cm as the reference grid of 1,200 by 800 cells; a hand-built 3 m room with one scan whose expected cell states are listed by hand.",
+      "expected": "The hand-built room test matches the listed free, occupied and unknown cells exactly; the map from true poses agrees with the reference floor plan on at least 97 percent of the cells both have decided, with walls no thicker than 3 cells; the map from raw odometry scores below 75 percent; both images are written as 1,200 by 800 greyscale files under 1 MB with their checksums printed."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated set of 50 damaged recordings from a seeded mangler: cut off mid-record, wrong check values, scans with the wrong beam count, times going backwards, ranges that are negative, infinite or not a number, odometry gaps of 5 s, and a header with zero beams; a 300 m by 300 m sparse site; a 1 m cupboard; 1 million random beams generated in memory.",
+      "expected": "Each damaged recording is reported with the record number and reason and either processed with the bad records skipped and counted or refused, by a stated rule, with no crash and a clean run under the compiler's address and undefined-behaviour checks; traversal and ray casting agree with the slow references on all 1 million beams; the reply lists each fault found and its test."
+    },
+    {
+      "n": 4,
+      "fixtures": "The four generated recordings with default odometry errors and their truth files; 500 single-scan test cases cut from the warehouse, each with a known pose and a starting guess off by up to 0.5 m and 10 degrees.",
+      "expected": "On the 500 single-scan cases the matched pose is within 3 cm and 0.3 degrees of truth in at least 95 percent; over the full warehouse drive the end-of-path error falls from several metres with odometry to under 1 m, the map's agreement with the floor plan rises above 90 percent, and per-scan corrections are printed in a table."
+    },
+    {
+      "n": 5,
+      "fixtures": "The warehouse recording with two laps, the office recording with 14 look-alike rooms, and a generated figure-of-eight drive of 900 m; 200 pose graphs generated from seed 5 with 50 to 2,000 poses, known true poses, noisy links and a stated number of loop links.",
+      "expected": "On the 200 generated graphs the optimiser lowers the total weighted error on every graph and recovers poses with mean error under a tenth of the starting error; on the warehouse at least 20 loop links are found on the second lap with none joining different aisles, the mean position error over the whole path falls below 15 cm after optimisation, and the map agreement rises above 95 percent."
+    },
+    {
+      "n": 6,
+      "fixtures": "The four recordings, the saved maps and path tables from the previous sessions as the comparison, and a generated 1,500 m drive of five laps with 40 loop closures.",
+      "expected": "No code path builds or reads the old running grid and its option is gone from the command line with a message for anyone who still passes it; scan matching, loop verification and map output all work from submaps; final maps for the four recordings score within 0.5 points of the earlier ones or better; on the five-lap drive the time spent after each loop closure falls from seconds of repainting to under 50 ms."
+    },
+    {
+      "n": 7,
+      "fixtures": "The saved warehouse and office sessions; 100 new generated drives of 60 m each from random start points with their truth files, 20 of them in the office with look-alike rooms; 10 drives where the robot is silently moved to another place halfway; a drive with 30 pallets added that are not in the map.",
+      "expected": "From an unknown start with 20,000 guesses, 90 of the 100 drives converge to within 0.3 m and 3 degrees of truth inside the first 20 m and stay within 0.15 m afterwards; in the office drives the tool reports several candidate places until the route settles which room it is; all 10 moved-robot drives are noticed and re-found within 25 m; results are printed per drive."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 1,500 m five-lap recording; a generated graph of 20,000 poses and 60,000 links built in memory; 300 loop test pairs; the saved final paths and maps of the four recordings as the reference for unchanged results.",
+      "expected": "A printed profile splits time between local matching, loop search, verification, graph optimisation and map combination; afterwards the five-lap run processes at more than 25 scans per second and at least 4 times faster than first measured, the 20,000-pose optimisation takes under 2 s, and final paths for the four recordings match the saved ones to within 1 mm with map scores unchanged."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated batch of 30 buildings from seeds 100 to 129 across the four building styles with drives of 300 m to 900 m, each recording under 7 MB and regenerated on demand so that no more than three are on disk at once; three hand-built paths of 5 poses with alignment and errors worked by hand.",
+      "expected": "For the hand-built paths the report prints exactly the hand-worked alignment and error figures; across the 30 buildings it prints per run the root-mean-square and maximum path error after alignment, drift per 10 m and per 100 m travelled, heading error, map agreement and wall distance, and a summary by building style with medians and worst cases; the batch resumes from the last finished run if stopped."
+    },
+    {
+      "n": 10,
+      "fixtures": "The saved outputs of 36 sample runs from fixed seeds: mapping on four building styles, resumed sessions, locate runs with and without relocation, converted old maps, and the full report for 6 buildings.",
+      "expected": "The full test suite passes and all 36 sample runs give byte-identical paths, session folders, map images and reports before and after; scan preparation, matching, graph handling and output exist once each and are used by every mode; the notes on how the program is organised describe the stages, what each owns and the order of data through them."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "time-series-forecasting-toolkit",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder has a pyproject.toml, src/main.py and a tests folder for unittest. The command, forecast, is run as python3 src/main.py and its first smoke check prints the product name and then forecasts the short series 10, 12, 14, 16 three steps ahead by continuing its average step, printing 18.0, 20.0 and 22.0. Use only the Python standard library, no outside packages and no network. Generated sales histories, fitted model files and error tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated table from seed 1 of 1,200 weekly series of 208 weeks each (about 250,000 rows, under 6 MB) with known level, trend, yearly season and noise per series written to a truth file; a second table of 150 daily series over 3 years with weekly and yearly patterns; 40 monthly series of 10 years.",
+      "expected": "The load command prints 1,200 series, 249,600 observations, the date span and the detected frequency of each table; for a hand-written 12-point series each of the four baseline forecasts for 4 steps ahead matches values worked by hand; forecasts for all 1,200 series are written to one table in under 20 seconds with one row per series and step."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 1,200 weekly series with the last 52 weeks used for testing at 13 cut-offs four weeks apart and a horizon of 8 weeks; a hand-written series of 20 points with back-test errors worked by hand for 3 cut-offs; 100 series with a level shift planted in the test span.",
+      "expected": "The hand-written case reproduces every hand-worked error; the back-test of four baselines over 1,200 series and 13 cut-offs completes and prints, per method and horizon, the mean absolute error scaled by the in-sample seasonal baseline error, a symmetric percentage error and bias; the seasonal baseline wins on the strongly seasonal series by the truth file and last-value wins on the noisy trendless ones."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 1,200 weekly series and their truth file of components; 200 series with a season that grows 5 percent a year; 200 series with 2 percent of points replaced by spikes of five times the noise; the 150 daily series with weekly and yearly patterns together.",
+      "expected": "For the plain series the recovered trend and season from the local-regression method are within 1.5 noise standard deviations of the true components at 95 percent of points; on the growing-season set its season error is at least 30 percent lower than the classical method's; on the spiked set the robust option keeps component error within 20 percent of the clean case where the non-robust one doubles it."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 1,200 weekly series; 300 series generated directly from known smoothing models with stated weights (100 each of level-only, damped trend, and trend with multiplicative season); 40 monthly series; hand-worked recursions for a 10-point series with fixed weights.",
+      "expected": "With weights fixed the recursions match the hand-worked level, trend and season values to 1e-9; on the 300 model-generated series the true model form is selected in at least 70 percent and estimated weights are within 0.15 of truth for the level weight in 80 percent; in the back-test the selected model's mean scaled error across 1,200 series is at least 10 percent below the best baseline's, and 80 percent ranges cover between 74 and 86 percent."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 1,200 weekly series with 13 cut-offs and up to 15 candidate forms each (over 200,000 fits); a timing subset of 100 series; the saved selections and forecasts from the previous session as the reference.",
+      "expected": "A printed profile gives the share of time in the recursions, the optimiser, selection and file handling; after the work the full back-test runs at least 6 times faster than first measured with both times printed, the selected form is the same for at least 99 percent of series and cut-offs, and forecasts for unchanged selections agree to 1e-6 relative."
+    },
+    {
+      "n": 6,
+      "fixtures": "600 series of 300 points generated from known models from seed 6: 200 pure autoregressive of order 1 to 3, 200 mixed with moving-average terms, 200 needing one difference, half with a seasonal term of period 12; the 40 monthly series; the 1,200 weekly series.",
+      "expected": "For the 200 pure autoregressive series the estimated coefficients are within two standard errors of truth in at least 90 percent of cases; the chosen differencing order is right for at least 85 percent of the 600; fitted models' residuals pass a whiteness test in at least 90 percent; in the back-test the new models beat the smoothing family on the generated autoregressive series and the table shows both families per series group."
+    },
+    {
+      "n": 7,
+      "fixtures": "Saved outputs of 45 sample runs from fixed seeds covering every command so far: loads, baselines, back-tests of each family on 100 series, decompositions, selections, and diagnostics.",
+      "expected": "The unittest suite passes and all 45 sample runs give byte-identical output before and after; the back-tester and selector contain no model-specific branches; every model is registered under a name with a declared list of settings; the notes on how the toolkit is organised describe the contract and walk through adding a model."
+    },
+    {
+      "n": 8,
+      "fixtures": "400 series of 208 weeks generated from known local level, local trend and trend-plus-season models with stated variances and the true hidden states saved; copies with 15 percent of observations removed, including a block of 12 consecutive weeks; a hand-worked 5-step local level filter.",
+      "expected": "The hand-worked filter and smoother values are reproduced to 1e-10; on the 400 series the smoothed level is within two of its own standard errors of the true hidden level at 93 to 97 percent of points; estimated variance ratios are within a factor of 2 of truth for 75 percent of series; with 15 percent missing the filter runs without any imputation and the ranges over the 12-week block widen then narrow."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated set of awkward series from seed 9: constant, all zero, a single non-zero value, 3 points long, values of 1e12 and 1e-9, strictly alternating, perfectly seasonal with no noise, and series ending in 20 missing periods; 50 damaged store and model files; 2,000 random series for cross-checks, generated in memory.",
+      "expected": "Every awkward series either gets a forecast with finite ranges or a clear refusal naming the reason, with no exception trace, for every model family; each damaged file is reported with what is wrong; on the 2,000 random series the filter likelihood matches a brute-force multivariate normal likelihood for short series, and back-test scores match a slow, separately written referee; the reply lists each fault and its test."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated hierarchy from seed 10: 960 item series in 48 groups, 8 categories and a total, crossed with 4 regions, built so that upper levels are exact sums of the items; item series are noisy and intermittent in places while upper levels are smooth; the last 52 weeks are held for back-testing.",
+      "expected": "After reconciliation every parent equals the sum of its children at every horizon to within 1e-6 for all 13 cut-offs; the back-test table shows the best-combination reconciliation with lower scaled error than both bottom-up and top-down at the group and category levels and no worse than bottom-up at item level by more than 2 percent; a hand-worked 3-series hierarchy reproduces the hand figures for all four methods."
+    }
+  ]
+}

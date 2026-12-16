@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "id": "probabilistic-programming-language",
+  "title": "Probabilistic programming language",
+  "name": "probl",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want a small language in which a statistical model is written the way it is described on paper: unknown quantities drawn from distributions, data observed from distributions that depend on them, and the tool then works out what the data say about the unknowns. The hard part is that the answer is only ever a set of random draws, so every sampler must be provably drawing from the right distribution, stay stable when quantities are constrained or wildly scaled, and say honestly when it has not run long enough. It needs a parser with good error messages, a library of distributions, forward simulation, a random-walk sampler, automatic derivatives with a gradient-guided sampler that tunes itself, several chains with convergence diagnostics, saved and resumable runs, discrete unknowns and mixtures, posterior summaries, predictive checks and model comparison.",
+  "persona": "Statistician who writes small models with known answers, runs each sampler on them and reports the summaries, diagnostics and error messages the commands printed.",
+  "stack": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder has a package.json and src/main.ts, which Node runs directly, with tests for node --test. The command, probl, is run as node src/main.ts and its first smoke check prints the product name, then evaluates the log density of a standard normal at 0 and at 1 and prints -0.918939 and -1.418939. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated data files, saved draws and summary tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Model language, parser and checker",
+      "kind": "add",
+      "intent": "Let's make a probabilistic programming language in TypeScript, with a command named probl, for writing statistical models with random variables and observations and then drawing conclusions from data. The first step is the language itself: a model file with a data section, unknowns declared by the distribution they are drawn from, ordinary arithmetic and named intermediate values, loops over data, vectors, and observe statements that tie data to a distribution. I want a check command that parses a model, reports mistakes with line and column, and prints the model's structure.",
+      "fixtures": "A generated set of 60 model files from seed 1 of 10 to 80 lines each (a mean with unknown spread, straight-line regression, a grouped model with 8 groups, a growth curve), 80 deliberately broken variants with one mistake each of 16 kinds, and one generated 5,000-line model for parser timing.",
+      "check": "All 60 good models pass the check and print their unknowns with shapes and supports, their data names and the count of observe statements; every one of the 80 broken files gives exactly one primary message with the right line and column and a description of its kind; printing a parsed model back as text and parsing that again yields an identical structure; the 5,000-line model parses in under 1 second.",
+      "followups": [
+        {
+          "when": "After all 60 models pass the check",
+          "intent": "Give expressions the usual precedence and associativity, including unary minus against powers, comparison and logical operators, vector indexing and function calls, with a precedence-climbing parser, and print the tree unambiguously.",
+          "check": "A table of 50 expressions in the tests parses to the listed fully bracketed forms, with minus two squared read as minus four and powers grouping to the right."
+        },
+        {
+          "when": "With expressions parsing by precedence",
+          "intent": "Make the error messages worth reading: show the offending line with a marker under the column, say what was expected, suggest the nearest known name for a misspelt distribution or variable, and carry on to report later independent mistakes.",
+          "check": "A file with three separate mistakes reports all three, a misspelt distribution name gets a suggestion of the right one, and no message refers to internal token names."
+        },
+        {
+          "when": "Once messages point at the right column",
+          "intent": "Check the model's meaning before running it: names used before they are defined, an unknown declared twice, the wrong number of arguments to a distribution, a vector used where a number is needed, and data referred to but not declared.",
+          "check": "Each of those five mistakes has its own message and test, shapes are inferred through loops and indexing so that a length mismatch between two data vectors is caught at check time when lengths are known, and at load time otherwise."
+        },
+        {
+          "when": "Should a parameter be outside what a distribution allows",
+          "intent": "Each distribution has requirements, such as a positive spread or a probability between 0 and 1. Catch violations that can be seen from constants at check time, and track each unknown's support so that using a possibly negative unknown as a spread draws a warning.",
+          "check": "A normal with spread minus 1 is an error at check time, a spread given by an unconstrained unknown is a warning naming both, and a spread given by an exponential unknown is accepted silently."
+        },
+        {
+          "when": "Since supports are tracked",
+          "intent": "Define the data file: a plain text format of named numbers, vectors and tables with a clear grammar, loaded and matched against the model's data section with messages for anything missing, extra or misshapen.",
+          "check": "Loading matching data prints each name with its shape, and data with a missing name, an extra name, a vector of the wrong length and a non-numeric entry each give a specific message with file and line."
+        },
+        {
+          "when": "Given models and data that load together",
+          "intent": "Print the dependency structure of a model: which unknowns and data each quantity depends on, as a text listing in an order where everything appears after what it needs, and refuse circular definitions.",
+          "check": "For the grouped model the listing shows the group means depending on the two top-level unknowns and each observation on its own group's mean, and a model where two values define each other is refused with both names."
+        }
+      ]
+    },
+    {
+      "theme": "Distributions and forward simulation",
+      "kind": "add",
+      "intent": "Now make models run. I want an interpreter that executes a model from top to bottom, drawing each unknown from its distribution with a random generator seeded by me, and a library of distributions each able to draw a value and to give the log density of a value. With that I can simulate fake data from a model, and compute the joint log density of any proposed set of values together with the data, which is what every sampler will need.",
+      "fixtures": "The 60 model files with generated data; a table generated in the tests of 400 reference log densities across 12 distributions worked out by independent numerical integration and direct formulas; simulation runs of 200,000 draws per distribution held in memory.",
+      "check": "All 400 reference log densities are matched to a relative error under 1e-10; for each of the 12 distributions the mean and variance of 200,000 draws are within four standard errors of the exact values and a goodness-of-fit statistic against the exact cumulative distribution passes; the simulate command with the same seed writes byte-identical fake data twice; the joint log density of a hand-worked three-observation model matches the hand figure to 1e-12.",
+      "followups": [
+        {
+          "when": "After the reference densities match",
+          "intent": "Write the random generator yourself with a known good algorithm and a stated period, with separate independent streams derivable from one seed so chains and simulations never share numbers, and uniform draws that can never be exactly 0 or 1.",
+          "check": "The first 10 outputs for seed 1 match values fixed in the tests, eight streams from one seed show pairwise correlations under 0.01 over 1 million draws, and a 100-million-draw in-memory run never returns exactly 0 or 1."
+        },
+        {
+          "when": "With independent streams available",
+          "intent": "Draw from the gamma, beta and binomial distributions with proper exact methods, not sums of simpler draws, so they are right for small shapes and fast for large counts.",
+          "check": "For gamma shapes of 0.05, 1 and 500 and binomial counts of 5 and 1 million the fit statistics pass on 200,000 draws each, and time per draw does not grow with the count."
+        },
+        {
+          "when": "Once every distribution draws correctly",
+          "intent": "Log densities need care in the tails. Implement the log of the gamma function, the log of one plus a small number, sums of exponentials on the log scale and the normal cumulative function so they stay accurate at extremes.",
+          "check": "The log gamma function matches high-precision reference values at 40 points from 1e-8 to 1e8 to 1e-13 relative, and the log of the normal cumulative function at minus 40 is finite and matches its asymptotic expansion to 1e-10."
+        },
+        {
+          "when": "Should a model use vectors of unknowns",
+          "intent": "Support vectors properly: a vector of unknowns drawn in one statement, element-wise arithmetic between vectors and numbers, sums, dot products, and a multivariate normal with a covariance matrix factorised once.",
+          "check": "A two-dimensional normal with correlation 0.9 gives draws whose sample correlation over 100,000 is within 0.01 of 0.9, its log density matches a hand value, and a covariance matrix that is not positive definite is refused with a message."
+        },
+        {
+          "when": "Where a distribution is cut off or shifted",
+          "intent": "Add truncation of any one-dimensional distribution to a range, with the density renormalised and draws taken without wasteful rejection, plus half-normal and other common positive forms built on it.",
+          "check": "A normal truncated to between 2 and 3 standard deviations gives draws all inside the range with the right mean to four standard errors, its density integrates to 1 by numerical integration to 1e-9, and no draw takes more than a bounded number of attempts."
+        },
+        {
+          "when": "Now that truncation works",
+          "intent": "Record each run of a model as a trace: every unknown with its value, distribution and log density, every observation with its log density, and the total, so a trace can be printed, saved and scored again with different values.",
+          "check": "Printing a trace of the grouped model lists 10 unknowns and the observation terms whose sum equals the reported total to 1e-12, and re-scoring the trace with one unknown changed alters only the terms that depend on it."
+        },
+        {
+          "when": "Assuming traces that can be re-scored",
+          "intent": "Add prior predictive checks: simulate many fake data sets from the priors alone and print summaries of them beside the real data, so I can see whether the priors even allow data like mine.",
+          "check": "For the regression model with a deliberately absurd prior spread of 1,000 the report shows the real data's range inside the central 1 percent of simulated ranges and flags it, and with a sensible prior it does not."
+        }
+      ]
+    },
+    {
+      "theme": "Random-walk sampler and first summaries",
+      "kind": "add",
+      "intent": "Time for inference. I want a first sampler that proposes a small random change to the unknowns, accepts or rejects it by the ratio of joint densities, and so walks around the posterior; constrained unknowns such as spreads and probabilities must be handled by working on an unconstrained scale with the right correction. Then a summary of the draws: mean, spread and percentiles for each unknown. Models with known exact posteriors will tell me whether it is right.",
+      "fixtures": "Five generated models with exactly known posteriors and their data from seed 3: normal mean with known spread (100 observations), a binomial proportion with a beta prior, a rate with a gamma prior, a normal with unknown mean and spread, and a correlated two-unknown model; each run for 50,000 draws after warm-up.",
+      "check": "For all five models every posterior mean is within 3 Monte Carlo standard errors of the exact value and every posterior standard deviation within 5 percent; draws of the binomial proportion pass a goodness-of-fit test against the exact beta posterior after thinning; the acceptance rate printed is between 0.15 and 0.5 after tuning; the same seed gives identical draws on two runs.",
+      "followups": [
+        {
+          "when": "After the five exact posteriors are recovered",
+          "intent": "Do the change of variables properly for each kind of support: positive, bounded between two limits, and a set of proportions that sum to one, each with the log of its stretching factor added to the density.",
+          "check": "Sampling from the prior alone through each transformation reproduces the prior's mean and variance to within 3 standard errors, where a test with the correction term left out shows a clear bias."
+        },
+        {
+          "when": "With constrained unknowns sampled correctly",
+          "intent": "Tune the proposal during warm-up: scale it towards a target acceptance rate, then learn the posterior's covariance from the early draws and propose with that shape, freezing all tuning before the kept draws begin.",
+          "check": "On the correlated model with correlation 0.95 the shaped proposal needs at least 5 times fewer draws per effective draw than a round proposal, and a test confirms no tuning value changes after warm-up."
+        },
+        {
+          "when": "Should one unknown be far harder than the rest",
+          "intent": "Offer updating one unknown or one block at a time, re-scoring only the terms of the model that depend on what changed, using the dependency structure.",
+          "check": "On the grouped model with 8 groups, single-unknown updates evaluate on average under a quarter of the observation terms per step, and the posterior summaries agree with full updates within Monte Carlo error."
+        },
+        {
+          "when": "As soon as block updates agree with full ones",
+          "intent": "Summaries should include the shortest interval holding a chosen probability as well as equal-tailed percentiles, the mode estimate, and the probability that an expression I give is true, such as one unknown exceeding another.",
+          "check": "For a skewed gamma posterior the shortest 90 percent interval is narrower than the equal-tailed one and matches the exact one within 2 percent, and the probability that the proportion exceeds 0.5 matches the exact beta tail to 0.005."
+        },
+        {
+          "when": "Where the model yields quantities derived from unknowns",
+          "intent": "Let a model declare generated quantities computed from the unknowns on every draw, including predictions for new data, and summarise them like any unknown.",
+          "check": "In the regression model the predicted response at a new point has a posterior predictive standard deviation larger than that of the fitted line there, and both match the exact formulas within 3 percent."
+        },
+        {
+          "when": "Since derived quantities are summarised",
+          "intent": "Write draws to a file as the run proceeds, with a header naming every column, the seed and the settings, and let the summary command work from that file alone.",
+          "check": "Summaries computed from the saved file equal those printed at the end of the run to the last digit, a 50,000-draw file for 10 unknowns stays under 5 MB, and a file cut off mid-row is read up to the last whole row with a notice."
+        }
+      ]
+    },
+    {
+      "theme": "Separating model evaluation from samplers",
+      "kind": "refactor",
+      "intent": "The random-walk sampler reaches straight into the interpreter: it knows how unknowns are stored, applies the transformations itself and re-runs statements by hand for block updates. More samplers are coming and they must not each do that. I want a clean boundary where a model, once loaded with data, presents itself as a function from a flat vector of unconstrained numbers to a log density, with names, shapes and transformations handled behind it. Nothing printed may change.",
+      "fixtures": "Saved outputs of 40 sample runs from fixed seeds: checks and structure listings of 15 models, simulations, prior predictive reports, traces, and sampler runs with summaries for the five exact-posterior models in every update mode.",
+      "check": "The whole node --test suite passes and all 40 sample runs produce byte-identical output before and after; the sampler source no longer refers to syntax tree nodes or transformation rules; the same loaded-model object serves simulation, trace scoring and sampling; the notes on how the program is organised describe the boundary and what lives on each side.",
+      "followups": [
+        {
+          "when": "After all 40 outputs match",
+          "intent": "Model running currently has separate code for simulating, scoring a trace and re-scoring part of one. Make them one interpreter with interchangeable handlers for what happens at a draw and at an observe statement.",
+          "check": "Simulating, scoring and conditioning are each a handler of under 80 lines over one shared evaluator, a new handler that merely counts statements is added in a test without touching the evaluator, and outputs are unchanged."
+        },
+        {
+          "when": "With one evaluator and handlers",
+          "intent": "Gather the transformations between constrained and unconstrained scales into one registry keyed by support, each with forward, inverse and log stretching factor, tested on their own.",
+          "check": "Round trips of 10,000 random values through each transformation return within 1e-12 relative, each log stretching factor matches a numerical derivative to 1e-7, and adding a new support needs one registry entry."
+        },
+        {
+          "when": "Once transformations are registered",
+          "intent": "Distributions are a long chain of name comparisons in three places. Give each distribution one definition holding its argument checks, support, sampler and log density, and generate the checker's tables from that.",
+          "check": "The list of distributions printed by a help command comes from the same definitions the interpreter uses, a search finds no remaining chain of name comparisons, and the 400 reference densities still match."
+        },
+        {
+          "when": "Now that distributions are defined once",
+          "intent": "Samplers should share warm-up scheduling, draw storage, seeding and progress reporting. Pull those into a common driver so a sampler is only its step function and its tuning hooks.",
+          "check": "The random-walk sampler's own file shrinks to its step and tuning, draws files have the same header regardless of sampler, and seeded runs reproduce the earlier draws exactly."
+        },
+        {
+          "when": "Assuming a common driver",
+          "intent": "Bring the organisation notes up to date and add type annotations at the boundary so a wrongly shaped vector or a missing hook is caught when the tests load, not halfway through a run.",
+          "check": "A deliberately wrong sampler stub in a test fails at load with a message naming the missing hook, and the notes include a worked outline of adding a sampler."
+        }
+      ]
+    },
+    {
+      "theme": "Automatic derivatives and gradient-guided sampling",
+      "kind": "add",
+      "intent": "Random walks crawl when there are many unknowns. I want the tool to compute the gradient of the log density with respect to every unknown automatically from the model as written, and a sampler that uses it: give the unknowns a random push, follow the gradient through a number of small paired steps like a ball rolling over the surface, and accept or reject the end point. It should choose its own step size and path length and learn the scales of the unknowns during warm-up.",
+      "fixtures": "The five exact-posterior models; a 100-unknown normal with standard deviations from 0.01 to 100 and known moments; a grouped model with 50 groups and 2,000 observations from seed 5; a regression with 10 predictors and 5,000 rows generated with known coefficients; 30 models for gradient checks.",
+      "check": "Automatic gradients agree with central finite differences to a relative 1e-6 on every unknown of the 30 models at 20 random points each; on the 100-unknown normal all means and standard deviations are within 4 standard errors of truth after 2,000 draws; on the 50-group model the effective draws per second are at least 20 times the random-walk sampler's; the energy error of accepted paths has a printed mean near zero.",
+      "followups": [
+        {
+          "when": "After gradients agree with finite differences",
+          "intent": "Do the differentiation in reverse: record every arithmetic step of one model evaluation on a tape, then sweep backwards once to get all partial derivatives, with derivative rules for every function and density in the language.",
+          "check": "One gradient of the 10-predictor regression costs under 6 times one density evaluation regardless of the number of unknowns, and each of the function and density rules has its own finite-difference test."
+        },
+        {
+          "when": "Having got reverse-mode gradients",
+          "intent": "Make the paired-step integrator exact in the ways that matter: reversible and volume-preserving, so the accept rule is valid. Test both properties directly.",
+          "check": "Running a path forward then negating the push and running back returns to the start within 1e-10, and the energy error for a normal target shrinks by a factor near 4 when the step size is halved."
+        },
+        {
+          "when": "Once the integrator is reversible",
+          "intent": "Adapt the step size during warm-up by a stochastic averaging scheme aimed at a target acceptance of about 0.8, and fix it afterwards.",
+          "check": "Across the fixture models the realised acceptance after warm-up is between 0.7 and 0.9, the adapted step size for the unit normal in 100 dimensions is of the expected order, and it is constant over the kept draws."
+        },
+        {
+          "when": "Should unknowns differ hugely in scale",
+          "intent": "Learn a scale for each unknown from warm-up draws in growing windows and use it to shape the random push, with an option for the full covariance for correlated posteriors.",
+          "check": "On the 100-unknown normal with scales from 0.01 to 100 the learned scales are within 20 percent of truth, and the steps per draw fall by at least a factor of 10 compared with no scale learning."
+        },
+        {
+          "when": "Where a fixed path length wastes work",
+          "intent": "Choose the path length automatically: keep doubling the path in a random direction until it starts to turn back on itself, pick the draw from the whole path fairly, and cap the depth.",
+          "check": "The printed tree depth varies by model, effective draws per gradient on the correlated model are at least double the fixed-length sampler's best setting, and posterior summaries still match the exact answers."
+        },
+        {
+          "when": "Since path length adapts",
+          "intent": "Report when the integrator goes badly wrong on a path, a divergence, with the draw number and the values where it happened, since those mark regions the sampler cannot enter.",
+          "check": "A funnel-shaped model in its direct form reports divergences concentrated at small values of the scale unknown and biased summaries, while the same model rewritten in its shifted-and-scaled form reports none and matches the known moments."
+        },
+        {
+          "when": "Given divergence reports",
+          "intent": "Start chains sensibly: random starting points on the unconstrained scale, retried when the density or gradient is not finite there, with a clear failure message if no valid start can be found.",
+          "check": "A model whose density is undefined over half the starting region still starts within a few retries with the count printed, and a model that can never be evaluated fails after the limit naming the statement that gives a non-finite value."
+        },
+        {
+          "when": "In case a function has a kink or a flat spot",
+          "intent": "Check derivative rules at awkward points: absolute value at zero, powers with base zero, square root at zero, maximum of two equal arguments, and logs of sums with one dominant term, and decide each by a documented convention.",
+          "check": "Each awkward point has a test with the documented value, none returns a not-a-number gradient, and the conventions are listed in the notes."
+        }
+      ]
+    },
+    {
+      "theme": "Proving the samplers draw correctly",
+      "kind": "reliability",
+      "intent": "A sampler that is slightly wrong gives plausible answers, so I want a systematic hunt for faults in both samplers and everything under them, with each fault fixed and pinned by a test that would have caught it. Use methods that can actually detect a wrong sampler: exact posteriors, and the calibration check where data are simulated from the prior and the rank of the true value among posterior draws must come out uniform. Also go through broken models, broken data and extreme numbers. Tell me what you found.",
+      "fixtures": "12 models with exact posteriors; for the calibration check 500 simulated data sets per model for 8 models, run in memory; 70 broken model and data files from a seeded mangler; models with values near 1e-300 and 1e300, zero observations, 1 observation, and an unknown that the data say nothing about.",
+      "check": "For all 8 models and both samplers the rank histograms pass a uniformity test at the 1 percent level for every unknown, and a deliberately broken sampler variant in the tests fails it; all 12 exact posteriors are matched within Monte Carlo error; each of the 70 broken files gives a located message and a non-zero exit with no stack trace; the reply lists every fault found with its test.",
+      "followups": [
+        {
+          "when": "After the rank histograms come out uniform",
+          "intent": "Test the accept rule's balance directly on a tiny discrete-ised target where the exact transition probabilities can be enumerated, for the random-walk sampler and for block updates.",
+          "check": "On a 6-state target the measured flow between every pair of states is equal in both directions within sampling error over 5 million steps, and a version with an asymmetric proposal and no correction fails the same test."
+        },
+        {
+          "when": "With balance confirmed",
+          "intent": "Go through numerical extremes: densities that underflow, spreads near zero, probabilities at exactly 0 or 1 after transformation, counts in the millions, and sums of thousands of log terms of mixed size.",
+          "check": "Each extreme has a test: no log density returns not-a-number for valid inputs, impossible values return minus infinity with the proposal rejected, and a sum of 100,000 terms agrees with a compensated summation reference to 1e-12 relative."
+        },
+        {
+          "when": "Should a run be stopped partway",
+          "intent": "Make runs resumable and prove it: stopping at any point and resuming must give exactly the draws an uninterrupted run would have given, including the tuning state and the random streams.",
+          "check": "Stopping at 15 seeded points during warm-up and sampling and resuming yields draws files byte-identical to the uninterrupted run's, and a damaged state file is detected by its check value with the run refusing to continue from it."
+        },
+        {
+          "when": "Where data say nothing about an unknown",
+          "intent": "Look at degenerate posteriors: an unknown informed only by its prior, two unknowns that only ever appear as a sum, and an improper flat prior with no data. The tool should sample what is proper and warn about what is not.",
+          "check": "The prior-only unknown's draws match its prior, the sum-only pair triggers a warning about a ridge with the sum itself well estimated, and the improper case is refused or flagged with the unknown named."
+        },
+        {
+          "when": "As soon as degenerate cases are flagged",
+          "intent": "Generate random valid models by the hundred from the grammar, with random data, and check invariants on each: check, simulate, score and sample never crash, gradients match finite differences, and printing then re-parsing is stable.",
+          "check": "1,000 seeded random models of up to 30 statements pass every invariant after the fixes, and each failure found on the way is listed with its seed and the shrunk model that shows it."
+        }
+      ]
+    },
+    {
+      "theme": "Many chains and convergence diagnostics",
+      "kind": "add",
+      "intent": "One chain cannot tell me whether it has found the whole posterior or run long enough. I want several chains from scattered starts, and for every unknown the diagnostics a careful analyst expects: a measure of whether the chains agree with each other, how many independent draws the correlated ones are worth, the uncertainty of each reported mean and percentile, and warnings in plain words when something is not to be trusted.",
+      "fixtures": "The exact-posterior models; a two-peaked model where chains can get stuck in different peaks; a slow-mixing model with autocorrelation near 0.99; a heavy-tailed model with infinite variance; generated autoregressive sequences with known autocorrelation as test input for the estimators; 4 chains of 2,000 draws each, each chain's draws file under 4 MB.",
+      "check": "On generated sequences with autocorrelation 0.9 the effective draw count is within 15 percent of the theoretical value; well-behaved models show a chain-agreement ratio below 1.01 for every unknown; the two-peaked model shows a ratio above 1.1 and a plain-language warning; the reported standard error of each mean brackets the exact posterior mean about 95 percent of the time over 200 repeated runs.",
+      "followups": [
+        {
+          "when": "After the diagnostics flag the two-peaked model",
+          "intent": "Compute the chain-agreement ratio on split chains with rank-normalised draws, plus a folded version for the tails, so that trends within a chain and heavy tails do not hide a problem.",
+          "check": "A chain that drifts steadily is flagged by the split version but not by the unsplit one, the heavy-tailed model is flagged by the folded version, and values on a hand-worked 2-chain, 8-draw case match."
+        },
+        {
+          "when": "With split and folded ratios",
+          "intent": "Estimate effective draws from autocorrelations combined across chains, summing paired lags until they stop decreasing, computed with a fast transform written here, and give separate figures for the bulk and the tails.",
+          "check": "The fast autocorrelation agrees with the direct sum to 1e-10 on 5,000 draws and is at least 20 times quicker, and antithetic sequences correctly report more effective draws than actual ones."
+        },
+        {
+          "when": "Once effective draws are estimated",
+          "intent": "Attach an uncertainty to everything reported: standard errors for means, spreads and each percentile, and print only as many digits as that uncertainty supports.",
+          "check": "For a run with 400 effective draws the mean is printed to fewer digits than a run with 40,000, and over 200 repeats the percentile standard errors have between 90 and 98 percent coverage."
+        },
+        {
+          "when": "Should chains run at the same time",
+          "intent": "Run chains in parallel on worker threads from the Node.js standard library, each with its own random stream, and make the result independent of how many workers are used.",
+          "check": "Four chains on 1, 2 and 4 workers give byte-identical draws files, and the 4-worker run of the 50-group model is at least 2.5 times faster than the 1-worker run."
+        },
+        {
+          "when": "Where the gradient-guided sampler struggles",
+          "intent": "Add its own health figures to the diagnostics: divergence count, how often the path hit the depth cap, and an energy measure that shows when the random pushes are too weak to explore the tails.",
+          "check": "The funnel model in direct form is reported with divergences and a low energy figure with advice to rewrite it, and the 50-group model reports zero of each."
+        },
+        {
+          "when": "Since sampler health is reported",
+          "intent": "Print text trace summaries I can read without pictures: per chain and unknown, the mean of each tenth of the run, and a compact histogram of the pooled draws drawn with characters.",
+          "check": "For the two-peaked model the per-chain tenths show two chains near one peak and two near the other, and the character histogram has two humps whose positions match the known peaks."
+        },
+        {
+          "when": "Given diagnostics for every unknown",
+          "intent": "Add a run-until-good mode: keep sampling in batches until every unknown meets targets I set for chain agreement and effective draws, or a limit is reached, and say which unknown held it back.",
+          "check": "On the slow-mixing model the mode runs several batches and stops when the target of 400 effective draws is met, printing the batches used, and on the two-peaked model it stops at the limit naming the unknown that failed."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring the tree-walking evaluator",
+      "kind": "remove",
+      "intent": "There are now two ways a model gets evaluated: the original interpreter that walks the syntax tree statement by statement, still used by simulation, trace scoring and the random-walk sampler, and the recorded tape used for gradients. They have to be kept in step by hand and the tree walker is the slow one. I want models compiled once into a flat program that serves every use, values and gradients alike, and the tree-walking evaluator removed for good, with everything that leaned on it moved across.",
+      "fixtures": "The saved outputs of 50 sample runs from fixed seeds covering check, simulate, prior predictive, traces, both samplers, diagnostics and resumed runs; the 1,000 random models from the fault hunt; the 400 reference densities.",
+      "check": "The tree-walking evaluator and its handlers are deleted and no command can reach them; simulation, trace scoring, block updates and both samplers run on the compiled program; all 50 sample runs give the same output as before except for timings, with draws identical to the last digit; the 1,000 random models give equal densities from the compiled program and from values saved before the removal to 1e-12.",
+      "followups": [
+        {
+          "when": "After everything runs on the compiled program",
+          "intent": "Loops over data should be unrolled or vectorised at compile time and constant sub-expressions that depend only on data worked out once, since data never change during a run.",
+          "check": "For the 5,000-row regression the compiled program's instruction listing shows data-only terms computed once, and the count of instructions executed per density evaluation is printed and is at least 30 percent lower than without folding."
+        },
+        {
+          "when": "With data-only work folded away",
+          "intent": "Block updates relied on re-running chosen statements in the tree. Rebuild them on the compiled form by slicing the program into the parts that depend on each unknown.",
+          "check": "Single-unknown updates on the 8-group model evaluate the same number of observation terms as before the removal and give identical draws for the same seed."
+        },
+        {
+          "when": "Once block updates are restored",
+          "intent": "Error messages at run time must still point at the model's source line and column, even though the tree is no longer walked, for things like a spread that becomes negative mid-run.",
+          "check": "A model whose spread goes non-positive for some draws reports the source line, column and the offending value exactly as the earlier messages did, checked against 12 saved messages."
+        },
+        {
+          "when": "Now that messages still point at the source",
+          "intent": "State files from resumable runs written before this change refer to the old evaluator's layout. Read them once, convert them to the new layout, and then drop the old reader too.",
+          "check": "A run saved before the change resumes and finishes with draws identical to those it would have produced, a converted state file is marked with the new version, and the old layout's reader is gone from the code."
+        },
+        {
+          "when": "Assuming a single evaluation path",
+          "intent": "Add a command that prints the compiled program for a model in readable form with each instruction's source position, and update the organisation notes to describe the compile step and the removal.",
+          "check": "The listing for the three-observation model has one line per instruction with positions that match the source, and the notes no longer mention the tree-walking evaluator except in the history of the change."
+        }
+      ]
+    },
+    {
+      "theme": "Faster density and gradient evaluation",
+      "kind": "optimise",
+      "intent": "Sampling time is almost entirely spent evaluating the density and its gradient, so that is where speed matters. Measure the two samplers on the larger models, tell me how the time divides between evaluation, the backward sweep, memory handling and the sampler's own bookkeeping, then make it markedly faster and show before and after figures with the draws unchanged.",
+      "fixtures": "The regression with 10 predictors and 20,000 rows; the grouped model with 200 groups and 20,000 observations; a 1,000-unknown normal; all data generated in memory from seed 9; saved draws of the 50 sample runs as the reference.",
+      "check": "A printed profile gives time per gradient and its split into forward pass, backward sweep and allocation; afterwards gradients per second on the 20,000-row regression are at least 5 times the first measurement, with both figures printed; the 50 sample runs produce draws that agree with the saved ones to 1e-9 relative, and where the order of floating-point sums changed that is stated.",
+      "followups": [
+        {
+          "when": "After the profile shows the split",
+          "intent": "The tape allocates an object per arithmetic step. Store values and derivative accumulators in preallocated typed arrays reused across evaluations, with instructions as plain numbers.",
+          "check": "Allocation per gradient evaluation measured in the tests is effectively zero after the first call, garbage collection pauses over a 2,000-draw run fall by at least 90 percent, and gradients are bit-identical to the object-based tape."
+        },
+        {
+          "when": "With no allocation per evaluation",
+          "intent": "Give whole-vector operations their own instructions with hand-written derivative rules, so that a sum of 20,000 normal log densities is one tight loop and not 100,000 tape entries.",
+          "check": "The tape length for the 20,000-row regression falls from hundreds of thousands of entries to under 100, time per gradient falls by at least a further factor of 2, and gradients match the scalar tape to 1e-12."
+        },
+        {
+          "when": "Should the samplers' own bookkeeping now show up",
+          "intent": "Trim the overhead around the gradient: the path-doubling sampler's state copies, the transformation calls per step, and the draw writer. Batch the writes and avoid copying vectors.",
+          "check": "On the 1,000-unknown normal the share of time outside gradient evaluation falls below 15 percent, and draws files are identical."
+        },
+        {
+          "when": "As soon as sampler overhead is small",
+          "intent": "For block updates, cache each observation term and re-evaluate only those touched by the changed unknown using the program slices, and compare against full re-evaluation at scale.",
+          "check": "Single-unknown sweeps on the 200-group model run at least 20 times faster than full re-evaluation, and the cached total differs from a fresh full evaluation by under 1e-9 after 10,000 updates thanks to a periodic refresh."
+        }
+      ]
+    },
+    {
+      "theme": "Discrete unknowns, mixtures and model comparison",
+      "kind": "add",
+      "intent": "Some unknowns are not numbers on a line: which of several groups an observation belongs to, or whether an effect exists at all. Gradients cannot handle those directly, so I want discrete unknowns summed out exactly where the model allows it, mixture models that work, and then the tools to choose between whole models: checking a fitted model against its own simulated data, and estimating how well each model would predict observations it has not seen.",
+      "fixtures": "Generated data from seed 10: a three-component normal mixture of 1,500 points with known components; a change-point series of 400 points with the true change at 230; a sequence of 600 observations from a hidden two-state process; three nested regression models on 2,000 rows where the true model is the middle one; a small 20-point case where leave-one-out prediction is computed exactly by refitting 20 times.",
+      "check": "The mixture's three means are recovered within 3 posterior standard deviations with chains agreeing after a stated ordering constraint; the change-point posterior puts over 90 percent of its mass within 10 positions of 230; on the 20-point case the estimated leave-one-out score is within 0.5 of the exact refitted value; among the three nested models the comparison table ranks the true middle model first or within one standard error of first.",
+      "followups": [
+        {
+          "when": "After the mixture's means are recovered",
+          "intent": "Sum out each discrete unknown with a finite set of values automatically where it is used, on the log scale, so the remaining model is smooth and the gradient-guided sampler applies, and recover the discrete unknown's posterior afterwards from the draws.",
+          "check": "For the mixture the summed-out density equals a brute-force enumeration over assignments on a 6-point subset to 1e-10, and the recovered membership probabilities for 20 clearly separated points exceed 0.99 for the true component."
+        },
+        {
+          "when": "Having got finite discrete unknowns summed out",
+          "intent": "Chains in a mixture can swap the labels of the components and ruin the summaries. Detect label switching, support an ordering constraint on the unknowns, and offer relabelling of the draws afterwards.",
+          "check": "Without the constraint the diagnostics warn of disagreement between chains that vanishes after relabelling, and with the ordered constraint the chain-agreement ratio is below 1.01 for all three means."
+        },
+        {
+          "when": "Should the hidden state follow a chain through time",
+          "intent": "For a hidden process that moves between states over time, summing over every path is impossible by enumeration. Do it with the forward recursion on the log scale, and recover the most likely path and the state probabilities at each time.",
+          "check": "On a 12-step sequence the forward recursion matches enumeration over all 4,096 paths to 1e-10, and on the 600-step data the recovered state agrees with the true hidden state at over 90 percent of times."
+        },
+        {
+          "when": "Where a discrete unknown cannot be summed out",
+          "intent": "For counts without an upper bound and similar cases, combine samplers: update the discrete unknown by its own accept-or-reject step and the continuous ones by gradients, in turn.",
+          "check": "A model with an unknown count and a gamma rate matches its exact posterior mean and variance within Monte Carlo error under the combined sampler, and the calibration check on 200 simulated data sets is uniform."
+        },
+        {
+          "when": "Now that every kind of unknown can be sampled",
+          "intent": "Add posterior predictive checks: simulate replicated data from the posterior draws, compare test quantities I name with the observed ones, and report the tail probability for each.",
+          "check": "Fitting a single normal to the three-component mixture data gives extreme tail probabilities for a spread-of-quantiles statistic, while the three-component model's are between 0.1 and 0.9."
+        },
+        {
+          "when": "Assuming predictive checks in place",
+          "intent": "Estimate out-of-sample predictive accuracy from one fit by reweighting the draws for each left-out observation, with the weights' tails smoothed and a per-observation reliability figure, then compare models with a standard error on the difference.",
+          "check": "The reliability figure flags the 3 planted outliers in the regression data as unreliable and the tool refits without each of those to get exact values, and the comparison table lists each model's score, the difference from the best and its standard error."
+        }
+      ]
+    }
+  ]
+}

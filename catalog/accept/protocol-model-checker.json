@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "protocol-model-checker",
+  "title": "Protocol model checker",
+  "name": "modelcheck",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a checker that takes a protocol written in a small specification language, explores every state it can reach, and tells me whether the safety and liveness properties I wrote hold, printing the shortest sequence of steps that breaks one when they do not. The hard part is that the number of states explodes with every extra process and message, so the checker has to store states compactly, recognise ones it has seen, cut down equivalent orderings and interchangeable processes, and still give a trace a person can follow. The finished product has the language with processes, channels and nondeterministic choice, breadth-first safety checking, deadlock detection, liveness checking under fairness with loop-shaped counterexamples, symmetry and ordering reductions, parallel exploration, runs that stop and resume from disk, random walks, and refinement checks between two specifications.",
+  "persona": "Distributed systems designer who writes small protocol models with a known flaw planted in them, asks for each change to be tried on those models, and reports the state counts and traces the commands printed.",
+  "stack": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder holds a Go module with a main package that builds the command modelcheck. Its first smoke check explores a built-in two-process turn-taking model and prints the number of reachable states, 4, and the line \"no property broken\". Use only the Go standard library, with no outside modules and no network access. Generated models, saved state files, traces and timing results go in scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "milestones": [
+    {
+      "theme": "Specification language and evaluator",
+      "kind": "add",
+      "intent": "I want to build a protocol model checker in Go called modelcheck: it reads a protocol written in a small specification language, explores every state the protocol can reach and reports any property that breaks. Start with the language itself. I need to declare constants, variables of bounded integer, boolean, enumeration, record, set and fixed-size array types, an initial condition, and named actions with a guard and a set of assignments to the next state; a command should parse a model, check its types and print it back in a tidy standard layout.",
+      "fixtures": "Twelve generated model files between 20 and 400 lines covering every type and operator, plus 30 small files each holding one planted mistake (unknown name, type clash, assignment out of range, missing guard).",
+      "check": "Each of the twelve models parses, prints back, and the printed form parses again to an identical tree; each of the 30 broken files gives one message naming the line, the column and the kind of mistake, and the tests assert the exact text for all 30.",
+      "followups": [
+        {
+          "when": "After the opening check passes",
+          "intent": "Add an evaluator for expressions over a given state, including set comprehension, quantifiers over a bounded range (for all, there exists), and arithmetic that reports overflow of the declared bounds instead of wrapping.",
+          "check": "A table of 120 expressions with hand-worked answers all evaluate correctly, and an expression that pushes a 0..7 variable to 8 reports a bounds error naming the variable and the action."
+        },
+        {
+          "when": "With expressions evaluating",
+          "intent": "Let an action choose nondeterministically: pick any value from a set, or any process index, and have the evaluator list every next state the action can produce from a given state.",
+          "check": "For a state where an action picks any of 3 values for each of 2 variables, the command lists exactly 9 distinct next states in a stable order."
+        },
+        {
+          "when": "Once next states can be listed",
+          "intent": "Add named constants that I can set on the command line, so one model file serves for 2, 3 or 5 processes, and reject a setting that makes a declared range empty.",
+          "check": "The same file run with the process count set to 2 and to 5 prints initial states with arrays of length 2 and 5, and a count of 0 is refused with a message naming the constant."
+        },
+        {
+          "when": "Should two actions write the same variable in one step",
+          "intent": "Decide and document what that means, catch the cases that can be caught when the model is loaded, and report the rest when they happen during evaluation, with the state printed.",
+          "check": "A model with a static double assignment is refused at load time, and one with a double assignment through two array indexes that turn out equal is reported at run time with both indexes."
+        },
+        {
+          "when": "Next, for models that grow long",
+          "intent": "Add definitions I can reuse: named expressions with parameters and an include of another model file, with cycles between includes and recursive definitions reported clearly.",
+          "check": "A model split over three files loads to the same tree as the single-file version, and an include cycle prints the chain of files that forms it."
+        },
+        {
+          "when": "Given definitions and includes working",
+          "intent": "Add a step-by-step mode that reads a list of action names from a file and prints the state after each, saying which action was not enabled if the list cannot be followed.",
+          "check": "A 15-step script on the turn-taking model prints 16 states, and a script with a disabled action at step 6 stops there and names the guard that was false."
+        }
+      ]
+    },
+    {
+      "theme": "Exhaustive search and shortest traces",
+      "kind": "add",
+      "intent": "Now explore. From every initial state, visit all reachable states breadth first, remember the ones already seen, check invariants I declare in the model on each state, and when one fails print the shortest sequence of actions from an initial state to the bad state, with only the variables that changed shown at each step. Report states found, distinct states, the longest distance from the start and the time taken.",
+      "fixtures": "A generated mutual exclusion model for 2 to 4 processes with a planted flaw that lets two processes into the critical section, a correct version of it, and a sliding-puzzle model whose reachable state count, 181,440, is known from counting arrangements.",
+      "check": "The correct model for 3 processes reports no broken invariant; the flawed one prints a trace whose length equals the shortest found by a separate brute-force depth-limited search in the tests; the puzzle reports exactly 181,440 distinct states and a longest distance of 31.",
+      "followups": [
+        {
+          "when": "After the puzzle count matches",
+          "intent": "Detect deadlock: a state where no action is enabled and which I have not marked as a proper end state. Print the shortest trace to it the same way.",
+          "check": "A dining model with 4 seats where everyone picks up the left fork first reports a deadlock with a trace of 4 steps, and marking the all-done state as an end state removes a false report in a terminating model."
+        },
+        {
+          "when": "With deadlocks reported",
+          "intent": "Add assertions inside actions and properties over a step (the old and the new state together), such as a counter never going down, checked on every transition.",
+          "check": "A model where a version number drops on one path reports the step property broken and the trace ends with the exact transition that lowered it."
+        },
+        {
+          "when": "Where a trace is long",
+          "intent": "Write traces to a file in a form the step-by-step mode can replay, so every counterexample can be confirmed independently of the search that found it.",
+          "check": "Each trace written by the search for 10 flawed models replays to completion in the step mode and ends in a state that the evaluator alone judges to break the property."
+        },
+        {
+          "when": "Should a model have an unbounded counter",
+          "intent": "Stop cleanly at a state limit or depth limit I give, saying the search was not complete, how many states were left in the queue, and never printing \"no property broken\" for a cut-off run.",
+          "check": "A counting model limited to 50,000 states exits with a distinct exit code and the words \"search incomplete\", with the queue length printed."
+        },
+        {
+          "when": "Now that limits work",
+          "intent": "Add a depth-first search choice with the same checks, and say plainly in the output that its traces are not the shortest; then add a pass that shortens a depth-first trace by re-searching breadth first within its length.",
+          "check": "On the flawed 4-process model the depth-first trace is longer than the breadth-first one, and after shortening the two have equal length."
+        },
+        {
+          "when": "Once both searches agree on state counts",
+          "intent": "Print a progress line at intervals to standard error with states per second and queue size, and a final summary in a fixed machine-readable form I can compare between runs.",
+          "check": "Two runs of the same model produce identical summary files apart from the timing fields, and the tests compare them field by field."
+        },
+        {
+          "when": "For checking only part of a model",
+          "intent": "Let me give a state constraint that prunes the search (do not look past states where the message count exceeds 3) and report how many states were pruned.",
+          "check": "With the constraint the message-passing sample reports a smaller state count and a non-zero pruned count, and both numbers match a hand count on a 2-process case."
+        }
+      ]
+    },
+    {
+      "theme": "Processes, channels and message loss",
+      "kind": "add",
+      "intent": "Writing protocols as flat actions is tiring. I want to declare process types with local variables and a body of labelled steps, start several copies of each, and connect them with channels: bounded first-in-first-out queues, unordered bags, and channels that can lose or duplicate messages. The checker should turn all of that into the same states and actions as before, and traces should name the process and the label of each step.",
+      "fixtures": "Generated models of an alternating-bit sender and receiver over a lossy channel, a two-phase commit with 3 participants, a token ring of 5 nodes and a leader election on a ring of 4, each in a correct and a flawed version.",
+      "check": "The correct alternating-bit model keeps its invariant that delivered data is a prefix of sent data; the flawed version, which ignores the bit on acknowledgements, prints a trace of labelled steps that includes one message loss; two-phase commit reports that no two participants decide differently.",
+      "followups": [
+        {
+          "when": "After the four protocols run",
+          "intent": "Add blocking and non-blocking sends and receives, a receive that matches on message fields, and a choice between several waiting branches with an else branch that runs only when none can.",
+          "check": "A model with a matching receive on a bag channel takes the matching message from the middle, and the else branch never appears in a trace at a step where another branch was enabled."
+        },
+        {
+          "when": "With selective receive working",
+          "intent": "Add atomic blocks, so several statements of one process happen as a single step, and report an atomic block that blocks halfway as an error with its label.",
+          "check": "Wrapping test-and-set in an atomic block makes the flawed mutual exclusion model pass, with the state count dropping from the earlier figure to a smaller printed one."
+        },
+        {
+          "when": "Next, to model failures",
+          "intent": "Let a process crash at any point and optionally restart with its local variables reset but stated durable ones kept, with a bound on the number of crashes per run.",
+          "check": "Two-phase commit with a coordinator crash allowed once reports participants blocked forever as a deadlock, and the trace shows the crash step by name."
+        },
+        {
+          "when": "Should channel contents make states differ needlessly",
+          "intent": "Store bag channels in a sorted standard form so two states that differ only in the order messages were put in the bag count as one.",
+          "check": "The bag-channel election model reports the same verdict and a smaller distinct-state count than before, and a test builds two insertion orders and shows equal stored states."
+        },
+        {
+          "when": "Once crashes and bags behave",
+          "intent": "Add timers as nondeterministic timeouts that may fire whenever they are set, and a way to say a timeout can only fire when a channel is empty, for modelling a perfect failure detector.",
+          "check": "The alternating-bit model with early timeouts allowed still passes, and a flawed retransmit model fails only when early timeouts are allowed, with both runs printed."
+        },
+        {
+          "when": "Given process models translating correctly",
+          "intent": "Print the flat actions a process model turns into, and a table of processes, labels and channels with their sizes, so I can see how big a state is before running.",
+          "check": "For the token ring the table lists 5 processes and 5 channels and the printed bits-per-state figure matches the packed size the search reports."
+        },
+        {
+          "when": "When a trace has many steps by many processes",
+          "intent": "Add a trace layout with one column per process and message sends and receives lined up by channel, written as plain text.",
+          "check": "The alternating-bit counterexample prints in two columns with each receive on a later line than its send, and a test parses the layout back to the same step list."
+        },
+        {
+          "when": "Before moving on from channels",
+          "intent": "Check channel misuse when the model loads: a send of the wrong message shape, a channel nobody reads, a process type that is never started.",
+          "check": "Three models with one such mistake each print a warning or error naming the channel or process, and the clean models print none."
+        }
+      ]
+    },
+    {
+      "theme": "Hunting faults in language and search",
+      "kind": "reliability",
+      "intent": "Before building more on top, go looking for faults in what exists and fix what you find, each with a test that would have caught it. Generate random small models and compare the reachable state set against a second, deliberately simple explorer that keeps whole states in a map and shares no code with the packed storage; throw malformed and truncated model files at the parser; and try models at the edges of every declared bound. Tell me what you found.",
+      "fixtures": "2,000 generated random models of 3 to 8 variables and 2 to 10 actions from fixed seeds, 500 model files damaged by random deletion, duplication and byte flips, and 40 hand-written edge models (empty sets, ranges of one value, arrays of length one, zero processes).",
+      "check": "For all 2,000 random models the two explorers report the same distinct-state count and the same set of broken invariants with traces of equal length; no damaged file causes a panic, and each gives a message with a line number; every fault found is listed with the test that now covers it.",
+      "followups": [
+        {
+          "when": "After the two explorers agree",
+          "intent": "Look at state identity: if states are recognised by a hash alone, work out the chance of two different states being taken for one, add an exact mode that keeps full states, and compare both on the larger models.",
+          "check": "The exact and hashed modes report the same counts on every sample, a test with a deliberately weakened 16-bit hash shows the hashed mode missing states while the exact mode does not, and the output prints an estimated collision chance."
+        },
+        {
+          "when": "Where evaluation order could matter",
+          "intent": "Check that the order actions are listed in the file, the order of set elements and the order of map iteration never change the verdict, the state count or the trace printed.",
+          "check": "Each of 200 models run with its actions shuffled five ways gives an identical summary and a trace of identical length, and repeated runs of one model give byte-identical trace files."
+        },
+        {
+          "when": "With ordering settled",
+          "intent": "Go through every run-time error a model can raise in the middle of a search (bounds, division by zero, index out of range, receive on a closed channel) and make each print the trace to the state where it happened.",
+          "check": "Eight models with one planted run-time error each print the error kind, the action and a replayable trace, and the replay reaches the same error."
+        },
+        {
+          "when": "Should very deep recursion or huge sets be possible",
+          "intent": "Find the limits: deeply nested expressions, a set comprehension over 2^20 elements, a 4,000-line model. Make each either work or stop with a clear message about the limit.",
+          "check": "An expression nested 10,000 deep is refused with a message instead of exhausting the stack, and the 4,000-line model loads in a printed time under two seconds."
+        },
+        {
+          "when": "Finally for the translation of processes",
+          "intent": "Compare process models against hand-flattened versions of the same protocols and confirm that atomic blocks, else branches and crashes produce exactly the same reachable states.",
+          "check": "For six protocols the process form and the hand-flattened form report equal distinct-state counts and equal shortest-trace lengths."
+        }
+      ]
+    },
+    {
+      "theme": "Liveness under fairness",
+      "kind": "add",
+      "intent": "Safety is not enough: I need to state that something good eventually happens. Add temporal properties (always, eventually, until, leads-to, and their combinations), turn the negation of each into an automaton, search the product of model and automaton for a reachable cycle that breaks the property, and print the counterexample as a stem followed by a loop. I also need weak and strong fairness on chosen actions or processes, because without it every protocol fails by one process simply never running.",
+      "fixtures": "Generated models: a mutual exclusion that is safe but starves one process, a fair version of it, the token ring where every node eventually holds the token only under weak fairness, and a retransmission protocol that needs strong fairness on the lossy channel.",
+      "check": "The starving model prints a stem and a loop in which one process is waiting at every state of the loop and never enters; the token ring fails without fairness and passes with weak fairness; the retransmission model fails under weak and passes under strong fairness; each printed loop replays in step mode back to its first state.",
+      "followups": [
+        {
+          "when": "After the four verdicts match",
+          "intent": "Find the cycles by strongly connected components of the product graph, so fairness can be judged per component, and report the number and size of components examined.",
+          "check": "On the strong-fairness model the output lists the components and says which were rejected as unfair, and a test on a hand-built 12-state graph finds the 3 known components."
+        },
+        {
+          "when": "With components working",
+          "intent": "Make the loop short: among the counterexamples, prefer the shortest stem and then a short loop through a state that breaks the property, and say when the loop is not proven shortest.",
+          "check": "For the starving model the stem length equals the breadth-first distance to the component and the loop is no longer than the component's size."
+        },
+        {
+          "when": "Next, for properties people get wrong",
+          "intent": "Print each temporal property back with its negation and the automaton built from it, as a table of states and transitions, and warn when a property is trivially true or false.",
+          "check": "The automaton for \"always eventually p\" negated prints with 2 states, and a property of the form \"p or not p\" draws a warning that it cannot fail."
+        },
+        {
+          "when": "Should the model be allowed to stand still forever",
+          "intent": "Handle stuttering and terminating runs properly: decide whether a finished run counts as repeating its last state, document it, and make eventually-properties fail on a run that ends before the good thing happens.",
+          "check": "A model that can stop before delivering reports \"eventually delivered\" broken with a loop of one repeated end state, clearly marked as such."
+        },
+        {
+          "when": "Once stuttering is settled",
+          "intent": "Add a leads-to shorthand with a bound (within 6 steps of a request there is a reply) checked as a safety property with a counter, and compare its cost with the unbounded form.",
+          "check": "The bounded form finds a 7-step violation in the slow-reply model with a plain trace, and the output prints state counts for both forms."
+        },
+        {
+          "when": "Given both fairness kinds in place",
+          "intent": "Check the liveness search against a second method on small models: enumerate all simple cycles by brute force and test fairness and the property on each directly.",
+          "check": "On 300 random models of at most 200 states the two methods agree on pass or fail for every property and fairness setting."
+        }
+      ]
+    },
+    {
+      "theme": "Faster exploration, smaller states",
+      "kind": "optimise",
+      "intent": "Big models now take too long and too much memory. Measure a safety run on a model of about 5 million states, held only in memory, and tell me where the time and memory go: evaluating guards, building next states, hashing, the seen-set, or the queue. Then make it faster and smaller without changing any count or trace, and report before and after figures.",
+      "fixtures": "A generated ring protocol sized to 5.2 million distinct states and a commit protocol of 1.1 million states with wide records; nothing is written to scratch/ during timing runs apart from a small results file.",
+      "check": "The results file gives states per second and peak memory before and after for both models, the distinct-state counts and longest distances are unchanged, and the traces for the flawed variants are identical byte for byte.",
+      "followups": [
+        {
+          "when": "After the first measurements",
+          "intent": "Pack each state into the fewest bits its declared ranges allow and keep the seen-set as an open-addressed table of packed states or fingerprints, not a general-purpose map of structures.",
+          "check": "Bytes per stored state for the ring model drop to a printed figure within 2 bytes of the packed size, and peak memory falls by at least half."
+        },
+        {
+          "when": "With states packed",
+          "intent": "Stop walking the model tree for every guard: translate actions once into a flat instruction list for a small stack machine and evaluate that, keeping the tree evaluator only as the reference in tests.",
+          "check": "States per second at least doubles on the commit model, and the two evaluators give the same next states on 100,000 random state and action pairs."
+        },
+        {
+          "when": "Once single-thread speed has improved",
+          "intent": "Explore with several workers. The breadth-first levels must stay exact so the shortest trace is still shortest, and the summary must be the same whatever the worker count.",
+          "check": "With 1, 2, 4 and 8 workers the summary files are identical apart from timing, trace lengths are equal, and the speed-up at 4 workers is printed."
+        },
+        {
+          "when": "Should the queue dominate memory",
+          "intent": "Keep the frontier compact: store queue entries as indexes into the seen-set and keep parent links as 4-byte or 5-byte references so a trace can be rebuilt without storing paths.",
+          "check": "Peak memory with parent links on is within a printed 30 percent of the figure with them off, and traces still rebuild correctly on all flawed samples."
+        },
+        {
+          "when": "For runs where memory is still short",
+          "intent": "Offer a bit-table mode that stores only a few bits per state and may miss states; it must say so loudly, print the expected fraction missed, and never claim a full proof.",
+          "check": "On the 5.2 million state model the bit-table run at 64 MB of table reports coverage above 99.9 percent against the known count, and its summary carries the words \"partial search\"."
+        }
+      ]
+    },
+    {
+      "theme": "Symmetry and ordering reductions",
+      "kind": "add",
+      "intent": "Raw speed only goes so far; I need to explore fewer states. Add two reductions. First, symmetry: when processes of one type are interchangeable, treat states that differ only by renaming them as one. Second, ordering: when two steps of different processes do not affect each other, do not explore both orders. Both must keep every verdict the same as the full search, and I want to turn each on and off to compare.",
+      "fixtures": "The mutual exclusion model for 2 to 6 processes, the commit protocol for 3 to 6 participants, a model of 4 independent counters whose full state count is 10^4, and 500 random process models for comparing verdicts.",
+      "check": "With symmetry on, 5-process mutual exclusion reports a distinct-state count close to the full count divided by 120 and the same verdict; with ordering reduction on, the 4-counter model explores fewer than 100 states; on all 500 random models the verdicts with reductions on and off agree.",
+      "followups": [
+        {
+          "when": "After the verdicts agree",
+          "intent": "Declare symmetric types in the language (a scalar set of process ids) and refuse models that break the symmetry, for instance by comparing ids with less-than or indexing a fixed id.",
+          "check": "A model that gives process 0 priority is refused symmetry with the offending expression named, and runs correctly with symmetry off."
+        },
+        {
+          "when": "With symmetric types declared",
+          "intent": "Pick the representative state properly: sorting process records is cheap but not always exact when ids also sit inside messages and sets, so add an exact method that tries permutations for small counts and say which method was used.",
+          "check": "For a model with ids stored inside channel messages the exact method reports fewer distinct states than the sort method, and both give the same verdict as the full search."
+        },
+        {
+          "when": "Where a counterexample comes from a reduced search",
+          "intent": "Make sure the trace printed is a real run of the original model: undo the renaming along the path so that every step replays in step mode.",
+          "check": "Traces from symmetry-reduced runs of 20 flawed models all replay without a disabled-action error."
+        },
+        {
+          "when": "Next, for the ordering reduction",
+          "intent": "Work out which steps are independent from what each reads and writes, including channel ends, and choose a reduced set of steps per state that keeps deadlocks and invariants; print the independence table for a model.",
+          "check": "The table for the token ring marks local steps of different nodes independent and sends and receives on one channel dependent, and deadlocks found with reduction match the full search on all samples."
+        },
+        {
+          "when": "Should a reduced search ignore a step forever",
+          "intent": "Guard against the known trap where a step is postponed round a cycle and never taken: add the cycle condition, and build a model that goes wrong without it as a test.",
+          "check": "The trap model reports the invariant broken with the condition on, and a test shows the same model wrongly passing when the condition is disabled inside the test only."
+        },
+        {
+          "when": "Given both reductions sound for safety",
+          "intent": "Make them safe for liveness too, or switch them off automatically for properties they would spoil, such as ones that mention the next step or a particular process id, and say so in the output.",
+          "check": "A property naming process 2 runs with symmetry disabled and a printed reason, and liveness verdicts with reductions agree with the full search on 300 random models."
+        },
+        {
+          "when": "Once reductions combine",
+          "intent": "Report the saving: a table per model of states and time for the full search, each reduction alone and both together.",
+          "check": "The table for 6-participant commit shows both together exploring under 5 percent of the full count, and the tests assert the verdict column is the same in every row."
+        }
+      ]
+    },
+    {
+      "theme": "One successor source, many searches",
+      "kind": "refactor",
+      "intent": "The breadth-first search, the depth-first search, the liveness search, the parallel workers and the two reductions have each grown their own way of asking for next states and recording where a state came from, and adding anything new means touching all of them. Reorganise so there is one source of successors that reductions wrap, one state store, and one trace builder, and so that a new search strategy is a small addition. Nothing a user can observe may change.",
+      "fixtures": "A saved set of 60 runs across all sample models covering every search choice, reduction, fairness setting and worker count, with their summary and trace files recorded before the work starts.",
+      "check": "The whole test suite passes, all 60 saved runs produce byte-identical summary and trace files before and after apart from timing fields, and states per second on the 5.2 million state model is within 5 percent of the earlier figure.",
+      "followups": [
+        {
+          "when": "After the saved runs match",
+          "intent": "Bring the notes on how the program is organised up to date: the stages from model text to packed state, what a search strategy must provide, and where a reduction plugs in.",
+          "check": "The notes name each package and its job, and a test checks that every package named in the notes exists and every package in the module is named."
+        },
+        {
+          "when": "With the notes current",
+          "intent": "Prove the new shape by adding a small strategy that was awkward before: iterative deepening with a depth step I choose, using the shared store and trace builder.",
+          "check": "The new strategy is under 150 lines, finds the same shortest trace as breadth first on all flawed samples, and no existing search file changed to add it."
+        },
+        {
+          "when": "Where command-line handling has sprawled",
+          "intent": "Gather the options into one description that produces the help text, the validation and the summary header, so contradictory options are refused in one place.",
+          "check": "Asking for depth-first search together with exact shortest traces is refused with one message, and the help text lists every option that the summary header can print."
+        },
+        {
+          "when": "Should error messages differ in form between stages",
+          "intent": "Give every message from parsing, type checking, translation and run time the same form with file, line, column and a stable short code, without changing which errors are raised.",
+          "check": "The 30 broken model files from the first session produce the same line and column as before, now each with a code, and a test asserts no two different mistakes share a code."
+        }
+      ]
+    },
+    {
+      "theme": "Resumable runs and random walks",
+      "kind": "add",
+      "intent": "Some models run for a long time and some will never finish. I need a run that saves its progress to disk at intervals and picks up again after being stopped, giving the same final answer as an uninterrupted run. For models too big to finish at all, I need random walks from the initial states with a seed, a step limit and a count, checking the same properties and printing a trace when one breaks.",
+      "fixtures": "The 1.1 million state commit model for stop-and-resume, with saved progress files each kept under 8 MB by splitting and removed after the test; a deliberately enormous counter model for walks, with a flaw 40 steps deep.",
+      "check": "A run stopped at three random points and resumed each time ends with a summary identical to the uninterrupted run; 10,000 walks of 100 steps with seed 7 find the deep flaw and print the same trace on every repeat with that seed.",
+      "followups": [
+        {
+          "when": "After resume gives the same summary",
+          "intent": "Make the saved progress safe against being cut off while it is written: write to a new file, confirm it, then switch, and keep a checksum per file so a damaged one is noticed.",
+          "check": "A test that truncates the newest progress file at 50 random lengths always resumes from the previous good one and still reaches the identical summary."
+        },
+        {
+          "when": "With saves protected",
+          "intent": "Refuse to resume when the model text, the constants or the options that affect the search have changed since the save, and say which one changed.",
+          "check": "Changing the participant count from 4 to 5 and resuming is refused with the constant named, and changing only the progress interval is accepted."
+        },
+        {
+          "when": "Once runs survive being stopped",
+          "intent": "Let the seen-set spill to disk in sorted runs when memory passes a limit I set, merging them as needed, within the space rule for scratch/ and with the files removed at the end.",
+          "check": "The commit model finishes with a 40 MB memory limit, reports the same count as the in-memory run, and scratch/ is back under 1 MB afterwards."
+        },
+        {
+          "when": "Next, to get more from random walks",
+          "intent": "Add guided walks: prefer actions taken least often so far, or states not seen recently, and report how many distinct states and what share of actions the walks covered.",
+          "check": "On the enormous model, guided walks with the same step budget cover at least twice the distinct states of plain walks and every action at least once, with both figures printed."
+        },
+        {
+          "when": "Should a walk find a long trace",
+          "intent": "Shorten it: remove loops, then try dropping steps that are not needed to reach the bad state, replaying to confirm after each cut.",
+          "check": "A 100-step walk trace to the deep flaw shrinks to 40 steps, the known shortest, and the shortened trace replays."
+        }
+      ]
+    },
+    {
+      "theme": "Refinement between two specifications",
+      "kind": "add",
+      "intent": "The last big piece: I write an abstract specification that says what the protocol should do, and a detailed one that says how, and I need to know that every behaviour of the detailed one is allowed by the abstract one. Add a refinement check with a mapping from detailed variables to abstract ones, where a detailed step must match one abstract step or leave the abstract state unchanged, and print the detailed trace and the abstract state at each step when it fails.",
+      "fixtures": "An abstract atomic commit specification of about 30 lines and the detailed two-phase commit model with a mapping; a flawed detailed version that lets a participant commit before all votes arrive; an abstract register and a detailed replicated register with 3 replicas.",
+      "check": "The correct detailed commit refines the abstract one with a printed count of detailed steps matched and steps that changed nothing; the flawed version prints a trace whose last step has no matching abstract step, with the two abstract states shown.",
+      "followups": [
+        {
+          "when": "After the commit refinement passes",
+          "intent": "Allow a detailed step to match several abstract steps in a row, up to a bound I give, because one message delivery sometimes completes two abstract actions.",
+          "check": "A batched-commit model fails with the bound at 1 and passes with the bound at 2, and the output says which abstract steps were matched."
+        },
+        {
+          "when": "With multi-step matching working",
+          "intent": "When no mapping is given, check that the set of visible event sequences of the detailed model is contained in the abstract model's, by exploring the detailed model alongside the set of abstract states it could be in.",
+          "check": "The replicated register with a stale-read flaw prints a sequence of visible events the abstract register cannot produce, and the correct version passes."
+        },
+        {
+          "when": "Given event containment in place",
+          "intent": "Add a check that a history of register operations with overlapping start and end times can be explained by some one-at-a-time order, and use it as a property over the detailed register model.",
+          "check": "A hand-built history of 6 operations known to have no valid order is rejected, one known to be valid is accepted with the order printed, and the flawed register model fails the property."
+        },
+        {
+          "when": "Should refinement hold only for safety",
+          "intent": "Carry liveness across as well: check that fairness assumed in the abstract specification is implied by the detailed one, and report a detailed loop that makes no abstract progress.",
+          "check": "A detailed model that can retry forever without deciding prints a stem and loop in which the mapped abstract state never changes while an abstract action stays enabled."
+        },
+        {
+          "when": "Once both directions of checking exist",
+          "intent": "Add a report over a whole folder of models: each property, its verdict, states explored, reductions used and trace length, as a fixed-width table and a delimited file.",
+          "check": "The report over the 25 sample models lists every property once, and its verdict column matches a stored expected file line for line."
+        },
+        {
+          "when": "For telling whether a model was exercised at all",
+          "intent": "Add coverage: which actions never fired, which guards were never false, which labels were never reached, and which channel never held more than zero messages.",
+          "check": "A commit model with an unreachable abort branch lists that label as never reached, and the fully exercised ring model lists nothing."
+        },
+        {
+          "when": "In case a property passes for the wrong reason",
+          "intent": "Add a vacuity check: for each implication-shaped property, also check that its left side can become true, and warn when it never does.",
+          "check": "The property \"a commit implies all voted yes\" on a model that never commits draws a vacuity warning, and the same property on the full model does not."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "id": "multi-user-text-world-engine",
+  "title": "Multi-user text world engine",
+  "name": "mudcore",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want an engine for an original persistent text world, where rooms, objects and creatures are written in the engine's own small scripting language and several players act in the same world at once. The hard part is that world authors write the scripts and they will get them wrong: a script must never be able to hang, crash or corrupt the world, the world has to tick along for days with tens of thousands of live things without slowing, and nothing a player has earned may be lost or duplicated when the engine stops, even mid-save. It needs a room and object model, a command parser, a scripting language with a compiler and a bounded interpreter, creatures with behaviour, timed events, combat, an economy with shops and crafting, several players connected at once in tests, crash-safe saving, builder commands for editing the world live, and loading of older world and save files.",
+  "persona": "Text game author who has each change played through scripted player transcripts against generated worlds and reports back what the engine printed to each player and to its log.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, mudcore, prints its name and runs a first smoke check: it builds two rooms joined north to south in memory, walks a test player north and prints rooms=2 and the line You are in the Lamp Room. Use only the C standard library and the system's own socket calls, no outside code and no network beyond loopback connections opened inside tests. Generated worlds, saves, transcripts and logs go under scratch/, which is not kept in the repository and is kept under 30 MB, with every single file under 8 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Rooms, objects and the command parser",
+      "kind": "add",
+      "intent": "I'm starting an engine for persistent text worlds, written in C and called mudcore, where players type commands and read what happens in a shared world of rooms, objects and creatures. Begin with one player in a world loaded from a file: rooms with exits and descriptions, objects that can be carried, put in containers and dropped, and a parser that understands the commands people actually type, including sloppy ones.",
+      "fixtures": "A generated world file of 400 rooms in six areas with about 1,500 exits and 2,000 objects including nested containers; a transcript script of 3,000 player commands with the expected reply to each, built by the generator from its own simple model of the world.",
+      "check": "Running the 3,000-command transcript gives the expected reply to every command; a walk command list visiting all 400 rooms shows each room reachable; every object ends in the location the generator's model predicts; and an unknown command gets a helpful reply and changes nothing.",
+      "followups": [
+        {
+          "when": "After the transcript matches line for line",
+          "intent": "Make the parser forgiving in the ways players expect: verbs shortened to any unambiguous prefix, a few fixed one-letter shortcuts for directions, filler words ignored, and objects named by any of their keywords with an adjective to narrow the choice.",
+          "check": "Tests show a shortened verb works when only one command starts with those letters and asks which was meant when two do, and the command get the rusty key from the oak chest reaches the right object among three keys."
+        },
+        {
+          "when": "With keywords resolving",
+          "intent": "Handle counts and groups: the second sword by number, all, all of one kind, everything except something, and a number of stacked items such as 20 coins, each with a sensible reply when the request cannot be fully met.",
+          "check": "A script exercises 40 forms of counting and grouping with expected replies, and taking 20 coins from a pile of 12 takes 12 and says so."
+        },
+        {
+          "when": "Where things have weight and size",
+          "intent": "Give objects weight and bulk, containers a capacity, and players a carrying limit, with containers counting their contents and things inside things inside things working to any depth without a container ever holding itself.",
+          "check": "A player at the weight limit cannot pick up one more item and is told why, a sack's weight equals its own plus its contents at three levels of nesting, and putting a bag into a box that is inside the bag is refused."
+        },
+        {
+          "when": "Given exits that are more than plain openings",
+          "intent": "Add doors with open, closed and locked states shared by both sides, keys that fit named locks, hidden exits found by searching, and one-way exits, and make room descriptions list what is obvious.",
+          "check": "Unlocking a door from one side shows it unlocked from the other, a hidden exit does not appear in the room's exit list until searched for, and a one-way drop cannot be climbed back."
+        },
+        {
+          "when": "Should the world file contain a mistake",
+          "intent": "Validate the world file on loading and report every problem at once with line numbers: exits to rooms that do not exist, two things with one identifier, an object placed inside something that is not a container, areas with no way in.",
+          "check": "A generated world with 25 planted mistakes produces 25 messages with line numbers and the engine refuses to start, and the clean world loads with a printed count of rooms, exits and objects."
+        },
+        {
+          "when": "For worlds with tens of thousands of things",
+          "intent": "Store rooms and objects in tables indexed by identifier with your own hash table for names, so that finding a thing by identifier or keyword does not mean walking the whole world.",
+          "check": "With a generated world of 20,000 rooms and 60,000 objects built in memory, 100,000 lookups by identifier complete in a printed time under a tenth of a second, and a test checks every stored thing can be found."
+        }
+      ]
+    },
+    {
+      "theme": "A scripting language for world authors",
+      "kind": "add",
+      "intent": "World authors need to give rooms and objects behaviour without touching the engine. Design a small scripting language for them, with variables, arithmetic, text, lists, conditions, loops and functions, attach scripts to things as handlers for events such as a player entering or an object being taken, and run them so that a careless or hostile script cannot hang or crash the engine.",
+      "fixtures": "A generated set of 300 test scripts with expected output covering every language feature, 60 scripts with deliberate syntax and runtime mistakes with the expected message and line, and a world of 400 rooms where 150 things carry handlers.",
+      "check": "All 300 scripts print their expected output, each of the 60 faulty scripts gives its expected message with the right line number and leaves the engine running, a script with an endless loop is stopped at its step budget with a message naming the thing it belongs to, and the handler world plays a 2,000-command transcript with expected replies.",
+      "followups": [
+        {
+          "when": "After the 300 scripts pass",
+          "intent": "Write the front end properly: a tokeniser that tracks line and column, and a parser by recursive descent with operator precedence, that reports the first mistake clearly and then carries on to report others in the same script.",
+          "check": "A script with four separate syntax mistakes produces four messages each with line and column, and a test checks the precedence of every pair of operators against a table."
+        },
+        {
+          "when": "With the parser reporting well",
+          "intent": "Compile scripts to a compact instruction list for a small stack machine and run that, not the syntax tree, with a command to print the instructions of any script for inspection.",
+          "check": "The instruction listing for a pinned script matches a saved listing in a test, and the 300 scripts produce identical output through the stack machine as through a plain tree-walking reference kept only for testing."
+        },
+        {
+          "when": "Where a script could run away",
+          "intent": "Bound everything a script can use: a step budget per event, a limit on call depth, on text length, on list size and on total memory per thing, each stopping the script cleanly with a message to the log and the author.",
+          "check": "Five scripts built to exhaust each limit are each stopped with the limit named, the world state they touched before stopping is rolled back, and the engine's memory use afterwards is back to its earlier figure."
+        },
+        {
+          "when": "Given values that are created and thrown away",
+          "intent": "Manage script memory yourself: texts and lists live in a heap owned by the interpreter and are reclaimed by a mark-and-sweep collector that starts from every thing's stored properties and the running stack.",
+          "check": "A script building and discarding a million short texts finishes with heap use under a printed bound, a test with a list that refers to itself is reclaimed, and a stress test collecting after every allocation still passes all 300 scripts."
+        },
+        {
+          "when": "Should a handler need to change the world",
+          "intent": "Give scripts a library of world functions: read and set properties on things, move things, send text to a player or a room, find things by keyword, roll dice from the engine's seeded generator, and say whether the default action should still happen.",
+          "check": "A handler on a cursed ring refuses removal with its own message and the default drop does not happen, and every library function has a test for wrong argument counts and types giving a clear message."
+        },
+        {
+          "when": "For behaviour shared between many things",
+          "intent": "Let things inherit: a thing can name a parent whose properties and handlers it gets unless it overrides them, to several levels, so an author writes a door or a lamp once and makes hundreds.",
+          "check": "Two hundred lamps sharing one parent script use one compiled copy, shown by a printed memory figure, an override on one lamp affects only that lamp, and a parent loop is refused on loading."
+        },
+        {
+          "when": "Once handlers are attached to events",
+          "intent": "Define the event order precisely: when a player acts, handlers on the player, the object, the container and the room run in a stated order, any of them can veto, and a handler that triggers another event cannot recurse without bound.",
+          "check": "A trace command prints the handlers consulted for one command in the documented order, and two things whose handlers trigger each other are cut off at the stated depth with a log line."
+        },
+        {
+          "when": "Now that authors will read the messages",
+          "intent": "Make runtime messages good enough to fix a script from: the thing, the handler, the line, the values involved and the chain of calls, and add a check command that compiles every script in a world file without starting the world.",
+          "check": "A division by zero three calls deep prints all three call sites with line numbers, and the check command over the 400-room world prints the number of scripts compiled and zero problems."
+        }
+      ]
+    },
+    {
+      "theme": "Creatures, timed events and combat",
+      "kind": "add",
+      "intent": "The world needs to move by itself. Add a heartbeat that advances the world in ticks, a queue of timed events, creatures that wander, react and fight under scripted behaviour, and a combat system with attributes, weapons, armour, wounds, death and respawning, whose arithmetic I can check by hand.",
+      "fixtures": "A generated world of 400 rooms with 600 creatures of 20 kinds and weapon and armour tables; three hand-worked fights with fixed dice; 5,000 seeded fights between set pairs of fighters; a 10,000-tick run of the world with no players.",
+      "check": "The three hand-worked fights match round by round; over 5,000 fights the better-armed fighter wins at the rate a separate plain calculation of the same rules predicts within 2 points; and after 10,000 ticks every creature is in a room its behaviour allows, the creature count is within its respawn bounds and the event queue's size is stable.",
+      "followups": [
+        {
+          "when": "After the hand-worked fights match",
+          "intent": "Build the timed event queue as a binary heap keyed by tick, with events that can be cancelled and repeating events, and make the order of events due on the same tick fixed so that runs repeat exactly.",
+          "check": "A test schedules 200,000 events at random ticks with 20,000 cancellations and shows each remaining event fires once on its tick in a fixed order, and the same seed gives the same world checksum after 10,000 ticks."
+        },
+        {
+          "when": "With the heartbeat steady",
+          "intent": "Give creatures behaviour as small state machines written in the scripting language: idle, wander within an area, guard a spot, hunt a player they have seen, flee when hurt, return home, with senses limited to their room and neighbouring rooms.",
+          "check": "A guard creature never leaves its post room in 10,000 ticks, a wanderer never leaves its area, and a hunter follows a scripted player through five rooms and gives up after the stated number of ticks without sight."
+        },
+        {
+          "when": "Where a creature has to find its way",
+          "intent": "Give creatures route finding over the room graph: shortest route by breadth-first search respecting doors they cannot open and exits they are too big for, with the result remembered until the world changes.",
+          "check": "For 2,000 random pairs of rooms the route length equals that of a separate plain search, a locked door on the short route gives the longer way round, and closing a door clears the remembered routes that used it."
+        },
+        {
+          "when": "Given fighters with different gear",
+          "intent": "Flesh out combat rounds: initiative order, to-hit against defence, damage by weapon type against armour type, critical hits and fumbles, wounds that reduce ability, and conditions such as stunned, bleeding and poisoned that tick down.",
+          "check": "A table printed from 20,000 seeded attacks per weapon and armour pairing matches the expected hit rate and mean damage within 1 per cent, and a bleeding fighter loses the stated amount each tick until treated."
+        },
+        {
+          "when": "Should a fight end in death",
+          "intent": "Handle death and return: a slain creature leaves a corpse holding its things that decays after a time, creatures respawn at their home by a per-kind timer and cap, and a slain player wakes at a shrine with a stated penalty.",
+          "check": "A corpse and its contents vanish on the stated tick unless looted, a kind capped at 10 never exceeds 10 over 10,000 ticks, and the player's penalty is applied exactly once."
+        },
+        {
+          "when": "For fights with more than two sides",
+          "intent": "Support group fights: several attackers on one target, a creature choosing its target by who has hurt it most, allies assisting, fleeing through a random exit with a chance of failure, and experience shared among those who took part.",
+          "check": "In a scripted fight of three players against one large creature the creature switches target as the damage tally changes, experience shares sum to the creature's value, and a failed flee keeps the fighter in the room for that round."
+        }
+      ]
+    },
+    {
+      "theme": "Breaking the parser and the interpreter",
+      "kind": "reliability",
+      "intent": "Players and authors will throw everything at this, so before more is built I want the parser, the script compiler and the interpreter attacked. Go looking for faults yourself with hostile and random input, memory checks and an independent reference, fix what you find with a test for each, and tell me what came up.",
+      "fixtures": "200,000 generated random and mutated player command lines, 50,000 generated random and mutated scripts built from valid ones, a set of 80 hand-built hostile scripts, a world file of 400 rooms with 100 planted structural faults, all run with the compiler's address and undefined-behaviour checks on.",
+      "check": "The whole random and hostile set runs with no crash, no memory fault and no leak reported; every script either compiles and stays inside its limits or is rejected with a message; the stack machine and the tree-walking reference agree on every script that runs to an end; and the reply lists each fault found with its test.",
+      "followups": [
+        {
+          "when": "After the random runs come back clean",
+          "intent": "Go through player input at the byte level: lines of 100,000 characters, empty lines, control characters, bytes that are not valid text, a line with no ending, thousands of spaces. Decide a maximum line length and what the player is told.",
+          "check": "Each kind of bad line has a test, an over-long line is cut at the stated limit with a notice to the player, and no reply ever contains a control character taken from the input."
+        },
+        {
+          "when": "With raw input tamed",
+          "intent": "Look for ways a script could reach outside its sandbox: property names that clash with the engine's own, moving a room into an object, destroying the thing whose handler is running, changing a list while looping over it, sending text containing the engine's own formatting codes.",
+          "check": "Each of the 80 hostile scripts has a defined outcome asserted in a test, and destroying the running thing lets the handler finish safely before the thing is removed."
+        },
+        {
+          "when": "Whenever a handler fails part-way",
+          "intent": "Make every event all-or-nothing: if any handler in the chain fails or is stopped by a limit, every change it made to the world in that event is undone, including things moved, properties set and events scheduled.",
+          "check": "A test runs 500 handlers that fail at random points and shows the world checksum after each is equal to the checksum before, with the scheduled-event count unchanged."
+        },
+        {
+          "when": "For the collector under pressure",
+          "intent": "Stress the script memory collector: collect at every allocation, in the middle of every library call, with deep recursion and with huge lists, checking that nothing still reachable is ever reclaimed and nothing unreachable survives two collections.",
+          "check": "The 300 feature scripts and a 10,000-tick world run pass with collection forced at every allocation under the address checks, and a heap audit command reports zero unreachable items after a collection."
+        },
+        {
+          "when": "Given structural faults in a world file",
+          "intent": "Harden the world loader against files that are wrong in shape, not just in content: cut off mid-record, enormous counts, deep nesting, the same section twice, a script that fails to compile inside an otherwise good thing.",
+          "check": "The world with 100 planted faults reports all 100 with line numbers and exits cleanly, and a file claiming a million rooms but holding ten is refused without allocating for a million."
+        },
+        {
+          "when": "Should the world itself fall out of step",
+          "intent": "Add a world audit command that checks the invariants everything relies on: every thing is in exactly one place, containers and contents agree both ways, no thing contains itself, every scheduled event points at a living thing, weights add up.",
+          "check": "The audit passes after the 200,000 random commands and after 10,000 ticks, and a world deliberately corrupted in five ways in a test is reported with five distinct findings."
+        }
+      ]
+    },
+    {
+      "theme": "Several players in one world",
+      "kind": "add",
+      "intent": "A shared world needs sharing. I'd like several players in the world at once, each connected over a plain text line connection, seeing each other arrive, speak, act and fight, with the engine staying fair and responsive however badly one connection behaves. In tests the connections are loopback sockets opened by the test itself, plus an in-process way to drive many scripted players without sockets.",
+      "fixtures": "Scripted transcripts for 8 players whose paths cross, with the lines each should see; a load script of 200 scripted players issuing 100,000 commands in total through the in-process driver; a loopback test with 20 connections, some of which stall, flood or drop mid-line.",
+      "check": "Each of the 8 players sees exactly the expected lines, including others' arrivals and speech and not what happens in rooms they are not in; the 200-player run finishes with the world audit passing and every player's inventory matching the generator's model; and in the loopback test the well-behaved connections keep receiving replies within the stated time while the stalled, flooding and dropped ones are handled and logged.",
+      "followups": [
+        {
+          "when": "After each player sees the right lines",
+          "intent": "Build the connection layer around one loop that watches all connections without blocking on any, with an input buffer and an output buffer per connection, complete lines handed to the parser, and partial lines kept until finished.",
+          "check": "A loopback test sends one command a byte at a time and another connection's ten commands in a single write, and both get correct replies in order."
+        },
+        {
+          "when": "With connections multiplexed",
+          "intent": "Protect the engine from bad connections: a cap on buffered output after which a slow reader is dropped, a limit on commands per second with the excess queued then refused, an idle timeout, and a cap on total connections.",
+          "check": "A connection that never reads is dropped once its buffer reaches the stated size with a log line, a flood of 10,000 commands in a second is throttled to the stated rate, and connection 21 of a 20-connection cap is told the world is full."
+        },
+        {
+          "when": "Where two players want the same thing",
+          "intent": "Settle simultaneous actions fairly: commands arriving in the same tick are ordered by a stated rule that does not favour connection order, each runs to completion before the next, and the loser of a race gets a sensible message.",
+          "check": "Two players taking the same coin on one tick results in exactly one having it over 1,000 seeded runs, each winning between 45 and 55 per cent, and the other is told it is gone."
+        },
+        {
+          "when": "Given players who want to talk",
+          "intent": "Add communication: say to the room, whisper to one person, shout to the area, a world-wide channel that can be turned off, emotes, and messages that read differently for the actor, the target and onlookers.",
+          "check": "A scripted exchange shows the three points of view of one emote worded correctly, a shout reaches players in the same area only, and a player with the channel off receives none of its lines."
+        },
+        {
+          "when": "Should a connection drop in the middle of a fight",
+          "intent": "Separate the character from the connection: a dropped player's character stays in the world as link-dead for a grace period, can be reattached by reconnecting under the same character name, and is then removed safely if not.",
+          "check": "A player dropped mid-fight and reconnected within the grace period carries on with the same wounds and target, and one not reconnected leaves the world at the stated tick with possessions saved."
+        },
+        {
+          "when": "For players who travel together",
+          "intent": "Add groups: follow a leader from room to room, shared experience, a group channel, and assist in combat, with sensible behaviour when the leader leaves or a follower is left behind by a locked door.",
+          "check": "A group of four moves through six rooms on the leader's commands alone, a follower without the key is left behind and told why, and the group survives the leader disconnecting by passing leadership."
+        },
+        {
+          "when": "Now that output goes to many readers",
+          "intent": "Format output per player: wrap text to the player's stated width without breaking words, optional colour codes stripped for players who turn them off, a prompt showing health and room exits, and paging for long output.",
+          "check": "The same room description wraps at 40 and at 80 columns with no line over the width, a player with colour off receives no escape bytes, and a 200-line help text is paged at the player's stated page length."
+        }
+      ]
+    },
+    {
+      "theme": "Keeping the tick fast in a large world",
+      "kind": "optimise",
+      "intent": "A real world will be far bigger than the test ones, and the heartbeat has to stay quick. Measure a world of 20,000 rooms, 50,000 creatures and 200 scripted players built in memory, tell me where each tick's time and the memory go, and then make ticks several times faster and memory leaner with every transcript and checksum unchanged.",
+      "fixtures": "A world of 20,000 rooms, 50,000 creatures and 150,000 objects generated in memory and never written to disk, driven for 2,000 ticks by 200 in-process scripted players; the saved transcripts and world checksums from earlier sessions.",
+      "check": "A printed table gives mean and worst tick time, commands handled per second and peak memory before and after, with mean tick time at least four times lower and the worst tick under 50 milliseconds, the world checksum after 2,000 ticks unchanged, and every saved transcript still matching.",
+      "followups": [
+        {
+          "when": "After the first figures are printed",
+          "intent": "Break a tick down for me, creature behaviour, script execution, route finding, the event queue, message delivery, memory collection, so that the largest costs are known before any change.",
+          "check": "A profile command prints each part's share of 2,000 ticks, the shares sum to 100 per cent within rounding, and the reply names the top two."
+        },
+        {
+          "when": "With behaviour shown to be the bulk",
+          "intent": "Stop waking creatures that have nothing to do: creatures in areas with no player nearby sleep and are advanced in one step when a player approaches, in a way that leaves them where they would have been.",
+          "check": "Creature updates per tick fall by a printed factor of at least ten with 200 players in 20,000 rooms, and the world checksum after 2,000 ticks equals the earlier one."
+        },
+        {
+          "when": "Next, the interpreter's inner loop",
+          "intent": "Speed up script execution itself: resolve property and function names to slots when a script is compiled, keep small numbers out of the heap, and avoid copying text that is only being passed along.",
+          "check": "A benchmark of the 300 feature scripts run 1,000 times each is at least three times faster on a printed line with identical output, and collections per thousand ticks fall by a printed factor."
+        },
+        {
+          "when": "Should one tick now and then take far longer",
+          "intent": "Get rid of the long ticks: make memory collection incremental with a bounded amount of work per tick, spread respawns and decay across ticks, and cap route searches per tick with the rest deferred.",
+          "check": "Over 2,000 ticks the worst tick is under 50 milliseconds and under four times the mean on a printed histogram, with the heap audit still clean."
+        },
+        {
+          "when": "Given memory per thing",
+          "intent": "Trim memory: report bytes per room, object and creature now, share identical descriptions and compiled scripts, and pack rarely used fields away from the common ones.",
+          "check": "Printed peak memory for the large world falls by at least 40 per cent, and bytes per object are stated before and after."
+        }
+      ]
+    },
+    {
+      "theme": "Crash-safe saving and restart",
+      "kind": "add",
+      "intent": "Nothing a player has earned may be lost. I need the whole changing state of the world, players, their possessions, what is lying in rooms, creature state, pending events, written to disk while the world keeps running, and brought back after a stop, whether the stop was orderly or the engine was killed mid-write. The world definition file stays separate from the saved state.",
+      "fixtures": "The 400-room world driven by 50 scripted players for 5,000 ticks; a kill test that stops the engine at 300 random points including during saves; a save of about 4 MB for a mid-sized generated world.",
+      "check": "After an orderly stop and restart the world checksum is identical and the next 1,000 ticks play out exactly as in an uninterrupted run; after each of the 300 kills the engine restarts to a consistent world that passes the audit, no player has lost anything confirmed before the last completed save point, and no object exists twice.",
+      "followups": [
+        {
+          "when": "After restarts reproduce the uninterrupted run",
+          "intent": "Design the save format with a header, a version, typed records for players, things, properties, script values and scheduled events, and a check value per record and for the whole file, and add a command that prints a summary of any save.",
+          "check": "The summary command prints the record counts by type for a save, a flipped byte is reported with the record number, and save then load then save gives identical bytes."
+        },
+        {
+          "when": "With the format fixed",
+          "intent": "Write snapshots safely: to a new file, flushed, then renamed over the old, keeping the previous two generations, so a kill at any moment leaves at least one good snapshot.",
+          "check": "The kill test stopped at 100 points inside snapshot writing always finds a valid snapshot on restart, and the save folder never holds more than three generations."
+        },
+        {
+          "when": "Where a snapshot is minutes old",
+          "intent": "Add a journal between snapshots: every change that matters, a trade, a pick-up, a level gained, a death, is appended as a record before the player sees the reply, and replayed on top of the last snapshot at restart.",
+          "check": "After a kill, replaying the journal restores every action a player received a reply for, a half-written last journal record is detected and dropped with a log line, and the journal is cut back after each snapshot."
+        },
+        {
+          "when": "Given a world that must not pause",
+          "intent": "Take snapshots without stopping play: write the state as it was at one tick while later ticks carry on, by copying things only when they are about to change during a save.",
+          "check": "During a snapshot of the mid-sized world no tick takes longer than twice the normal mean on a printed line, and the snapshot loads to the exact checksum the world had at the snapshot tick."
+        },
+        {
+          "when": "Should script values need saving too",
+          "intent": "Save everything scripts have stored on things, numbers, texts, lists including nested and shared ones, and references to other things, and restore them so that a reference to a thing that no longer exists reads as nothing and never as a stray pointer.",
+          "check": "A thing holding a list shared by two properties restores with the sharing intact, and a saved reference to a since-deleted creature reads as nothing in a script after reload."
+        },
+        {
+          "when": "For keeping the world definition and the state in step",
+          "intent": "When the world file changes between runs, a room removed, an object kind renamed, reconcile on restart: things in a removed room go to a stated fallback room, things of a removed kind are set aside in a lost-property list, and every such decision is logged.",
+          "check": "Restarting with 5 rooms and 3 object kinds removed from the world file moves the affected players to the fallback room, lists the orphaned objects by owner, and the audit passes."
+        }
+      ]
+    },
+    {
+      "theme": "Economy, crafting and builder commands",
+      "kind": "add",
+      "intent": "Two things are missing for a living world. One is an economy: money, shops that buy and sell at prices that respond to supply, crafting from materials, loot, and a balance between the money entering and leaving the world. The other is builders: trusted players who can create and edit rooms, objects, creatures and scripts from inside the running world, with their changes written back to the world file.",
+      "fixtures": "A generated world with 30 shops, 80 item kinds, 40 crafting recipes and loot tables; 100 scripted players trading and crafting for 20,000 ticks; a builder transcript of 400 commands that creates a new 25-room area with objects, creatures and scripts.",
+      "check": "Over the 20,000 ticks total money plus the value of goods changes only through the listed sources and sinks and the printed totals reconcile to the coin; shop prices rise when stock runs low and fall when it piles up; no trade ever creates or destroys an item except as recorded; and the builder transcript's new area appears in the written world file, which reloads to the same 25 rooms and passes the world check.",
+      "followups": [
+        {
+          "when": "After the money totals reconcile",
+          "intent": "Keep money as whole numbers of the smallest coin with several denominations shown to players, make every transfer a single step that cannot half-happen, and record every creation and destruction of money against a named source or sink.",
+          "check": "A money audit after 20,000 ticks shows opening total plus sources minus sinks equals closing total exactly, and a trade interrupted by a script failure leaves both sides as they were."
+        },
+        {
+          "when": "With money conserved",
+          "intent": "Give each shop a stock, a cash float, a mark-up and a mark-down, prices that move with stock against a target level, restocking over time, kinds of goods it will and will not buy, and haggling affected by a player attribute.",
+          "check": "Selling 50 of one item to a shop lowers its buying price step by step in a printed series, the shop refuses to buy when its float is empty, and prices drift back to base after restocking."
+        },
+        {
+          "when": "Where players make things",
+          "intent": "Add gathering and crafting: materials found in the world, recipes needing materials, a tool and a skill level, a chance of failure that falls with skill, quality grades for results, and skills that improve with use at a slowing rate.",
+          "check": "Over 5,000 seeded attempts per skill level the success rate matches the recipe table within 2 points, materials are consumed exactly once per attempt, and skill gain per success shrinks as skill rises in a printed table."
+        },
+        {
+          "when": "Given loot dropped by creatures",
+          "intent": "Build loot tables with weighted and nested entries, rare items with a world-wide cap, and money drops scaled to creature difficulty, and report what the tables put into the world per thousand kills.",
+          "check": "Over 100,000 seeded drops each entry's share matches its weight within half a point, a capped rare item never exceeds its cap, and the report's money per thousand kills matches the audit's creature-drop source."
+        },
+        {
+          "when": "Should the economy inflate",
+          "intent": "Run the 100 scripted players for a long stretch and report the health of the economy: money per player over time, price indices, the richest and poorest, which sources and sinks dominate. Tune sinks such as repair costs and fees until money per player levels off.",
+          "check": "A report over 50,000 ticks shows money per player in the last fifth within 15 per cent of the fifth before it, and lists the three largest sources and sinks with their shares."
+        },
+        {
+          "when": "For builders working inside the world",
+          "intent": "Add builder commands gated by an access rule per area: create, edit, copy and delete rooms, exits, objects and creatures, set properties, and edit a thing's script in a line editor with compile-on-save that refuses a script with mistakes.",
+          "check": "The 400-command builder transcript produces the expected 25 rooms, a builder without rights over an area is refused there, and saving a script with a syntax mistake keeps the old script and shows the message."
+        },
+        {
+          "when": "Once builders can change the world live",
+          "intent": "Write builder changes back to the world file safely and readably: only changed things rewritten, the file's layout and comments kept, written to a new file and renamed, with a change record saying who changed what and when in ticks.",
+          "check": "After the builder transcript the world file differs from the original only in the new area's lines, reloading gives the same world checksum as the live one, and the change record lists 400 entries."
+        },
+        {
+          "when": "In case a builder makes a mess",
+          "intent": "Give builders safety nets: undo for their last changes, a reset command that returns an area to its definition, protection against deleting a room with players in it or a kind that existing things use, and a report of dangling references.",
+          "check": "Undoing ten builder commands restores the earlier world checksum, deleting an occupied room is refused, and the dangling-reference report is empty for the built area."
+        }
+      ]
+    },
+    {
+      "theme": "Loading older worlds and saves",
+      "kind": "support",
+      "intent": "Worlds outlive the engine version they were written for. Since the start, the world file layout and the save format have each changed more than once, and authors will also bring area files written in the simpler one-thing-per-block layout used at the very beginning. I'd like every older world file and save to load into today's engine, with a clear report of what was converted, and nothing that works now disturbed.",
+      "fixtures": "Generated world files and saves in each earlier layout, three for worlds and two for saves, 10 of each with a known expected converted result; 20 files with a damaged or unknown version marker; today's saved transcripts and world checksums.",
+      "check": "Every older world and save loads to the world checksum the generator predicts, the conversion report lists each change made by kind and count, files with a damaged or unknown version are refused with the version found, and all of today's transcripts and checksums are unchanged.",
+      "followups": [
+        {
+          "when": "After every older file loads",
+          "intent": "Organise conversion as a chain of single steps, each lifting one version to the next, so that the oldest file passes through every step in order and a future format change means adding one step.",
+          "check": "A conversion trace for the oldest world file prints each step applied in order, and a test confirms that converting in one go equals converting step by step with a save between each."
+        },
+        {
+          "when": "With the chain of steps working",
+          "intent": "Handle scripts written for the earlier form of the language, where two keywords were spelled differently and lists counted from zero: rewrite them on loading where that is safe and flag each place where a person must look.",
+          "check": "Sixty old-form scripts convert and give the same output as their hand-updated versions, and five scripts using an index in a way that cannot be safely rewritten are flagged with line numbers and left unconverted."
+        },
+        {
+          "when": "Where old saves hold things that no longer exist",
+          "intent": "Old saves refer to properties and kinds that have since been renamed or removed. Apply a rename table, give new required properties their defaults, and park anything unrecognised in the lost-property list so nothing a player owned disappears.",
+          "check": "An old save with 12 renamed kinds and 3 removed ones loads with every item accounted for either in place or in lost property, and the money audit total equals the save's total."
+        },
+        {
+          "when": "Given an author who wants to move forward for good",
+          "intent": "Add an upgrade command that rewrites an old world file or save in today's format, keeping a copy of the original, and a dry-run mode that only prints what would change.",
+          "check": "Upgrading then loading gives the same world checksum as loading the old file directly, the original is kept under a new name, and the dry run writes nothing."
+        },
+        {
+          "when": "Should a newer file meet an older engine build",
+          "intent": "Make the version marker protect in both directions: a file from a later format than the engine knows is refused with a clear message and never guessed at, and every file the engine writes states the oldest engine that can read it.",
+          "check": "A save marked one version ahead is refused with both version numbers printed, and the summary command shows the minimum reader version of any file."
+        }
+      ]
+    },
+    {
+      "theme": "One command table and one binding layer",
+      "kind": "refactor",
+      "intent": "Player commands, builder commands and the script library have each grown their own way of naming things, checking arguments, testing who is allowed and reporting mistakes, and the same world operations are written two or three times over. Bring them together so that each world operation exists once, players, builders and scripts all reach it through the same door, and adding a command or a script function is one table entry. No transcript may change.",
+      "fixtures": "Every saved transcript from earlier sessions, about 60 files, the 300 feature scripts with their expected output, the world checksums after the standard runs, and the complete test suite.",
+      "check": "All transcripts, script outputs and world checksums are byte-identical afterwards, the whole test suite passes unchanged under the address and undefined-behaviour checks, and the notes on how the engine is organised describe the command table, the operation layer and the script bindings.",
+      "followups": [
+        {
+          "when": "After every transcript matches",
+          "intent": "Pull each world operation, move, take, give, open, attack, buy, create, into one function with one set of checks and one journal record, and make the player command, the builder command and the script function for it all call that.",
+          "check": "A scan test finds no world state changed outside the operation layer, and a rule added in one place, such as no taking in a certain room, is enforced for players and scripts alike in a test."
+        },
+        {
+          "when": "With operations in one layer",
+          "intent": "Describe every command in one table: names and short forms, argument pattern, who may use it, help text and the operation it calls, and generate the help, the prefix matching and the access checks from it.",
+          "check": "The help text for all commands is generated from the table and matches the saved help transcript, and a test adds a new command with one table entry and one function."
+        },
+        {
+          "when": "Once commands come from a table",
+          "intent": "Generate the script library bindings from a similar table of function names, argument types and return types, so that argument checking and error messages are uniform and the list of functions in the author's guide is produced from it.",
+          "check": "Every script library function rejects wrong argument counts with a message in the same form, the 60 faulty scripts still give their saved messages, and the printed function list matches the table."
+        },
+        {
+          "when": "Given message text scattered through the code",
+          "intent": "Move the text players see into one message table keyed by name with slots for actor, target and object, so wording can be changed or a world can supply its own without touching code.",
+          "check": "A scan test finds no player-facing text outside the table, a world file overriding three messages shows the new wording in a transcript, and the default transcripts are unchanged."
+        },
+        {
+          "when": "Should the source layout no longer match the design",
+          "intent": "Regroup the source files to follow the layers, connection, parser, commands, operations, world store, scripting, saving, with each layer's header exposing only what the next needs, and bring the organisation notes and the author's guide up to date.",
+          "check": "A test checks that no lower layer includes a higher layer's header, the build has no warnings with warnings treated as errors, and the notes list each layer with its files."
+        }
+      ]
+    }
+  ]
+}

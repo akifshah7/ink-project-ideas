@@ -1,0 +1,62 @@
+{
+  "idea": "clinical-trial-data-manager",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest. Its command, trialdesk, prints its name and runs a first smoke check: it randomises 8 made-up participants in two permuted blocks of 4 from seed 1 and prints the arms with the line balance 4 and 4. Use only the Python standard library, no outside code and no network. Generated study files, entry files, histories and exports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated study file for an invented two-arm trial with 14 forms, about 220 fields and 9 scheduled visits, and entry files from a fixed seed for 60 participants at 4 sites, about 30,000 field values, plus 5 participants whose printed record is written out by hand.",
+      "expected": "The study file loads and prints 14 forms, 220 fields and 9 visits; the entry files load with every value stored; the printed records of the 5 hand-written participants match exactly; the current data is saved in one study data file that reloads to the same thing."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 60 participants with a generated sequence of 45,000 entries and corrections by 12 users in 4 roles over a simulated 90 days, and one participant whose complete history of 40 changes is written out by hand.",
+      "expected": "The history of the hand-written participant prints its 40 changes in order with user, time, old value, new value and reason; the current data equals the result of applying all 45,000 entries; a view as of day 30 matches the generator's state for that day."
+    },
+    {
+      "n": 3,
+      "fixtures": "1,200 generated participants arriving in a seeded order at 20 sites with sex and age band as further strata, 120 strata in all, and a hand-worked stratum of 12 participants with blocks of 4 for which the tests derive the expected sequence from the seed by a separate short routine.",
+      "expected": "Every completed block has equal numbers in each arm, no stratum is ever out of balance by more than half its largest block, the same seed gives the same 1,200 assignments and a different seed a different list, and the hand-worked stratum matches the separate routine."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated folder in scratch/ of 180 broken study, entry and laboratory files from a fixed seed, each damaged in one named way with the message expected, under 3 MB, and 2,000 simulated studies of 300 participants generated in memory for the allocation checks.",
+      "expected": "All 180 broken files give a message naming file and line with a non-zero exit code and no traceback, nothing from a refused file is stored, and the reply lists each fault found beside the test added for it."
+    },
+    {
+      "n": 5,
+      "fixtures": "60 checks written for the invented study and 400 generated participants, about 180,000 values, into which the generator plants 1,500 errors of known kinds and knows which check each should trip.",
+      "expected": "A whole-study run reports exactly the 1,500 planted discrepancies, each naming participant, visit, form, fields and check, with no others, and entering a bad value reports its discrepancy at once."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 400 participants with their 1,500 discrepancies, a generated script of 6,000 query actions by sites, monitors and data managers over 60 simulated days, and one participant taken by hand from first query to lock.",
+      "expected": "The hand-worked participant's queries pass through the expected states to lock; after the script the counts of open, answered and closed queries equal the generator's; any change to a locked participant is refused."
+    },
+    {
+      "n": 7,
+      "fixtures": "Saved in scratch/ before any change: 60 command outputs across participants, schedules, discrepancies, queries, locks and views as of past moments, plus 3 study folders in the old layout, one of them with its data file deliberately out of step with its history.",
+      "expected": "All 60 outputs are byte-identical afterwards, no study data file is written or read anywhere, the option and command that referred to it are gone from the help, and a search of the source finds no mention of it."
+    },
+    {
+      "n": 8,
+      "fixtures": "Saved in scratch/ before any change: 70 outputs covering entry refusals, printed records, discrepancy runs, query reports, the role sweep results and the messages for the 180 broken files.",
+      "expected": "All 70 saved outputs and the 180 messages are byte-identical before and after, the whole test suite passes, and the notes name the one module where field types are declared and the one table of access rules."
+    },
+    {
+      "n": 9,
+      "fixtures": "The locked 400-participant study, an invented dictionary of 3,000 medical terms in a three-level hierarchy with 800 synonyms, 2,400 adverse event descriptions as sites would type them, and expected export rows written by hand for 3 participants.",
+      "expected": "Seven tables are written with one row per participant, visit, result or event as appropriate, the rows for the 3 hand-written participants match exactly, row counts equal the generator's, and the blinded export contains no arm."
+    },
+    {
+      "n": 10,
+      "fixtures": "A 3,000-participant study at 40 sites generated in memory from a fixed seed and not written to disk, with checksums of the discrepancy list and of each export table recorded before any change; history files written for the opening test are each under 8 MB and deleted after.",
+      "expected": "A printed table gives seconds and peak memory for opening, the check run and the export before and after, the check run is at least 6 times faster, and the checksums of the discrepancy list and all tables are identical."
+    }
+  ]
+}

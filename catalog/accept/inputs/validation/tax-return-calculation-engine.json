@@ -1,0 +1,62 @@
+{
+  "idea": "tax-return-calculation-engine",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder holds a package.json and src/main.ts, run directly by Node, with tests for node --test. Its command, taxform, prints its name and runs a first smoke check: it computes a three-line sample form (wages 1000.00, tax at 20 percent, balance) and prints tax 200.00 with the word exact. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated rule sets, households and results go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated rule file for an invented main form of 30 lines (wages, interest, deductions, taxable income, a flat 20 percent tax, withholding, balance due or refund) and 50 input files from a fixed seed, with the expected value of every line worked out by a second, straight-line script written by hand in the tests for this one form.",
+      "expected": "taxform compute prints all 30 lines for each of the 50 input files and every line equals the hand-written script's value to the cent; a test adds 0.10 crowns ten thousand times and gets exactly 1000.00."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated rule set of 6 forms and 180 lines (main form, wages schedule, interest and dividends schedule, business schedule, deductions schedule, credits form) and 200 seeded households; the generator builds each household backwards from chosen line totals, so the expected value of every line is known.",
+      "expected": "All 200 households compute with every line equal to the generator's expected value; printing the order shows each line after everything it reads; a rule set with a planted loop of 4 lines across 2 forms is refused with the 4 lines named in order."
+    },
+    {
+      "n": 3,
+      "fixtures": "The rule set grown to 9 forms and 3 worksheets with a 5-band table for each of 3 filing statuses, and 500 seeded households, some with 1 to 12 employers. The tests work the tax a second way, band by band in a plain loop, and a third way from a table of base amount plus rate over the threshold.",
+      "expected": "For all 500 households the tax line equals both independent workings to the cent; incomes placed exactly on each of the 12 band edges and one cent either side give hand-worked values; a household with 12 employers shows 12 copies of the wage schedule summing into the main form."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated folder in scratch/ of 150 broken rule and parameter files and 150 broken input files from a fixed seed, each damaged in one named way with the message expected, plus a generator of random well-formed rule sets of up to 400 lines; the whole folder is under 3 MB.",
+      "expected": "All 300 broken files give a message naming file and line with a non-zero exit code and no stack trace; the reply lists each fault found beside the test added for it; the 500 households from the previous session still give identical lines."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 9-form rule set and the 500 households, plus 5 explanations written out by hand for chosen lines of one household: the tax line, the phased-out allowance, the least-of-three deduction, the minimum tax comparison and the balance due.",
+      "expected": "taxform explain on the tax line prints a tree reaching the inputs with the amount taxed in each band; the 5 hand-written explanations match exactly; a test recomputes each of 20,000 explanation nodes from its own printed children and gets the printed value."
+    },
+    {
+      "n": 6,
+      "fixtures": "Saved in scratch/ before any change: 60 outputs covering computed returns, explanations, what-if runs and check reports, plus the messages for the 300 broken files from the hardening session.",
+      "expected": "All 60 saved outputs and the 300 messages are byte-identical before and after, the whole test suite passes, and the notes describe the stages in order and name the one file where functions are declared."
+    },
+    {
+      "n": 7,
+      "fixtures": "300 seeded taxpayers with 6 years of inputs each, with business losses and credits arranged by the generator so the expected use and expiry of every year's amount is known, and one taxpayer worked by hand over all 6 years.",
+      "expected": "For the hand-worked taxpayer each year's amount brought in, used, expired and carried out matches the hand working; over all 300 a test shows, for every carried line, amount arising equals used plus expired plus still carried, to the cent."
+    },
+    {
+      "n": 8,
+      "fixtures": "Rule sets for 4 tax years generated as a base year plus three sets of changes (new thresholds, a new credit, a removed line, a renumbered form), and 200 returns in the first save format, written by a frozen copy of the old writer kept inside the tests.",
+      "expected": "Each of the 4 years computes its 500 households to the generator's expected values for that year; the 200 old saved returns load and verify with every line identical; the difference between years 2 and 3 lists exactly the planted changes: 7 parameters, 1 new form, 1 removed line and 14 renumbered lines."
+    },
+    {
+      "n": 9,
+      "fixtures": "100,000 seeded households generated in memory and never written to disk, with a checksum over every line of every return from the run before any change; for file runs, a 20,000-household input file under 8 MB in scratch/ that is deleted after the run.",
+      "expected": "A printed table gives households per second and peak memory before and after, the after run is at least 4 times faster, and the checksum over all lines of all 100,000 returns is identical."
+    },
+    {
+      "n": 10,
+      "fixtures": "200 seeded filed returns each with 1 to 3 amendments whose line differences the generator knows, 60 returns with one planted filing problem each, and one amendment with interest worked by hand.",
+      "expected": "For all 200 the amendment report lists exactly the generator's changed lines with old and new values; the 60 planted problems are each found and named; the printed return of a sample household matches a saved expected text."
+    }
+  ]
+}

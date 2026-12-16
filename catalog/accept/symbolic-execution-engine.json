@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "id": "symbolic-execution-engine",
+  "title": "Symbolic execution engine",
+  "name": "symex",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need an engine that runs programs of a small instruction set on symbolic inputs instead of concrete ones, follows both sides of every branch, and writes a concrete input for each branch and fault it can reach. The hard part is twofold: the conditions along a path are bit-level arithmetic with wrap-around, shifts and signed comparisons, which need a real solver, and the number of paths explodes with loops and with memory accesses at input-dependent addresses. It needs the instruction set with an assembler and a concrete interpreter to replay results, symbolic expressions with simplification, a solver of its own that turns bit-vector conditions into clauses and decides them by conflict-driven search, memory with symbolic addresses, fault detection, search strategies with loop limits and state merging, and test suites with coverage reports in which every input is confirmed by replay.",
+  "persona": "Software tester who writes small programs with planted faults and hard-to-reach branches, runs the engine on them, and reports the path counts, generated inputs and replay results the commands printed.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder is a pyproject.toml, src/main.py and a tests folder for unittest. Its command, symex, prints its name and runs a first smoke check: it explores a four-instruction program that branches on whether its single input byte equals 42 and prints paths=2 followed by taken: input=42. Use only the Python standard library, no outside code and no network. Generated programs, clause files, test suites and coverage reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Instruction set, assembler and concrete interpreter",
+      "kind": "add",
+      "intent": "This project is a symbolic execution engine, to be written in Python under the name symex: it runs programs of a small instruction set on unknown inputs and produces concrete inputs that reach each branch and each fault. Before anything symbolic, I want the machine itself pinned down: a 32-bit instruction set with registers, memory, arithmetic that wraps, signed and unsigned comparisons, calls and an input instruction, an assembler for it, and a plain interpreter that runs a program on given input bytes. That interpreter is what will later replay every generated input, so it has to be exact.",
+      "fixtures": "A written reference of the 40 or so instructions; 60 assembly programs written for the session with expected outputs (greatest common divisor, checksum, sorting 32 input bytes, a decimal number parser, a small state machine); and a table of 600 single-instruction cases with operands at the edges of 32 bits, expected results computed by separate plain integer code in the tests.",
+      "check": "All 600 instruction cases pass; the 60 programs print their expected outputs for 5 input files each; the checksum program run on a 100,000-byte generated input matches the same checksum computed directly in the test, and the run reports its executed instruction count.",
+      "followups": [
+        {
+          "when": "After the instruction table passes",
+          "intent": "Nail the arithmetic details that a solver will later have to mirror bit for bit: wrap-around on add, subtract and multiply, the high word of a product, signed and unsigned division and remainder with their rounding, shifts by amounts of 32 or more, arithmetic against logical right shift, rotates, and sign and zero extension of bytes and half-words.",
+          "check": "A test of at least 150 named edge cases passes, for example the smallest signed number divided by -1, a shift by 35 and the signed comparison of 0x80000000 with 1, each with the expected value stated in the test."
+        },
+        {
+          "when": "With the arithmetic exact",
+          "intent": "Define the faults a program can commit and make the interpreter stop on each with a precise report: division by zero, a load or store outside the memory the program owns, a jump outside the code, a failed assert instruction, a return with an empty call stack, and running past a step limit.",
+          "check": "Six small programs each commit one fault and the interpreter reports its kind, the instruction address, the source line and the offending value; the exit status differs per fault kind, as listed in the reference."
+        },
+        {
+          "when": "When an assembly source has mistakes",
+          "intent": "Give the assembler labels, named constants, data directives for bytes, words and text, and expressions, and make it report every mistake in a file with line and column: unknown instruction, bad register, constant out of range, undefined or duplicate label.",
+          "check": "A generated set of 40 faulty sources with planted mistakes yields exactly the planted lines and kinds; a correct 3,000-line generated source assembles, and its listing shows address, encoded word and source line per instruction."
+        },
+        {
+          "when": "For programs with functions",
+          "intent": "Add calls with a stack in memory, a documented convention for arguments, results and saved registers, and memory split into code, read-only data, writable data, a heap that grows by an allocate instruction, and stack, each with its own bounds for fault checking.",
+          "check": "A recursive program computes the 20th number of the sequence in which each term is the sum of the two before it as 6765; a store one byte past an allocated block of 16 bytes is reported as out of bounds with the block's base and size; a write to read-only data is its own fault kind."
+        },
+        {
+          "when": "Once calls and memory regions work",
+          "intent": "Write a disassembler and a trace mode that prints each executed instruction with the registers it changed, limited to a number of lines, and record which instructions and which branch directions a run covered.",
+          "check": "Disassembling and re-assembling all 60 programs gives identical encodings; a traced run of the divisor program prints one line per executed instruction, and the coverage record lists each branch with taken and not-taken counts that add up to its executions."
+        },
+        {
+          "when": "Should the interpreter be slow on long runs",
+          "intent": "Replays will run many thousands of inputs, so measure the interpreter on a 5,000,000-instruction run and make the dispatch loop as fast as plain Python reasonably allows without changing any result.",
+          "check": "The reply gives instructions per second before and after, at least twice as fast, and the outputs, fault reports and coverage records of all 60 programs are unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Symbolic values and path exploration",
+      "kind": "add",
+      "intent": "Now run programs with the input bytes left unknown. Registers and memory hold expressions over the inputs, every branch whose condition depends on them splits the run in two with the condition added to one side and its negation to the other, and each finished path reports the conditions that lead to it. To decide whether a side is possible at all, start with the simplest thing that is certainly right, trying candidate input values, since a proper solver comes later.",
+      "fixtures": "40 programs with one to three input bytes and a known number of feasible paths worked out by running every possible input through the interpreter (up to 16,777,216 inputs for three bytes, done once in memory and saved as a small table of path counts); among them a triangle classifier, a small arithmetic puzzle with one solution, and a state machine with unreachable states.",
+      "check": "For all 40 programs the number of feasible paths equals the table; every reported path comes with one concrete input, and replaying that input in the interpreter follows exactly that path's branch directions; the arithmetic puzzle's input is found and unreachable states are reported as such.",
+      "followups": [
+        {
+          "when": "After the path counts match the table",
+          "intent": "Build expressions as shared nodes: the same sub-expression built twice is one object, each node knows its bit width, and widths are checked when nodes are built so that a 32-bit value is never silently mixed with a byte.",
+          "check": "Building the same expression along two different routes returns the identical node; a program that squares its input 20 times produces an expression of about 20 shared nodes, not a million, as the printed node count shows; a width mismatch raises a clear internal error in a test."
+        },
+        {
+          "when": "With shared expression nodes",
+          "intent": "Simplify as expressions are built: fold constants, drop additions of zero and multiplications by one, cancel x minus x and x xor x, merge nested extractions and extensions, push comparisons against constants through additions, and recognise a condition that is always true or always false without asking any solver.",
+          "check": "A table of 120 rewrite cases passes; for 20,000 random expressions the simplified and unsimplified forms evaluate equal on 50 random inputs each; a branch on x xor x not equal to 0 is not forked."
+        },
+        {
+          "when": "For deciding which sides are possible",
+          "intent": "Write the first solver as plain search over input values: try the values that appear as constants in the conditions and their neighbours first, then sweep the full range for up to three unknown bytes, and answer unknown beyond that instead of guessing. State clearly in the output when a path was kept only because the answer was unknown.",
+          "check": "For conditions over one to three bytes the solver's answers match exhaustive evaluation on 2,000 random condition sets; with five unknown bytes and a needle condition it reports unknown, and the path listing marks that path as unconfirmed."
+        },
+        {
+          "when": "Where the program copies state at a branch",
+          "intent": "Forking must be cheap. Share registers, memory and the condition list between the two sides and copy only what one side later changes, so that thousands of live paths do not each hold a full copy of memory.",
+          "check": "A program with a 64 KB data area forked into 4,096 paths runs with peak memory under 200 MB, as measured and printed by the test, and each path's final memory still differs correctly from its siblings."
+        },
+        {
+          "when": "Once forking is cheap",
+          "intent": "Deal with values that are partly symbolic: a jump or call to a computed address, a symbolic shift amount, a symbolic divisor. Where the instruction needs a concrete value, fork once per feasible value up to a limit and report when the limit cut things short.",
+          "check": "A jump table indexed by an input byte restricted to 0 to 3 yields exactly four paths, one per target; a symbolic divisor forks into a division-by-zero path with input 0 and a continuing path; exceeding the limit prints a warning with the instruction's line."
+        },
+        {
+          "when": "Given paths that can run forever",
+          "intent": "Bound exploration with a limit on instructions per path, on the depth of forks and on the total number of paths, and end with a summary: paths finished, paths cut by each limit, branches seen with both sides, one side or neither.",
+          "check": "A loop bounded by an input byte gives 256 finished paths with no limit hit; an unbounded loop is cut at the instruction limit and counted as such; the summary's numbers add up to the total number of paths started."
+        }
+      ]
+    },
+    {
+      "theme": "Symbolic runs checked against concrete ones",
+      "kind": "reliability",
+      "intent": "Everything from here on rests on the symbolic machine meaning exactly what the interpreter does. Please go looking for places where they differ: for random programs and random inputs, the value each symbolic expression takes when the inputs are plugged in must equal what the interpreter computed, at every step and not just at the end. Fix what you find, keep a test for each fault, and tell me what the differences were.",
+      "fixtures": "A seeded generator of 3,000 random straight-line and branching programs of 20 to 200 instructions using every instruction, each run on 20 random inputs; 500 damaged program files; and the 600-case edge table reused with symbolic operands.",
+      "check": "Across the 60,000 runs every register and every written memory byte agrees between the interpreter and the evaluated symbolic state after every instruction; each of the 600 edge cases agrees when both operands are symbolic, when one is and when neither is; the reply lists each difference found with a shrunk program, the fix and the test.",
+      "followups": [
+        {
+          "when": "After the two machines agree on random programs",
+          "intent": "Check the path conditions themselves: for every random input, exactly one explored path's conditions must hold, it must be the path the interpreter takes, and the conditions of all other paths must evaluate false. A gap means lost behaviour and an overlap means a wrong negation.",
+          "check": "For 500 branching programs with up to 64 paths each and 200 random inputs per program, every input satisfies the conditions of exactly one path, and that path's branch directions equal the interpreter's trace."
+        },
+        {
+          "when": "With path conditions partitioning the inputs",
+          "intent": "Go after the simplifier, the most likely place for a subtle mistake. Test every rewrite rule alone on exhaustive small widths, all values of 4-bit operands, and by random 32-bit values, and look hard at rules involving signed comparison, shifts and extension.",
+          "check": "Each of the rewrite rules is checked on all 4-bit operand combinations and 10,000 random 32-bit ones, the count of rules and cases is printed, and any rule found wrong is listed with the operands that expose it."
+        },
+        {
+          "when": "Around malformed and hostile programs",
+          "intent": "Go through every way a program file can be malformed or nasty: truncated encodings, jumps into the middle of data, code that overwrites itself, a stack that runs into the heap, a call depth of 100,000, a program of zero instructions. Both machines must report the same fault or refuse the file with a clear message.",
+          "check": "The 500 damaged files produce a message or a fault report from both machines with matching kind and address, and no uncaught Python error appears in any run."
+        },
+        {
+          "when": "For the fault checks",
+          "intent": "Check that faults are found on the symbolic side exactly when the interpreter can commit them: for each fault kind, generate programs where the fault needs a specific input, and confirm the engine reports it with an input that reproduces it and reports none where none exists.",
+          "check": "For 300 generated programs, 150 with a planted input-dependent fault and 150 with a guard that makes it impossible, the engine reports a reproducing input for all of the first group that are within the simple solver's reach and no fault for any of the second."
+        },
+        {
+          "when": "Before building a solver on top",
+          "intent": "Write an evaluator for expressions that is independent of the simplifier and of the interpreter's arithmetic code, working on Python integers from the reference's wording, and use it as the judge in all these comparisons so that a shared helper cannot hide a shared mistake.",
+          "check": "The independent evaluator agrees with the interpreter on the 600-case table and the 150 edge cases; the notes say which modules each of the three shares, and the comparison tests import the judge only."
+        }
+      ]
+    },
+    {
+      "theme": "A bit-vector solver by clauses and conflict-driven search",
+      "kind": "add",
+      "intent": "Trying input values cannot find a 32-bit needle. I need a real decision procedure for conditions over bit-vectors: translate every operation into clauses over single bits, adders, multipliers, shifters, comparators, dividers, and decide the clauses with a search that learns from each conflict. It must answer satisfiable with a model, or unsatisfiable, and be right both ways; a model is always checked by evaluating the original conditions before it is believed.",
+      "fixtures": "600 generated condition sets over 8-, 16- and 32-bit unknowns with planted solutions or planted contradictions (factor a 24-bit product of two primes, invert a checksum of four bytes, a system of mixed xor and add equations, x times x equal to a non-square); and 300 clause files in a plain text format, satisfiable and not, from 50 to 20,000 variables, each under 1 MB.",
+      "check": "Every satisfiable condition set yields a model that the independent evaluator accepts, every planted contradiction is reported unsatisfiable, and for all 8-bit sets the answer equals exhaustive evaluation; the 24-bit factoring instance is solved in under a minute, with decisions, conflicts and learned clauses printed.",
+      "followups": [
+        {
+          "when": "After the planted instances are answered correctly",
+          "intent": "Get the clause-level search right in its parts: propagation that watches two literals per clause so that assigning a variable touches only the clauses that might react, analysis of each conflict back to the first point where one cause dominates, a learned clause, and a jump back to the right level.",
+          "check": "On the clause files the answers match their generator's labels; propagation visits per assignment are printed and far below the number of clauses containing the variable; each learned clause, checked in a test mode, follows from the clauses before it by propagation."
+        },
+        {
+          "when": "With conflict learning working",
+          "intent": "Add the heuristics that make it practical: branch on variables active in recent conflicts with decaying scores, remember each variable's last value, restart on a schedule, and throw away learned clauses that have not been useful while keeping the short ones.",
+          "check": "A table over the 300 clause files shows total time and conflicts with each heuristic switched off in turn, each making the total worse, and the answers are identical in every configuration."
+        },
+        {
+          "when": "For turning arithmetic into clauses",
+          "intent": "Translate each bit-vector operation to gates and gates to clauses with one fresh variable per shared gate: ripple adders, shift-and-add multipliers, barrel shifters for symbolic amounts, signed and unsigned comparison, extraction, concatenation and extension. Translate a shared sub-expression once.",
+          "check": "For every operation at widths 1 to 6, all operand combinations are checked: the clauses with inputs fixed have exactly one model and its output bits equal the evaluator's result; a 32-bit multiply produces a number of clauses in the low thousands, as printed."
+        },
+        {
+          "when": "Where division and remainder appear",
+          "intent": "Encode signed and unsigned division and remainder by introducing quotient and remainder with the defining multiplication and the bound on the remainder, without overflow in the check itself, and with the machine's exact results for a zero divisor at the solver level and for the smallest number divided by -1.",
+          "check": "At widths 1 to 5 all operand pairs agree with the evaluator for the four operations; a condition asking for x with x divided by 7 equal to 100 and x remainder 7 equal to 3 at 32 bits returns 703."
+        },
+        {
+          "when": "Once every operation is encoded",
+          "intent": "Do cheap work before the expensive work: simplify the conditions, substitute unknowns that an equation fixes or defines, narrow each unknown's possible range from comparisons, and answer from that alone when possible. Only what remains goes to clauses.",
+          "check": "Of the 600 condition sets the number decided without any clause search is printed and is at least a quarter; answers are identical with the pre-pass on and off; total time with it on is lower."
+        },
+        {
+          "when": "Should an unsatisfiable answer be doubted",
+          "intent": "A wrong unsatisfiable answer would silently hide a reachable fault, and it cannot be checked by evaluation. Have the solver write a proof for unsatisfiable answers as the list of learned clauses in order, and write a separate small checker that confirms each one follows by propagation and that the empty clause is reached.",
+          "check": "Proofs for all unsatisfiable clause files under 5,000 variables pass the checker, each proof file staying under 8 MB and deleted after checking; a proof with one learned clause altered is rejected at that clause."
+        },
+        {
+          "when": "Given a model for a path",
+          "intent": "Models should be pleasant: prefer small values and printable bytes where the conditions allow, by asking again with extra soft preferences, and keep the solver usable step by step so that a path's conditions are added one at a time and earlier work is reused when the next branch is tested.",
+          "check": "For a path needing only that the first byte is above 64, the model is 65 with other bytes 0; exploring a 200-branch path with step-by-step solving takes at most a fifth of the clause-search time of solving each prefix from scratch, both printed."
+        },
+        {
+          "when": "Next, connecting it to exploration",
+          "intent": "Use the new solver for every feasibility question in exploration, with the value-trying solver kept as a quick first attempt, and revisit the programs that had unconfirmed paths. Put a time limit on each query and report queries that ran out.",
+          "check": "The five-byte needle program now reports its path confirmed with a reproducing input; all 40 path-count programs still match their table; the summary prints queries asked, answered by each solver, and timed out."
+        }
+      ]
+    },
+    {
+      "theme": "Memory at symbolic addresses and fault detection",
+      "kind": "add",
+      "intent": "Real programs index arrays with their input. A load or store at an address that depends on unknowns has to be modelled faithfully, a read sees the latest write to the same address and otherwise the earlier contents, and every such access is also a question: can this address fall outside the block it belongs to? I want each reachable fault, out-of-bounds access, division by zero, failed assert, bad jump, reported once with an input that the interpreter confirms.",
+      "fixtures": "50 programs with planted faults reachable only through particular inputs (an off-by-one in a copy loop of input-chosen length, an index checked as signed but used as unsigned, a length field that wraps when 4 is added, a lookup table read after a guarded write), each tagged with the fault's line and kind, plus 30 similar programs where a correct guard makes the fault impossible.",
+      "check": "All 50 planted faults are reported with the tagged line and kind and an input that reproduces the fault in the interpreter; none of the 30 guarded programs reports a fault; the wrap-around length case is found with a length within 4 of the top of the 32-bit range.",
+      "followups": [
+        {
+          "when": "After the planted faults reproduce",
+          "intent": "Model each memory block as a chain of writes over its initial contents, with a read expressed as a choice between the written values by comparing addresses. Resolve the comparison at once when addresses are concrete or provably different, so that ordinary code pays nothing for the generality.",
+          "check": "A program that writes 100 concrete slots and reads one back yields a constant, with zero solver queries printed; a read at a symbolic index after two symbolic writes returns the right value for each of the aliasing cases, confirmed by replay of a model for each."
+        },
+        {
+          "when": "With writes and reads chained",
+          "intent": "Work out which block a symbolic pointer can refer to. Where it can only be one, constrain it to that block and check its bounds; where it could be several, fork per block up to a limit; and offer the alternative of a single flat memory for comparison.",
+          "check": "A pointer chosen by an input bit between two buffers forks into two paths, each with its own bounds check; results on the 80 programs are the same under the per-block and the flat model, with the per-block one asking fewer or cheaper queries as the printed totals show."
+        },
+        {
+          "when": "For translating memory to the solver",
+          "intent": "Give the solver what it needs for reads over writes: expand them lazily, adding the fact that two reads agree only when a candidate model actually gives them equal addresses and different values, instead of emitting every pair up front.",
+          "check": "On a program with 200 symbolic reads from a 256-entry table the lazy method adds a small fraction of the possible pairwise facts, both numbers printed, and returns the same answers as full expansion on 300 generated memory conditions."
+        },
+        {
+          "when": "Where sizes come from the input",
+          "intent": "Handle allocation with a symbolic size and copy and fill instructions with a symbolic length, which are where real overflows live. Bound the sizes considered, check both the start and the end of the touched range, and catch a size computation that wraps.",
+          "check": "A program allocating n times 4 bytes for an input n and then writing n entries is reported with an n whose product wraps to a small block; a copy of input-chosen length into a 64-byte buffer is reported with length 65 or more and confirmed by replay."
+        },
+        {
+          "when": "Once overflows are caught",
+          "intent": "Add the memory faults that need history: reading memory never written, using a block after it was freed, freeing twice, and writing over a saved return address on the stack. Each needs a little state per block or per byte kept alongside the values.",
+          "check": "Four programs each plant one of these behind an input condition and the engine reports the kind, the line and a reproducing input for each; the interpreter, given the same checks, reports the same kind on replay."
+        },
+        {
+          "when": "Should the same fault be reported many times",
+          "intent": "A fault inside a loop is reached along hundreds of paths. Report each distinct fault once, keyed by instruction and kind and call chain, keep the shortest reproducing input, and count how many paths reached it. Then keep exploring past it under the assumption that the fault did not happen.",
+          "check": "A faulty copy loop reached along 300 paths appears as one report with a path count of 300 and the smallest input found; exploration continues and finds a second planted fault after it in the same program."
+        },
+        {
+          "when": "Given programs with user assertions",
+          "intent": "Let a program state what it expects: assert and assume instructions, and a way to mark some inputs as constrained, a length between 1 and 64, text bytes only. Assumptions narrow exploration; assertions are faults when they can fail.",
+          "check": "A sorting routine with an assertion that its output is ordered is explored for all inputs of length 4 with no failure, and a deliberately broken comparison makes the engine report a failing 4-byte input that replays to the failed assert."
+        }
+      ]
+    },
+    {
+      "theme": "Cutting solver time during exploration",
+      "kind": "optimise",
+      "intent": "Exploration is now dominated by the solver. Measure it on a fixed set of 60 programs explored to a fixed path budget: total time, the share spent in simplification, clause translation and clause search, the number of queries and how long the slowest take. Then cut the total at least threefold without changing which paths, faults and branch coverage are found.",
+      "fixtures": "The 60 programs drawn from earlier sessions plus five larger generated ones of 2,000 to 5,000 instructions (a text-protocol parser, a checksum-guarded record reader, an interpreter for a tiny stack language), each with a path budget giving one to three minutes at the start; saved summaries of paths, faults and covered branches per program.",
+      "check": "A table per program shows time and query counts before and after with the total at least three times lower; the sets of reported faults and covered branches are identical to the saved summaries, and every generated input still replays to its path.",
+      "followups": [
+        {
+          "when": "After the measurements are laid out",
+          "intent": "Most queries on a path repeat most of the previous one. Split a path's conditions into groups that share no unknowns, send the solver only the group the new branch condition touches, and reuse the earlier model for the rest.",
+          "check": "The average number of conditions per query falls by a printed factor on the parser and record-reader programs, and the answers of 5,000 recorded queries are the same with and without the split."
+        },
+        {
+          "when": "With queries cut down to what matters",
+          "intent": "Remember answers. Keep a store of solved condition sets so that an identical one is answered at once, a superset of an unsatisfiable set is unsatisfiable, and a stored model is tried against a new set before any search. Keep the store bounded.",
+          "check": "The table gains a column for queries answered from the store, above 40 percent on loop-heavy programs; a test confirms each kind of reuse and that the store never exceeds its configured size."
+        },
+        {
+          "when": "Should clause search still dominate",
+          "intent": "Profile the inner loops of the clause solver itself, propagation and conflict analysis, and rework their data layout for Python: flat lists of integers instead of objects, no allocation inside the loop, and clause translation results reused across queries on the same path.",
+          "check": "Propagations per second on the 20 largest clause files are reported before and after, at least doubled; all 300 clause files give the same answers, and unsatisfiable proofs still pass the checker."
+        },
+        {
+          "when": "Once the solver is leaner",
+          "intent": "Look at the expression side: simplification is re-run on sub-expressions it has already seen, and evaluation of models against conditions walks shared nodes repeatedly. Cache per node and make both linear in the number of distinct nodes.",
+          "check": "Time in simplification and model evaluation drops by at least half on the stack-language interpreter program, as the per-phase table shows, with the 120 rewrite cases and the random-expression agreement test unchanged."
+        },
+        {
+          "when": "For machines with several processors",
+          "intent": "Explore independent parts of the path tree in separate worker processes, handing out unexplored states and gathering results, with the final report identical to a single-process run whatever the timing.",
+          "check": "With four workers the larger programs finish their budgets at least twice as fast, and the sorted list of paths, faults and inputs is byte-identical across five runs and to the single-process list."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring the value-trying solver",
+      "kind": "remove",
+      "intent": "The first solver, the one that tries candidate input values, is still wired in as a quick first attempt, with its own unknown answer and its unconfirmed-path marking. Since the store of earlier models and the range pre-pass now cover the easy cases better, it only adds a second code path and a second kind of answer. Take it out for good, move everything that relied on it over to the clause-based solver, and remove the unconfirmed status wherever it no longer has a source.",
+      "fixtures": "The 60-program measurement set with its saved summaries and timings; the 40 path-count programs; every test that names the old solver or the unconfirmed marking, 35 tests by a count taken at the start.",
+      "check": "No source file refers to the old solver; the full suite passes with the 35 tests either moved to the remaining solver or replaced by an equivalent check; the 60 summaries are unchanged and total time is no worse than 5 percent above the last session's figure.",
+      "followups": [
+        {
+          "when": "After the old solver's code is gone",
+          "intent": "Some tests used the old solver as the trusted judge for small widths. Give them a judge that is clearly test-only: exhaustive evaluation with the independent evaluator, living under the tests folder and importable by nothing in the product.",
+          "check": "A test that scans the product's import lines finds no reference to the tests folder; the 8-bit exhaustive comparisons of the solver session run against the new judge with the same case counts as before."
+        },
+        {
+          "when": "With one solver answering everything",
+          "intent": "The answer unknown used to mean too many unknown bytes. It now only arises from a query timing out, so rework how a timed-out branch is treated: say so by its real name, keep the state aside, and retry the kept states with a larger limit when the rest of the exploration has finished.",
+          "check": "A program with one deliberately hard branch reports it as timed out on the first pass and resolved on the retry pass, with both times printed; the summary no longer contains the word unconfirmed."
+        },
+        {
+          "when": "Where options and output mentioned it",
+          "intent": "Remove the command-line options, statistics columns and documentation that belonged to the old solver, make the old option spelling fail with a message saying it is gone and what replaces it, and bring the notes on how the program is organised up to date.",
+          "check": "The help text and statistics show no trace of the old solver; passing the old option exits non-zero with the replacement named; the notes describe a single solving pipeline from pre-pass to clause search."
+        },
+        {
+          "when": "Before leaving the solver alone",
+          "intent": "The candidate-value idea had one real merit: constants from the program text make good guesses. Keep that as a hint to the remaining solver, initial preferred values for the unknown bits, and measure whether it helps.",
+          "check": "With hints on, conflicts on the 60-program set fall or stay level in total, both totals printed, and answers are identical; the hints are a few lines inside the clause solver's value choice, not a separate solver."
+        }
+      ]
+    },
+    {
+      "theme": "Search order, loops and merging of states",
+      "kind": "add",
+      "intent": "With loops and nested conditions the number of paths outgrows any budget, so which paths get explored first decides what is found. Give me a choice of search orders with a sensible default aimed at covering new branches, proper handling of loops whose bound depends on the input, and merging of states that meet again at the same point so that a run of independent ifs does not double the paths each time.",
+      "fixtures": "25 larger generated programs with known branch counts and planted deep faults: parsers with loops over an input of up to 64 bytes, a routine with 30 independent conditions in sequence, a maze walker where one input sequence of 24 moves reaches the exit, and the three large programs of the speed session.",
+      "check": "Under the same budget of paths, the coverage-seeking order covers at least 20 percent more branches than depth-first on most of the 25 programs, per the printed table; the 30-condition routine finishes with state merging in under 100 states where plain forking would need over a thousand million; the maze exit input is found and replays.",
+      "followups": [
+        {
+          "when": "After the search orders are compared",
+          "intent": "Offer depth-first, breadth-first, random path selection that favours states near the root, and a coverage-seeking order that ranks states by their distance to the nearest uncovered branch in the program's flow graph, with a mix of two orders in rotation as the default.",
+          "check": "Each order's states-explored sequence is reproducible from a seed; the distance figures for a small hand-drawn flow graph match hand-worked values; the default mix is never worse than both of its parts on more than a few of the 25 programs."
+        },
+        {
+          "when": "With a default order chosen",
+          "intent": "Build the flow graph the orders need: basic blocks, edges including computed jumps resolved so far, call edges, loops found by their back edges, and which blocks dominate which. Write it out as text.",
+          "check": "For ten programs the block and edge counts match counts made by hand or by the generator; the loop list of the parser names its three loops with their header lines; an unreachable block is listed as such."
+        },
+        {
+          "when": "For loops bounded by the input",
+          "intent": "Stop loops from swallowing the budget: limit how many times one path may go round each loop, raise the limit gradually across the run, and prefer states that leave a loop over states that iterate again once the body is covered.",
+          "check": "On a parser with a 64-byte input loop, branches after the loop are covered within the first 200 states with the loop policy and not within 5,000 without it; the report states the highest iteration count explored per loop."
+        },
+        {
+          "when": "Where two states meet at the same instruction",
+          "intent": "Merge them when it pays: registers and memory cells that differ become a choice on the condition that separated the two paths, and the path conditions are joined. Estimate beforehand whether the merged state will make later queries harder, and skip merging when values that later steer branches or addresses would become choices.",
+          "check": "The 30-condition routine explores fewer than 100 states and still yields an input for each of its 60 branch sides; on the parsers, merging with the estimate on never makes total time worse than merging off by more than 10 percent."
+        },
+        {
+          "when": "Once merging is selective",
+          "intent": "Summarise functions that are called many times: explore a function once on fully symbolic arguments within a small budget, record each path's condition and effect, and apply the summary at later calls instead of re-exploring, falling back when the budget did not cover the function.",
+          "check": "A byte-classification helper called 64 times is explored once, as the statistics show; the caller's faults and coverage are the same with summaries on and off, and time is lower with them on."
+        },
+        {
+          "when": "Should a long exploration be interrupted",
+          "intent": "Let a run be stopped and resumed: write the queue of unexplored states, the coverage so far and the fault list to a file under scratch/ at intervals and at an interrupt, safely, and continue from it later. Keep the file under 8 MB by storing states as the decisions that lead to them.",
+          "check": "A run stopped at three seeded points and resumed ends with the same fault list and coverage as an uninterrupted run; a save file cut off halfway is detected and the previous good one is used."
+        },
+        {
+          "when": "Given a target line to reach",
+          "intent": "Add directed exploration: I name an instruction or a fault site, and the search prefers states closest to it, prunes states from which it cannot be reached, and stops at the first input that gets there.",
+          "check": "Aimed at the maze exit, the engine finds the 24-move input after exploring a fraction of the states the default order needs, both counts printed; aimed at an unreachable block it stops and says no path exists within the flow graph."
+        }
+      ]
+    },
+    {
+      "theme": "Clear layers for expressions, solving and exploration",
+      "kind": "refactor",
+      "intent": "The engine has grown in a hurry. The exploration loop reaches into the solver's clause tables, the memory model builds solver facts directly, search orders, merging and summaries each patch the state object in their own way, and fault checks are scattered through the instruction handlers. I'd like clean layers, expressions, solver, machine state, exploration policy, with narrow interfaces, so that a new instruction, a new fault check or a new search order is one small addition in one place. Results must not change at all.",
+      "fixtures": "The complete unittest suite; saved exploration records for 100 programs under fixed seeds and budgets, listing paths, inputs, faults, coverage and statistics, about 9 MB under scratch/ written before the change; the 60-program timing table.",
+      "check": "All tests pass; the 100 saved records are reproduced byte for byte; total time on the 60 programs is within 5 percent of the table; and the notes on how the program is organised describe each layer and what it may import, enforced by a test that reads import lines.",
+      "followups": [
+        {
+          "when": "After the saved records reproduce",
+          "intent": "Describe each instruction once, its encoding, its concrete meaning, its symbolic meaning and the faults it can raise, and have the assembler, disassembler, interpreter and symbolic machine all read that one description. Prove it by adding a new instruction.",
+          "check": "A population-count instruction is added as a single table entry plus its clause translation, and is covered automatically by the instruction-table test, the concrete-against-symbolic comparison and the 4-bit exhaustive solver check."
+        },
+        {
+          "when": "With instructions described once",
+          "intent": "Make fault checks pluggable: each is a small object asked at the relevant instructions whether a fault is possible, with its own state per block if it needs any, registered in one list and switchable from the command line.",
+          "check": "The existing fault kinds are each one registered checker with no fault logic left in the instruction handlers, as a source scan in a test confirms; a new checker for shifts by amounts of 32 or more is added in one file and finds a planted case."
+        },
+        {
+          "when": "Where exploration touches the solver's insides",
+          "intent": "Give the solver one front door: assert a condition, push and pop a level, check, get a model, get statistics. Move caching, splitting into independent groups, lazy memory facts and timeouts behind it as stackable stages.",
+          "check": "No module outside the solver package imports its clause structures; each stage can be switched off alone and a test shows answers on 5,000 recorded queries are identical in every combination."
+        },
+        {
+          "when": "For search orders and merging",
+          "intent": "Define what a search policy is, something that is offered new states and asked for the next one, and what a state transformer is, and rewrite the orders, loop limits, merging, summaries and directed search as such pieces that can be combined by name.",
+          "check": "A command lists the available policies and transformers; a run configured by names reproduces the saved records; a new policy that prefers the shortest path condition is added in under 40 lines."
+        },
+        {
+          "when": "Once the layers hold",
+          "intent": "Clean up state saving. The resume file, the worker hand-off and the saved records each serialise states their own way; give states one versioned encoding used by all three, and keep reading the resume files written before this session.",
+          "check": "Three resume files saved before the change continue to the same final results; a state passed between workers and one written to a resume file encode to identical bytes; the encoding's version is printed by an inspect command."
+        }
+      ]
+    },
+    {
+      "theme": "Test suites, coverage reports and fault triage",
+      "kind": "add",
+      "intent": "The end product is a set of tests somebody can keep. For a program, write a suite of concrete inputs that together take every reachable branch side and trigger every fault found, as small as it can reasonably be, with a report of what is covered, what is not and why. Every input in the suite must be replayed through the interpreter and confirmed to do what the report claims before it is written.",
+      "fixtures": "The 25 programs of the search session and the 50 planted-fault programs, with their known branch counts and fault tags; for five small programs the true smallest covering suite size, found by exhaustive search over subsets in the tests.",
+      "check": "For each program the written suite replays to exactly the coverage and faults the report states; every planted fault has an input in the suite; on the five small programs the suite size is within one of the true smallest; suites and reports for all 75 programs total under 5 MB.",
+      "followups": [
+        {
+          "when": "After every suite input is confirmed by replay",
+          "intent": "Choose the suite well: from all path inputs gathered, pick a small subset that still covers every branch side and fault, by repeatedly taking the input that covers the most still-uncovered items and then dropping any that became redundant. Shorter and plainer inputs win ties.",
+          "check": "On the parsers the suite is at most a tenth of the number of explored paths while its replayed coverage equals the full set's; removing any single input from a suite loses some covered item, as a test verifies."
+        },
+        {
+          "when": "With small suites written",
+          "intent": "Explain what is not covered. For each uncovered branch side say whether it was proved unreachable, with the conflicting conditions shown in terms of the source, or was not reached within the budget, or was cut off by a loop or path limit, and show the nearest covered point.",
+          "check": "A program with one truly dead branch, one branch behind a 40-iteration loop and one behind a timed-out query reports the three with the three different reasons; for the dead one the conditions shown are a minimal contradictory subset."
+        },
+        {
+          "when": "For each fault in the report",
+          "intent": "Make fault reports actionable: the kind and source line, the call chain, the reproducing input, the path condition simplified to the few constraints that matter, and the input shrunk to the shortest and smallest values that still trigger the same fault.",
+          "check": "The wrap-around length fault's report shows a constraint equivalent to the length being at least 2 to the 32 minus 4, and its shrunk input replays to the same fault kind at the same line; shrinking never changes a fault's identity across the 50 programs."
+        },
+        {
+          "when": "Where two versions of a program are compared",
+          "intent": "Add a comparison mode: given an old and a new version of a program, run the old suite on the new version and report behaviour changes, then explore both together to look for an input on which their outputs differ, which is a search like any other with the difference as the target.",
+          "check": "For ten program pairs with a planted behavioural change the mode prints an input on which the outputs differ, confirmed by running both in the interpreter; for five pairs that differ only in instruction order it reports no difference within the budget."
+        },
+        {
+          "when": "Once reports are complete",
+          "intent": "Write the outputs in durable forms: each test input as its own small file with a manifest that records what it covers, a coverage listing of the source annotated per line and per branch side, and a machine-readable summary. A later run with an existing suite should start from it and only add what is new.",
+          "check": "A second run on an unchanged program adds zero tests and says so; after a branch is added to the program, the run adds exactly the tests for the new branch sides, and the manifest's claims all hold on replay."
+        },
+        {
+          "when": "Given a suite that should stay honest",
+          "intent": "Measure how good a suite is beyond branch coverage: make small deliberate changes to the program one at a time, a flipped comparison, an off-by-one constant, a swapped operator, and count how many of them the suite's recorded outputs detect. Use the engine to look for an input that exposes each undetected one.",
+          "check": "For the sorting and parser programs the report gives changes made, detected and undetected; for at least half of the undetected ones the engine produces a new input that exposes the change and adds it to the suite, raising the detected count on a rerun."
+        }
+      ]
+    }
+  ]
+}

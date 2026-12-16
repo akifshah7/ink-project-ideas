@@ -1,0 +1,424 @@
+{
+  "version": 1,
+  "id": "processor-pipeline-and-cache-simulator",
+  "title": "Processor pipeline and cache simulator",
+  "name": "uarchsim",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want a simulator that runs programs for a small instruction set through a model of a processor, cycle by cycle, and tells me how fast a given design would be and why. The hard part is that the timing model must never change what the program computes: forwarding, stalls, flushed wrong-path work, renamed registers, reordered loads and stores and caches that hold dirty data all have to leave exactly the state a plain one-instruction-at-a-time run leaves, while every cycle is accounted for. It should end up with an assembler and a plain reference simulator, a five-stage pipeline, a family of branch predictors, a cache hierarchy with prefetching and address translation, an out-of-order core with precise recovery, checkpoints and sampled simulation with error bounds, and reports that break cycles per instruction down by cause and compare designs.",
+  "persona": "Computer architecture student who runs each change on small assembly programs with hand-worked cycle counts and on generated ones, and reports the counters and tables the commands printed.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. The command, uarchsim, prints its name and runs a first smoke check: it executes a built-in three-instruction program that adds 2 and 3 into a register and stops, and prints r1=5 after 3 instructions. Use only the C standard library, no outside code and no network. Assembled programs, execution traces, checkpoint files and reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Instruction set, assembler and reference simulator",
+      "kind": "add",
+      "intent": "The project is a cycle-level processor simulator in C, named uarchsim, that runs programs for its own small instruction set and reports how a given processor design performs on them. Start with the ground truth: define a 32-bit instruction set with 32 registers, loads and stores, branches, calls, multiply and divide, and a system-call instruction for output and exit; then write an assembler, a program image format, and a plain simulator that executes one instruction at a time with no notion of timing. Everything later gets checked against that plain simulator.",
+      "fixtures": "25 hand-written assembly programs with known answers, such as counting the 1,229 primes below 10,000, the 20th term of the sequence in which each term is the sum of the two before it being 6765, and the checksum of 1,000 sorted numbers; and 500 seeded random valid programs of about 2,000 instructions each from a generator in the project.",
+      "check": "All 25 programs print their known answers; the instruction count of each run is printed and repeats exactly; and assembling, disassembling and assembling again gives byte-identical images for all 525 programs.",
+      "followups": [
+        {
+          "when": "After the 25 known answers come out",
+          "intent": "Test every instruction directly at its edges: division by zero with a defined result, overflow wrapping, shift amounts of 32 or more, extension of short immediates, and comparisons at the signed and unsigned limits. Write the defined result for each edge into the notes.",
+          "check": "A directed test per instruction covers the listed edges and passes, with a printed count of cases, and the notes list the defined result for each edge."
+        },
+        {
+          "when": "With every instruction pinned down",
+          "intent": "Add traps: an illegal instruction, an unaligned access and an access outside memory each transfer to a handler address held in a control register, with the faulting address saved and a return-from-trap instruction.",
+          "check": "Three test programs each take one kind of trap, print the saved faulting address from their handler, return and finish with the expected register values."
+        },
+        {
+          "when": "Once traps work",
+          "intent": "Grow the assembler enough to write real workloads: labels, data directives, constant expressions and macros. Then write ten kernels of different character, among them chasing pointers through a linked list, a branch-heavy sort, a streaming array sum, a matrix product and a hash table.",
+          "check": "The ten kernels assemble and each prints a checksum equal to one worked out by a separate small C test of the same algorithm on the same seeded data."
+        },
+        {
+          "when": "Now that there are workloads worth recording",
+          "intent": "Write an execution trace in a compact binary form with separate record kinds for plain instructions, memory accesses, branches and traps, and a reader that turns it back into text.",
+          "check": "The trace of 1,000,000 instructions is under 8 MB, reading it back reproduces the text trace of the same run exactly, and record counts by kind sum to the instruction count."
+        },
+        {
+          "when": "Where programs need more memory than a flat array",
+          "intent": "Make memory sparse, allocated by page on first touch, with a read-only code region, a stack, and a system call that extends the data area. Report pages touched.",
+          "check": "A kernel that touches 3 widely separated regions reports only the touched pages, a store into code traps unless a writable-code setting is on, and extending the data area returns the new limit."
+        },
+        {
+          "when": "Given traces of the ten kernels",
+          "intent": "Add an instruction-mix profile: counts per class of instruction, execution counts per basic block, and the hottest blocks by name of the nearest label.",
+          "check": "Per-class counts sum to the instruction count for each kernel, block counts times block lengths sum to the same total, and the hottest block of the array-sum kernel is its inner loop."
+        }
+      ]
+    },
+    {
+      "theme": "Five-stage pipeline with hazards",
+      "kind": "add",
+      "intent": "Now timing. Model the classic five-stage pipeline cycle by cycle: fetch, decode, execute, memory and write-back, with a latch between each pair. Deal with data hazards by forwarding results and by stalling one cycle when a load is followed at once by a use, and with control hazards by flushing wrongly fetched instructions when a branch is resolved. Report cycles and cycles per instruction, and the final registers and memory must equal the plain simulator's.",
+      "fixtures": "30 hand-worked short sequences with their cycle counts written out, for example five independent instructions taking 9 cycles, a load followed by a use taking one more, and a taken branch resolved in execute costing 2; plus the 25 programs, the ten kernels and the 500 random programs.",
+      "check": "The 30 sequences give exactly the written cycle counts; for every program the final registers, memory checksum and instruction count equal the plain simulator's; and cycles per instruction is printed for each, never below 1.",
+      "followups": [
+        {
+          "when": "After the written cycle counts match",
+          "intent": "Print a text diagram for a chosen range of cycles showing which instruction sits in each stage, with stalls and flushed slots marked.",
+          "check": "The diagrams for 10 of the hand-worked sequences equal stored expected text, and every instruction that commits appears in write-back exactly once."
+        },
+        {
+          "when": "With the diagram available",
+          "intent": "Make each forwarding path a setting that can be turned off, falling back to stalling, and tabulate the cost of each missing path.",
+          "check": "With all forwarding off every program still ends in the same state, and a table prints cycles per instruction for five forwarding settings, lowest with all paths on."
+        },
+        {
+          "when": "Once forwarding is configurable",
+          "intent": "Let the stage where branches are resolved be a setting, decode or execute, with the extra forwarding and stalls that resolving in decode needs.",
+          "check": "Hand-worked cases show a taken-branch cost of 1 cycle when resolved in decode and 2 in execute, and all programs keep their final state under both."
+        },
+        {
+          "when": "When an operation takes more than one cycle",
+          "intent": "Give multiply a 3-cycle and divide a 20-cycle execute, holding up the instructions behind them correctly.",
+          "check": "A hand-worked sequence with one divide takes the written number of cycles, and a kernel's cycle count rises by exactly its count of multiplies times 2 plus divides times 19 when nothing else changes."
+        },
+        {
+          "when": "Where a trap is raised partway down the pipeline",
+          "intent": "Make traps precise: everything older than the faulting instruction completes, the faulting one and everything younger have no effect, and the handler sees the same state as in the plain simulator.",
+          "check": "The three trap programs and 50 random programs with planted faults reach their handlers with registers and memory equal to the plain simulator's at the same point."
+        },
+        {
+          "when": "Should the total cycle count need explaining",
+          "intent": "Attribute every cycle to one cause: useful work, load-use stall, branch flush, or waiting on multiply or divide. The causes must add up.",
+          "check": "For every program the per-cause cycle counts sum exactly to total cycles, and the load-use count equals the number of such pairs counted from the trace."
+        },
+        {
+          "when": "Given the five-stage model",
+          "intent": "Allow a deeper pipeline as a setting, splitting fetch and memory into more stages, with the larger branch and load-use costs that follow from the depth.",
+          "check": "For depths 5, 7 and 9 the hand-worked taken-branch cost grows as written in the notes, final states are unchanged, and a table prints cycles per instruction per depth."
+        }
+      ]
+    },
+    {
+      "theme": "Branch predictors and target prediction",
+      "kind": "add",
+      "intent": "Branches are costing the most cycles. Add prediction at fetch with a choice of predictors: always not taken, backward taken, a table of two-bit counters indexed by address, a predictor that mixes the recent history of outcomes with the address, and a tournament that picks between two of them per branch. Add a target buffer for where to go and a return-address stack. Report accuracy and the effect on cycles per instruction.",
+      "fixtures": "Pattern programs with known results: a 1,000-iteration loop run 100 times, where two-bit counters must mispredict about once per loop exit; a strictly alternating branch, where counters are wrong about half the time and a history predictor almost never after warming up; a branch with a repeating pattern of length 7; calls nested 20 deep; plus the ten kernels.",
+      "check": "The loop program shows between 100 and 102 mispredictions with two-bit counters; on the alternating branch the history predictor mispredicts under 1 percent against 40 to 60 percent for counters; final states equal the plain simulator's; and a table prints accuracy and cycles per instruction per predictor per kernel.",
+      "followups": [
+        {
+          "when": "After the pattern programs behave as predicted",
+          "intent": "Sweep table sizes from 64 to 16,384 entries and show what happens when different branches share an entry, using a generated program with several thousand branches.",
+          "check": "A table of accuracy against size rises towards a plateau on the many-branch program, and a two-branch program built to collide shows the loss disappear when the table grows."
+        },
+        {
+          "when": "With table sizes explored",
+          "intent": "Build the target buffer properly, with tags, sets and ways, and predict indirect jumps through tables by their last target. A missing target costs cycles even when the direction was right.",
+          "check": "A jump-table program cycling among 4 targets shows a printed indirect misprediction rate near 100 percent and one that repeats a target near 0, and target-buffer hit rates are printed per kernel."
+        },
+        {
+          "when": "Once targets are predicted",
+          "intent": "Give the return-address stack a fixed depth with wrap-around on overflow, and restore it after a flush so wrong-path calls and returns do not corrupt it.",
+          "check": "Calls nested 20 deep with a depth-16 stack mispredict exactly the 4 outermost returns, and a program with calls on mispredicted paths shows no extra return mispredictions with restore on."
+        },
+        {
+          "when": "Now that history drives prediction",
+          "intent": "Update the history at prediction time and repair it on a misprediction, and compare with updating only when the branch resolves.",
+          "check": "On a tight loop whose body is shorter than the pipeline, accuracy with early update and repair is printed higher than with late update, and final states are unchanged."
+        },
+        {
+          "when": "Where each branch has its own habit",
+          "intent": "Add a predictor with per-branch history, and a loop predictor that learns a fixed trip count and predicts the exit exactly.",
+          "check": "On the 1,000-iteration loop the loop predictor shows zero mispredictions after the first two runs of the loop, and the per-branch predictor gets the length-7 pattern right over 99 percent of the time."
+        },
+        {
+          "when": "Should a learned weighted vote do better",
+          "intent": "Add a predictor that keeps a small set of weights per entry and sums them against the history bits, and compare all predictors at the same storage budget in bits.",
+          "check": "Every predictor reports its storage in bits, a table compares accuracy at 4, 16 and 64 kilobits, and the weighted predictor's long-history result is printed for a branch that depends on one 30 branches back."
+        },
+        {
+          "when": "Given accuracy numbers per predictor",
+          "intent": "Report per branch: the 20 worst by mispredictions with address, nearest label, how often taken and how often wrong.",
+          "check": "Per-branch mispredictions sum to the total for each kernel, and the worst branch of the sort kernel is its data-dependent comparison."
+        }
+      ]
+    },
+    {
+      "theme": "Cache hierarchy with real data",
+      "kind": "add",
+      "intent": "Memory is not free. Model separate first-level instruction and data caches and a shared second level in front of memory, with sets, ways, line size, a replacement policy, dirty lines written back on eviction, and a latency per level that holds up the pipeline. The caches must hold the actual data, not only tags, so that a mistake in write-back shows up as a wrong program result. Report hits and misses per level.",
+      "fixtures": "Access-pattern programs with known miss counts: a cold sequential walk over 1 MB with 64-byte lines missing exactly 16,384 times, and two addresses mapping to one set that miss on every access when direct-mapped and never after the first two with two ways; and a deliberately simple second cache model in the tests, driven by the recorded address trace.",
+      "check": "The known miss counts are exact; per-level hits and misses equal the simple second model on traces of 1,000,000 accesses from each of the ten kernels; and every program's final state still equals the plain simulator's with data flowing through the caches.",
+      "followups": [
+        {
+          "when": "After hits and misses equal the second model",
+          "intent": "Offer several replacement policies: exact least recently used, a tree-of-bits approximation of it, first in first out, and seeded random. Compare their miss rates.",
+          "check": "Exact least-recently-used matches the second model on every trace, and a table prints miss rates for the four policies on the ten kernels."
+        },
+        {
+          "when": "With four policies compared",
+          "intent": "Add the unbeatable yardstick computed from the recorded trace: always evict the line whose next use lies farthest in the future.",
+          "check": "On every kernel trace and cache size tried, the look-ahead policy's miss count is no higher than any of the four real policies', and a hand-worked 12-access example matches."
+        },
+        {
+          "when": "Once there is a best possible figure",
+          "intent": "Classify every miss as first touch, capacity, meaning it would miss even in a fully associative cache of the same size, or conflict.",
+          "check": "The three classes sum to total misses for each kernel, the ping-pong program shows only conflict misses beyond the first two, and the 1 MB walk shows only first-touch misses."
+        },
+        {
+          "when": "Now that single levels are right",
+          "intent": "Define how the two levels relate: a setting in which the second level always contains what the first holds, evicting from the first when needed, and one in which a line lives in only one level. Add a write buffer between the levels.",
+          "check": "A checker confirms the containment rule every 10,000 accesses under the first setting and disjointness under the second, and final program states are unchanged under both."
+        },
+        {
+          "when": "Where access patterns are regular",
+          "intent": "Add prefetchers: next line, and a stride detector keyed by the address of the load instruction. Report how many misses they removed and how many prefetched lines were never used.",
+          "check": "On a walk with a stride of 3 lines the stride prefetcher removes over 90 percent of misses while next-line removes almost none, and useful and useless prefetch counts are printed."
+        },
+        {
+          "when": "Should address translation be part of the cost",
+          "intent": "Add 4-kilobyte pages with a small translation buffer and a cost for walking the page table on a miss.",
+          "check": "A walk touching one byte in each of 4,096 pages with a 64-entry buffer shows exactly 4,096 translation misses on the first pass, and the cycle count rises by that number times the walk cost."
+        },
+        {
+          "when": "For miss rates at many sizes in one pass",
+          "intent": "Compute, from one pass over a trace, the miss count a fully associative least-recently-used cache of every size would have, by recording for each access how many distinct lines were touched since the last use of the same line.",
+          "check": "The one-pass curve equals separate simulations at 6 cache sizes exactly on three kernel traces."
+        },
+        {
+          "when": "Given write-back and write buffers in play",
+          "intent": "Prove no data is ever lost on the way down: stress eviction with tiny caches and heavy store traffic, and flush everything at exit.",
+          "check": "With 2-line caches at both levels all 535 programs end with memory checksums equal to the plain simulator's, and the count of dirty lines written at exit is printed."
+        }
+      ]
+    },
+    {
+      "theme": "Faster simulation of long runs",
+      "kind": "optimise",
+      "intent": "Before the out-of-order core makes each cycle more expensive, measure how fast we simulate. On a 20-million-instruction run of the kernels, report simulated instructions per second for the plain simulator and for the pipeline with predictors and caches, and say where the time goes. Then make the slow parts faster. Every counter and every cycle count must stay identical.",
+      "fixtures": "The ten kernels with loop counts raised to 20,000,000 instructions each, run in memory with no trace written; and the stored full statistics output of each kernel under 4 machine settings taken before any change.",
+      "check": "A table gives simulated instructions per second before and after for both simulators; the reply says where the time went; both are measurably faster; and the statistics output for all 40 kernel-and-setting pairs is byte-identical to the stored output.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Decode each instruction once and keep the decoded form per page of code, discarding it when a store hits that page.",
+          "check": "Plain-simulator speed is printed before and after, higher after, and a self-modifying test program still runs the newly written instruction."
+        },
+        {
+          "when": "Where the pipeline model idles",
+          "intent": "During a long wait, such as a second-level miss or a divide, nothing changes from cycle to cycle. Jump over such stretches in one step while keeping every counter exact.",
+          "check": "Pipeline-model speed on the pointer-chasing kernel is printed before and after, at least twice as high after, with identical statistics."
+        },
+        {
+          "when": "Next, for the cache lookups",
+          "intent": "Measure time per cache access and tighten it: tags laid out together, cheaper bookkeeping for recency, no work repeated between levels.",
+          "check": "Time per cache access is printed before and after, lower after, and the miss counts still equal the simple second model on all traces."
+        },
+        {
+          "when": "Should counting itself be costly",
+          "intent": "Look at what statistics and optional tracing cost when they are off and when they are on, and make the off case free and the on case buffered.",
+          "check": "Speed with tracing off is within 2 percent of a build-time setting that removes tracing entirely, and speed with tracing on is printed before and after, higher after, with identical trace bytes."
+        },
+        {
+          "when": "Before leaving speed, with statistics unchanged",
+          "intent": "Speed the plain simulator's main loop further by executing a straight run of instructions as a unit between branches, without losing the exact point of a trap.",
+          "check": "Plain-simulator instructions per second is printed and at least 50 percent above the session's starting figure, and the three trap programs still report the exact faulting address."
+        }
+      ]
+    },
+    {
+      "theme": "Out-of-order core with precise recovery",
+      "kind": "add",
+      "intent": "Now the big one: an out-of-order core that handles several instructions per cycle. Instructions are renamed onto a larger pool of physical registers, wait in a queue until their operands are ready, execute when a unit is free, and are committed strictly in program order from a reorder buffer, so that mispredictions and traps can be undone exactly. Loads and stores need their own queue so a load can take its value from an earlier store that has not yet reached memory. Width and every size should be settings.",
+      "fixtures": "20 hand-worked sequences with the cycle each instruction issues and commits written out, for example two independent chains of 10 additions finishing in about half the cycles on a 2-wide machine; plus all 535 programs.",
+      "check": "The 20 sequences match their written issue and commit cycles; for every program each committed instruction's address and result equal the plain simulator's step by step; committed instructions per cycle never exceed the width; and cycles per instruction is below the five-stage figure on the kernels with independent work.",
+      "followups": [
+        {
+          "when": "After commits match the plain simulator step by step",
+          "intent": "Make renaming airtight: a map table, a free list, and release of the previous physical register when its replacement commits. Add a check each cycle that no physical register is lost or held twice.",
+          "check": "The per-cycle conservation check passes for every program, and a machine with only 4 spare physical registers still completes all programs with correct results."
+        },
+        {
+          "when": "With renaming conserved",
+          "intent": "Recover from a misprediction two ways, by restoring a saved copy of the map table taken at the branch, and by walking the reorder buffer backwards, and compare them.",
+          "check": "Both methods give identical committed results on all programs, and the printed recovery cycles per misprediction are lower with saved copies."
+        },
+        {
+          "when": "Once recovery is exact",
+          "intent": "Finish the load and store queue: forward from the youngest matching older store, make a load wait when a store only partly covers it, and detect a load that ran before an older store to the same address was known, squashing and re-running from that load.",
+          "check": "30 hand-made store-then-load cases including byte stores under word loads give the plain simulator's values, and the count of ordering violations is printed and above zero on the hash-table kernel."
+        },
+        {
+          "when": "Now that violations are detected",
+          "intent": "Learn from them: remember which loads have collided with which stores and make those loads wait for those stores next time.",
+          "check": "Ordering violations on the hash-table kernel drop by over 90 percent with the learning on, and cycles per instruction is printed lower than both always-wait and never-wait settings."
+        },
+        {
+          "when": "Where several instructions are ready at once",
+          "intent": "Pick the oldest first, let a result wake its dependants so they can run in the very next cycle, and limit execution by a pool of units: two for arithmetic, one multiplier, one divider, two memory ports.",
+          "check": "A chain of 100 dependent additions issues one per cycle with no gaps, and 4 simultaneous multiplies issue one per cycle on the single multiplier, as the written timeline says."
+        },
+        {
+          "when": "Should a trap sit on a wrongly predicted path",
+          "intent": "A fault raised by an instruction that is later flushed must never be taken, and one on the true path must be taken with exactly the plain simulator's state.",
+          "check": "100 random programs with faulting instructions planted after mispredicted branches take zero false traps, and the three trap programs reach their handlers in the same state as the plain simulator."
+        },
+        {
+          "when": "For the front of the machine",
+          "intent": "Model fetch width, a limit of one taken branch per cycle and a queue ahead of rename, and let wrong-path instructions disturb the caches and predictors as they would in a real machine.",
+          "check": "Wrong-path fetches are counted and printed, data-cache misses caused by wrong-path loads are reported separately, and committed results are unaffected."
+        },
+        {
+          "when": "Given a working out-of-order core",
+          "intent": "Report how full the reorder buffer, issue queue and load and store queue are as histograms, and the reason every time rename could not proceed.",
+          "check": "Each histogram sums to the cycle count, and the stall reasons, buffer full, no free register and queue full, sum to the cycles in which rename was blocked."
+        }
+      ]
+    },
+    {
+      "theme": "One front end, one memory system, one settings file",
+      "kind": "refactor",
+      "intent": "The five-stage pipeline and the out-of-order core each carry their own copy of fetch and prediction and their own wiring to the caches, settings are read in three places, and each part prints its statistics by hand. Make the two cores share one front end and one memory system, describe a whole machine in one settings file, and have every part report to one statistics registry. Trying a new machine should mean editing a settings file. No number in any output may change.",
+      "fixtures": "50 saved runs covering both cores, every predictor and several cache arrangements, each with its stored statistics output and, for 10 of them, stored pipeline diagrams.",
+      "check": "The whole test suite passes; all 50 runs reproduce their stored statistics and diagrams byte for byte; a machine not tried before is run from a settings file alone; and the notes on how the program is organised describe the shared parts and the settings file.",
+      "followups": [
+        {
+          "when": "With the 50 runs reproduced",
+          "intent": "Build the statistics registry: named counters, ratios declared once as formulas over counters, output in a fixed order as text and as comma-separated values, and a reset at a marker instruction.",
+          "check": "Both output forms carry the same values for all 50 runs, the text form equals the stored output, and resetting at a marker makes counts cover only the instructions after it."
+        },
+        {
+          "when": "Next, for the settings",
+          "intent": "Check a settings file once, in one place: set counts that are powers of two, sizes that fit together, known predictor names, no unknown keys. Print the settings in force with defaults filled in.",
+          "check": "A table-driven test of 20 bad settings files gives a message naming the key and the rule for each, and the printed settings of a run can be fed back in to reproduce it."
+        },
+        {
+          "when": "Where the order of calls between parts matters by accident",
+          "intent": "Give every clocked part the same two steps per cycle, work out next state then take it, so the order in which parts are visited cannot change the result.",
+          "check": "A test switch that shuffles the visiting order each cycle leaves the statistics of all 50 runs byte-identical."
+        },
+        {
+          "when": "Should the two cores talk to memory differently",
+          "intent": "Put one request-and-reply interface with a latency in front of the caches, used by both cores for instructions and data.",
+          "check": "A search finds no direct call into cache internals from either core, and the stored statistics are unchanged."
+        },
+        {
+          "when": "Before checkpoints are added",
+          "intent": "Hold the visible machine state, registers, control registers, memory and program position, in one structure with one comparison routine, used by the step-by-step check for both cores.",
+          "check": "The step-by-step check for both cores uses the one routine, a planted single-bit difference is reported with the register or address named, and all programs pass."
+        }
+      ]
+    },
+    {
+      "theme": "Checkpoints and sampled simulation",
+      "kind": "add",
+      "intent": "Long programs take too long cycle by cycle. Add saving the full state of a run to a checkpoint file and resuming from it. Then add sampled simulation: run the fast plain simulator most of the time, switch to the detailed model for short samples at regular intervals after warming the caches and predictors, and estimate cycles per instruction for the whole program with an error bound.",
+      "fixtures": "3 kernels with loop counts raised to 50,000,000 instructions each, and their true cycles per instruction from one full detailed run stored beforehand; checkpoint files are kept under 8 MB each and removed after use.",
+      "check": "Resuming from a checkpoint gives statistics byte-identical to an uninterrupted run; the sampled estimate is within 3 percent of the stored true figure on all 3 kernels with the stated interval containing it; and the sampled run is at least 10 times faster than the full detailed run.",
+      "followups": [
+        {
+          "when": "After resumed runs equal uninterrupted ones",
+          "intent": "Lay the checkpoint out in sections, registers, touched memory pages with runs of zeros squeezed, cache contents and predictor tables, with a format version and a check value per section.",
+          "check": "A checkpoint of a kernel using 4 MB of memory is under 8 MB, a flipped byte is refused with the section named, and a file cut short is refused instead of resumed."
+        },
+        {
+          "when": "With checkpoints checked",
+          "intent": "Compare warming choices: none, warming caches and predictors during the fast stretches, and a short detailed warm-up before each sample. Show the bias of each.",
+          "check": "A table prints the estimate's error against the stored truth for the three choices on all 3 kernels, with no warming the worst."
+        },
+        {
+          "when": "Once warming is settled",
+          "intent": "Choose the number of samples from the measured spread so that a requested interval width is met, taking more samples only when needed.",
+          "check": "For target widths of 5, 2 and 1 percent the printed sample counts rise, each achieved width is at or under its target, and each interval contains the stored truth."
+        },
+        {
+          "when": "Where a program moves through distinct phases",
+          "intent": "Detect phases: profile which basic blocks run in each interval, group intervals with similar profiles by repeatedly assigning them to the nearest group centre and recomputing centres, and simulate one representative per group, weighted by group size.",
+          "check": "On a generated program with 4 planted phases the grouping finds 4 groups matching the planted boundaries, and the weighted estimate from 4 samples is within 3 percent of the full detailed figure."
+        },
+        {
+          "when": "Should a checkpoint be resumed under different machine settings",
+          "intent": "Separate the program's own state from the machine's caches and predictors, so a checkpoint can be resumed under another design with cold structures and a warm-up.",
+          "check": "One checkpoint resumed under 3 different settings ends with the same program output and final state in each, and the statistics differ only as the settings imply."
+        },
+        {
+          "when": "Given one long run to cover",
+          "intent": "Cut a long run into a series of checkpoint files, one per sample point, so any single sample can be run again alone.",
+          "check": "Re-running sample 7 of 20 from its own checkpoint reproduces that sample's stored counters exactly, and the 20 files together stay under 30 MB."
+        }
+      ]
+    },
+    {
+      "theme": "Step-by-step and cross-model fault hunt",
+      "kind": "reliability",
+      "intent": "Go looking for programs and settings on which either core computes something different from the plain simulator, miscounts, or gets stuck, and fix what you find, each with a test that would have caught it. Use random programs under random machine settings checked step by step, the simple second cache model, laws the counters must obey, and malformed programs, settings and checkpoints. Tell me what you found.",
+      "fixtures": "10,000 seeded random programs, each run under a random machine setting, generated in memory; 200 malformed program images, settings files and checkpoint files; and the pattern programs with known counts.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the 10,000 runs print zero step-by-step differences; and each of the 200 malformed files is refused with a message naming the field or offset.",
+      "followups": [
+        {
+          "when": "After 10,000 random runs agree",
+          "intent": "Bias the generator towards what is hard: dense branches, stores and loads that partly overlap, faults just after mispredicted branches, and stores into code that is already in the pipeline. Cut any failing program down to a small one.",
+          "check": "5,000 biased runs print zero differences, and a fault planted behind a test-only switch is found and reduced to a program of under 30 instructions."
+        },
+        {
+          "when": "Where counters must obey laws",
+          "intent": "Check relations that have to hold: adding ways to a least-recently-used cache with the same sets never adds misses, a perfect predictor gives zero flushes, a cache larger than the program's memory misses only on first touch, cycles are never fewer than instructions divided by width, and every cycle breakdown sums to the total.",
+          "check": "Each relation is checked over 500 seeded programs and settings with a printed pass count and zero failures."
+        },
+        {
+          "when": "Whenever settings are legal but extreme",
+          "intent": "Run machines at the edges: a reorder buffer of one entry, queues of one entry, width larger than the buffer, a single-line cache, a predictor with one entry. Each must still finish with correct results or be refused by the settings check.",
+          "check": "A table of at least 15 extreme settings prints finished-and-correct or refused-with-reason for each, with none stuck."
+        },
+        {
+          "when": "Should a run go on long enough to strain the counters",
+          "intent": "Make sure nothing wraps: use a test hook to start cycle and instruction counters just below 4 billion and run across the boundary.",
+          "check": "Counters started near 4 billion continue past it with correct differences, and ratios printed across the boundary equal those of the same run started from zero."
+        },
+        {
+          "when": "For a machine that stops making progress",
+          "intent": "Add a watchdog that notices no commit for a set number of cycles, stops, and prints the oldest instruction with what it is waiting for.",
+          "check": "A fault planted behind a test-only switch that withholds a wake-up is caught by the watchdog, which names the waiting instruction and the missing operand, and no ordinary run triggers it."
+        }
+      ]
+    },
+    {
+      "theme": "Cycle breakdown reports and design sweeps",
+      "kind": "add",
+      "intent": "The payoff is explaining where the cycles went and comparing designs. I want a report that breaks cycles per instruction down by cause for each program: base work, branch mispredictions, each cache level, translation, and full queues. And I want a sweep command that runs a grid of settings, such as cache sizes by predictor by width, over a set of programs and prints a comparison table.",
+      "fixtures": "The ten kernels at 2,000,000 instructions each and a sweep grid of 48 machine settings, 480 runs in all, with results written as small text files.",
+      "check": "For every run the breakdown components sum exactly to total cycles per instruction; the pointer-chasing kernel's largest component is data-cache misses and the sort kernel's is mispredictions; the sweep table has 480 rows; and running the sweep twice gives byte-identical tables.",
+      "followups": [
+        {
+          "when": "After breakdowns sum to the totals",
+          "intent": "In the out-of-order core causes overlap. Attribute each cycle by what is holding up the oldest instruction in the reorder buffer at that moment, and document the rule.",
+          "check": "Out-of-order breakdowns sum exactly to total cycles for all kernels, and a hand-worked 40-cycle example matches the written attribution."
+        },
+        {
+          "when": "With attribution defined for both cores",
+          "intent": "Make the sweep resumable: each finished run is stored in a results folder with an index, and restarting skips what is done.",
+          "check": "A sweep stopped after 200 of 480 runs and restarted executes 280 runs and produces a table byte-identical to an uninterrupted sweep."
+        },
+        {
+          "when": "Once sweeps can be resumed",
+          "intent": "Give every design a cost from its storage in bits and its width, and list the designs that no other design beats on both cost and speed.",
+          "check": "The unbeaten list is printed with cost and mean cycles per instruction, every excluded design is shown with one that beats it on both, and a hand-made 6-design case matches a written answer."
+        },
+        {
+          "when": "Now that whole programs are summarised",
+          "intent": "Add a per-instruction timeline for a chosen window: the cycle of fetch, rename, issue, completion and commit for each instruction, filterable by address.",
+          "check": "The timeline for a hand-worked sequence equals the written cycles, and commit cycles in any window never decrease down the list."
+        },
+        {
+          "when": "Where the time goes inside a program",
+          "intent": "Profile by cycles instead of instruction counts: the top blocks by cycles spent, with their misses and mispredictions and the nearest label.",
+          "check": "Per-block cycles sum to the total for each kernel, and the top block of the pointer-chasing kernel is its load of the next pointer with the highest miss count."
+        },
+        {
+          "when": "Given two designs to choose between",
+          "intent": "Add a comparison report for two settings: speed-up per program, the geometric mean, which breakdown component changed most, and a plain-text bar chart.",
+          "check": "The geometric mean equals a recomputation from the per-program figures in a test, the chart has one bar per kernel, and comparing a design with itself reports a speed-up of exactly 1 everywhere."
+        }
+      ]
+    }
+  ]
+}

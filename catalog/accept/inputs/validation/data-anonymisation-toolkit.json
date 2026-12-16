@@ -1,0 +1,62 @@
+{
+  "idea": "data-anonymisation-toolkit",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest. The command, anonkit, prints its name and runs a first smoke check: it builds a ten-row table in memory with columns age, sex and district, counts how many rows are the only one with their combination of the three, and prints smoke: 10 rows, 3 unique, smallest group 1. Use only the Python standard library, no outside code and no network. Generated tables, hierarchies, release files, ledgers and reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator that writes a person table of 200,000 rows and 14 columns (about 7 MB) with skewed, realistic value frequencies and 500 planted rare combinations, plus an answer file with the number of groups, the unique rows and the group-size histogram counted by the generator as it writes.",
+      "expected": "The printed groups, unique rows, smallest group and group-size histogram equal the generator's answer file exactly; the share of rows below thresholds 2, 3, 5 and 10 is printed; and a description file naming a column that does not exist is refused with a clear message."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 200,000-row table with hierarchy files for 7 identifying columns having 3 to 6 levels each (about 9,000 level combinations); a small 2,000-row table with 4 columns where the generator finds the best combination by trying all 180; and expected results for k of 3, 5 and 10.",
+      "expected": "On the small table the chosen combination and its loss equal the try-everything answer for each k; on the large table the released file has no group below k apart from dropped rows within the allowed 2 percent; and the levels chosen, rows dropped and loss are printed."
+    },
+    {
+      "n": 3,
+      "fixtures": "A mangler that produces 15,000 damaged or awkward variants of small tables and settings files in memory (ragged rows, quotes inside quotes, a byte-order mark, mixed line endings, invalid byte sequences, a 3 MB single field, duplicate column names, empty files); and 300 seeded small tables of 50 to 500 rows with random hierarchies for which brute force over all level combinations is feasible.",
+      "expected": "All 15,000 variants end in a correct result or a clear message naming file and line, with no traceback; on the 300 small tables the lattice search equals brute force in every case; the independent checker confirms every released file from the earlier sessions; and the reply lists each fault found with its test."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 200,000-row table with a diagnosis column of 60 codes and an income column; 500 planted groups in which everyone shares one diagnosis; and 200 small tables of up to 14 rows for which the generator finds the fewest cells to blank by exhaustive search.",
+      "expected": "On the 200 small tables the number of blanked cells equals the exhaustive optimum in at least a stated share and never exceeds it by more than a stated number; on the large table every group meets k, the 500 planted single-diagnosis groups are found and remedied, and cells blanked per column are printed."
+    },
+    {
+      "n": 5,
+      "fixtures": "A 300,000-row table generated in memory from a seed (a 6 MB extract may be written and removed after the run); the earlier 200,000-row table and 300 small tables with their stored results and checksums of the released files.",
+      "expected": "A printed table gives seconds and peak memory per phase (reading, encoding, lattice search, writing) before and after, with the search faster by a stated factor; chosen levels, rows dropped and loss are the same; and checksums of the released files from the stored cases are identical."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 200,000-row person table with household ids and districts; a numeric table of 100,000 rows with 5 skewed money columns; and seeded noise runs of 200,000 draws per setting whose spread the tests can measure.",
+      "expected": "After swapping at a 5 percent rate the count of people per district, sex and age band is unchanged while the stated share of risky records has moved; micro-aggregated columns keep their totals exactly with every group at least the requested size; and measured noise spread for each setting is within a stated tolerance of the value the calibration formula gives."
+    },
+    {
+      "n": 7,
+      "fixtures": "Generated two-way and three-way tables with margins (up to 60 by 40, and 20 by 15 by 6) built from the person table and a business table of 30,000 firms with turnover; 300 small tables up to 5 by 5 whose least-cost suppression pattern is found by the generator by exhaustive search.",
+      "expected": "On every protected table the audit shows each unsafe cell cannot be pinned down more tightly than the required margin; on the 300 small tables the cost of the pattern is within a stated percentage of the exhaustive optimum on average and never unsafe; and suppressed-cell counts and cost are printed per table."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated survey of 60,000 households and 150,000 persons with 300 planted distinctive households (for example eight people, three generations); the same data as fixed-width files with a layout file, about 6 MB in all; and the stored outputs of all earlier sample runs.",
+      "expected": "Household-level risk reports the 300 planted households as at risk; a release protected at household level passes the independent checker for persons and for households; the fixed-width files load to tables equal to the delimited ones cell for cell; and all earlier sample runs give identical output."
+    },
+    {
+      "n": 9,
+      "fixtures": "Forty saved sample runs covering recoding, suppression, diversity, swapping, micro-aggregation, seeded noise, table protection, household and fixed-width releases, with the command lines used and checksums of every output file taken before the tidy-up.",
+      "expected": "The whole test suite passes; the same 40 saved samples give byte-identical output before and after, both through their old command lines and through equivalent plan files; and the notes on how the program is organised describe the plan, the step shape and the shared measuring module."
+    },
+    {
+      "n": 10,
+      "fixtures": "Six planned releases from the 200,000-row source (two record files, three tables, one noisy set of counts) run in sequence, with usefulness figures for two of them computed by the generator through a separate, plainly written route.",
+      "expected": "Each release folder holds data, plan, recoding record and a report under 200 KB; the usefulness figures for the two cross-checked releases equal the generator's to 9 decimal places; and the ledger lists six releases with cumulative budget and refuses a seventh that would exceed it."
+    }
+  ]
+}

@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "id": "cluster-job-scheduler-simulator",
+  "title": "Cluster job scheduler simulator",
+  "name": "clustersched",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a simulator that replays recorded job workloads onto a cluster of machines under different scheduling policies and tells me, with numbers I can defend, which policy is better and how many machines a workload really needs. The hard part is that the policies interact: packing tightly in several resources at once, sharing fairly between teams, letting urgent work evict batch work, and reserving room for big jobs all pull against each other, and the simulator itself has to be exact, repeatable and fast on hundreds of thousands of tasks. It should end up with a trace format and generator, packing policies with placement constraints, fair sharing with quotas, priorities with preemption and backfilling, machine failures and maintenance, an event-driven core, saved and resumable runs, comparison experiments with honest error bars, and a capacity search.",
+  "persona": "Capacity planner who runs each change against generated workload traces with known properties and reports the tables and summary lines the commands printed.",
+  "stack": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package. The command, clustersched, prints its name and runs a first smoke check: it places three built-in tasks on one built-in machine with 4 processors, first come first served, and prints their start times 0, 0 and 5 with the word placed. Use only the Go standard library, no outside code and no network. Generated traces, outcome files, saved simulation state and experiment results go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Trace format and first-come-first-served replay",
+      "kind": "add",
+      "intent": "I'm after a simulator of a compute cluster, written in Go and named clustersched, that replays recorded job workloads onto a set of machines under different placement policies and measures how each one did. Begin with the basics: a trace file format with records for machines, jobs, their tasks and machine events, a generator that writes seeded traces, and a simulation that moves time forward one second at a time, places waiting tasks first come first served on the first machine with room for their processor and memory needs, and prints when each task started and finished.",
+      "fixtures": "A seeded generated trace of 500 machines in 3 sizes and 150,000 tasks in 30,000 jobs spread over a simulated week, about 6 MB; and 12 hand-worked traces of at most 10 tasks with the start and finish time of every task written out.",
+      "check": "The 12 hand-worked traces give exactly the written start and finish times; on the week-long trace every task finishes, a checker finds no machine over its processor or memory capacity at any second, a summary prints mean, median and 95th percentile wait and mean utilisation; and two runs with the same seed print identical output.",
+      "followups": [
+        {
+          "when": "After the hand-worked traces match",
+          "intent": "Go through every way a trace file can be wrong: an unknown record kind, a task for a job that was never declared, a negative size or duration, a repeated id, a time that goes backwards, a line cut off halfway. Each should give a message with the line number and no simulation should start.",
+          "check": "A table-driven test of at least 15 kinds of bad trace prints a distinct message with the line number for each, and a trace with 3 faults reports all 3 in one run."
+        },
+        {
+          "when": "With bad traces refused",
+          "intent": "Make the generator realistic: most tasks small and short with a few huge long ones, arrivals in bursts on a daily rhythm, and several tenants with different habits. Print a summary of what it produced against the settings asked for.",
+          "check": "The summary shows the largest 5 percent of tasks holding over half the processor-seconds, arrivals per hour peaking in the day and dipping at night, and sample means within 3 percent of the configured ones."
+        },
+        {
+          "when": "Once traces look like real load",
+          "intent": "Write a per-task outcome file and add the standard measures: wait, turnaround, slowdown with a floor on very short tasks, and per-machine utilisation over time. The totals have to reconcile.",
+          "check": "The sum of processor-seconds over all tasks in the outcome file equals the total of used processors over time from the utilisation series exactly, and the printed slowdown percentiles match a recomputation from the outcome file in a test."
+        },
+        {
+          "when": "Now that single tasks are measured",
+          "intent": "Treat jobs properly: a job is finished when its last task is, and some jobs need all of their tasks started at the same moment or none at all.",
+          "check": "For 2,000 all-together jobs in a generated trace every task of a job has the same start time, no machine is over capacity, and job turnaround equals the latest task finish minus job submission."
+        },
+        {
+          "when": "Where a task can never fit on any machine",
+          "intent": "Report such tasks as unplaceable at submission, not left blocking the queue forever. State what strict first come first served does when the head of the queue has to wait, and offer an option to let later tasks pass it.",
+          "check": "A trace with 50 oversized tasks lists exactly those 50 as unplaceable and finishes; with strict order the mean wait is higher than with passing allowed, both printed."
+        },
+        {
+          "when": "Given machine event records in the trace",
+          "intent": "Honour machines joining, leaving after their tasks finish, and going down abruptly. Tasks on a machine that goes down are lost and queued again from the start.",
+          "check": "With 20 abrupt outages in the trace the count of restarted tasks equals the number running on those machines at those times, every task still finishes exactly once, and nothing is placed on a machine that is down."
+        }
+      ]
+    },
+    {
+      "theme": "Packing policies across several resources",
+      "kind": "add",
+      "intent": "First fit wastes machines. Add placement policies that pack: best fit, worst fit, and a scoring rule for several resources at once that prefers the machine whose free shape lines up with the task's shape, so a processor-heavy task goes where processors are left over. Add a third resource, local disk. I want to compare how many machines each policy needs and how long work waits.",
+      "fixtures": "The week-long trace with three resources per task; and 200 packing-only cases of 1,000 long tasks all arriving at time zero, each built by the generator by cutting N full machines into pieces, so the smallest possible number of machines is known to be N.",
+      "check": "On the 200 cases no policy uses fewer than N machines or overfills one, the best policy's mean is within 10 percent of N, and a table prints machines used per policy; on the week-long trace a table prints peak machines in use and mean wait per policy.",
+      "followups": [
+        {
+          "when": "After every policy stays at or above N",
+          "intent": "Add two yardsticks for the packing cases: sorting the tasks largest first before fitting, and a lower bound from total demand per resource. Print each policy's gap to both.",
+          "check": "The table gains a largest-first column and a lower-bound column, the lower bound never exceeds N, and largest-first is no worse than plain first fit on at least 190 of the 200 cases."
+        },
+        {
+          "when": "With yardsticks in the table",
+          "intent": "Add placement constraints: a task may require a machine attribute such as a zone or hardware kind, may refuse to share a machine with other tasks of its job, or may ask to be beside them.",
+          "check": "On a generated trace with 20,000 constrained tasks a checker finds zero violations of any constraint in the outcome file, and tasks whose constraint no machine satisfies are reported unplaceable."
+        },
+        {
+          "when": "Once constraints are obeyed",
+          "intent": "Add spreading of a job's tasks across zones as a scoring term, and measure what it buys: when one zone is taken away, how many jobs lose more than half their tasks with and without it.",
+          "check": "For a trace with 4 zones, removing one zone leaves a printed count of badly hit jobs that is at least five times lower with spreading than without."
+        },
+        {
+          "when": "When a waiting task puzzles me",
+          "intent": "Add an explain command: for a named task at a named time, list for each machine why the task was not placed there, grouped by reason.",
+          "check": "For 100 sampled waiting tasks the per-reason counts sum to the number of machines, and each sampled machine's stated reason is confirmed by its free capacity and attributes at that time."
+        },
+        {
+          "when": "Where free capacity cannot be used",
+          "intent": "Measure fragmentation: capacity that is free but could not host any of the common task shapes. Report it over time for each policy.",
+          "check": "The printed fragmentation for the alignment-scoring policy is lower than for worst fit on the week-long trace, and the measure is zero on a hand-made cluster with whole machines free."
+        },
+        {
+          "when": "Should many machines score the same",
+          "intent": "Define the tie-break so runs repeat exactly, add a seeded choice among the best, and add scoring of only a random sample of k machines, with a table of quality against k.",
+          "check": "Repeated runs are byte-identical per seed, and the table for k of 2, 8, 32 and all machines prints machines used and decision time, with quality improving and time rising as k grows."
+        },
+        {
+          "when": "Given very small cases",
+          "intent": "Solve cases of up to 12 tasks exactly by a search that tries placements and abandons branches that cannot beat the best found, and compare every policy with the true minimum.",
+          "check": "On 500 seeded tiny cases no policy beats the exact minimum, the exact answer equals N for those built by cutting machines, and the worst ratio per policy is printed."
+        }
+      ]
+    },
+    {
+      "theme": "Policies behind one interface",
+      "kind": "refactor",
+      "intent": "Placement rules, queue order, the stepping of time and the measurements are tangled in one loop, and adding best fit meant touching that loop in several places. Before fairness and preemption go in, separate them: the core owns time and the state of the cluster, a policy is handed a view and returns decisions, and measurements listen to what happened. Adding a policy should mean adding one file. No result may change.",
+      "fixtures": "40 saved runs covering each policy and option on the hand-worked, packing and week-long traces, each with its stored outcome file and summary.",
+      "check": "The whole test suite passes; all 40 runs reproduce their stored outcome files and summaries byte for byte; a sample policy that always picks the last machine is added as one file in the tests; and the notes on how the program is organised describe the core, the policy interface and the listeners.",
+      "followups": [
+        {
+          "when": "With the 40 runs reproduced",
+          "intent": "Make the cluster state one structure changed through two functions only, place and release, which check capacity as they go, so nothing else can leave a machine in a wrong state.",
+          "check": "A search finds free capacity written in those two functions only, a test that tries to overfill through them gets an error, and the 40 runs are unchanged."
+        },
+        {
+          "when": "Next, for the resources themselves",
+          "intent": "Processor, memory and disk are separate named fields everywhere. Turn resources into one vector type whose dimensions are named in the trace header, so a fourth resource needs no code change.",
+          "check": "A trace declaring a fourth resource runs under every policy with no source change and a checker finds no overfilling in the new dimension; the stored runs are unchanged."
+        },
+        {
+          "when": "Where measurements reach into the loop",
+          "intent": "Have the core emit a stream of events, such as submitted, placed, finished, machine up and machine down, and build the outcome file and every measure as listeners on it.",
+          "check": "The outcome writer and the measures refer to nothing but the event stream, and a new listener counting placements per machine is added in a test without touching the core."
+        },
+        {
+          "when": "Should settings arrive through scattered flags",
+          "intent": "Gather policy choice, parameters, seeds and output paths into one settings file that is checked once, with command-line overrides, and print the settings in force as a header to every outcome.",
+          "check": "A settings file with an unknown key or a nonsense value is refused with the key named, and the stored runs reproduce when driven from equivalent settings files."
+        },
+        {
+          "when": "Before fairness is added",
+          "intent": "Give each component its own stream of random numbers derived from the one seed, so that a new random draw inside one policy cannot change what the generator or another policy sees.",
+          "check": "A test adds an extra draw inside one policy and shows the generator's trace and the other policies' outcomes are byte-identical to before."
+        }
+      ]
+    },
+    {
+      "theme": "Tenants, quotas and fair sharing",
+      "kind": "add",
+      "intent": "Several teams share the cluster and the one that submits the most should not starve the rest. Add tenants with their own queues and fair sharing over more than one resource: at each decision serve the tenant whose largest share of any single resource is currently the smallest, with weights. And measure fairness so it can be compared between policies.",
+      "fixtures": "A generated trace with 8 tenants of very different shapes, some processor-heavy and some memory-heavy, one of them submitting 60 percent of all work; and 20 hand-worked small cases, including the classic one of 9 processors and 18 units of memory shared by a tenant whose tasks need 1 processor and 4 memory and one whose tasks need 3 processors and 1 memory, where the right answer is 3 tasks and 2 tasks.",
+      "check": "The 20 hand-worked cases give exactly the written allocations; with the cluster saturated and equal weights each tenant's largest share is within 5 percent of the others', against over 50 percent held by the big tenant under first come first served; and a printed fairness index between 0 and 1 is at least 0.95.",
+      "followups": [
+        {
+          "when": "After the classic case gives 3 and 2",
+          "intent": "Add weights, and handle tenants that want less than their share: what they leave is divided among the others in the same fair way. Check it against a separate fill-up-level-by-level calculation.",
+          "check": "A tenant with weight 2 holds twice the share of a weight-1 tenant under saturation, and for 200 seeded cases the simulated shares equal a separate water-filling computation in the tests to within one task."
+        },
+        {
+          "when": "With weights and leftovers handled",
+          "intent": "Add quotas: a guaranteed minimum and a hard ceiling per tenant per resource. Idle guaranteed capacity may be borrowed by others and must come back when its owner returns.",
+          "check": "No tenant ever exceeds its ceiling in the outcome file, a returning owner regains its guarantee within a printed time once borrowed tasks finish, and borrowed capacity is non-zero while the owner is idle."
+        },
+        {
+          "when": "Once quotas hold",
+          "intent": "Arrange tenants in a tree, organisation then team then user, with shares divided at every level.",
+          "check": "For a three-level tree of 3 organisations, 9 teams and 40 users under saturation, the printed share at every node is within 5 percent of its weight's portion of its parent."
+        },
+        {
+          "when": "Now that shares are right at each instant",
+          "intent": "Take history into account: usage decays with a half-life, so a tenant that used a lot yesterday yields today to one that did not.",
+          "check": "In a two-day trace where tenant A alone uses the cluster on day one, tenant B receives more than half on day two until the printed decayed usages cross, and a hand-worked decay example matches."
+        },
+        {
+          "when": "Where a tenant overstates what its tasks need",
+          "intent": "Show by experiment whether lying pays: one tenant inflates its declared sizes while its real work is unchanged. Under the dominant-share rule it must not finish its real work sooner.",
+          "check": "A printed comparison over 20 seeds shows the lying tenant's completion time for its real work is no earlier than when honest, under the dominant-share rule."
+        },
+        {
+          "when": "Should fair sharing leave machines idle while work waits",
+          "intent": "Add a standing check that the scheduler never leaves a task waiting that fits somewhere and whose tenant is under its ceiling, and count violations.",
+          "check": "The violation count is printed as 0 for every fairness policy on the 8-tenant trace, and a test policy that deliberately idles is caught with a non-zero count."
+        },
+        {
+          "when": "Given fairness that holds up",
+          "intent": "Add a per-tenant report: share over time, wait percentiles, tasks finished, and the fairness index in hourly windows.",
+          "check": "The per-tenant task counts sum to the trace total, per-tenant wait percentiles match a recomputation from the outcome file, and the hourly index series has one value per simulated hour."
+        }
+      ]
+    },
+    {
+      "theme": "Priorities, preemption and backfilling",
+      "kind": "add",
+      "intent": "Production work has to start at once even when the cluster is full of batch jobs. Add priority classes and preemption: evict lower-priority tasks to make room, choosing the victims that lose the least work, and put the evicted ones back in the queue. Big jobs that never find room need a reservation for the earliest time they could start, and smaller jobs may jump ahead only if that does not delay the reserved start.",
+      "fixtures": "A generated trace with 3 priority classes, 10 percent of it production, including 300 large jobs that need 50 machines at once, every task carrying a declared run time; and 15 hand-worked cases covering eviction choice and reservations.",
+      "check": "The 15 hand-worked cases match exactly; the production 95th percentile wait is under 60 simulated seconds where plain first come first served gives hours; work lost to eviction is printed; with exact declared run times every large job starts no later than the reservation made for it; and utilisation with backfilling is not below that without.",
+      "followups": [
+        {
+          "when": "After production wait drops under a minute",
+          "intent": "Compare three ways of choosing victims: fewest tasks evicted, least work lost, and lowest priority first with the youngest first among equals.",
+          "check": "A table for the three rules prints evictions, processor-hours lost and batch turnaround, and the least-work rule shows the lowest processor-hours lost."
+        },
+        {
+          "when": "With victim rules compared",
+          "intent": "Let tasks declare a checkpoint interval; an evicted task then resumes from its last checkpoint with a stated restart cost.",
+          "check": "With checkpoints every 10 minutes the printed work lost falls well below the no-checkpoint figure, and each resumed task's total run time equals its duration plus the work redone plus restart costs."
+        },
+        {
+          "when": "Once checkpoints reduce the loss",
+          "intent": "Limit the harm: at most k tasks of one job may be down at a time, no task may be evicted more than n times, and victims get a grace period before the room is free.",
+          "check": "A checker over the outcome file finds no job over its limit and no task evicted more than n times, and every production start that needed eviction comes at least the grace period after the decision."
+        },
+        {
+          "when": "When low-priority work waits forever",
+          "intent": "Add ageing so that waiting raises effective priority, and show the longest wait becomes bounded.",
+          "check": "On a trace that keeps the cluster full of production work, the longest batch wait is printed as finite and far lower with ageing than without, where some batch tasks never start before the trace ends."
+        },
+        {
+          "when": "Where declared run times are wrong",
+          "intent": "People overstate run times by two to five times. Backfill on the declared times, define what happens when a task runs past its declaration, and measure how inaccuracy changes waiting.",
+          "check": "A table for exact, 2 times and 5 times overstated declarations prints mean wait and the count of reservations that slipped, with the slip count 0 in the exact column."
+        },
+        {
+          "when": "Should one eviction trigger another",
+          "intent": "Make sure an evicted task can never itself cause an eviction of an equal or higher class, and count chains of evictions.",
+          "check": "The printed count of eviction chains among equal classes is 0 on the trace, and a hand-made case that would chain under a careless rule shows a single eviction."
+        },
+        {
+          "when": "For tenants borrowing beyond their guarantee",
+          "intent": "Join preemption to the quotas: when an owner returns and its guaranteed capacity is on loan, evict borrowed tasks to give it back promptly.",
+          "check": "The printed time for a returning owner to regain its guarantee falls from the earlier finish-time wait to no more than the grace period, and only tasks of over-guarantee tenants are evicted."
+        },
+        {
+          "when": "Given reservations for the head of the queue only",
+          "intent": "Add the cautious variant in which every waiting job gets a reservation and nothing may delay any of them, and compare it with the head-only variant.",
+          "check": "A table prints mean wait, large-job wait and utilisation for both variants, and under the cautious variant no job starts later than its first reservation when declarations are exact."
+        }
+      ]
+    },
+    {
+      "theme": "Event-driven core for large traces",
+      "kind": "optimise",
+      "intent": "Stepping one second at a time visits every second even when nothing happens, and every decision scans every machine. Measure first on 500,000 tasks over 10,000 machines and a simulated month: total time, where it goes, and peak memory. Then make it faster by jumping from one event straight to the next and by finding candidate machines without a full scan, keeping the stepped loop as an option for comparison. Every outcome must be identical.",
+      "fixtures": "A seeded trace of 500,000 tasks on 10,000 machines over a simulated month, generated in memory and never written to disk; the outcome checksums of that trace under 6 policies taken with the stepped loop before any change; and the 40 saved runs.",
+      "check": "A table gives run time and peak memory per policy before and after; the reply says where the time went; the month-long run is at least 20 times faster; and outcome checksums for the 6 policies and the 40 saved runs equal the stored ones under both the stepped and the event-driven core.",
+      "followups": [
+        {
+          "when": "After the first before-and-after table",
+          "intent": "Pin down what happens when several events share one instant: finishes before arrivals, then by a fixed order of kinds and ids, so the event queue is stable and matches the stepped loop exactly.",
+          "check": "A trace with 10,000 events on the same instant gives identical outcomes under both cores, and the documented order is checked by a test with hand-made ties."
+        },
+        {
+          "when": "Where placement scans every machine",
+          "intent": "Index machines by free capacity, and treat machines with identical size, attributes and free capacity as one class, so candidates are found without looking at all 10,000.",
+          "check": "Machines examined per decision is printed before and after, at least ten times lower after, with identical outcome checksums."
+        },
+        {
+          "when": "Next, for the fair-share choice",
+          "intent": "The tenant with the smallest dominant share is worked out from scratch at each decision. Keep the tenants ordered and update only the one whose usage changed.",
+          "check": "Time in the fairness policy on a 500-tenant trace is printed before and after, lower after, with identical outcomes."
+        },
+        {
+          "when": "Should reservations dominate the run time",
+          "intent": "Backfilling rebuilds its picture of future free capacity for every waiting job. Keep that timeline up to date incrementally as tasks start and finish.",
+          "check": "Time in backfilling is printed before and after on the trace with 300 large jobs, at least five times lower after, and every reservation time equals the stored one."
+        },
+        {
+          "when": "Before leaving speed, given identical checksums",
+          "intent": "Cut memory per task by streaming outcomes out as tasks finish, and run independent simulations side by side on several processors for the experiments to come.",
+          "check": "Peak memory is printed before and after for the month-long run, lower after, and 8 runs side by side give the same checksums as the same 8 runs one after another."
+        }
+      ]
+    },
+    {
+      "theme": "Failures, maintenance and saved runs",
+      "kind": "add",
+      "intent": "Real clusters lose machines. Add failure models: single machines failing at random with a set mean time between failures and repair time, whole racks or zones going out together, and planned maintenance that drains machines in waves. Also make a long simulation stoppable: save the full state at a simulated time and resume later, with results identical to a run that was never stopped.",
+      "fixtures": "A generated cluster of 2,000 machines in 40 racks, the 150,000-task trace, and a seeded failure plan of about 300 machine failures, 2 rack outages and one rolling maintenance of every machine.",
+      "check": "Resuming from state saved at 5 different simulated times gives outcome files byte-identical to the uninterrupted run; the observed failure count and availability are within a stated tolerance of the configured rates; and every task either finishes exactly once or is reported failed after its retries, with lost and restarted counts printed.",
+      "followups": [
+        {
+          "when": "After resumed runs equal the uninterrupted one",
+          "intent": "Give the state file a format version and a check value, write it through a temporary file and a swap, keep it under 8 MB, and detect a file that was cut short.",
+          "check": "A cut-off or altered state file is refused with a message, a save stopped at each step leaves the previous state file intact, and the printed state size for the full trace is under 8 MB."
+        },
+        {
+          "when": "With state saved safely",
+          "intent": "Add retry rules for tasks lost to failures: a retry limit, a growing delay, and avoiding the machine that failed for a while.",
+          "check": "No retried task lands on its failed machine within the avoidance period, tasks past the limit are reported failed, and the delays in the outcome file follow the configured growth."
+        },
+        {
+          "when": "Once retries behave",
+          "intent": "Plan maintenance in waves that respect each job's limit on tasks down at once and keep total capacity above a floor, and report how long a full rolling maintenance takes.",
+          "check": "During the rolling maintenance a checker finds no job over its limit and capacity never below the floor, all 2,000 machines are done, and the total duration is printed."
+        },
+        {
+          "when": "Where spare capacity is the question",
+          "intent": "Run a sweep on headroom: how many extra machines keep production wait unchanged through a rack outage.",
+          "check": "A table of headroom from 0 to 10 percent prints production 95th percentile wait during the outage, falling as headroom grows, with the smallest headroom that keeps it under the target named."
+        },
+        {
+          "when": "Should some machines run slow instead of failing",
+          "intent": "Model machines on which tasks take three times as long, and add launching a second copy of a task that is far behind, keeping whichever finishes first.",
+          "check": "With 2 percent slow machines the 99th percentile job completion time is printed with and without second copies, lower with them, and the extra processor-hours spent are reported."
+        },
+        {
+          "when": "Given a cluster that can grow and shrink",
+          "intent": "Add elastic sizing: machines are added when the queue is long and removed when idle, with a start-up delay and a cost per machine-hour.",
+          "check": "A table for three thresholds prints machine-hours cost and mean wait, showing the trade-off, and no machine is removed while a task runs on it."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring the one-second stepping loop",
+      "kind": "remove",
+      "intent": "The event-driven core has matched the stepped loop on everything since it went in. I want the stepped loop gone for good: its option, its code and everything that still leans on it, which I gather includes the once-a-second utilisation sampling, the tests that drive time by stepping, a step counter in the saved state, and the notes. Whatever those need should come from the event core. Results from the event core must not move.",
+      "fixtures": "60 saved runs with stored outcome files and utilisation series, 5 state files saved while the stepped loop was in use, and 10 settings files that still name the stepping option.",
+      "check": "A search finds no stepping code and no stepping option; a settings file naming it gets a clear message that it has been removed and what to use; the 60 runs reproduce their outcome files byte for byte; and the test suite passes with no fewer tests than before.",
+      "followups": [
+        {
+          "when": "With the option and its code gone",
+          "intent": "Compute utilisation and queue length exactly from events as time-weighted values in place of the once-a-second samples.",
+          "check": "The new series equals the stored sampled values at every whole second for the 60 runs, and total processor-seconds from it equal the outcome file's total exactly."
+        },
+        {
+          "when": "Next, for tests that moved time by stepping",
+          "intent": "Move those tests onto a helper that runs the event core until a given time or a given event, keeping what each one proved.",
+          "check": "Every former stepping test has a counterpart using the helper, listed in the reply with what it checks, and each fails when its checked behaviour is broken on purpose in a trial."
+        },
+        {
+          "when": "Should an older state file be resumed",
+          "intent": "State files saved under the stepped loop carry a step counter. Convert them on opening so they resume under the event core with the same results.",
+          "check": "The 5 old state files resume and give outcome files byte-identical to the stored uninterrupted runs, and re-saving writes the current format without the counter."
+        },
+        {
+          "when": "Where whole seconds were only an artefact of stepping",
+          "intent": "Allow times in traces down to the millisecond now that nothing depends on whole seconds, without changing results for existing traces.",
+          "check": "5 hand-worked cases with fractional times match their written start and finish times, and all 60 saved runs are still reproduced."
+        }
+      ]
+    },
+    {
+      "theme": "Comparison experiments and capacity search",
+      "kind": "add",
+      "intent": "Comparing is the point. Add an experiment command that takes a plan file listing policies, parameter values, traces and seeds, runs every combination, and produces a comparison table with the mean and spread across seeds, saying which differences are real and which are noise. Then answer the planning question directly: how many machines keep the production 95th percentile wait under a target.",
+      "fixtures": "A plan of 6 policies at 3 load levels with 10 seeds each, 180 runs of 50,000 tasks generated in memory; among the policies, two that are the same policy under different names and two known from earlier sessions to differ widely.",
+      "check": "The table has 18 rows with mean and interval; the same-policy pair is reported as exactly no difference and the widely differing pair as a real difference; running the plan again gives a byte-identical report; and the capacity search names a machine count at which the target is met while one step fewer misses it.",
+      "followups": [
+        {
+          "when": "After the planted pairs are judged correctly",
+          "intent": "Compare policies on the same seeds and analyse the per-seed differences, which should give much tighter intervals than comparing two separate averages.",
+          "check": "For each policy pair the report prints the interval width both ways, and the paired width is smaller for at least 12 of the 15 pairs."
+        },
+        {
+          "when": "With paired comparisons in the report",
+          "intent": "Put intervals on percentiles by resampling the runs, and leave out a warm-up period at the start of each run. Check the method on made-up data with a known answer.",
+          "check": "On 1,000 synthetic samples from a distribution with a known 95th percentile, the stated 90 percent interval contains the true value in between 85 and 95 percent of trials."
+        },
+        {
+          "when": "Once intervals can be trusted",
+          "intent": "Add sweeps over one parameter, printed as a table and as a plain-text chart, and mark the point past which more of the parameter stops helping.",
+          "check": "A sweep of the sample size k over 8 values prints a table and a text chart with one row per value, and the marked point lies where the printed gain per step first falls under the stated threshold."
+        },
+        {
+          "when": "Now that single runs are noisy points",
+          "intent": "Make the capacity search robust: halve the range of machine counts using several seeds per point, and check that waiting really does fall as machines are added before trusting the answer.",
+          "check": "The search prints each machine count tried with its mean and interval, finishes in under 12 points, and a planted non-monotone case is reported as unsuitable for halving."
+        },
+        {
+          "when": "Where goals pull against each other",
+          "intent": "No policy wins on waiting, fairness, utilisation and lost work together. List the policies that are not beaten on every measure by some other one.",
+          "check": "The report lists the unbeaten set, every excluded policy is shown with a policy that beats it on all four measures, and a test with hand-made numbers matches a written answer."
+        },
+        {
+          "when": "Should a long experiment be stopped partway",
+          "intent": "Store each finished run in a results folder with an index, so restarting the plan skips what is done and the final report is the same.",
+          "check": "A plan stopped after 70 of 180 runs and restarted reports 110 runs executed on the second start and produces a report byte-identical to an uninterrupted one."
+        },
+        {
+          "when": "Given a finished comparison",
+          "intent": "Write the report as a plain-text file with the settings, trace summary and tables, and a comma-separated file of every run, and add a what-if that scales the arrival rate by a factor.",
+          "check": "The comma-separated file has 180 rows whose means reproduce the table, and scaling arrivals by 1.2 raises the capacity search's answer, with both answers printed."
+        }
+      ]
+    },
+    {
+      "theme": "Invariant and cross-check hunt",
+      "kind": "reliability",
+      "intent": "Go looking for the ways the simulator could give a wrong answer or fall over, and fix what you find, each with a test that would have caught it. Use independent ways of getting the same answer: a queue of identical one-processor tasks with random arrivals and run times has a known mean wait from the standard waiting-line formula, tiny cases can be solved by trying everything, and some rules must hold on any trace under any policy. Add broken inputs and extremes. Tell me what you found.",
+      "fixtures": "3,000 seeded random small traces run under every policy with a rule checker; waiting-line cases at 5 load levels on 10 identical machines with 200,000 tasks each, generated in memory; and 250 malformed trace, settings and state files.",
+      "check": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the 3,000 traces print zero rule violations under every policy; simulated mean wait is within 3 percent of the formula at each of the 5 loads; and each of the 250 malformed files gets a clear message with a line number or field.",
+      "followups": [
+        {
+          "when": "After the formula and the simulation agree",
+          "intent": "Write the rules down and check all of them behind a flag: no machine over capacity, every task in exactly one state, no start before submission, finish equals start plus run time plus redone work, constraints kept, priorities respected, and resource-seconds conserved.",
+          "check": "Each rule has a hand-made violating outcome that the checker catches by name, and the full week-long trace passes all rules under every policy."
+        },
+        {
+          "when": "Where events coincide or sizes are degenerate",
+          "intent": "Aim at the edges: thousands of events at one instant, tasks of zero duration or zero size, a task that fills a machine exactly, resources that must add up without rounding, and times far in the future.",
+          "check": "A table of at least 12 edge traces prints the expected outcome for each, an exactly filling task is placed with zero free capacity left, and no outcome depends on floating-point rounding of resource sums."
+        },
+        {
+          "when": "Whenever a trace is transformed in a way that should not matter",
+          "intent": "Check relations that must hold between runs: doubling every resource amount on tasks and machines changes nothing, shifting every time by a constant shifts every outcome by it, and doubling all durations and gaps doubles every wait.",
+          "check": "For 300 seeded traces under every policy the three relations hold exactly, with a printed count of comparisons and zero failures."
+        },
+        {
+          "when": "Should a save be interrupted or a settings file be hostile",
+          "intent": "Stop state saves and result-folder writes at many points and resume, and feed settings with absurd values such as a billion machines or a negative half-life.",
+          "check": "For 200 interruption points the resumed outcome equals the uninterrupted one, and each absurd setting is refused with the key and the allowed range."
+        },
+        {
+          "when": "For clusters and jobs at the extremes",
+          "intent": "Try no machines, one machine, 100,000 machines with 10 tasks, one job of 50,000 tasks, a task longer than the whole trace, and everything arriving at time zero.",
+          "check": "Each extreme prints a correct summary or a clear refusal, none runs longer than a stated bound, and the one-machine case matches a hand-worked answer."
+        },
+        {
+          "when": "Given that features were tested mostly one at a time",
+          "intent": "Generate random settings that combine fairness, preemption, backfilling, failures, elastic sizing and save-and-resume at random times, run several hundred, and cut any failing trace down to a small one.",
+          "check": "500 seeded combined runs print zero rule violations and zero resume differences, and a fault planted behind a test-only switch is found and reduced to a trace of under 20 tasks."
+        }
+      ]
+    }
+  ]
+}

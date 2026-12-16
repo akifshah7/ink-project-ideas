@@ -1,0 +1,17 @@
+# constraint-programming-solver fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | Built-in problems with known answer counts: n-queens for n from 4 to 10 (92 solutions at 8, 724 at 10), the classic eight-letter addition puzzle with its single solution, a 4 by 4 magic square with 7,040 solutions counting symmetries, and 200 seeded random problems of 6 variables over 0 to 5 whose solutions are also counted by plain enumeration in the tests. |
+| 2 | 25 models written for the session (n-queens, a sudoku with 30 instance files, graph colouring with 20 generated graphs of 40 to 120 nodes, magic squares, a knapsack feasibility model, a small nurse roster) and a generator producing 300 random small models whose solutions are counted by enumeration. |
+| 3 | Models that depend on each constraint: 30 sudoku instances rated hard by their generator, a quasigroup completion set of 20 instances of order 15 to 25, a car-sequencing-style set of 15 instances, 20 small tour problems of 12 to 20 nodes, 20 resource-scheduling instances of 20 to 30 tasks; plus for each propagator 2,000 random small cases checked by enumeration. |
+| 4 | The 40 chosen models with their instance data, all small files, each with a node limit that gives a run of 5 to 20 seconds at the start of the session; a saved file per model of node count, failure count and the first 50 solutions for comparison. |
+| 5 | The 25 models of the modelling session plus the instance sets of the global-constraint session, and 15 harder instances generated for this session (quasigroup completion of order 30 near the hard ratio of filled cells, graph colouring at the edge of colourability) on which plain input-order search does not finish within a million nodes. |
+| 6 | A seeded generator of 20,000 random models mixing every constraint kind over 4 to 8 variables with domains of up to 7 values, built and solved in memory; 1,000 damaged model and data files made by seeded edits of good ones; and models with coefficients and domains near the 64-bit limits. |
+| 7 | Generated instances with known best values: 30 knapsack problems of 30 to 60 items checked by a separate table-filling method in the tests, 20 assignment problems of size 8 checked by trying all permutations, 20 graph colourings with a planted smallest number of colours, and 15 small job-shop schedules of 4 jobs on 4 machines checked by an exhaustive ordering search. |
+| 8 | 60 impossible models with a planted conflict of 2 to 6 constraints hidden among 50 to 400 others (a pigeonhole inside a roster, two fixed tasks overlapping on a machine, a cycle of orderings), each tagged with its planted lines; 20 over-constrained rosters with a known smallest number of constraints to drop, set by the generator. |
+| 9 | The whole CTest suite; for 150 models the saved node count, failure count, first 50 solutions, flattening dump and conflict explanation where one exists, recorded under scratch/ before the change, about 10 MB; and the 40-model speed table. |
+| 10 | Generated job-shop instances from 6 by 6 up to 15 by 10 with seeds, 20 in all, the smaller ones with best makespans known from exhaustive search in the tests; 15 resource-constrained project instances of 30 tasks and 4 resources; 10 instances with optional tasks on alternative machines and sequence-dependent setup times. |

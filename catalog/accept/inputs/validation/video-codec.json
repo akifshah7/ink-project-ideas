@@ -1,0 +1,62 @@
+{
+  "idea": "video-codec",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary project, vidcodec, with src/main.rs. Its first smoke check prints the name and the frame count, size and checksum of a built-in clip of 4 grey frames at 32 by 32 in which a square moves 2 pixels a frame. Use only the Rust standard library, with no outside crates and no network access. Generated clips, coded streams, damaged copies and reports go under scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Eight seeded clips of 60 grey frames at 176 by 144, about 1.5 MB each in scratch/: a still scene, a steady slide of 3 pixels right and 1 up per frame, small objects crossing a textured background, a slow zoom, a fade, a hard cut at frame 30, film-like noise, and an object uncovering what is behind it.",
+      "expected": "Each clip written and read back gives the same checksum for every frame, the summary prints 8 clips of 60 frames at 176 by 144, and a clip measured against itself prints zero error on all 60 frames."
+    },
+    {
+      "n": 2,
+      "fixtures": "The eight clips, each encoded at 8 quality numbers from fine to coarse.",
+      "expected": "For every clip and setting the decoder's frame checksums equal those of the encoder's own rebuilt frames, bits per frame fall and decibels fall as the step grows, and the still clip's 60 frames all come out the same size."
+    },
+    {
+      "n": 3,
+      "fixtures": "The eight clips with their truth files, coded as one stand-alone frame followed by 59 predicted frames.",
+      "expected": "On the sliding clip at least 95 percent of blocks away from the border find the true movement, predicted frames take under a third of the bits of stand-alone frames at decibels within 0.5, and all 60 decoder checksums equal the encoder's."
+    },
+    {
+      "n": 4,
+      "fixtures": "A 352 by 288 clip of 120 frames with sliding texture and crossing objects, generated in memory and never written, plus the saved streams of the eight small clips as the reference.",
+      "expected": "A table prints encode and decode frames per second before and after with time split by stage, the after figures are higher, and the eight reference streams are byte-identical."
+    },
+    {
+      "n": 5,
+      "fixtures": "The eight clips coded with 0, 1, 2 and 3 two-way frames between reference frames, at 3 quality settings.",
+      "expected": "The decoder outputs all 60 frames once each in shown order with checksums equal to the encoder's, and with two two-way frames total bits at equal mean decibels are lower than with none on at least 6 of the 8 clips, both figures printed."
+    },
+    {
+      "n": 6,
+      "fixtures": "400 seeded clips of 8 to 20 frames, sizes from 16 by 16 to 99 by 67, generated in memory, and 1,500 damaged streams made from them in memory.",
+      "expected": "For all 400 clips every decoded frame checksum equals the encoder's, all 1,500 damaged streams end in a message or flagged frames with no panic and no hang, and the reply lists each fault found beside its test."
+    },
+    {
+      "n": 7,
+      "fixtures": "The eight clips at 25 frames a second with targets of 100, 200 and 400 thousand bits per second and a buffer worth one second of stream.",
+      "expected": "For each clip and target the achieved rate is within 3 percent of the target, the printed buffer trace stays between empty and full on every frame, and mean and lowest decibels are reported."
+    },
+    {
+      "n": 8,
+      "fixtures": "Reference streams saved in scratch/ before the work: the eight clips at 3 settings in 4 frame patterns, 96 streams of about 6 MB in total, with their frame checksums.",
+      "expected": "The whole test suite passes, all 96 streams are byte-identical before and after, decoded checksums match, and the notes describe the shared prediction code and the block description."
+    },
+    {
+      "n": 9,
+      "fixtures": "Colour versions of 4 clips at 176 by 144 and 60 frames, about 2.3 MB each, one of them also as a folder of 60 numbered plain colour pictures, and 16 grey streams saved before this work with their checksums.",
+      "expected": "The 16 older streams decode to their saved checksums, grey clips encoded now are the same size and decode to the same frames as before, the colour clips print decibels for all three planes, and the picture folder gives the same stream as the same frames in the raw layout."
+    },
+    {
+      "n": 10,
+      "fixtures": "The eight clips coded with slices, and 2,000 damaged copies made in memory: seeded losses of 1, 3 and 10 percent of slices, bursts, and scattered bit flips.",
+      "expected": "None of the 2,000 damaged streams causes a panic or a hang, every one yields 60 frames, mean decibels against the clean decode are printed for each loss rate, and after any loss the frames from the next stand-alone frame on match the clean decode exactly."
+    }
+  ]
+}

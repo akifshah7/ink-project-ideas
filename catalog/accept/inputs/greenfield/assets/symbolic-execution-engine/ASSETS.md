@@ -1,0 +1,17 @@
+# symbolic-execution-engine fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | A written reference of the 40 or so instructions; 60 assembly programs written for the session with expected outputs (greatest common divisor, checksum, sorting 32 input bytes, a decimal number parser, a small state machine); and a table of 600 single-instruction cases with operands at the edges of 32 bits, expected results computed by separate plain integer code in the tests. |
+| 2 | 40 programs with one to three input bytes and a known number of feasible paths worked out by running every possible input through the interpreter (up to 16,777,216 inputs for three bytes, done once in memory and saved as a small table of path counts); among them a triangle classifier, a small arithmetic puzzle with one solution, and a state machine with unreachable states. |
+| 3 | A seeded generator of 3,000 random straight-line and branching programs of 20 to 200 instructions using every instruction, each run on 20 random inputs; 500 damaged program files; and the 600-case edge table reused with symbolic operands. |
+| 4 | 600 generated condition sets over 8-, 16- and 32-bit unknowns with planted solutions or planted contradictions (factor a 24-bit product of two primes, invert a checksum of four bytes, a system of mixed xor and add equations, x times x equal to a non-square); and 300 clause files in a plain text format, satisfiable and not, from 50 to 20,000 variables, each under 1 MB. |
+| 5 | 50 programs with planted faults reachable only through particular inputs (an off-by-one in a copy loop of input-chosen length, an index checked as signed but used as unsigned, a length field that wraps when 4 is added, a lookup table read after a guarded write), each tagged with the fault's line and kind, plus 30 similar programs where a correct guard makes the fault impossible. |
+| 6 | The 60 programs drawn from earlier sessions plus five larger generated ones of 2,000 to 5,000 instructions (a text-protocol parser, a checksum-guarded record reader, an interpreter for a tiny stack language), each with a path budget giving one to three minutes at the start; saved summaries of paths, faults and covered branches per program. |
+| 7 | The 60-program measurement set with its saved summaries and timings; the 40 path-count programs; every test that names the old solver or the unconfirmed marking, 35 tests by a count taken at the start. |
+| 8 | 25 larger generated programs with known branch counts and planted deep faults: parsers with loops over an input of up to 64 bytes, a routine with 30 independent conditions in sequence, a maze walker where one input sequence of 24 moves reaches the exit, and the three large programs of the speed session. |
+| 9 | The complete unittest suite; saved exploration records for 100 programs under fixed seeds and budgets, listing paths, inputs, faults, coverage and statistics, about 9 MB under scratch/ written before the change; the 60-program timing table. |
+| 10 | The 25 programs of the search session and the 50 planted-fault programs, with their known branch counts and fault tags; for five small programs the true smallest covering suite size, found by exhaustive search over subsets in the tests. |

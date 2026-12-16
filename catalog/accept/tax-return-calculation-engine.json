@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "tax-return-calculation-engine",
+  "title": "Tax return calculation engine",
+  "name": "taxform",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need an engine that computes tax returns for an invented tax system, where the forms and their lines are not written into the program but defined in a small rule language that it reads. The hard part is exactness and traceability: every figure must be right to the cent under stated rounding, bands and phase-outs, lines depend on each other across forms and worksheets, and I must be able to ask where any number came from. It ends up with the rule language and its checker, a calculator that orders lines by what they read and uses exact decimal money, worksheets and repeating schedules, carry-forwards between years, rule sets kept per tax year, explanations and what-if for every figure, fast batch runs over a population, amended returns with interest, filing checks and a printed return.",
+  "persona": "Tax software maintainer who tries each change on generated households and rule files and reports what the commands printed, line by line.",
+  "stack": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder holds a package.json and src/main.ts, run directly by Node, with tests for node --test. Its command, taxform, prints its name and runs a first smoke check: it computes a three-line sample form (wages 1000.00, tax at 20 percent, balance) and prints tax 200.00 with the word exact. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated rule sets, households and results go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Exact money and the rule language reader",
+      "kind": "add",
+      "intent": "I want to build a tax return calculation engine in TypeScript called taxform: it computes returns for an invented tax system from forms that are defined in a small rule language instead of being written into the program. Start with the two foundations: money that is exact to the cent with no floating point anywhere, and a reader for rule files that declare forms, numbered lines, input lines and formulas over other lines. Then compute one simple form from a file of inputs and print every line.",
+      "fixtures": "A generated rule file for an invented main form of 30 lines (wages, interest, deductions, taxable income, a flat 20 percent tax, withholding, balance due or refund) and 50 input files from a fixed seed, with the expected value of every line worked out by a second, straight-line script written by hand in the tests for this one form.",
+      "check": "taxform compute prints all 30 lines for each of the 50 input files and every line equals the hand-written script's value to the cent; a test adds 0.10 crowns ten thousand times and gets exactly 1000.00.",
+      "followups": [
+        {
+          "when": "After the first form computes to the cent",
+          "intent": "Add the rounding functions the rule language needs: to the whole crown with halves going up, always down, always up, and to the nearest 50 crowns. Say clearly what happens to negative amounts and make the rule file choose the rounding on each line, never the program.",
+          "check": "A test table of 24 hand-worked cases, among them -0.50, 2.50, 1234.50 and 49.99, gives the expected result under each of the four rounding functions."
+        },
+        {
+          "when": "With rounding settled",
+          "intent": "Handle rates and division exactly. A rate such as one third or 12.5 percent must be held as an exact fraction, and a line must keep full precision until the point where the rule says to round. Add a way to split an amount into shares whose parts always add back to the whole.",
+          "check": "Splitting 100.00 into three equal shares prints 33.34, 33.33 and 33.33 summing to 100.00, and a test of 5,000 seeded splits into 2 to 9 shares never loses or gains a cent."
+        },
+        {
+          "when": "When a rule file has a mistake in it",
+          "intent": "Report it with the file, line and column and a message a rule author can act on: an unknown line reference, a line number used twice, the wrong number of arguments, an unclosed bracket, a formula on an input line. Report every mistake in the file in one pass, not just the first.",
+          "check": "A generated set of 20 broken rule files each prints the expected message and position, and one file with 5 planted mistakes prints all 5."
+        },
+        {
+          "when": "Now that mistakes are reported clearly",
+          "intent": "Give lines a type: money, whole count, yes or no, one of a named set of choices such as filing status, and date. Check the types of every formula before anything is computed, so adding money to a yes or no line is refused when the rules are read.",
+          "check": "A rule file with 8 planted type mistakes is refused with all 8 named by line, and the 30-line form declares a type for every line and still computes the same 50 results."
+        },
+        {
+          "when": "Given typed lines",
+          "intent": "Add conditions and comparisons to formulas: if, then and else, smaller of, larger of, tests on filing status and on dates. Use them to give the form a standard deduction that depends on filing status and on whether the filer was born before a stated year.",
+          "check": "For 3 filing statuses and both age cases the deduction line prints the 6 expected amounts, and the hand-written script, extended the same way, still agrees on all 50 input files."
+        },
+        {
+          "when": "Next, for the input side",
+          "intent": "Check an input file against what the form declares before computing: a required input that is missing, a name the form does not have, a wrong type, a negative amount where none is allowed, a date that does not exist. Inputs left out take a declared default only where the rules give one.",
+          "check": "A set of 15 broken input files each prints the input name and the reason with a non-zero exit code, and nothing is computed for any of them."
+        }
+      ]
+    },
+    {
+      "theme": "Many forms and the order of calculation",
+      "kind": "add",
+      "intent": "A return is several forms that feed each other, so let a rule set hold many forms whose lines refer to lines on other forms, and work out the order of calculation from those references and not from the order things appear in the files. A loop of references is a mistake in the rules and must be reported with the whole loop spelled out. A form should only be attached to a return when its conditions say it is needed.",
+      "fixtures": "A generated rule set of 6 forms and 180 lines (main form, wages schedule, interest and dividends schedule, business schedule, deductions schedule, credits form) and 200 seeded households; the generator builds each household backwards from chosen line totals, so the expected value of every line is known.",
+      "check": "All 200 households compute with every line equal to the generator's expected value; printing the order shows each line after everything it reads; a rule set with a planted loop of 4 lines across 2 forms is refused with the 4 lines named in order.",
+      "followups": [
+        {
+          "when": "After the six forms agree with the generator",
+          "intent": "Add a command that shows, for any line, everything it reads and everything that reads it, directly and through other lines, across forms. I want to be able to ask what a change to one input can possibly affect.",
+          "check": "For the taxable income line the command prints the count and names of the lines it depends on and of the lines that depend on it, and both counts match a test that walks the references the slow way."
+        },
+        {
+          "when": "With the dependency listing in place",
+          "intent": "When one input changes, recompute only the lines downstream of it and say how many were recomputed. The result must be the same as computing the whole return again.",
+          "check": "Across 1,000 seeded single-input edits the partial recompute gives the same lines as a full recompute, and the printed count of recomputed lines is below the total line count for every edit that does not touch wages."
+        },
+        {
+          "when": "When a form is not needed",
+          "intent": "Let each form state when it is attached, for example the business schedule only when there is business income. A line on another form that reads an unattached form gets the default the rules declare for it. Print which forms are attached and why.",
+          "check": "A wage-only household prints 3 attached forms and a household with business income prints 4, each with the condition that attached it, and the totals still match the generator."
+        },
+        {
+          "when": "Once attachment works",
+          "intent": "Add inputs that are required only in some situations: the partner's birth year when filing jointly, the months a business traded when the business schedule is attached. A missing one is an error that names the condition that made it required.",
+          "check": "A joint return without the partner's birth year is refused with a message naming that input and the filing status that requires it, and the same file marked single computes."
+        },
+        {
+          "when": "Should two rule files define the same form",
+          "intent": "Let a rule set be spread over many files that include one another, and report a form or line defined twice with both places. An include that leads back to itself must be reported, not followed for ever.",
+          "check": "The 6 forms split into 9 files compute the same 200 households; a duplicated form is reported with both file names and lines; an include loop of 3 files is named in full."
+        },
+        {
+          "when": "Now that rule sets span files",
+          "intent": "Add a check command for rule authors that finds likely mistakes without computing a return: lines nothing reads that are not marked as results, inputs never used, a condition whose two branches have different types, division by a constant zero, a comparison that can never be true.",
+          "check": "On a rule set with 12 planted problems the check command lists all 12 with file and line, and on the clean 6-form set it prints no findings."
+        },
+        {
+          "when": "Given a clean check",
+          "intent": "Save a computed return to a file holding the inputs, every line and a fingerprint of the rule set, and add a verify command that recomputes and compares. The saved text must be the same bytes every time for the same return.",
+          "check": "Saving one household twice gives byte-identical files, verify passes on all 200, and after one saved line is altered by hand in a test verify names that line with both values."
+        }
+      ]
+    },
+    {
+      "theme": "Bracket tables, phase-outs and worksheets",
+      "kind": "add",
+      "intent": "Bring in the things that make real tax arithmetic awkward. I need tables in the rule language, for bands by filing status and for looked-up amounts, progressive tax worked from a band table, allowances that shrink as income rises, and worksheets, which are small side calculations a line can use. Some schedules repeat, one copy per employer or per property, and the main form needs their totals.",
+      "fixtures": "The rule set grown to 9 forms and 3 worksheets with a 5-band table for each of 3 filing statuses, and 500 seeded households, some with 1 to 12 employers. The tests work the tax a second way, band by band in a plain loop, and a third way from a table of base amount plus rate over the threshold.",
+      "check": "For all 500 households the tax line equals both independent workings to the cent; incomes placed exactly on each of the 12 band edges and one cent either side give hand-worked values; a household with 12 employers shows 12 copies of the wage schedule summing into the main form.",
+      "followups": [
+        {
+          "when": "After the band edges come out right",
+          "intent": "Add an allowance that is cut by 50 crowns for each 1,000 crowns, or part of 1,000, of income above a threshold, down to nothing. The or-part-of wording is where these go wrong, so the rule language needs a clean way to say it.",
+          "check": "Hand-worked cases at the threshold, one cent above, exactly 1,000.00 above, 1,000.01 above and at full phase-out print the expected allowance of 2,000, 1,950, 1,950, 1,900 and 0."
+        },
+        {
+          "when": "With step phase-outs working",
+          "intent": "Below 60,000 crowns the invented law says tax is read from a printed table in 50-crown rows, taxed at the middle of the row, and above it the formula applies. Generate that table from the bands and support both methods, chosen by income as the law says.",
+          "check": "For 1,200 rows the looked-up tax equals the formula applied at the middle of the row, and a report shows the jump in tax, to the cent, between 59,999.99 and 60,000.00 for each filing status."
+        },
+        {
+          "when": "When a schedule repeats",
+          "intent": "Give formulas a way to total, count, take the largest of and test any of the copies, with a condition on which copies count. Then apply a limit to each property's loss separately before an overall limit on the total.",
+          "check": "A household with 5 properties, 3 of them in loss, prints each capped loss and the capped total as hand-worked, and counting copies with a loss prints 3."
+        },
+        {
+          "when": "Next, for limits that interact",
+          "intent": "Add a deduction allowed at the least of three amounts: what was paid, a fixed ceiling, and a percentage of income. Record on a line of its own the part that was not allowed, since a later session will carry it forward.",
+          "check": "Three hand-worked households, one bound by each of the three amounts, print the allowed and the disallowed part correctly, and the two always add up to the amount paid."
+        },
+        {
+          "when": "Where one figure decides which calculation applies",
+          "intent": "Add the minimum tax: work the regular tax, work a second tax at a flat rate on a wider base with fewer deductions, and charge the larger. Then apply credits in the order the law gives, the ones that cannot go below zero first and the refundable ones after.",
+          "check": "Over the 500 households the tax charged is never below the minimum tax, a hand-worked case shows a non-refundable credit stopping at zero with 310.00 unused, and the refundable credit then produces a refund."
+        },
+        {
+          "when": "Once credits are applied in order",
+          "intent": "The law has one true circle: a levy is a percentage of income after deducting half of the levy itself. Let a rule author mark such a pair of lines as solved together, and have the engine settle them exactly to the cent and prove that it settled.",
+          "check": "For 100 seeded incomes the settled levy equals the closed-form answer worked in the test to the cent, the output states how many rounds each took, and an unmarked loop is still refused."
+        },
+        {
+          "when": "Given all of that in the rules",
+          "intent": "Move every rate, threshold, ceiling and band out of the formulas into a parameters file for the tax year, so formulas use names and a year's figures can be read in one place.",
+          "check": "No number other than 0, 1 and 100 remains in any formula, raising one threshold in the parameters file changes exactly the lines the dependency command lists under it, and all 500 households compute as before."
+        }
+      ]
+    },
+    {
+      "theme": "Hardening rule files, inputs and arithmetic",
+      "kind": "reliability",
+      "intent": "Go looking for faults yourself in everything built so far and fix what you find, each with a test that would have caught it. Begin with the files: every way a rule file, a parameters file or an input file can be malformed, cut short, wrongly encoded or self-contradictory must give a clear message with file and line, never a stack trace and never a return quietly computed from half a rule set. Tell me what you found.",
+      "fixtures": "A generated folder in scratch/ of 150 broken rule and parameter files and 150 broken input files from a fixed seed, each damaged in one named way with the message expected, plus a generator of random well-formed rule sets of up to 400 lines; the whole folder is under 3 MB.",
+      "check": "All 300 broken files give a message naming file and line with a non-zero exit code and no stack trace; the reply lists each fault found beside the test added for it; the 500 households from the previous session still give identical lines.",
+      "followups": [
+        {
+          "when": "After the readers hold up",
+          "intent": "Check the calculator against an independent way of getting the same answer. Write a deliberately simple second evaluator inside the tests that works each line by asking for the lines it reads, with no ordering, no caching and no partial recompute, and compare the two on random rule sets and inputs.",
+          "check": "On 2,000 seeded random rule sets with random inputs every line agrees between the engine and the simple evaluator, and each disagreement found along the way is kept as a named test."
+        },
+        {
+          "when": "With both evaluators agreeing",
+          "intent": "Try the extremes of money: one cent, amounts up to 999,999,999,999.99, negative incomes, a huge amount times a rate, and a division whose divisor turns out to be zero only for some inputs. Nothing may lose a cent or turn into a not-a-number; a data-dependent division by zero must name the line and the return.",
+          "check": "A test of 60 extreme inputs gives exact results checked against big-integer working in the test, and the division by zero case prints the form, line and household with a non-zero exit code."
+        },
+        {
+          "when": "Whenever a save could be cut off halfway",
+          "intent": "Make sure a half-written saved return never replaces a good one: write under a temporary name and swap it in when complete. Reading a file that was cut short must say so and never be taken for a smaller return.",
+          "check": "A test stops the save at 6 different points and each time the earlier file is intact and verifies; 25 files cut at seeded points are all reported as incomplete with the byte position."
+        },
+        {
+          "when": "Next, for the order things arrive in",
+          "intent": "Results must not depend on the order of forms in the files, of the files in an include, of inputs in an input file or of the copies of a repeating schedule unless a rule says order matters. Shuffle all of them and compare.",
+          "check": "For 100 households under 20 shuffles each, the saved return is byte-identical every time, and the one rule that uses first-copy order is flagged by the check command as order-dependent."
+        },
+        {
+          "when": "Should a solved-together pair fail to settle",
+          "intent": "Go after the marked circles: write rule pairs that swing between two values, drift without end, or settle only for some inputs. The engine must stop within a stated number of rounds and say which lines did not settle and their last two values.",
+          "check": "Tests with 8 planted awkward pairs each stop within the bound and print the lines and last two values; the genuine levy pair still settles for all 100 incomes."
+        },
+        {
+          "when": "Having covered files and arithmetic",
+          "intent": "Scan the rules themselves for cliffs. For each filing status walk income crown by crown and report every place where one more crown of income raises the total tax by more than one crown, since those are either mistakes or facts I must know about.",
+          "check": "Walking 0 to 200,000 crowns for 3 statuses finds exactly the planted cliffs: the jump at 60,000 from the table method and one at an allowance step, each printed with income, tax before and tax after."
+        }
+      ]
+    },
+    {
+      "theme": "Explanation of every figure",
+      "kind": "add",
+      "intent": "I must be able to ask where any number on a return came from. Add an explain command that, for a chosen line of a computed return, shows the formula, the values that went into it, which side of each condition was taken, which table row or band was used, and so on down to the inputs. It has to be exact: adding an explanation back up must give the line.",
+      "fixtures": "The 9-form rule set and the 500 households, plus 5 explanations written out by hand for chosen lines of one household: the tax line, the phased-out allowance, the least-of-three deduction, the minimum tax comparison and the balance due.",
+      "check": "taxform explain on the tax line prints a tree reaching the inputs with the amount taxed in each band; the 5 hand-written explanations match exactly; a test recomputes each of 20,000 explanation nodes from its own printed children and gets the printed value.",
+      "followups": [
+        {
+          "when": "After the tree checks out node by node",
+          "intent": "Make long explanations readable. Fold the copies of a repeating schedule into one row with a count and a total, opened on request, add a depth limit, and line the amounts up in a column.",
+          "check": "The explanation of total wages for the 12-employer household prints one folded row of 12 copies by default and 12 rows when opened, and no line is wider than 100 characters."
+        },
+        {
+          "when": "With trees readable",
+          "intent": "Explain an absence as well. When an allowance or credit comes out as zero, or a form is not attached, say which condition failed and by how much, for example that income was 4,310.00 over the limit.",
+          "check": "For 6 hand-picked households the why-not output names the failed condition and the exact shortfall or excess, and for an allowance that is not zero it says so and points to the ordinary explanation."
+        },
+        {
+          "when": "Once why-not works",
+          "intent": "Add a what-if: change one or more inputs on the command line and show only the lines that moved, before and after, without altering the saved return. Include the effect of 100 more crowns of wages on the balance due as a marginal rate.",
+          "check": "What-if results equal a full recompute for 500 seeded changes, and the marginal rate printed for a household inside the allowance phase-out matches the hand-worked figure, higher than its band rate."
+        },
+        {
+          "when": "Now that what-if exists",
+          "intent": "Add a search for the input value that gives a chosen result: the lowest wage at which an allowance disappears, or the pension payment that brings the balance due to zero. Work to the cent, and say so when the line does not move in one direction so the answer is not unique.",
+          "check": "The found wage is the hand-worked threshold to the cent, a search that has no answer says so with the nearest reachable value, and a line that rises then falls is reported as such."
+        },
+        {
+          "when": "Given explanations as text",
+          "intent": "Also write an explanation as structured records, one per node with a stable id, so another program can read it. The text form must be rebuildable from the records alone.",
+          "check": "For 200 explanations the text rebuilt from the records is byte-identical to the text printed directly, and the ids are the same on two runs."
+        },
+        {
+          "when": "Should a rule author want to cite the law",
+          "intent": "Let each line carry a reference to a paragraph of the invented tax law and a note in plain words, shown in explanations. Have the check command list result lines that cite nothing.",
+          "check": "The explanation of the phased-out allowance shows its paragraph reference and note, and the check command lists exactly the 9 planted lines with no reference."
+        }
+      ]
+    },
+    {
+      "theme": "Separating reading, checking and evaluating rules",
+      "kind": "refactor",
+      "intent": "The rule handling has grown into one tangle: reading the text, checking types, working out the order, and evaluating with explanations all know about each other, and adding one function to the language means touching five places. Reorganise it so the text is read into a tree, checked once, and turned into a plan that the calculator, the explainer and the what-if all run from, and so a new function is declared in one place. Nothing may change in behaviour: the whole test suite passes and saved outputs are identical. Bring the notes on how the program is organised up to date.",
+      "fixtures": "Saved in scratch/ before any change: 60 outputs covering computed returns, explanations, what-if runs and check reports, plus the messages for the 300 broken files from the hardening session.",
+      "check": "All 60 saved outputs and the 300 messages are byte-identical before and after, the whole test suite passes, and the notes describe the stages in order and name the one file where functions are declared.",
+      "followups": [
+        {
+          "when": "After the outputs match",
+          "intent": "Prove the one-place claim by adding two functions to the rule language, one that holds a value between a floor and a ceiling and one that counts whole years between two dates. Tell me which files each needed.",
+          "check": "Each function is added by editing the one declaration file plus its tests, both work in formulas, in explanations and in the type check, and the earlier 60 outputs are still identical."
+        },
+        {
+          "when": "With functions declared in one table",
+          "intent": "Do the same for line types, which are checked, read and printed in different places. One declaration per type should say how it is read from an input file, how it prints and which operations it allows. Add a percent type through it as the proof.",
+          "check": "The percent type needs one declaration and its tests, a rule using it computes and explains correctly, and every saved output from before is unchanged."
+        },
+        {
+          "when": "Next, the money handling",
+          "intent": "Amounts are passed about as bare big integers of cents and scaled by hand in many places. Put money and rates behind one small module with a short list of operations and move every use over.",
+          "check": "A search of the source finds no arithmetic on raw cents outside the money module, and the 60 saved outputs and the exactness tests give the same results."
+        },
+        {
+          "when": "When messages are built in many places",
+          "intent": "Gather every diagnostic into one place with a code, a position and a severity, without changing a single word that is printed. List every code with its meaning in the notes.",
+          "check": "The 300 broken-file messages are byte-identical, each now carries a code, and the notes list every code exactly once, checked by a test that compares the list with the source."
+        },
+        {
+          "when": "Seeing how each command reads its own options",
+          "intent": "The commands each parse their options their own way. Describe all commands and options in one table that drives both the parsing and the help text.",
+          "check": "The help text of every command, saved before the change, is identical after it, an unknown option names the nearest valid one, and the suite passes."
+        }
+      ]
+    },
+    {
+      "theme": "Carry-forwards across years",
+      "kind": "add",
+      "intent": "A return does not stand alone: losses, unused credits and the disallowed part of some deductions carry from one year into the next. Let a rule set declare which lines carry forward, with their limits and how many years they last, keep a taxpayer's years together in one folder, and compute a year using what the year before left behind. The oldest amounts must be used first and whatever runs out of time must be shown.",
+      "fixtures": "300 seeded taxpayers with 6 years of inputs each, with business losses and credits arranged by the generator so the expected use and expiry of every year's amount is known, and one taxpayer worked by hand over all 6 years.",
+      "check": "For the hand-worked taxpayer each year's amount brought in, used, expired and carried out matches the hand working; over all 300 a test shows, for every carried line, amount arising equals used plus expired plus still carried, to the cent.",
+      "followups": [
+        {
+          "when": "After the amounts are all accounted for",
+          "intent": "Limit the loss used in a year to 80 percent of income before the loss, and keep business losses and capital losses in separate pools: a capital loss sets against capital gains and then against at most 3,000 crowns of other income.",
+          "check": "A hand-worked taxpayer with both kinds of loss over 4 years prints the two pools year by year as expected, and the 80 percent limit binds in exactly the 2 years the hand working says."
+        },
+        {
+          "when": "With the pools kept apart",
+          "intent": "Allow a business loss to be carried back one year when the taxpayer chooses, which means the earlier year is worked again with the loss and yields a refund. Show the comparison between carrying back and carrying forward.",
+          "check": "For a hand-worked case the carry-back refund is 1,840.00, the earlier year's reworked lines are listed, and the amount left to carry forward falls by exactly the loss used."
+        },
+        {
+          "when": "When an earlier year changes",
+          "intent": "A change to year 2 makes years 3 to 6 out of date. Add a status command that shows which years are stale and why, and a recompute that runs the chain in order and touches only the years that depend on the change.",
+          "check": "After editing year 2 the status lists years 3 to 6 as stale with the carried line responsible, the recompute reports 4 years redone, and a change that does not alter any carried amount leaves later years untouched."
+        },
+        {
+          "when": "Once the chain recomputes itself",
+          "intent": "Add payments on account: four instalments in the year plus last year's overpayment applied forward, and a charge for paying late worked by days at a rate from a quarterly table. Day counts must be exact, leap years included.",
+          "check": "A hand-worked taxpayer with one instalment 37 days late across a quarter where the rate changes is charged the hand-worked amount to the cent, and the overpayment applied forward appears on both years."
+        },
+        {
+          "when": "Given a taxpayer whose filing status changes",
+          "intent": "Deal with pools when two people start filing jointly or stop. On joining the pools merge keeping each amount's year of origin, and on separating they split by the share the rules declare, with no cent lost.",
+          "check": "A generated couple that files apart, jointly for 2 years and apart again shows the merged and split pools as hand-worked, and the two shares always sum to the whole."
+        },
+        {
+          "when": "Next, for a statement to send out",
+          "intent": "Print a carry-forward statement for a taxpayer: every amount by year of origin, how much was used in each later year, what remains and the year it expires. Its totals must tie to the return lines.",
+          "check": "For all 300 taxpayers the statement's remaining total equals the carried-out line of the latest return, and the statement for the hand-worked taxpayer matches a saved expected text."
+        }
+      ]
+    },
+    {
+      "theme": "Rule years and older saved returns",
+      "kind": "support",
+      "intent": "The rules change every year and old years never go away: a three-year-old return has to be recomputed under the rules of its own year. Take on rule sets kept per tax year, where a year is written as its changes over the year before, and take on returns saved in the first save format from the second session, without disturbing anything that works today. I also want to see exactly what changed between two years' rules.",
+      "fixtures": "Rule sets for 4 tax years generated as a base year plus three sets of changes (new thresholds, a new credit, a removed line, a renumbered form), and 200 returns in the first save format, written by a frozen copy of the old writer kept inside the tests.",
+      "check": "Each of the 4 years computes its 500 households to the generator's expected values for that year; the 200 old saved returns load and verify with every line identical; the difference between years 2 and 3 lists exactly the planted changes: 7 parameters, 1 new form, 1 removed line and 14 renumbered lines.",
+      "followups": [
+        {
+          "when": "After all four years compute",
+          "intent": "Lines get renumbered between years. Keep a mapping from each year's line names to the next so that carry-forwards and comparisons follow a line across the change, and report a carried line that has nowhere to go.",
+          "check": "The 6-year chains from the previous session give the same carried amounts when the renumbering year is placed in the middle, and a carried line dropped by the new year is reported by name."
+        },
+        {
+          "when": "With lines followed from year to year",
+          "intent": "Compare a taxpayer's two years side by side with the differences, and split the change in tax into the part caused by the rules changing and the part caused by their own figures changing, by working this year's figures under last year's rules.",
+          "check": "For 100 taxpayers the rule part and the figures part add exactly to the total change in tax, and a taxpayer with identical figures in both years shows a figures part of 0.00."
+        },
+        {
+          "when": "When a change takes effect part-way through a year",
+          "intent": "One year's rate changes on 1 July. Support parameters with a start date inside the year and apportion by days where the law says so, with leap years right.",
+          "check": "Hand-worked cases for an ordinary year and a leap year use 181 of 365 and 182 of 366 days at the old rate and print the expected tax to the cent."
+        },
+        {
+          "when": "Should a saved return name rules that are not there",
+          "intent": "Give clear answers when a file asks for a tax year that is not installed, or when the rules for its year have been edited since it was saved. In the second case say which lines' formulas or parameters differ from the fingerprint.",
+          "check": "A return for a missing year lists the installed years; after one threshold is edited in a test, verify on an older return names that parameter and the 3 lines it reaches."
+        },
+        {
+          "when": "Next, for making next year's figures",
+          "intent": "Thresholds rise each year with a price index and are then rounded down to the next 50 crowns. Generate next year's parameters file from this year's and an index figure, marking which parameters are indexed and which are fixed in law.",
+          "check": "From 12 indexed and 5 fixed parameters and an index of 3.7 percent the generated file matches a hand-worked table, and the 5 fixed ones are unchanged."
+        }
+      ]
+    },
+    {
+      "theme": "Fast batch runs over a population",
+      "kind": "optimise",
+      "intent": "Before a rule change goes out I need to run it against a whole population. Measure first: generate 100,000 households in memory, compute them all under the full rule set, and tell me where the time and the memory go. Then make it markedly faster with every line of every return unchanged, and report before and after.",
+      "fixtures": "100,000 seeded households generated in memory and never written to disk, with a checksum over every line of every return from the run before any change; for file runs, a 20,000-household input file under 8 MB in scratch/ that is deleted after the run.",
+      "check": "A printed table gives households per second and peak memory before and after, the after run is at least 4 times faster, and the checksum over all lines of all 100,000 returns is identical.",
+      "followups": [
+        {
+          "when": "After the first gain is measured",
+          "intent": "Look at the money arithmetic next. Where every amount in a calculation is sure to fit, use plain whole numbers of cents and fall back to big integers only when a value could pass the safe limit. The fallback has to be provably right, not hoped for.",
+          "check": "The checksum is unchanged, a test with amounts on both sides of the safe whole-number limit agrees with pure big-integer working for 10,000 seeded cases, and the table shows the gain from this step alone."
+        },
+        {
+          "when": "With the arithmetic quicker",
+          "intent": "Stop paying for what a batch does not use: no explanation bookkeeping unless asked for, the plan built once per rule set and reused, and forms that are not attached costing nothing.",
+          "check": "The plan is built once for the whole run according to a counter in the output, explanations asked for on 10 chosen households are identical to before, and the table gains another row with the new rate."
+        },
+        {
+          "when": "Next, to use all the processor cores",
+          "intent": "Spread the batch over worker threads using what Node provides. The output must be in input order and identical whatever the number of workers.",
+          "check": "Runs with 1, 2, 4 and 8 workers print the same checksum and byte-identical result files, with households per second for each in a table."
+        },
+        {
+          "when": "When a rule change is being tried out",
+          "intent": "Add a population comparison: run under two rule sets and report who gains, who loses, the total change in revenue and the change by tenth of the income range. Only lines downstream of the changed rules should be worked twice.",
+          "check": "The totals equal those from two full separate runs to the cent, the gainers, losers and unchanged counts sum to 100,000, and the comparison takes under 1.5 times the time of one run."
+        },
+        {
+          "when": "Should memory climb with the population",
+          "intent": "Read households one at a time and write each result as it finishes, so memory stays flat however many there are.",
+          "check": "Peak memory printed for runs of 20,000 and 100,000 households differs by less than 10 percent, and the result file for the 20,000 run is byte-identical to the one written before this change."
+        }
+      ]
+    },
+    {
+      "theme": "Amended returns and the filing package",
+      "kind": "add",
+      "intent": "Finish with what happens when a return is sent and later corrected. A filed return is frozen; an amendment is a new version with changed inputs, and the engine reports every line that differs and the extra tax or refund with interest. I also need a filing check that applies the consistency rules a tax office would, and a printed return laid out as plain text pages, form by form.",
+      "fixtures": "200 seeded filed returns each with 1 to 3 amendments whose line differences the generator knows, 60 returns with one planted filing problem each, and one amendment with interest worked by hand.",
+      "check": "For all 200 the amendment report lists exactly the generator's changed lines with old and new values; the 60 planted problems are each found and named; the printed return of a sample household matches a saved expected text.",
+      "followups": [
+        {
+          "when": "After amendment reports match the generator",
+          "intent": "Make frozen mean frozen. Each filed version records a checksum of itself and of the version before it, the history command lists the versions with dates and reasons, and any alteration of a filed version is detected.",
+          "check": "History prints 4 versions for a thrice-amended return, and after one byte of version 2 is changed in a test the check names version 2 as altered and refuses to amend on top of it."
+        },
+        {
+          "when": "With versions made tamper-evident",
+          "intent": "Work out interest on the extra tax or refund from the original due date to the amendment date, by days, at a rate that changes by quarter, with different rates for tax owed and tax refunded.",
+          "check": "The hand-worked amendment spanning 3 quarters and 412 days prints interest equal to the hand figure to the cent, and a refund case uses the lower refund rate."
+        },
+        {
+          "when": "When an amendment changes a carried amount",
+          "intent": "An amended loss ripples forward. Produce a draft amendment for each later year whose carried-in amount changes, in order, and show the combined effect across the years.",
+          "check": "Amending year 2 of a 6-year taxpayer yields drafts for exactly the 3 later years the hand working names, and the combined change in tax equals the sum of the per-year reports."
+        },
+        {
+          "when": "Now for what a tax office would reject",
+          "intent": "Let rule sets declare filing checks with a severity of reject or warn: totals that must tie between forms, dates in order, a dependant claimed by two households in the same batch, a refund above a review limit. Run them on one return or a batch.",
+          "check": "On the 60 planted returns every problem is reported with its check name and severity, the clean 200 pass, and a dependant id used by two households names both."
+        },
+        {
+          "when": "Given returns that pass the checks",
+          "intent": "Print a return as text pages 80 columns wide: each attached form with line numbers, descriptions and right-aligned amounts, lines the rules mark as omit-when-zero left out, and page numbering of the page 2 of 5 kind.",
+          "check": "No printed line exceeds 80 columns across 200 returns, amounts line up on one column, page counts are right, and two runs print byte-identical pages."
+        },
+        {
+          "when": "Following the printed form",
+          "intent": "Write the filing record file a tax office would take: fixed-width records with a header, one record per attached form line, and a trailer carrying record counts and a hash total of the amounts. Write the reader as well.",
+          "check": "Reading back 200 written files reproduces every line, and a file with one record removed or one amount altered is refused with the count or hash total that failed."
+        },
+        {
+          "when": "To close, a whole season from start to finish",
+          "intent": "Run a season end to end from one command: 2,000 taxpayers over 4 rule years, computed, checked, 5 percent amended, statements and filing files written, and a summary of counts and totals printed. Keep the output folder within the size limits.",
+          "check": "The summary shows 8,000 returns and 100 amendments with totals that equal a test's own tally, a second run writes byte-identical files, and the season folder in scratch/ is under 20 MB."
+        }
+      ]
+    }
+  ]
+}

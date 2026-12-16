@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "interactive-proof-checker",
+  "title": "Interactive proof checker",
+  "name": "prover",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want a proof checker for a typed logic that can be trusted and that explains itself: every theorem is finally accepted by a small core that checks a fully explicit proof term, and everything convenient is built outside that core and cannot make a false statement pass. The hard part is keeping the core tiny and sound while giving people a comfortable way to write proofs, and saying exactly where and why a proof fails instead of printing a wall of symbols. It needs dependent function types with a ladder of universes, inductive types with their recursion principles, elaboration with implicit arguments and unification, a proof script language with tactics and goal display, a library of proved theorems about logic, numbers and lists with search, a separate re-checker for exported proofs, and failure explanations a beginner can act on.",
+  "persona": "Logic teacher who writes small proofs and deliberately broken ones for each new feature, runs them through the checker, and reports the goals, messages and counts the commands printed.",
+  "stack": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder is a package.json and src/main.ts run directly by Node, with tests for node --test. Its command, prover, prints its name and runs a first smoke check: it checks the proof term fun (A : Prop) (a : A) => a against the statement that A implies A and prints id : forall (A : Prop), A -> A followed by checked. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated proof files, exported proof terms and timing results go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Core terms and type checking",
+      "kind": "add",
+      "intent": "I'm starting a proof checker called prover, written in TypeScript, for a logic in which propositions are types and a proof is a term of that type. First I want the core: terms with variables, functions, applications, dependent function types, local definitions and a ladder of universes, and a checker that works out the type of a term and decides whether two types are equal by computing them. It should read a file of definitions and axioms and say for each one whether it checks.",
+      "fixtures": "A generated file of 400 definitions that should check (function composition, the standard combinators, encodings of booleans, pairs and numbers as functions, with proofs of simple implications) and 200 that should not, each with one planted mistake of a known kind; plus generated terms of up to 50,000 nodes for depth and size.",
+      "check": "All 400 good definitions check with their printed types equal to the expected text; all 200 bad ones are rejected with the planted kind of mistake named; and adding two encoded numbers 20 and 22 and comparing with encoded 42 is accepted as equal by computation.",
+      "followups": [
+        {
+          "when": "After the 600 definitions sort correctly",
+          "intent": "Represent bound variables so that renaming can never capture a name: positions counted from the binder, with substitution and lifting written carefully and tested on their own, while printed output still shows readable names and picks a fresh one when two would clash.",
+          "check": "A test of 60 substitution cases, each with the expected term written out by hand, passes; printing a term in which an inner binder would shadow an outer name shows the inner one renamed, and parsing the printed text gives back the same term."
+        },
+        {
+          "when": "With substitution trustworthy",
+          "intent": "Get the universes right. Each universe lives in the next one, a function type lives in the larger of its two parts' universes, and the universe of propositions is special: a statement quantifying over anything at all is still a proposition. Putting a universe inside itself must be impossible.",
+          "check": "Tests show Type 0 : Type 1, the type of a function between Type 1 objects landing in Type 1, forall (A : Type 3), A -> A being rejected as a member of Type 3, and forall (P : Prop), P -> P accepted as a Prop."
+        },
+        {
+          "when": "For deciding when two types are the same",
+          "intent": "Equality of types is by computation: unfolding definitions, applying functions to arguments, expanding local definitions, and treating a function and its wrapping around itself as equal. Compute only as far as needed to compare heads before going deeper, so that two huge but obviously equal terms compare quickly.",
+          "check": "Two applications of the same definition to equal arguments compare equal without unfolding it, shown by a printed count of unfoldings of zero; a function and its eta-expanded form compare equal; 2 to the power 12 on encoded numbers equals encoded 4096."
+        },
+        {
+          "when": "When a definition fails to check",
+          "intent": "Report failures with the position in the file, the sub-term at fault, the type it has and the type that was needed, both printed with names. A function applied to an argument of the wrong type and a non-function being applied are the two most common mistakes and should read especially clearly.",
+          "check": "Each of the 200 bad definitions produces a message with line, column, the offending sub-term, and both types; a spot-check test compares the full text of ten of them with expected messages."
+        },
+        {
+          "when": "Should deep terms exhaust the call stack",
+          "intent": "Terms can be very deep, a chain of 50,000 applications or nested functions. Make parsing, checking, printing and comparison survive that depth without running out of stack, and put a clear limit and message on the size where they do give up.",
+          "check": "A generated right-nested term of 50,000 nodes and a left-nested one both parse, check and print; a term over the stated limit is refused with a message giving the limit, not an uncaught error."
+        },
+        {
+          "when": "Next, the shape of a proof file",
+          "intent": "Settle the file format: definitions with a stated type, axioms, opaque theorems whose bodies are never unfolded, comments, and commands to print a type, to compute a term to its simplest form, and to list which axioms a theorem ultimately rests on.",
+          "check": "A file using every command prints the expected type, the expected computed form, and for a theorem proved from two axioms through three lemmas exactly those two axiom names; an opaque theorem is reported as not unfolding in a comparison that would need it."
+        }
+      ]
+    },
+    {
+      "theme": "Inductive types and recursion principles",
+      "kind": "add",
+      "intent": "Encoding numbers as functions only goes so far. I want to declare inductive types, natural numbers, lists, pairs, the either-or type, falsehood, equality, and have prover check each declaration is legitimate, produce its recursion principle with the right type, and compute with it. Proofs by induction and by cases come from that principle, so its type and its computation rules must be exactly right, including for types with parameters and indices.",
+      "fixtures": "A generated file of 40 valid inductive declarations (with parameters, with indices such as length-indexed vectors, nested through function arguments, mutually unrelated) and 30 invalid ones with a planted fault; and a file of 300 small theorems proved by writing the recursion principle out by hand, such as n + 0 = n and the length of two lists appended.",
+      "check": "All 40 valid declarations are accepted and the printed type of each recursion principle matches the expected text; the 30 invalid ones are rejected for the planted reason; all 300 theorems check, and computing 12 times 12 on natural numbers gives 144.",
+      "followups": [
+        {
+          "when": "After the recursion principles print correctly",
+          "intent": "Be strict about which declarations are allowed: the type being defined may appear in a constructor's arguments only in positive position, never to the left of an arrow, because otherwise a proof of falsehood can be built. Check it properly, including through nested arrows, and explain the rejection.",
+          "check": "The classic bad declaration with a constructor taking a function from the type itself to anything is rejected with a message pointing at the negative occurrence; a declaration with the type to the right of two arrows, as in an infinitely branching tree, is accepted."
+        },
+        {
+          "when": "With positivity checked",
+          "intent": "Handle the universe rules for inductive types: the declared universe must be large enough for every constructor argument, and a proposition with more than one constructor, or with data in a constructor, may only be taken apart to prove other propositions, never to compute data.",
+          "check": "A list type declared one universe too low is rejected with the needed level stated; taking apart a proof of A or B to produce a number is rejected, while taking it apart to prove another proposition and taking apart falsehood or equality into any universe are accepted."
+        },
+        {
+          "when": "For equality in particular",
+          "intent": "Define equality as an inductive type with one constructor for reflexivity, and derive from its recursion principle the facts everything else will lean on: symmetry, transitivity, rewriting inside any context, and that functions respect it.",
+          "check": "The four facts check as theorems written with the recursion principle alone; rewriting 2 + 2 to 4 inside a statement about lists is accepted, and the axiom listing for all four is empty."
+        },
+        {
+          "when": "Where writing the recursion principle by hand gets painful",
+          "intent": "Let people write definitions by pattern matching with recursive calls, and translate each into the recursion principle. Recursive calls must be on a structurally smaller argument, checked and refused otherwise, and missing or overlapping cases must be reported.",
+          "check": "Addition, list append and list reverse written by matching compile to terms the core accepts and compute correctly; a function that calls itself on the same argument is refused with the call pointed out; a match missing the empty-list case names that case."
+        },
+        {
+          "when": "Once pattern matching compiles",
+          "intent": "Support matching that is harder to translate: on two arguments at once, nested patterns such as the successor of a successor, and indexed types where some cases are impossible because the index rules them out.",
+          "check": "A function taking the head of a vector of length n + 1 is accepted without an empty case; halving a number by matching on double successors computes half of 100 as 50; matching on two lists at once to zip them checks and computes."
+        },
+        {
+          "when": "Given structures with named fields",
+          "intent": "Add records as one-constructor inductive types with named projections, and make a record equal by computation to the constructor applied to its own projections, which many later proofs silently rely on.",
+          "check": "A pair record's projections compute on a built pair; the statement that p equals the pair of its first and second parts is accepted by reflexivity alone; a record depending on an earlier field, a number with a proof it is positive, checks."
+        },
+        {
+          "when": "Before building on these types",
+          "intent": "Add the standard logical vocabulary as inductive definitions with readable notation: and, or, not, if-and-only-if, there-exists, true, false. Prove the usual small facts about them by hand as a test of the whole stack.",
+          "check": "A file of 60 propositional and quantifier facts, among them both directions of the distribution of and over or and that not exists is equivalent to forall not, all check, each with an empty axiom list."
+        }
+      ]
+    },
+    {
+      "theme": "A small core set apart from the rest",
+      "kind": "refactor",
+      "intent": "The parser, the pattern-matching translation, the printer and the checker have grown into one another, and I can no longer say in a sentence which code has to be right for a theorem to be true. Please pull the trusted core out on its own: it should accept only fully explicit terms and declarations through a narrow interface, know nothing about files, names for display or matching, and be small enough to read in one sitting. No file that checked before may stop checking, and none that failed may start passing.",
+      "fixtures": "The whole test suite and every proof file written so far, about 1,100 accepted and 430 rejected items, with their printed types and messages saved under scratch/ before the change as one result file per input, under 3 MB in all.",
+      "check": "Every test passes and every saved result file is reproduced byte for byte; the core is under 1,500 lines in files of its own that import nothing from the rest of the program, as shown by a test that reads their import lines; and the notes on how the program is organised say what is trusted and what is not.",
+      "followups": [
+        {
+          "when": "After the saved results reproduce",
+          "intent": "Make the boundary enforceable: a checked declaration can only be created by the core, so nothing outside can forge one, and the environment of accepted declarations can only grow through the core's own entry points.",
+          "check": "A test that tries to add a declaration to the environment without going through the core's check fails at type-check time or at run time with a clear message; the notes list the four or five entry points by name."
+        },
+        {
+          "when": "With the boundary enforced",
+          "intent": "Define a plain export format for fully explicit proof terms, one declaration after another with every name resolved, and have every accepted file written out in it. Then write a second, independent re-checker that reads only that format, sharing no code with the core.",
+          "check": "All 1,100 accepted items export to files totalling under 8 MB and the independent re-checker accepts every one; ten exports with a seeded change to one sub-term are each rejected by both the core and the re-checker."
+        },
+        {
+          "when": "Where the translation of pattern matching lives",
+          "intent": "Move the pattern-matching translation, the termination check and record handling fully outside the core, as producers of terms that the core then checks like any other. If the translation is wrong the worst outcome must be a rejected definition.",
+          "check": "A test build with a deliberately wrong translation of the successor case produces a core rejection, not an accepted wrong function; all matching tests of the previous session pass unchanged."
+        },
+        {
+          "when": "For names and printing",
+          "intent": "Give printing and parsing one shared description of the surface syntax, with operator precedences and notations in one table, so that anything printed can be read back and a new notation is added in one place.",
+          "check": "A round-trip test prints and re-parses the types of all 1,100 accepted items and gets equal terms; adding a test notation for list append takes one table entry and both directions work."
+        },
+        {
+          "when": "Now that the pieces are apart",
+          "intent": "Write tests for the core in isolation that build terms directly, with no parser involved: each typing rule accepted in its simplest instance and rejected in its nearest wrong variant.",
+          "check": "At least 120 direct core tests run in under two seconds, covering every typing and computation rule with one accepting and one rejecting case each, and they import only the core's files."
+        }
+      ]
+    },
+    {
+      "theme": "Elaboration with implicit arguments and unification",
+      "kind": "add",
+      "intent": "Writing every type argument out by hand makes even a simple statement unreadable. I want a comfortable surface language in which arguments marked as implicit are worked out by the checker, types of bound variables can be left off where they follow from use, and numerals and infix operators mean what one expects. Whatever it works out is turned into a fully explicit term for the core, and if it cannot work something out it must say which part is still unknown.",
+      "fixtures": "The earlier proof files rewritten with implicit arguments by a generator, 800 items; a file of 150 unification puzzles with their expected solutions or expected failure; and 100 terms that leave something genuinely undetermined.",
+      "check": "All 800 rewritten items elaborate to terms the core accepts, equal to the hand-explicit originals; the 150 puzzles give the expected outcome; each of the 100 underdetermined terms is reported with the position of the unknown and its expected type.",
+      "followups": [
+        {
+          "when": "After the rewritten files elaborate",
+          "intent": "Do unification properly for unknowns applied to distinct bound variables, the pattern case, where there is exactly one solution, and postpone other equations until more is known instead of guessing. An unknown must never be solved with a term that mentions a variable not in its scope, or with itself.",
+          "check": "Puzzle tests show a pattern equation solved with the expected function, a non-pattern one postponed and solved after a later equation, and both a scope violation and a self-referential solution refused with those reasons."
+        },
+        {
+          "when": "With pattern unification in place",
+          "intent": "When two sides are not syntactically alike, unfold definitions on the side most likely to make progress and try again, without unfolding everything to a huge normal form first. Record the choices so a failure can show what was tried.",
+          "check": "Unifying 2 + ?n with 5 on natural numbers solves ?n as 3 through unfolding of addition; the unfolding count printed for a comparison of two large equal terms under one definition stays zero."
+        },
+        {
+          "when": "For arguments chosen by their type",
+          "intent": "Let some arguments be filled by looking up a registered instance for their type, so that one plus sign works for several number types and equality tests can be found for lists of pairs by chaining instances. Loops in the search must be cut off with a message.",
+          "check": "The same addition notation elaborates on natural numbers and on a second number type to different functions; a decidable-equality instance for lists of pairs of numbers is found by chaining three instances; a looping instance set stops at a depth limit and names the cycle."
+        },
+        {
+          "when": "Where a number or operator is written",
+          "intent": "Add numerals, infix and prefix operators with precedence and associativity declared in the file, and coercions inserted where a value of one type is used at another with a registered conversion, such as a natural number where an integer is wanted.",
+          "check": "The text 2 + 3 * 4 = 14 parses with the usual precedence and is proved by reflexivity; a natural number passed to an integer function elaborates with one conversion inserted, visible when printing with everything shown."
+        },
+        {
+          "when": "Once elaboration fills most gaps",
+          "intent": "Allow bidirectional checking so that a function written without argument types is accepted when the expected type supplies them, and let-bound and matched variables pick up their types the same way.",
+          "check": "The term fun x => x + 1 elaborates against a function type on numbers and fails with a clear cannot-work-out-the-type message when there is no expected type; a match without a stated return type elaborates when the context fixes it."
+        },
+        {
+          "when": "Should printing hide too much",
+          "intent": "Give printing options to show implicit arguments, universe levels, coercions and notation unfolded, each separately, because a term that looks right with them hidden is the classic source of confusing mismatches.",
+          "check": "One sample term prints five ways under the options and each matches expected text; two types that print alike by default but differ in an implicit argument are shown with that argument automatically when they appear in the same mismatch message."
+        },
+        {
+          "when": "Given sections of shared variables",
+          "intent": "Add sections in which variables and hypotheses are declared once and every definition inside picks up the ones it actually uses, plus universe-polymorphic definitions whose level is worked out and generalised.",
+          "check": "A section with three variables and four theorems closes with each theorem taking only the variables it mentions; the polymorphic identity is used at two different universe levels in one statement that would fail with a fixed level."
+        }
+      ]
+    },
+    {
+      "theme": "Proof scripts with tactics and goals",
+      "kind": "add",
+      "intent": "People do not write proof terms by hand; they work backwards from the statement step by step. Add a proof script language where each step is a tactic that transforms the current goals, with the goals and hypotheses printable after any step so a reader of the output can follow the proof. When a script finishes, the term it built goes to the core like any other, so a faulty tactic can never make a false theorem pass.",
+      "fixtures": "A generated set of 500 theorems with scripts (propositional logic, quantifiers, equalities on numbers and lists by induction), 120 scripts with a planted wrong step, and 40 scripts whose expected goal display after every step is written out in full.",
+      "check": "All 500 scripts finish and their terms are accepted by the core; each of the 120 faulty scripts fails at the planted step and no other; the 40 goal transcripts match exactly, hypotheses and goals line for line.",
+      "followups": [
+        {
+          "when": "After the 500 scripts check",
+          "intent": "Cover the basic logical moves completely: introduce a hypothesis or variable, finish with an exact term or an assumption, apply a lemma leaving its premises as new goals, split a conjunction, choose a side of a disjunction, give a witness, take a hypothesis apart by cases, and derive anything from a contradiction.",
+          "check": "Each tactic has tests for its success, its typical failure and its effect on the goal list; applying a lemma with two premises leaves exactly two goals in order, with any undetermined argument shown as an unknown shared between them."
+        },
+        {
+          "when": "With the basic moves covered",
+          "intent": "Add induction and case analysis on any inductive type, generalising the goal over the indices and over hypotheses that mention the variable, since forgetting to generalise is what makes naive induction produce unprovable goals.",
+          "check": "Induction on a list with a hypothesis about that list gives a step case whose induction hypothesis carries the hypothesis along; induction on a vector generalises its length; both transcripts match expected text."
+        },
+        {
+          "when": "For proofs by rewriting",
+          "intent": "Add rewriting with an equation, left to right or right to left, in the goal or in a hypothesis, at all occurrences or at a chosen one, working under quantified equations by finding the instance. The motive built for the core must type-check, and when it would not, say so plainly.",
+          "check": "Rewriting with commutativity of addition at the second occurrence only changes that occurrence; a rewrite that would produce an ill-typed motive on a dependent goal reports that reason; reflexivity closes goals that hold by computation."
+        },
+        {
+          "when": "Where steps need combining",
+          "intent": "Add ways to combine tactics: one after another, try this or else that, repeat until no progress, apply to all goals, focus on one goal and insist it is finished, and name intermediate facts with a have step. A failing branch must leave no trace on the goals.",
+          "check": "A script proving a 16-case propositional fact in one combined line checks; a tried branch that fails halfway leaves the goal display identical to before; an unfocused leftover goal after a focused block is an error at the block's end."
+        },
+        {
+          "when": "Once scripts can be structured",
+          "intent": "Give me a simplifier: rewrite repeatedly with a set of equations marked for simplification plus computation, inside functions and under binders, with conditional equations whose side conditions it tries to discharge. It must terminate or stop at a step limit, and it must be able to print the rewrites it used.",
+          "check": "The simplifier proves 80 generated list and number identities in one step each; with a looping pair of equations it stops at the limit and names the pair; its printed trace, replayed as explicit rewrites, proves the same goal."
+        },
+        {
+          "when": "Next, a decision procedure",
+          "intent": "Write a tactic that decides propositional goals outright, finding a proof whenever one exists in constructive logic and otherwise reporting that there is none, and one that closes goals following from the hypotheses by equality reasoning alone using congruence closure.",
+          "check": "On 300 generated propositional formulas whose provability is known from the generator, the tactic proves exactly the provable ones, with every term accepted by the core, and rejects excluded middle; the equality tactic proves f (f (f a)) = a from f (f a) = a and f (f (f (f (f a)))) = a."
+        },
+        {
+          "when": "Given a script that leaves goals open",
+          "intent": "At the end of a script list every goal still open with its hypotheses, and offer a placeholder step that admits a goal so the rest of a file can be worked on, while marking the theorem and everything depending on it as resting on an admitted step.",
+          "check": "An unfinished script reports its two open goals in full; a theorem using the placeholder is accepted with a warning, and the axiom listing of a later theorem that uses it names the admitted one."
+        },
+        {
+          "when": "Before the session closes",
+          "intent": "Add an interactive mode for the terminal and for scripted input alike: read one step at a time, print the goals after each, and support undo back to any earlier step, so a session can be driven from a file of steps and its whole transcript compared.",
+          "check": "A scripted session of 30 steps with five undos produces the expected transcript; undo restores the goals and all unknowns exactly, shown by the goal text being identical to the earlier print."
+        }
+      ]
+    },
+    {
+      "theme": "Hunting for ways to prove falsehood",
+      "kind": "reliability",
+      "intent": "A proof checker is worth nothing if it can be talked into accepting something false. Please attack prover yourself: try every known route to a proof of falsehood, feed the core and the independent re-checker large numbers of random and mutated terms, and go through every way a proof file can be malformed. Fix what you find, add a test that would have caught each fault, and tell me what you found.",
+      "fixtures": "A written list of at least 25 attack files, each a known trick (a universe inside itself, a non-positive type hidden behind a definition, recursion that is not smaller, an unknown escaping its scope, taking a proof apart into data); 20,000 random well-formed terms and 20,000 mutations of accepted proofs, generated in memory; 500 damaged proof files.",
+      "check": "None of the attack files yields an accepted proof of falsehood; the core and the re-checker agree on accept or reject for all 40,000 terms; every damaged file gives a message with a position and no uncaught error; and the reply lists each fault found, its fix and its test.",
+      "followups": [
+        {
+          "when": "After the attack files all fail",
+          "intent": "Compare the two checkers more deeply. Wherever the core and the independent re-checker disagree on a random or mutated term, one of them is wrong; shrink each disagreement to a small term and settle it from the rules. Also check both against a third opinion on computation, a naive full normaliser, for terms small enough.",
+          "check": "After fixes the two checkers agree on all 40,000 terms plus 10,000 newly seeded ones; the naive normaliser agrees with the core's comparison on 5,000 small terms; each shrunk disagreement is kept as a named test."
+        },
+        {
+          "when": "With the core and re-checker agreeing",
+          "intent": "Aim at the layer outside the core, where a fault cannot prove falsehood but can still do harm: a tactic that reports success with goals silently dropped, an unknown left unsolved inside a finished term, a simplifier rewrite applied in the wrong direction, an admitted step that fails to mark its dependants.",
+          "check": "Tests assert that no term reaching the core contains an unknown, that the goal count can only fall through a closing step, and that every theorem downstream of an admitted one shows it when its axioms are listed; faults found are reported with their tests."
+        },
+        {
+          "when": "Around very large and very deep input",
+          "intent": "Stress sizes: a term of 500,000 nodes, a proof file of 20,000 small theorems, a script of 5,000 steps, a numeral with 2,000 digits, an identifier of 50,000 characters, nesting 100,000 deep. Nothing may fail with a stack overflow or run away on memory; limits must be stated and reported.",
+          "check": "Each case either completes or stops with a message naming the limit that was hit, memory stays under a stated figure printed by the test, and the 20,000-theorem file checks completely."
+        },
+        {
+          "when": "For computation that never stops",
+          "intent": "Type equality runs user-written functions, so a comparison can take astronomically long even though it must eventually stop. Put a step budget on every computation with a clear budget-exceeded message that says which definition was being unfolded, and make sure a budget failure is never reported as the two types being different.",
+          "check": "Comparing a fast-growing function applied to 4 and 3 with a numeral stops within the budget with the definition named; the message says the check was not completed, and the wording differs from a genuine mismatch."
+        },
+        {
+          "when": "Whenever an interrupted run leaves files behind",
+          "intent": "Exports and any saved checking results are written to disk. Make each write complete or absent, never half there, and make a reader detect a cut-off or altered file by a check value instead of trusting it.",
+          "check": "A test cuts an export at 100 seeded offsets and alters single bytes in 100 others; the re-checker refuses all 200 with a message naming the file, and a run stopped during export leaves either the old file or none."
+        }
+      ]
+    },
+    {
+      "theme": "A library of proved theorems",
+      "kind": "add",
+      "intent": "A checker needs a body of mathematics to be useful and to prove itself on. Build a library proved inside prover with nothing admitted: logic, natural numbers with order and division, integers, lists with the usual operations, finite sets as lists without repeats, and a few classic results on top. Organise it in modules that import one another, and make it possible to find a theorem by the shape of its statement.",
+      "fixtures": "The library itself, written during the session and aimed at 600 or more theorems in at least 12 module files; a generated set of 200 search queries with the theorem each should find; and 150 exercise statements that should be provable in at most five steps from the library.",
+      "check": "The whole library checks with zero admitted steps and only the stated axioms, if any, in every theorem's axiom listing; the independent re-checker accepts its export; the 200 searches each return the expected theorem among the first five results; all 150 exercises are proved by their scripts.",
+      "followups": [
+        {
+          "when": "After the first modules check end to end",
+          "intent": "Add modules properly: a file imports others by name, names live in namespaces that can be opened, a cycle of imports is an error showing the cycle, and a module is checked once even when imported along several paths.",
+          "check": "A diamond of four modules checks the shared one once, as the printed log line shows; two modules importing each other are refused with the cycle printed; a name clash between two opened namespaces is reported as ambiguous with both full names."
+        },
+        {
+          "when": "With modules importing cleanly",
+          "intent": "Develop the natural numbers thoroughly: addition and multiplication are commutative, associative and distribute; the order is total and respects the operations; subtraction that stops at zero; division with remainder with its defining property; and strong induction.",
+          "check": "At least 120 theorems on natural numbers check, including that for b above zero, a equals b times the quotient plus the remainder with the remainder below b, and strong induction derived from ordinary induction with no axiom."
+        },
+        {
+          "when": "On top of the arithmetic",
+          "intent": "Prove some results with real content: the greatest common divisor computed by the repeated-remainder method divides both numbers and is the largest such, every number above one has a prime divisor, and there is no largest prime.",
+          "check": "The three results check with empty axiom listings, the divisor function computes 21 for 1071 and 462 inside the checker, and the termination of its definition is justified by a well-founded argument the core accepts."
+        },
+        {
+          "when": "For lists and finite sets",
+          "intent": "Develop lists: append, reverse, map, filter, fold, length, membership, sortedness and permutation, with insertion sort proved to return a sorted permutation of its input. Then finite sets as duplicate-free lists with union, intersection and their laws up to permutation.",
+          "check": "At least 150 list theorems check, including reverse of reverse, length of append, and the two sorting properties; sorting a 60-element literal list by computation inside the checker gives the expected list."
+        },
+        {
+          "when": "Once integers are wanted",
+          "intent": "Build the integers from the natural numbers, choose the representation with care so that equality stays plain equality, and prove they form a commutative ring with a total order. Add a tactic that proves equalities between ring expressions by normalising both sides to a standard polynomial form.",
+          "check": "The ring laws check; the ring tactic proves 100 generated polynomial identities with up to four variables and degree six, each term accepted by the core, and fails cleanly on 20 non-identities."
+        },
+        {
+          "when": "Where people need to find a lemma",
+          "intent": "Add search over the library: by name fragment, by constants mentioned, and by a statement pattern with blanks matched up to the order of hypotheses. Keep an index so that a search over the whole library answers quickly.",
+          "check": "The pattern for anything plus zero equals that thing finds the right lemma first; all 200 generated queries succeed; one search over the full library takes under 50 milliseconds after the index is built, as printed."
+        },
+        {
+          "when": "Given a library others will read",
+          "intent": "Write out a plain-text reference for each module from the files themselves: every definition and theorem with its statement, its doc comment, the axioms it rests on and which theorems use it, plus a report of theorems that nothing uses and of simplification equations that can never fire.",
+          "check": "Reference files are produced for all modules, together under 2 MB; the dependency counts match a count made by a separate walk over the exported terms; the unused report lists a deliberately added unused lemma."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring the hand-written term file format",
+      "kind": "remove",
+      "intent": "The very first file format, where every definition is a fully explicit term with all arguments written out, is still accepted next to the surface language, and some early test files and a few library corners still use it. Two front ends mean two parsers and two sets of messages to keep right. Take the old format out for good: move everything written in it to the surface language, keep the plain export format for the re-checker as the only explicit form, and delete the old parser.",
+      "fixtures": "The 46 remaining files in the old format, about 900 items, with the type the core assigned to each recorded beforehand; the full library; the complete test suite.",
+      "check": "No source file or test mentions the old format's parser; all 900 items now live in surface-language files and the core assigns each the same type as recorded, compared after export; the library and the suite pass; a file in the old format is refused with a message that says how to convert it.",
+      "followups": [
+        {
+          "when": "After the old parser is deleted",
+          "intent": "Write the one-off converter as a command that stays: it reads an export of explicit terms and writes surface-language source with implicit arguments hidden wherever elaboration can restore them, so that old material and exports can always be turned back into readable files.",
+          "check": "Converting the export of all 900 items and elaborating the result gives terms equal to the originals for every item; the converted text is at most 40 percent of the explicit text's size."
+        },
+        {
+          "when": "With everything in one language",
+          "intent": "The old format had its own error messages, and some tests compared against them. Rewrite those tests against the surface language's messages and make sure every kind of mistake the old tests covered still has a test.",
+          "check": "A table in the reply maps each of the old format's 14 error kinds to the test that now covers it; the count of rejecting tests is not lower than before the removal."
+        },
+        {
+          "when": "Where the explicit form is still needed for debugging",
+          "intent": "People did use the old format to see exactly what the core receives. Give them that through printing instead: a command that shows any accepted item as the explicit term sent to the core, with a stable layout, and a diff of two such terms.",
+          "check": "The command prints the explicit term of a library theorem identically across two runs; the diff of two versions of a lemma differing in one implicit argument points at that argument alone."
+        },
+        {
+          "when": "Once nothing depends on the old code",
+          "intent": "Remove what was only there to serve the old format: its token kinds, its name-resolution pass, options and documentation sections. Bring the notes on how the program is organised and the file format reference up to date.",
+          "check": "A search of the source for the old format's keywords finds nothing outside the refusal message and the converter; the line count of the front end is reported before and after; the notes describe one front end and one export format."
+        }
+      ]
+    },
+    {
+      "theme": "Explanations of where a proof fails",
+      "kind": "add",
+      "intent": "Most of the time a learner spends with a proof checker is spent reading its complaints. I want failures explained the way a patient tutor would: where exactly the proof went wrong, what was expected there and what was given, the smallest difference between the two, and where sensible a suggestion. No message should be a dump of a huge term, and none should blame a line other than the one at fault.",
+      "fixtures": "A generated collection of 300 broken proofs in 20 kinds (wrong lemma, arguments in the wrong order, missing case, induction on the wrong variable, rewrite in the wrong direction, a forgotten hypothesis, a goal that is simply false), each tagged with the line at fault and the kind; 60 of them with a full expected explanation text.",
+      "check": "For all 300 the reported line is the tagged one and the reported kind matches; the 60 expected explanations match exactly; no explanation exceeds 25 lines; and each one shows the goal and hypotheses at the point of failure.",
+      "followups": [
+        {
+          "when": "After the 300 failures are located correctly",
+          "intent": "When two types were expected to be equal and are not, show the smallest sub-terms where they part ways in their context, with the rest elided, and turn on hidden implicit arguments or universe levels only when the difference lies there.",
+          "check": "A mismatch between two 200-node types differing in one argument prints both types elided to under five lines each with the differing sub-terms marked; a mismatch hidden in an implicit argument shows that argument and says it is normally hidden."
+        },
+        {
+          "when": "With differences pinpointed",
+          "intent": "When unification fails several steps in, explain the chain: which equation was being solved, which unfolding or decomposition led to the sub-equation that failed, and which earlier choice fixed an unknown to the value that now clashes, with the position of that choice.",
+          "check": "For a lemma applied with arguments in the wrong order, the explanation names the unknown, where it was fixed by the first argument, and where the second argument contradicts it; the text matches the expected one."
+        },
+        {
+          "when": "For near misses",
+          "intent": "Offer suggestions where they are likely right: a misspelt name with close matches, a lemma that would work if applied right to left, a hypothesis that closes the goal, a rewrite that fails because the pattern occurs only after unfolding a definition, and library lemmas whose conclusion matches the goal.",
+          "check": "On the 300 broken proofs, a suggestion is offered for at least 150 and in at least 85 percent of those applying it makes that step succeed, as measured by a test that applies each suggestion."
+        },
+        {
+          "when": "When the goal itself is false",
+          "intent": "A learner stuck on a false goal should be told so where it can be detected cheaply. For goals that are closed statements about numbers, booleans and short lists, evaluate them, and for universally quantified ones try small values and show a counterexample.",
+          "check": "The goal that n + n equals n for all n is answered with the counterexample n = 1; a false closed equation on lists shows both sides evaluated; on 40 true goals the feature stays silent."
+        },
+        {
+          "when": "Should a whole file have many mistakes",
+          "intent": "Keep checking after a failed theorem by treating it as admitted, so that one mistake does not hide the rest, but do not repeat the same root problem in every theorem that depends on the failed one. End with a summary by kind.",
+          "check": "A file with 8 planted independent mistakes and 30 dependants reports exactly 8 explanations and one summary line counting the theorems skipped because of them."
+        },
+        {
+          "when": "Given explanations that read well in English",
+          "intent": "Add a machine-readable form of every message, one record per line with file, range, kind, the expected and actual terms and any suggestion as an edit, so that an editor or a grading script can use it; and let the level of detail be chosen from terse to full.",
+          "check": "The record form of all 300 failures parses, each range lies on the tagged line, and applying each suggested edit by a script reproduces the result of the suggestion test; terse mode gives one line per failure."
+        }
+      ]
+    },
+    {
+      "theme": "Checking the whole library quickly",
+      "kind": "optimise",
+      "intent": "Checking the full library and the exercise sets has become slow enough to get in the way. Measure it: the whole library, the 20,000-theorem generated file and the ten slowest single theorems, with time split between elaboration, tactics, type comparison in the core and export. Say where the time and memory go and make a full check at least three times faster and a re-check after a small edit nearly instant, with every theorem still accepted with the same term.",
+      "fixtures": "The library of 600 or more theorems, the generated file of 20,000 small theorems, a set of 30 computation-heavy proofs by reflexivity such as sorting a 200-element list inside the checker, all checked in memory with timings; exports written once before and once after for comparison, each under 8 MB.",
+      "check": "A table gives time and peak memory per phase before and after, with the full library at least three times faster; the exports before and after are byte-identical; the independent re-checker still accepts everything; and the attack files of the reliability session are all still rejected.",
+      "followups": [
+        {
+          "when": "After the first profile is reported",
+          "intent": "If type comparison dominates, stop substituting terms into terms: evaluate with environments and closures, compute only to the head before comparing, share identical sub-terms, and remember the results of comparisons already made.",
+          "check": "The 30 computation-heavy proofs report their before and after times with at least a fivefold gain on the slowest, the core stays under its line limit, and the 40,000-term agreement test with the re-checker still passes."
+        },
+        {
+          "when": "With the core's comparison faster",
+          "intent": "Look at elaboration and tactics next. Unknowns that are solved should be looked up in constant time, undo and failed branches should not copy the whole state, and the simplifier should find candidate equations through an index on the shape of the term, not by trying each in turn.",
+          "check": "Per-phase timing shows elaboration and tactic time each at least halved on the library; the simplifier's count of attempted equations per rewrite falls by a factor of ten on the 80 identities, with the same traces."
+        },
+        {
+          "when": "For re-checking after an edit",
+          "intent": "Save, per module, a record of what was checked and a fingerprint of everything each theorem depended on, so that after an edit only the changed items and those that really depend on them are checked again. A stale or damaged record must be detected and ignored, and the saved records must stay small.",
+          "check": "After changing one lemma's proof but not its statement, a re-check reports only that lemma rechecked and finishes in under a second; changing its statement rechecks exactly its dependants, matching the dependency walk; records total under 5 MB and a damaged one triggers a full check of that module."
+        },
+        {
+          "when": "Should independent modules be waiting on one another",
+          "intent": "Check modules that do not depend on each other at the same time on several worker threads, with the order of all printed output and of the export kept exactly as in a single-thread run.",
+          "check": "With four workers the full library time falls further as shown in the table, and across five runs the output and export are byte-identical to the single-thread ones."
+        },
+        {
+          "when": "Once checking is fast",
+          "intent": "Bring memory down on the 20,000-theorem file: proof terms of finished opaque theorems need not stay in memory once exported, and names and repeated sub-terms can be shared. Report peak memory and keep axiom listings and search working.",
+          "check": "Peak memory on the 20,000-theorem file is reported before and after with at least a 40 percent drop; axiom listings and the 200 search queries give the same answers as before."
+        }
+      ]
+    }
+  ]
+}

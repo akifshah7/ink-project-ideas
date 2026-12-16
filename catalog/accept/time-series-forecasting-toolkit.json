@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "id": "time-series-forecasting-toolkit",
+  "title": "Time-series forecasting toolkit",
+  "name": "forecast",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a toolkit that fits forecasting models to thousands of demand histories at once, tells me honestly which model would have done best on each, and produces forecasts with ranges I can plan stock against. The hard part is honesty and consistency: a model must be judged only on data it had not seen at the time, missing weeks, promotions and calendar shifts must not be mistaken for trend or season, and forecasts for items, product groups and the total have to add up exactly. It needs a series store with calendars, rolling-origin back-testing with proper error measures, seasonal decomposition, the exponential smoothing family, autoregressive and moving-average models with differencing, state-space models with filtering and smoothing, automatic selection per series, saved fitted models, and reconciliation across a hierarchy.",
+  "persona": "Demand planner who runs each new model over generated sales histories with known trend, season and noise and reports the error tables and forecasts the commands printed.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder has a pyproject.toml, src/main.py and a tests folder for unittest. The command, forecast, is run as python3 src/main.py and its first smoke check prints the product name and then forecasts the short series 10, 12, 14, 16 three steps ahead by continuing its average step, printing 18.0, 20.0 and 22.0. Use only the Python standard library, no outside packages and no network. Generated sales histories, fitted model files and error tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Series store, calendars and baseline forecasts",
+      "kind": "add",
+      "intent": "I want a time-series forecasting toolkit, written in Python and run as a command called forecast, that fits and compares forecasting models over many series at once. To start, I need a way to load many series from one long table of series name, date and value, with each series knowing whether it is daily, weekly or monthly, and the simplest forecasts as a baseline: last value, same period last season, average, and last value plus average step. I also need a generator that writes series whose trend, season and noise are known.",
+      "fixtures": "A generated table from seed 1 of 1,200 weekly series of 208 weeks each (about 250,000 rows, under 6 MB) with known level, trend, yearly season and noise per series written to a truth file; a second table of 150 daily series over 3 years with weekly and yearly patterns; 40 monthly series of 10 years.",
+      "check": "The load command prints 1,200 series, 249,600 observations, the date span and the detected frequency of each table; for a hand-written 12-point series each of the four baseline forecasts for 4 steps ahead matches values worked by hand; forecasts for all 1,200 series are written to one table in under 20 seconds with one row per series and step.",
+      "followups": [
+        {
+          "when": "After the four baselines match the hand-worked values",
+          "intent": "Real histories have holes. Detect missing periods from the calendar, distinguish a missing record from a recorded zero, and let me choose per run whether gaps are left as missing, filled by interpolation or treated as zero.",
+          "check": "For a series with 9 weeks removed the load report lists the 9 missing dates, a zero row is not listed, and the three fill choices produce three different seasonal-baseline forecasts that match hand-worked values."
+        },
+        {
+          "when": "With gaps reported",
+          "intent": "Weeks do not fit years neatly. Handle years with 53 weeks, weeks that start on different weekdays, months of different lengths and leap days, so that same period last season picks the right observation.",
+          "check": "Tests cover a 53-week year, a week-start change and a leap day: the seasonal baseline for week 53 uses a stated rule, and daily series forecasts across 29 February line up by weekday."
+        },
+        {
+          "when": "Once calendars line up",
+          "intent": "Let me roll a series up to a coarser frequency, daily to weekly to monthly, summing or averaging by choice, with partial periods at the ends dropped or flagged.",
+          "check": "Summing the 150 daily series to weekly gives totals whose grand sum equals the daily grand sum minus the flagged partial weeks, and the count of dropped days is printed."
+        },
+        {
+          "when": "Should the table have errors in it",
+          "intent": "Report problems in the input precisely and keep going where it is safe: duplicate dates in one series, unparseable dates or numbers, negative demand, dates out of order, and a series too short to forecast.",
+          "check": "A generated table with 60 planted problems of those six kinds yields a report listing each with its line number and kind, the clean series are still loaded, and a strict option exits non-zero at the first."
+        },
+        {
+          "when": "Since bad rows are reported",
+          "intent": "Store the loaded series in a compact file of my own format so later commands do not re-parse the text table every time, and check it is exact and much quicker to open.",
+          "check": "The store file for the 1,200 series is under 3 MB, reopening it takes less than a tenth of the time of parsing the table, and every value read back equals the original."
+        },
+        {
+          "when": "Given a store that opens quickly",
+          "intent": "Add a describe command giving per series the length, mean, variation, share of zeros, strength of trend and of seasonality by simple measures, and a summary over all series.",
+          "check": "For the generated series the measured seasonal strength ranks them in close agreement with the truth file's season size, with a rank correlation above 0.8, and the summary prints counts by strength band."
+        }
+      ]
+    },
+    {
+      "theme": "Rolling-origin back-testing and error measures",
+      "kind": "add",
+      "intent": "Before adding cleverer models I need the referee. I want back-testing where a model is fitted on the history up to a cut-off, forecasts the next several periods, is scored against what really happened, and the cut-off then moves forward, so every forecast is judged only on data it could not have seen. The scores must be comparable across series of very different sizes, and I want the four baselines ranked by them.",
+      "fixtures": "The 1,200 weekly series with the last 52 weeks used for testing at 13 cut-offs four weeks apart and a horizon of 8 weeks; a hand-written series of 20 points with back-test errors worked by hand for 3 cut-offs; 100 series with a level shift planted in the test span.",
+      "check": "The hand-written case reproduces every hand-worked error; the back-test of four baselines over 1,200 series and 13 cut-offs completes and prints, per method and horizon, the mean absolute error scaled by the in-sample seasonal baseline error, a symmetric percentage error and bias; the seasonal baseline wins on the strongly seasonal series by the truth file and last-value wins on the noisy trendless ones.",
+      "followups": [
+        {
+          "when": "After the hand-worked errors are reproduced",
+          "intent": "Prove there is no leakage: a test that changes the values after the cut-off and confirms the forecasts made at that cut-off do not move, for every method, plus a check that scaling uses only data before the cut-off.",
+          "check": "With future values replaced by random numbers, forecasts at every cut-off are byte-identical to the original run, and the scaling denominators are unchanged."
+        },
+        {
+          "when": "With leakage ruled out",
+          "intent": "Percentage errors blow up on small or zero demand. Offer several measures, say which are safe when, and make the scaled error the default with a stated rule when its denominator is zero.",
+          "check": "On a series with 30 percent zeros the plain percentage error is reported as undefined for the affected periods while the scaled error prints a finite value, and the constant-history case follows the stated rule."
+        },
+        {
+          "when": "Once measures are chosen sensibly",
+          "intent": "Let me choose between an expanding history and a fixed-length rolling window, any spacing of cut-offs and any horizon, and report errors by horizon step so I can see accuracy decay.",
+          "check": "For the last-value method the error printed rises with each horizon step from 1 to 8, and expanding and rolling windows of 104 weeks give different results for the trend method only."
+        },
+        {
+          "when": "Should two methods score nearly the same",
+          "intent": "Tell me whether a difference in accuracy between two methods is real, with a paired test on the error differences that allows for forecasts at neighbouring cut-offs being related.",
+          "check": "Comparing a method with itself gives a statistic of zero, comparing seasonal baseline against last-value on the seasonal series gives a difference flagged as real, and on the noisy trendless ones as not distinguishable."
+        },
+        {
+          "when": "Where a level shift lands in the test span",
+          "intent": "Summaries by mean hide disasters. Report medians and upper percentiles of the scaled error across series and list the worst series for each method.",
+          "check": "The 100 series with a planted shift dominate the worst-200 list for every baseline, and the 95th percentile is printed beside the mean and median."
+        },
+        {
+          "when": "Now that the worst cases are listed",
+          "intent": "Add scoring of forecast ranges: for an 80 and a 95 percent range, how often the truth fell inside and a score that rewards narrow ranges that still cover. Give the baselines simple ranges from their past errors.",
+          "check": "Coverage of the 80 percent range for the seasonal baseline across all series and cut-offs is between 72 and 88 percent, and a range made deliberately half as wide scores worse on the range score."
+        },
+        {
+          "when": "Assuming a referee for points and ranges",
+          "intent": "Back-test runs are long. Save results per series and cut-off as they finish and resume a stopped run without redoing finished work, giving the same final table.",
+          "check": "A run stopped after 400 series and resumed writes a results table identical to an uninterrupted run's, and the resumed run's printed count of series fitted is 800."
+        }
+      ]
+    },
+    {
+      "theme": "Trend and seasonal decomposition",
+      "kind": "add",
+      "intent": "I want to split a series into trend, season and remainder so I can look at each, adjust for season, and forecast the parts separately. Start with the classical moving-average way and then a proper one built on repeated local regression smoothing that lets the season change slowly over the years and is not thrown by a few wild values. Because the generator knows the true parts, I want the recovered ones scored against them.",
+      "fixtures": "The 1,200 weekly series and their truth file of components; 200 series with a season that grows 5 percent a year; 200 series with 2 percent of points replaced by spikes of five times the noise; the 150 daily series with weekly and yearly patterns together.",
+      "check": "For the plain series the recovered trend and season from the local-regression method are within 1.5 noise standard deviations of the true components at 95 percent of points; on the growing-season set its season error is at least 30 percent lower than the classical method's; on the spiked set the robust option keeps component error within 20 percent of the clean case where the non-robust one doubles it.",
+      "followups": [
+        {
+          "when": "After components match the truth file",
+          "intent": "Write the local regression smoother carefully: weighted straight-line fits in a moving window with the usual tricube weights, correct at the ends of the series, and fast enough without fitting every point from scratch.",
+          "check": "On a straight line the smoother returns the line to 1e-10 including the end points, on a hand-worked 7-point case it matches the hand values, and smoothing a 1,095-point daily series takes under 0.2 s."
+        },
+        {
+          "when": "With the smoother exact on straight lines",
+          "intent": "Seasonally adjusted figures and forecasts from the parts: forecast the adjusted series with any method and put the season back, for additive and for multiplicative series, choosing between them by a test on the data.",
+          "check": "Decompose-then-forecast with the drift baseline beats the plain seasonal baseline in the back-test on the trending seasonal series, and series generated as multiplicative are classified as such in at least 85 percent of cases."
+        },
+        {
+          "when": "Should a series carry two seasons at once",
+          "intent": "Daily data has a weekly and a yearly pattern. Decompose with several seasonal periods, extracting them in turn and iterating until they settle.",
+          "check": "On the 150 daily series both recovered patterns correlate above 0.9 with the true ones, and the remainder's variance is within 25 percent of the true noise variance."
+        },
+        {
+          "when": "Where promotions or holidays distort the season",
+          "intent": "Let me give a table of dated events per series. Estimate each event type's effect, take it out before the season is estimated and put it back into forecasts for future dated events, including a holiday that moves between weeks from year to year.",
+          "check": "On generated series with a moving holiday of known uplift, the estimated uplift is within 15 percent of truth, the season no longer shows a smeared bump, and the back-test error in holiday weeks falls by at least 40 percent."
+        },
+        {
+          "when": "Since events are separated out",
+          "intent": "Flag outliers and level shifts from the remainder with a robust rule, list them with dates and sizes, and offer to clean spikes before fitting without touching genuine shifts.",
+          "check": "At least 90 percent of planted spikes are listed with fewer than 1 false flag per series on average, and at least 80 of the 100 planted level shifts are reported as shifts, not spikes, within 3 weeks of the true date."
+        }
+      ]
+    },
+    {
+      "theme": "Exponential smoothing family with ranges",
+      "kind": "add",
+      "intent": "Next the workhorse models: exponential smoothing with a level, optionally a trend that can be damped, optionally a season, each additive or multiplicative. The smoothing weights and starting values must be estimated from the data by the toolkit itself, the best variant chosen per series on a criterion that penalises extra parameters, and every forecast must come with ranges that widen sensibly with the horizon.",
+      "fixtures": "The 1,200 weekly series; 300 series generated directly from known smoothing models with stated weights (100 each of level-only, damped trend, and trend with multiplicative season); 40 monthly series; hand-worked recursions for a 10-point series with fixed weights.",
+      "check": "With weights fixed the recursions match the hand-worked level, trend and season values to 1e-9; on the 300 model-generated series the true model form is selected in at least 70 percent and estimated weights are within 0.15 of truth for the level weight in 80 percent; in the back-test the selected model's mean scaled error across 1,200 series is at least 10 percent below the best baseline's, and 80 percent ranges cover between 74 and 86 percent.",
+      "followups": [
+        {
+          "when": "After the recursions match by hand",
+          "intent": "Write the parameter search yourself: a derivative-free simplex search over the weights and starting states with the weights kept inside their valid region by a transformation, started from several points so it does not settle on a poor local answer.",
+          "check": "The optimiser finds the minimum of three standard test functions to 1e-6, and on the model-generated series the fitted error is never worse than the error at the true weights by more than 1 percent."
+        },
+        {
+          "when": "With weights estimated reliably",
+          "intent": "Choose starting level, trend and seasonal values sensibly from the first seasons before optimising, and make the fit work on short series with barely two seasons by refusing forms that cannot be estimated.",
+          "check": "For series of 110 weeks the seasonal forms fit and for series of 60 weeks they are excluded with a printed reason, and the starting values alone give an error within 30 percent of the optimised one on the plain series."
+        },
+        {
+          "when": "Once short series are handled",
+          "intent": "Put each form into its error-correction form with additive or multiplicative errors so there is a real likelihood, and select among the admissible forms with a small-sample corrected information criterion.",
+          "check": "The criterion value for a hand-worked level-only fit matches the hand figure, multiplicative forms are skipped for series with zeros or negatives, and the selection table per series lists every candidate with its criterion."
+        },
+        {
+          "when": "Should the ranges need to be right at long horizons",
+          "intent": "Give forecast variances by exact formula where one exists for the form and by simulating future paths from the fitted model where none does, and show the two agree where both apply.",
+          "check": "For the additive damped-trend form the simulated 95 percent range from 5,000 paths is within 3 percent of the formula's at horizons 1, 8 and 26, and multiplicative-season ranges are asymmetric and never negative."
+        },
+        {
+          "when": "Whenever the trend runs away",
+          "intent": "Undamped trends give absurd long forecasts. Show the effect of damping on 26-week and 52-week back-tests and make damped the default where the criterion is close.",
+          "check": "At a 52-week horizon the damped forms' 95th percentile scaled error is at least 25 percent lower than the undamped ones', and the tie rule's choices are counted in the output."
+        },
+        {
+          "when": "Now that damping is the default on close calls",
+          "intent": "Demand cannot go below zero and some series are better modelled after a transformation. Add a power transformation with its parameter chosen from the data and correct the back-transformed mean for bias.",
+          "check": "On series generated with noise proportional to level the transformed fit has better range coverage than the untransformed one, and the mean of back-transformed forecasts over 2,000 simulated futures matches the bias-corrected point forecast within 2 percent."
+        }
+      ]
+    },
+    {
+      "theme": "Fitting thousands of series in minutes",
+      "kind": "optimise",
+      "intent": "A full back-test of the smoothing family over every series, every cut-off and every candidate form is now far too slow to run routinely. Time it on the full set, tell me where the time goes, and bring it down substantially without changing which models are selected or the forecasts they give beyond the last decimal places.",
+      "fixtures": "The 1,200 weekly series with 13 cut-offs and up to 15 candidate forms each (over 200,000 fits); a timing subset of 100 series; the saved selections and forecasts from the previous session as the reference.",
+      "check": "A printed profile gives the share of time in the recursions, the optimiser, selection and file handling; after the work the full back-test runs at least 6 times faster than first measured with both times printed, the selected form is the same for at least 99 percent of series and cut-offs, and forecasts for unchanged selections agree to 1e-6 relative.",
+      "followups": [
+        {
+          "when": "After the profile points at the recursions",
+          "intent": "Tighten the inner recursion: no object creation per step, local names, precomputed seasonal positions, and one specialised loop per form in place of a general loop full of branches.",
+          "check": "Time per likelihood evaluation on a 208-point seasonal series falls by at least a factor of 3, and values agree with the general loop to 1e-12 on 1,000 random parameter sets."
+        },
+        {
+          "when": "Having got each evaluation cheaper",
+          "intent": "Cut the number of evaluations: start each cut-off's search from the previous cut-off's answer, drop candidate forms that were far behind at the last cut-off, and stop the simplex search by a sensible tolerance.",
+          "check": "Mean evaluations per fit printed before and after fall by at least half, and the back-test's mean scaled error changes by less than 0.2 percent."
+        },
+        {
+          "when": "Should one core still be the limit",
+          "intent": "Spread series across worker processes from the standard library with results gathered in a fixed order, so the output does not depend on how many workers ran.",
+          "check": "Runs with 1, 2 and 4 workers produce byte-identical result tables, and the 4-worker run is at least 2.5 times faster than 1 worker on the timing subset scaled up."
+        },
+        {
+          "when": "Once runs scale across workers",
+          "intent": "Look at memory and files: do not hold every series' full back-test in memory, stream results out, and keep the working files small.",
+          "check": "Peak memory of the full run printed before and after falls by at least half and no longer grows with the number of series, and no file written exceeds 8 MB."
+        }
+      ]
+    },
+    {
+      "theme": "Autoregressive and moving-average models",
+      "kind": "add",
+      "intent": "Some series are better described by how each value depends on recent values and recent surprises. I want models with autoregressive and moving-average terms on a differenced series, with seasonal terms as well, estimated properly, their orders chosen automatically, and forecasts with ranges that come from the model. They go into the same back-test alongside the smoothing family.",
+      "fixtures": "600 series of 300 points generated from known models from seed 6: 200 pure autoregressive of order 1 to 3, 200 mixed with moving-average terms, 200 needing one difference, half with a seasonal term of period 12; the 40 monthly series; the 1,200 weekly series.",
+      "check": "For the 200 pure autoregressive series the estimated coefficients are within two standard errors of truth in at least 90 percent of cases; the chosen differencing order is right for at least 85 percent of the 600; fitted models' residuals pass a whiteness test in at least 90 percent; in the back-test the new models beat the smoothing family on the generated autoregressive series and the table shows both families per series group.",
+      "followups": [
+        {
+          "when": "After coefficients land within their standard errors",
+          "intent": "Compute autocorrelations and partial autocorrelations correctly, the latter by the recursive method on the autocorrelations, and print them with significance bands as a text table.",
+          "check": "For a generated order-2 series the partial autocorrelations beyond lag 2 fall inside the bands at 19 of 20 lags on average, and a hand-worked 8-point case matches to 1e-9."
+        },
+        {
+          "when": "With correlations printing",
+          "intent": "Decide how many times to difference, ordinary and seasonal, by statistical tests for a unit root and for seasonal instability, not by eye, and never difference more than needed.",
+          "check": "On 200 stationary and 200 once-integrated generated series the test picks 0 and 1 respectively in at least 85 percent, and no series gets a total differencing order above 2."
+        },
+        {
+          "when": "As soon as differencing is chosen by test",
+          "intent": "Estimate by exact likelihood, not just least squares on lagged values, so moving-average terms are done properly, and keep the estimates inside the stationary and invertible regions by reparameterising.",
+          "check": "For a moving-average coefficient of 0.9 the exact estimate's error over 100 series is smaller than the conditional method's, no fitted model has roots inside the unit circle, and a hand-checked order-1 likelihood matches to 1e-8."
+        },
+        {
+          "when": "Should the search over orders take too long",
+          "intent": "Choose orders by a stepwise search around the current best using the corrected information criterion, with an option for the full grid, and compare the two.",
+          "check": "On the 600 generated series the stepwise search fits on average under a quarter as many models as the grid and ends within 2 criterion units of the grid's best in at least 90 percent."
+        },
+        {
+          "when": "Where forecasts must come with ranges",
+          "intent": "Compute forecast variances from the model's infinite moving-average weights, undo the differencing correctly for the point forecast and the variance, and include a drift term when the data call for one.",
+          "check": "For a random walk with drift the h-step variance printed equals h times the innovation variance and the forecast slope equals the mean step, and 80 percent ranges cover 75 to 85 percent on the generated series."
+        },
+        {
+          "when": "Now that ranges come from the model",
+          "intent": "Allow outside regressors, such as the promotion and holiday indicators from before, with the autoregressive model on the errors, and forecast with future values of those regressors supplied.",
+          "check": "On series with a known promotion uplift the estimated effect is within 15 percent of truth, and the back-test error in promoted weeks is lower than for the model without regressors."
+        },
+        {
+          "when": "Assuming regressors in the model",
+          "intent": "Report diagnostics per fitted model: coefficient table with standard errors, a whiteness test on residuals at several lags, and a check for remaining seasonal correlation, with a warning when a model fails.",
+          "check": "A deliberately under-specified model fitted to seasonal data is flagged with significant correlation at lag 12, and the correctly specified one is not."
+        }
+      ]
+    },
+    {
+      "theme": "One model contract and saved fits",
+      "kind": "refactor",
+      "intent": "Baselines, decomposition forecasts, the smoothing family and the autoregressive models have each grown their own way of being fitted, asked for forecasts and ranges, and reported on, and the back-tester has a special case for every one. I want a single contract that all models meet, so the back-tester, the selector and the reports treat them alike and a new family can be added without editing any of those. Results must not change at all.",
+      "fixtures": "Saved outputs of 45 sample runs from fixed seeds covering every command so far: loads, baselines, back-tests of each family on 100 series, decompositions, selections, and diagnostics.",
+      "check": "The unittest suite passes and all 45 sample runs give byte-identical output before and after; the back-tester and selector contain no model-specific branches; every model is registered under a name with a declared list of settings; the notes on how the toolkit is organised describe the contract and walk through adding a model.",
+      "followups": [
+        {
+          "when": "After the 45 runs match exactly",
+          "intent": "Give fitted models a saved form: a versioned file holding the model name, settings, estimated parameters, final state and the fingerprint of the data it was fitted on, so forecasting later does not need a refit.",
+          "check": "Forecasts from a reloaded model equal those from the in-memory fit to the last digit for every family, and loading against a series whose fingerprint differs is refused unless an update option is given."
+        },
+        {
+          "when": "With fits saved and reloaded",
+          "intent": "Let a saved model be brought up to date with new observations without re-estimating parameters, advancing only its state, and say when enough has changed that a refit is advisable.",
+          "check": "Updating with 8 new weeks gives the same state as fitting with fixed parameters on the longer series to 1e-10, and a planted level shift in the new data triggers the refit advice."
+        },
+        {
+          "when": "Once models update in place",
+          "intent": "Transformations, gap filling, event adjustment and outlier cleaning are applied inconsistently across families. Make preprocessing a declared chain that any model can sit behind, with the inverse applied to forecasts and ranges.",
+          "check": "Each model's output with an empty chain is unchanged, the same chain applied to two families gives consistently back-transformed ranges, and the chain is recorded in the saved model file."
+        },
+        {
+          "when": "Since preprocessing is a chain",
+          "intent": "Collect the numerical helpers that have been copied around, the optimiser, the linear solver, distribution functions and the polynomial root finder, into one tested module with one error policy.",
+          "check": "Each helper has its own tests against hand or high-precision values, a search finds no second copy of the simplex search or the normal quantile function in the code, and outputs are unchanged."
+        },
+        {
+          "when": "Given a single numerical module",
+          "intent": "Tidy the command line so every model family is fitted, back-tested and reported through the same three commands with the same options, and bring the organisation notes up to date with the final layout.",
+          "check": "The help text lists the same options for each family, old command spellings still work with a notice, and the notes list every module with its responsibility."
+        }
+      ]
+    },
+    {
+      "theme": "State-space models with filtering and smoothing",
+      "kind": "add",
+      "intent": "I want models written as a hidden state that evolves over time and is observed with noise: a level, a slope, seasonal states and regression effects, each allowed to drift. They need the recursive filter that predicts and updates the state and its variance, the backward smoother, a likelihood for estimating the noise variances, and proper handling of missing observations, which these models do naturally. They join the same contract as the other families.",
+      "fixtures": "400 series of 208 weeks generated from known local level, local trend and trend-plus-season models with stated variances and the true hidden states saved; copies with 15 percent of observations removed, including a block of 12 consecutive weeks; a hand-worked 5-step local level filter.",
+      "check": "The hand-worked filter and smoother values are reproduced to 1e-10; on the 400 series the smoothed level is within two of its own standard errors of the true hidden level at 93 to 97 percent of points; estimated variance ratios are within a factor of 2 of truth for 75 percent of series; with 15 percent missing the filter runs without any imputation and the ranges over the 12-week block widen then narrow.",
+      "followups": [
+        {
+          "when": "After the hand-worked filter is reproduced",
+          "intent": "The starting state is unknown. Treat it as diffuse in the exact way, not with a huge arbitrary variance, and show the likelihood does not depend on a made-up constant.",
+          "check": "The exact diffuse likelihood is unchanged when the series is shifted by a constant of 1e6, whereas a test with the big-variance shortcut shows a visible difference, and both are printed."
+        },
+        {
+          "when": "With diffuse starts exact",
+          "intent": "Keep the filter numerically sound on long series and with tiny variances: a square-root or symmetrised update so variances never go negative, and a steady-state shortcut once the gain has converged.",
+          "check": "On a 20,000-point generated series held in memory the state variance stays positive throughout, and the steady-state shortcut gives the same likelihood to 1e-9 in less than half the time."
+        },
+        {
+          "when": "Once long series are stable",
+          "intent": "Add the smoother for the states and for the disturbances, so I can see when the level or slope really changed, and use the disturbance smoother to flag outliers and level breaks.",
+          "check": "On series with a planted level break the largest standardised level disturbance falls within 2 weeks of the break in at least 85 percent of cases, and smoothed states match the truth better than filtered ones at every interior point on average."
+        },
+        {
+          "when": "Should a seasonal pattern have 52 states",
+          "intent": "A weekly yearly season as 51 dummy states is heavy. Offer the trigonometric form with a chosen number of harmonics, and compare fit and speed.",
+          "check": "With 6 harmonics the model's back-test error on the seasonal series is within 3 percent of the full dummy form and fitting is at least 4 times faster, both printed."
+        },
+        {
+          "when": "Whenever regression effects change over time",
+          "intent": "Put regressors such as promotions into the state so their effect can drift or stay fixed, and report the effect's path with its uncertainty.",
+          "check": "On series whose promotion uplift was generated to fall by half over four years the smoothed effect tracks the true path within its 95 percent band at 90 percent of points, and the fixed-effect model shows a worse likelihood."
+        },
+        {
+          "when": "Now that effects can drift",
+          "intent": "Express the autoregressive moving-average models in state-space form and compute their exact likelihood with this filter, replacing nothing yet but proving the two routes agree.",
+          "check": "For 100 generated series the likelihood from the state-space route equals the existing exact likelihood to 1e-8, including series with missing values where only the new route applies."
+        },
+        {
+          "when": "Assuming both routes agreeing",
+          "intent": "Estimate the variances by maximising the likelihood with parameters on a log scale, started sensibly, and guard against the common failure where a variance collapses to zero or the search runs off.",
+          "check": "On 400 series fewer than 2 percent of fits end at the search limit, zero-variance estimates are reported as a simpler model, and the selected structure matches the generating one in at least 65 percent."
+        }
+      ]
+    },
+    {
+      "theme": "Auditing forecasts for hidden faults",
+      "kind": "reliability",
+      "intent": "Before anyone plans stock on these numbers, go through the whole toolkit looking for faults and fix each one with a test that would have caught it. Look at awkward series, extreme values, broken and half-written files, and above all check results against independent ways of getting the same answer: simulated truth, closed-form cases and brute-force versions. Tell me what you found and what you changed.",
+      "fixtures": "A generated set of awkward series from seed 9: constant, all zero, a single non-zero value, 3 points long, values of 1e12 and 1e-9, strictly alternating, perfectly seasonal with no noise, and series ending in 20 missing periods; 50 damaged store and model files; 2,000 random series for cross-checks, generated in memory.",
+      "check": "Every awkward series either gets a forecast with finite ranges or a clear refusal naming the reason, with no exception trace, for every model family; each damaged file is reported with what is wrong; on the 2,000 random series the filter likelihood matches a brute-force multivariate normal likelihood for short series, and back-test scores match a slow, separately written referee; the reply lists each fault and its test.",
+      "followups": [
+        {
+          "when": "After every awkward series is handled or refused",
+          "intent": "Check that ranges are honest under conditions the models did not assume: heavy-tailed noise, noise that grows with level, and a break just before the cut-off. Where coverage is badly off, add an empirical correction from back-test residuals.",
+          "check": "With heavy-tailed generated noise the 95 percent range's coverage improves from under 90 percent to between 92 and 97 percent with the correction on, and remains within 2 points of nominal on well-behaved series."
+        },
+        {
+          "when": "With range coverage checked",
+          "intent": "Look for dependence on things that should not matter: the order of series in the file, the number of workers, the units of the data, and the date of the first observation.",
+          "check": "Shuffling series order, changing workers from 1 to 4, multiplying a series by 1,000 and shifting dates by 7 years each leave selections identical and forecasts identical up to the scale factor, in tests over 200 series."
+        },
+        {
+          "when": "Should a run be stopped while writing",
+          "intent": "Examine every file the toolkit writes for interrupted saves: stores, model files, back-test results and reports must be whole or absent, and a resumed run must notice a partial piece.",
+          "check": "Stopping the writer at 25 seeded points across the four file kinds never leaves a file that loads as valid but incomplete, and resumed runs give tables identical to uninterrupted ones."
+        },
+        {
+          "when": "Where optimisers quietly fail",
+          "intent": "Find fits that ended at a boundary, hit the evaluation limit or returned a likelihood worse than a simpler nested model, across all families on all 1,200 series, and fix the causes.",
+          "check": "A sweep prints counts of such fits by family before and after; afterwards no fitted model has a worse likelihood than a model nested inside it, and limit hits are under 1 percent."
+        },
+        {
+          "when": "As soon as fits are trustworthy",
+          "intent": "Test the calendar logic exhaustively over generated date ranges: every week-numbering year from 1990 to 2060, month ends, and seasonal lags across 53-week years, against a slow day-by-day reference.",
+          "check": "The fast calendar functions agree with the day-by-day reference on every date in the 70-year span, and each disagreement found along the way is listed with its date."
+        }
+      ]
+    },
+    {
+      "theme": "Hierarchies whose forecasts add up",
+      "kind": "add",
+      "intent": "My series sit in a tree: items within product groups within categories, and also by region, and I need forecasts at every level that are consistent, with the items summing exactly to the groups and the groups to the total. Forecasting each level on its own never adds up, and simply pushing the total down or adding the items up throws information away. I want the levels forecast separately and then reconciled in the statistically best way, and I want proof from the back-test that it helps.",
+      "fixtures": "A generated hierarchy from seed 10: 960 item series in 48 groups, 8 categories and a total, crossed with 4 regions, built so that upper levels are exact sums of the items; item series are noisy and intermittent in places while upper levels are smooth; the last 52 weeks are held for back-testing.",
+      "check": "After reconciliation every parent equals the sum of its children at every horizon to within 1e-6 for all 13 cut-offs; the back-test table shows the best-combination reconciliation with lower scaled error than both bottom-up and top-down at the group and category levels and no worse than bottom-up at item level by more than 2 percent; a hand-worked 3-series hierarchy reproduces the hand figures for all four methods.",
+      "followups": [
+        {
+          "when": "After every parent equals the sum of its children",
+          "intent": "Describe the hierarchy by a summing structure built from a table of item attributes, support two crossed groupings at once, and validate that the input data really adds up before any modelling.",
+          "check": "The structure for 960 items by product and by region has the expected number of rows, a planted inconsistency where a group differs from its items by 5 units is reported with its date, and the hand-worked case's structure matches."
+        },
+        {
+          "when": "Having got the structure validated",
+          "intent": "Implement bottom-up, top-down by historical shares and by forecast shares, and middle-out from the group level, as the reference methods, and back-test each.",
+          "check": "The back-test prints error by level for each of the four reference methods, with top-down the worst at item level and bottom-up the worst at the total, as expected for this generated data."
+        },
+        {
+          "when": "Once the reference methods are scored",
+          "intent": "Do the best-combination reconciliation as a weighted least-squares projection of all the separate forecasts onto the set that adds up, with weights from each series' forecast error variance, and then with a shrunk estimate of the full error covariance.",
+          "check": "The projection leaves already-consistent forecasts unchanged to 1e-9, the hand-worked case matches, and the covariance-weighted variant beats the variance-only variant at group level in the back-test."
+        },
+        {
+          "when": "Should the matrices be too big to invert naively",
+          "intent": "With thousands of series the projection must exploit the sparse summing structure and not build dense matrices of every series against every series. Time it and report memory.",
+          "check": "Reconciliation of all levels for one cut-off takes under 5 s and under 200 MB, and results match the dense computation on a 60-series sub-hierarchy to 1e-8."
+        },
+        {
+          "when": "Where reconciled item forecasts go negative",
+          "intent": "Demand cannot be negative. Reconcile under a non-negativity constraint by an iterative method, keeping the sums exact, and report how many values the constraint touched.",
+          "check": "No reconciled forecast is below zero, parents still equal the sum of children to 1e-6, the count of constrained values is printed, and the back-test error rises by under 1 percent."
+        },
+        {
+          "when": "Now that reconciled forecasts are non-negative",
+          "intent": "Ranges should be consistent too. Produce reconciled ranges by simulating joint futures from the base models with correlated errors, reconciling each path and reading off percentiles.",
+          "check": "Coverage of reconciled 80 percent ranges is between 74 and 86 percent at every level, and the total's range is narrower than the sum of the items' ranges, as it should be when errors partly cancel."
+        }
+      ]
+    }
+  ]
+}

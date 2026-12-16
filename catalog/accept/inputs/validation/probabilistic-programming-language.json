@@ -1,0 +1,62 @@
+{
+  "idea": "probabilistic-programming-language",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder has a package.json and src/main.ts, which Node runs directly, with tests for node --test. The command, probl, is run as node src/main.ts and its first smoke check prints the product name, then evaluates the log density of a standard normal at 0 and at 1 and prints -0.918939 and -1.418939. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated data files, saved draws and summary tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated set of 60 model files from seed 1 of 10 to 80 lines each (a mean with unknown spread, straight-line regression, a grouped model with 8 groups, a growth curve), 80 deliberately broken variants with one mistake each of 16 kinds, and one generated 5,000-line model for parser timing.",
+      "expected": "All 60 good models pass the check and print their unknowns with shapes and supports, their data names and the count of observe statements; every one of the 80 broken files gives exactly one primary message with the right line and column and a description of its kind; printing a parsed model back as text and parsing that again yields an identical structure; the 5,000-line model parses in under 1 second."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 60 model files with generated data; a table generated in the tests of 400 reference log densities across 12 distributions worked out by independent numerical integration and direct formulas; simulation runs of 200,000 draws per distribution held in memory.",
+      "expected": "All 400 reference log densities are matched to a relative error under 1e-10; for each of the 12 distributions the mean and variance of 200,000 draws are within four standard errors of the exact values and a goodness-of-fit statistic against the exact cumulative distribution passes; the simulate command with the same seed writes byte-identical fake data twice; the joint log density of a hand-worked three-observation model matches the hand figure to 1e-12."
+    },
+    {
+      "n": 3,
+      "fixtures": "Five generated models with exactly known posteriors and their data from seed 3: normal mean with known spread (100 observations), a binomial proportion with a beta prior, a rate with a gamma prior, a normal with unknown mean and spread, and a correlated two-unknown model; each run for 50,000 draws after warm-up.",
+      "expected": "For all five models every posterior mean is within 3 Monte Carlo standard errors of the exact value and every posterior standard deviation within 5 percent; draws of the binomial proportion pass a goodness-of-fit test against the exact beta posterior after thinning; the acceptance rate printed is between 0.15 and 0.5 after tuning; the same seed gives identical draws on two runs."
+    },
+    {
+      "n": 4,
+      "fixtures": "Saved outputs of 40 sample runs from fixed seeds: checks and structure listings of 15 models, simulations, prior predictive reports, traces, and sampler runs with summaries for the five exact-posterior models in every update mode.",
+      "expected": "The whole node --test suite passes and all 40 sample runs produce byte-identical output before and after; the sampler source no longer refers to syntax tree nodes or transformation rules; the same loaded-model object serves simulation, trace scoring and sampling; the notes on how the program is organised describe the boundary and what lives on each side."
+    },
+    {
+      "n": 5,
+      "fixtures": "The five exact-posterior models; a 100-unknown normal with standard deviations from 0.01 to 100 and known moments; a grouped model with 50 groups and 2,000 observations from seed 5; a regression with 10 predictors and 5,000 rows generated with known coefficients; 30 models for gradient checks.",
+      "expected": "Automatic gradients agree with central finite differences to a relative 1e-6 on every unknown of the 30 models at 20 random points each; on the 100-unknown normal all means and standard deviations are within 4 standard errors of truth after 2,000 draws; on the 50-group model the effective draws per second are at least 20 times the random-walk sampler's; the energy error of accepted paths has a printed mean near zero."
+    },
+    {
+      "n": 6,
+      "fixtures": "12 models with exact posteriors; for the calibration check 500 simulated data sets per model for 8 models, run in memory; 70 broken model and data files from a seeded mangler; models with values near 1e-300 and 1e300, zero observations, 1 observation, and an unknown that the data say nothing about.",
+      "expected": "For all 8 models and both samplers the rank histograms pass a uniformity test at the 1 percent level for every unknown, and a deliberately broken sampler variant in the tests fails it; all 12 exact posteriors are matched within Monte Carlo error; each of the 70 broken files gives a located message and a non-zero exit with no stack trace; the reply lists every fault found with its test."
+    },
+    {
+      "n": 7,
+      "fixtures": "The exact-posterior models; a two-peaked model where chains can get stuck in different peaks; a slow-mixing model with autocorrelation near 0.99; a heavy-tailed model with infinite variance; generated autoregressive sequences with known autocorrelation as test input for the estimators; 4 chains of 2,000 draws each, each chain's draws file under 4 MB.",
+      "expected": "On generated sequences with autocorrelation 0.9 the effective draw count is within 15 percent of the theoretical value; well-behaved models show a chain-agreement ratio below 1.01 for every unknown; the two-peaked model shows a ratio above 1.1 and a plain-language warning; the reported standard error of each mean brackets the exact posterior mean about 95 percent of the time over 200 repeated runs."
+    },
+    {
+      "n": 8,
+      "fixtures": "The saved outputs of 50 sample runs from fixed seeds covering check, simulate, prior predictive, traces, both samplers, diagnostics and resumed runs; the 1,000 random models from the fault hunt; the 400 reference densities.",
+      "expected": "The tree-walking evaluator and its handlers are deleted and no command can reach them; simulation, trace scoring, block updates and both samplers run on the compiled program; all 50 sample runs give the same output as before except for timings, with draws identical to the last digit; the 1,000 random models give equal densities from the compiled program and from values saved before the removal to 1e-12."
+    },
+    {
+      "n": 9,
+      "fixtures": "The regression with 10 predictors and 20,000 rows; the grouped model with 200 groups and 20,000 observations; a 1,000-unknown normal; all data generated in memory from seed 9; saved draws of the 50 sample runs as the reference.",
+      "expected": "A printed profile gives time per gradient and its split into forward pass, backward sweep and allocation; afterwards gradients per second on the 20,000-row regression are at least 5 times the first measurement, with both figures printed; the 50 sample runs produce draws that agree with the saved ones to 1e-9 relative, and where the order of floating-point sums changed that is stated."
+    },
+    {
+      "n": 10,
+      "fixtures": "Generated data from seed 10: a three-component normal mixture of 1,500 points with known components; a change-point series of 400 points with the true change at 230; a sequence of 600 observations from a hidden two-state process; three nested regression models on 2,000 rows where the true model is the middle one; a small 20-point case where leave-one-out prediction is computed exactly by refitting 20 times.",
+      "expected": "The mixture's three means are recovered within 3 posterior standard deviations with chains agreeing after a stated ordering constraint; the change-point posterior puts over 90 percent of its mass within 10 positions of 230; on the 20-point case the estimated leave-one-out score is within 0.5 of the exact refitted value; among the three nested models the comparison table ranks the true middle model first or within one standard error of first."
+    }
+  ]
+}

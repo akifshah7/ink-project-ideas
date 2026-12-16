@@ -1,0 +1,62 @@
+{
+  "idea": "risc-v-system-emulator-and-debugger",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, rvemu, prints its name and runs a first smoke check: it decodes the instruction word 0x00500093, executes it on a fresh machine and prints addi x1, x0, 5 followed by x1=5. Use only the C standard library, no outside code and no network. Generated test programs, memory images, traces and snapshots go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Instruction words encoded by a small helper inside the tests: every base instruction with 20 operand sets each, including the edge values 0, -1 and the smallest and largest 64-bit numbers, with expected results worked out by a separate plain-arithmetic table in the test; and three small programs as raw images under scratch/ (the sum of 1 to 100, a bubble sort of 64 words, a copy of 4,096 bytes).",
+      "expected": "Every instruction case passes, more than 900 in all; the sum program ends with a0=5050, the sort leaves its 64 words in rising order, the copy leaves the two 4,096-byte regions equal, and the register dump prints all 32 registers and the pc in hexadecimal."
+    },
+    {
+      "n": 2,
+      "fixtures": "A seeded generator that writes 300 assembly sources of 50 to 2,000 lines covering every instruction form, label use forwards and backwards and every directive, plus one generated source of 20,000 lines (about 500 KB); the three programs of the first session rewritten as source.",
+      "expected": "All 300 sources assemble; disassembling and re-assembling each gives byte-identical images; the three rewritten programs produce the same final registers as their hand-encoded images; the 20,000-line source assembles in under a second."
+    },
+    {
+      "n": 3,
+      "fixtures": "Encoded cases for the 13 multiply and divide instructions with 40 operand pairs each, the 22 atomic instructions with 10 cases each, and every compressed form with 10 cases; the 300 generated sources of the second session assembled again with compression switched on.",
+      "expected": "All cases pass, including -1 for division by zero and the smallest number divided by -1 giving itself with remainder 0; each of the 300 programs gives the same final registers and memory with and without compression."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded generator, run in memory in batches, of 2,000,000 random valid instruction words with random register contents; 50,000 random 32-bit words most of which are not instructions; and 500 random programs of 200 to 2,000 instructions assembled from generated source, none larger than 20 KB.",
+      "expected": "The two models agree on every register, every touched memory byte and the pc after each of the 2,000,000 instructions; every invalid word stops with an illegal-instruction report; and the reply lists each fault found, its fix and the name of the test that now covers it."
+    },
+    {
+      "n": 5,
+      "fixtures": "Three assembled programs with symbols (a recursive factorial of 10, the 64-word sort, a string reversal) and 25 debugger command scripts with their expected transcripts, where each expected value follows from how the program was written, such as the argument register counting down from 10 at successive breakpoint hits.",
+      "expected": "All 25 scripts produce exactly their expected transcripts; a breakpoint at the factorial's entry is hit 11 times with a0 running from 10 down to 0, and the trace file of the sort has one line per executed instruction matching the printed instruction count."
+    },
+    {
+      "n": 6,
+      "fixtures": "60 assembled test programs, each of which installs its handlers, provokes one situation and stores a pass or fail code to the stop address; the expected cause number, saved pc and trap value are written into each program by its generator.",
+      "expected": "All 60 programs stop with the pass code, among them an environment call from each of the three levels arriving with causes 8, 9 and 11, and a return from the machine handler resuming at the instruction after the call at the level it came from."
+    },
+    {
+      "n": 7,
+      "fixtures": "Three workloads assembled from generated source: a prime sieve over 2,000,000 numbers, a 64-bit checksum over a 1 MB buffer repeated 40 times, and a recursive sort of 200,000 words filled by a seeded generator inside the program; each image is under 100 KB and carries its expected final checksum. Nothing large is written under scratch/.",
+      "expected": "A printed table gives instructions per second for each workload before and after, with at least a twofold gain on each; final registers, checksums and instruction counts are identical, and the 2,000,000-instruction comparison against the second model still agrees."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated programs with designed outcomes: a tick counter that takes 1,000 timer interrupts and then stops, a console echo fed a 64 KB generated input file, and a priority test in which eight interrupt sources are raised at once and the handler records the order it saw them.",
+      "expected": "The tick counter stops with exactly 1,000 in its counter; the echoed output file equals the 64 KB input byte for byte; the eight sources are recorded in descending priority, with equal priorities broken by lower source number."
+    },
+    {
+      "n": 9,
+      "fixtures": "The whole CTest suite, and 120 saved runs recorded under scratch/ before the change, each with the program, its console output, final registers and the first 20,000 trace lines, about 12 MB together.",
+      "expected": "Every test passes, all 120 saved runs reproduce byte-identical console output, registers and traces, the three speed workloads stay within 3 percent of the rates measured in the speed session, and the notes on how the program is organised describe the bus and the trap path."
+    },
+    {
+      "n": 10,
+      "fixtures": "80 assembled page-table tests, each building its own tables and provoking one case whose expected outcome is written into the program; and a generated supervisor demonstration of about 1,500 source lines that runs two user programs, each printing 200 numbered lines to the console.",
+      "expected": "All 80 tests stop with the pass code; the demonstration's console output holds 400 lines, 200 from each program in order within each program, with at least 20 switches between them, and each user program reads its own value at the same virtual address."
+    }
+  ]
+}

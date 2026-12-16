@@ -1,0 +1,62 @@
+{
+  "idea": "audio-fingerprinting-and-identification",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package that builds one command, earmark. Its first smoke check prints the name and the sample count, duration and peak level of a built-in one-second 440-cycle tone at 8,000 samples a second. Use only the Go standard library, with no outside code and no network access. Generated recordings, excerpts, index files and reports go under scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Twelve generated recordings of 20 seconds at 8,000 samples a second, one channel, about 320 KB each in scratch/.",
+      "expected": "Each file's header gives 8,000 samples a second, 1 channel, 16 bits and 160,000 samples, reading back gives the same sample checksum, the same seed gives the same file, and a 440-cycle test tone measured by counting zero crossings comes out at 440 within 1."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 12 recordings, a 1,000-cycle tone, a two-tone signal and a rising sweep, analysed in frames of 512 samples stepped by 128.",
+      "expected": "The 1,000-cycle tone puts its peak in band 64 of 256 in every frame, the two tones give two rows of peaks in the right bands, the sweep's peaks rise steadily, and each recording yields between 20 and 30 peaks a second."
+    },
+    {
+      "n": 3,
+      "fixtures": "A library of 200 generated recordings fingerprinted in memory, 400 clean 5-second excerpts with truth, and 100 excerpts from recordings outside the library.",
+      "expected": "At least 99 percent of the 400 excerpts are identified with the offset within 0.1 second of the truth, none of the 100 outside excerpts is matched, and each answer prints its tally height."
+    },
+    {
+      "n": 4,
+      "fixtures": "A library of 2,000 generated recordings giving about 3 million entries, held in index files of under 6 MB each and about 14 MB in all in scratch/.",
+      "expected": "The 400 excerpts give the same answers from disk as from memory on a 200-recording library, the 2,000-recording index prints under 5 bytes per entry, and opening it reads only its header and table."
+    },
+    {
+      "n": 5,
+      "fixtures": "A 50-recording library with 500 excerpts for the slow comparison, 40 degenerate sounds generated in memory, 300 damaged sound files and 200 damaged index copies totalling under 6 MB.",
+      "expected": "The index and the slow matcher agree on recording and offset for all 500 excerpts or each difference is explained, no degenerate sound produces a match or a fault, every damaged file gives a clear message, and the reply lists each fault beside its test."
+    },
+    {
+      "n": 6,
+      "fixtures": "The saved answers for the 400 clean excerpts, the noise and length table, and the twin results, all produced through the in-memory table before the removal.",
+      "expected": "After the removal the 400 answers, the table and the twin results are identical when produced through the index, the option is gone from the help text, and the source line count printed is lower than before."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 2,000-recording index and 1,000 excerpts of 8 seconds made in memory on a ladder: noise at 10, 5 and 0 decibels, speed from 5 percent slow to 5 percent fast in 1 percent steps, a 300 to 3,000 cycle band, clipping, levelling, and a generated voice-like buzz on top; plus 500 outside excerpts.",
+      "expected": "A table prints hit rate for every kind and amount of damage before and after the work, speed changes of 3 percent either way reach at least 90 percent after it, and at most 1 of the 500 outside excerpts raises a false alarm."
+    },
+    {
+      "n": 8,
+      "fixtures": "A 5,000-recording library fingerprinted from seeds into a temporary folder removed after the run, 1,000 degraded excerpts made in memory, and the saved answers for those excerpts.",
+      "expected": "A table prints fingerprinting speed, middle and 99th-in-100 query times and bytes per recording before and after with time split by stage, the after figures are better, and all 1,000 answers are identical."
+    },
+    {
+      "n": 9,
+      "fixtures": "Four generated 30-minute streams at 8,000 samples a second, built in memory and never written, each with 60 plays of 5 to 40 seconds from the library with mild damage, separated by voice-like buzz and outside music, with a truth log.",
+      "expected": "At least 95 percent of the plays in the truth logs are found with start and end within 1 second, false entries are at most 1 per hour of stream, and the timing errors are printed."
+    },
+    {
+      "n": 10,
+      "fixtures": "Reference outputs saved in scratch/ before the work: the hit-rate table for the 1,000 degraded excerpts, the logs for the four streams, and the index checksum for 200 recordings, about 2 MB.",
+      "expected": "The whole test suite passes, the hit-rate table, the four logs and the index checksum are byte-identical before and after, and the notes describe the four layers and what each offers the next."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "idea": "mass-spectrometry-analysis-toolkit",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs. Its command, mzscan, prints its name and runs a first smoke check: it computes the single-isotope mass of the peptide PEPTIDE and prints 799.3600 and the doubly charged value 400.6873. Use only the Rust standard library, no outside crates and no network. Simulated runs, protein sequence files, peptide indexes and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A run simulator, seeded, written as part of the project: 300 survey scans in profile form with 40,000 points each cut down to the occupied ranges so the file is about 6 MB, built from 2,000 planted peaks per scan of known centre, height and width plus noise; the simulator writes the list of planted peaks.",
+      "expected": "At least 98 percent of planted peaks that stand 5 times above the noise are picked, with centres within 2 parts per million and areas within 5 percent of the planted values, and fewer than 2 percent of picked peaks have no planted peak behind them."
+    },
+    {
+      "n": 2,
+      "fixtures": "Simulated survey scans holding 30,000 planted peptide clusters in total, with masses from 600 to 5,000, charges 1 to 5, intensities over four orders of magnitude and 8 percent of clusters overlapping another; isotope shapes come from exact compositions of random peptide sequences, not from the average model.",
+      "expected": "Charge is assigned correctly for at least 97 percent of planted clusters above 10 times noise, the lightest-isotope mass is within 3 parts per million for at least 95 percent, and fewer than 2 percent are off by exactly one neutron spacing."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated protein file of 2,000 random sequences averaging 400 residues with realistic amino-acid frequencies, about 0.8 MB, including 100 pairs of proteins that share long stretches; a hand-worked table of 30 peptides with masses and fragment masses; the index stays under 8 MB.",
+      "expected": "The peptide count for zero missed cuts equals an independent count made by a deliberately simple second method in a test; all 30 hand-worked masses match to 0.0001, including the prefix and suffix fragment masses of PEPTIDE such as 227.1026 and 148.0604; and a mass-window query returns exactly the peptides a full scan returns."
+    },
+    {
+      "n": 4,
+      "fixtures": "A simulated run of 3,000 fragment spectra, about 5 MB: 2,400 generated from peptides in the 2,000-protein database with 60 percent of fragments present, mass error of 3 parts per million and 60 noise peaks each, and 600 generated from peptides that are not in the database; the simulator writes the true peptide of each scan.",
+      "expected": "Of the 2,400 spectra from database peptides, at least 90 percent have the true peptide as best match; the result table lists scan, peptide, modifications, mass error, score, the gap to the runner-up and matched fragment count; and the 600 foreign spectra score visibly lower, with median score under half that of the true matches."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generator of 500 awkward inputs: empty spectra, one-peak spectra, peaks with zero intensity, duplicate masses, masses beyond the instrument range, proteins of one residue, sequences with unknown letters or the two ambiguous-residue letters, peptides at the exact edge of the tolerance; plus 20,000 random peptides with random modifications for the mass comparison.",
+      "expected": "For the 20,000 peptides the masses from residue sums and from summed elemental compositions agree to 1e-6 for the neutral peptide and every fragment; none of the 500 awkward inputs causes a panic, a hang or a not-a-number in any table; and the reply lists each fault found with its new test."
+    },
+    {
+      "n": 6,
+      "fixtures": "A 20,000-protein database and 20,000 fragment spectra generated in memory by the seeded simulator and discarded after the run; and the saved result tables of the 3,000-spectrum run and four smaller runs as the reference.",
+      "expected": "A printed report gives spectra per second, peak memory and the time share of candidate lookup, fragment prediction and scoring, before and after; spectra per second rises at least fivefold; and the five reference tables plus the large run's table are byte-identical before and after."
+    },
+    {
+      "n": 7,
+      "fixtures": "A simulated run of 6,000 fragment spectra in two files of about 5 MB: 3,600 from database peptides and 2,400 from peptides not in the database or from pure noise, so that the true number of wrong matches at any threshold is known; the 2,000-protein database with the 100 overlapping pairs and 300 proteins truly present.",
+      "expected": "At a reported 1 percent false-discovery rate the true fraction of wrong matches among accepted targets is between 0.3 and 2 percent, at least 80 percent of the 3,600 identifiable spectra are accepted, q-values never decrease as the score worsens, and at 1 percent protein-level rate no more than 5 of the reported protein groups are absent from the 300 truly present."
+    },
+    {
+      "n": 8,
+      "fixtures": "A writer in the simulator that emits the existing 3,000-spectrum run in the markup format with 64-bit masses and 32-bit intensities, about 7 MB, plus variants with 32-bit masses, a missing index, a wrong index and scans out of order; and the saved outputs of every earlier stage for the text version.",
+      "expected": "The markup run gives peak lists equal to the text run's to the last bit for 64-bit masses, the search result table is byte-identical to the text run's, the earlier test suite passes untouched, and the 32-bit variant's masses differ from the 64-bit ones by less than 1 part per million with a printed note about precision."
+    },
+    {
+      "n": 9,
+      "fixtures": "Six simulated runs in two groups of three, generated one at a time with survey scans already picked so each file is about 4 MB and removed after its feature table is written: 300 proteins with planted ratios between the groups of 1 to 1 for 200, 2 to 1 for 50 and 1 to 4 for 50, a smooth retention drift of up to 2 minutes per run, and 5 percent run-to-run loading differences.",
+      "expected": "After alignment the median retention difference of the same peptide between runs is under 0.1 minute; the median reported ratio is within 10 percent of 1, 2 and 0.25 for the three planted classes; at least 85 percent of the 100 changed proteins are flagged at the chosen threshold; and no more than 5 percent of the unchanged ones are."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 35 saved outputs from all earlier sessions: peak lists, cluster and feature tables, indexes, result tables, the three linked identification tables and the quantification tables for the six runs, recorded before the reorganisation.",
+      "expected": "The whole test suite passes, all 35 saved outputs are byte-identical before and after, spectra per second on the in-memory benchmark is within 5 percent of the earlier figure, and the notes describe each stage, each table type and how to add a score."
+    }
+  ]
+}

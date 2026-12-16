@@ -1,0 +1,62 @@
+{
+  "idea": "battery-pack-simulator",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package whose command, packsim, prints its name and runs a first smoke check: it discharges one built-in 50 Ah cell at 50 A for 36 s and prints smoke: 0.500 Ah removed, state of charge 99.00 percent. Use only the Go standard library, no outside modules and no network. Generated cell and pack descriptions, scenarios, traces, event logs and checkpoints all go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated cell description (a 50 Ah cell with a 21-point voltage curve, 1.2 milliohm series resistance and two pairs with time constants of 12 s and 400 s) and three generated current profiles: a constant 50 A discharge from full, a 100 A pulse of 30 s followed by 1 hour of rest, and a 10,000-step random profile.",
+      "expected": "The constant discharge removes 50.000 Ah in 3,600 s to within 0.001 Ah; the voltage at the first instant of the pulse drops by 0.120 V (100 A times 1.2 milliohm) within 1 microvolt; and the rest period ends within 0.1 mV of the curve value at the resting state of charge."
+    },
+    {
+      "n": 2,
+      "fixtures": "The generated cell with a heat capacity of 900 J/K, cooling of 0.8 W/K to ambient, a resistance table across -20 to 60 C and 0 to 100 percent charge (a grid of 9 by 11 values) and an entropy coefficient curve of 21 points; profiles of a 150 A discharge at 25 C ambient, the same at -10 C, and a 4-hour rest after heating.",
+      "expected": "At 150 A and 25 C the cell temperature climbs and levels toward a value where printed heat generated equals heat removed within 0.1 W; at -10 C the run reaches the lower voltage limit earlier and delivers less charge, with both figures printed; during the rest the temperature decays to ambient with the time constant 900/0.8 = 1,125 s within 1 percent."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated pack description of 96 groups in series with 4 cells in parallel (384 cells), a capacity spread of 1.5 percent, resistance spread of 5 percent, starting charge spread of 1 percent, 0.05 milliohm link resistance per joint, a neighbour heat link of 0.3 W/K and a seed; a 1-hour discharge profile at the pack's one-hour rate.",
+      "expected": "Pack voltage equals the sum of the 96 group voltages to 1 microvolt; within each group the four cell currents sum to the pack current within 1 microamp and all four terminal voltages agree to 1 microvolt after link drops; the printed report names the weakest group and its charge; and two runs with the same seed give byte-identical trace files."
+    },
+    {
+      "n": 4,
+      "fixtures": "200 generated random packs (1 to 20 groups, 1 to 6 cells in parallel, random spreads, some with leaks and open cells), each with a random 2-hour profile; 60 generated malformed description and profile files; and four small cases with hand-worked answers kept in the tests.",
+      "expected": "For every random pack the audit prints a charge imbalance below 1e-9 Ah per cell and an energy imbalance (energy out plus all heats plus change in stored energy, against energy in) below 1e-6 relative; halving the step changes end voltages by an amount that shrinks at the expected rate; all 60 malformed files give messages and none ends the program abnormally; the reply lists each fault found with its new test."
+    },
+    {
+      "n": 5,
+      "fixtures": "The 96 by 4 pack with a sensor description (voltage noise 2 mV rounded to 1 mV, current offset 0.1 A and noise 0.2 A, 16 temperature probes on chosen cells, a 100 ms sample period) and six generated fault scenarios: overcharge, deep discharge, short circuit, overheating, a stuck voltage reading and a lost temperature probe.",
+      "expected": "In each of the six scenarios the event record prints the fault, the time it was detected, the time the contactors opened and the true worst cell value at that moment, and no true cell passes its absolute limit; a normal drive produces no fault entries."
+    },
+    {
+      "n": 6,
+      "fixtures": "Three generated cycles of 1,800 s each at 1 s resolution with seeded variation (city with 22 stops, motorway at 110 to 130 km/h, a hill route with a 600 m climb and descent); a vehicle description (1,900 kg, drag area, rolling resistance, a drivetrain efficiency map of 8 by 8 points); and a day scenario of two commutes, a fast charge and an overnight charge.",
+      "expected": "For each cycle the printed energy at the wheels matches an independent sum the test makes from speed, slope and the force formula within 0.1 percent; consumption prints in Wh per km with motorway highest; the overnight charge ends when current tapers below one twentieth of capacity with the fullest true cell at or below its limit; and the day ends with a printed charge figure and a trace under 6 MB."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 96 by 4 pack over a generated 24-hour scenario at a 10 ms step (8.64 million steps, about 3.3 billion cell updates), measured with traces kept in memory at a reduced rate and nothing over 8 MB written; a 960-cell pack for scaling; and 20 saved short reference traces.",
+      "expected": "The reply gives a profile naming the top costs, wall time and allocations per step before and after, and a speed-up factor; the 20 reference traces are identical before and after (byte-identical wherever no arithmetic was reordered, otherwise within a stated tolerance); and the step rate is printed in simulated seconds per wall second."
+    },
+    {
+      "n": 8,
+      "fixtures": "The day scenario and a 7-day scenario with the sensor errors from before (0.1 A current offset, 2 mV noise), each starting with the estimator told a starting charge that is wrong by 10 percent; and a generated cold-day variant at -5 C.",
+      "expected": "A printed score table per estimator and scenario gives root-mean-square error, worst error and end error against true pack charge; counting alone drifts by the amount the 0.1 A offset predicts over 7 days (16.8 Ah) within 5 percent; and the model-based filter recovers from the wrong start to under 2 percent within a printed time and stays under 2 percent root-mean-square."
+    },
+    {
+      "n": 9,
+      "fixtures": "40 saved scenarios covering every feature so far (single cell, packs with faulty cells, the six protection cases, charging, checkpoints, estimators), with their traces, event records and score tables saved before the work begins, each under 1 MB.",
+      "expected": "The full test suite passes, all 40 scenarios give byte-identical traces, event records and tables before and after, the step-rate benchmark is within 3 percent of its earlier figure, and the notes on how the program is organised describe the new layout with each component's inputs and outputs."
+    },
+    {
+      "n": 10,
+      "fixtures": "Generated ageing parameters (calendar fade following a square-root-of-time law with temperature and charge factors; cycle fade per amp-hour moved with depth, current and temperature factors; resistance growth tied to both); a year plan of weekday commutes, weekend trips, seasonal ambient from -5 to 32 C and two charging habits; a horizon of 8 years.",
+      "expected": "An 8-year run finishes in a printed wall time under ten minutes and prints capacity and resistance per year for the pack, the weakest and the best cell; calendar-only storage at 25 C and half charge follows the square-root law within 0.5 percent against the closed formula; and charging to 100 percent daily ends with a printed capacity lower than charging to 80 percent."
+    }
+  ]
+}

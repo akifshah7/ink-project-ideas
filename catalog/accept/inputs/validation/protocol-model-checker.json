@@ -1,0 +1,62 @@
+{
+  "idea": "protocol-model-checker",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder holds a Go module with a main package that builds the command modelcheck. Its first smoke check explores a built-in two-process turn-taking model and prints the number of reachable states, 4, and the line \"no property broken\". Use only the Go standard library, with no outside modules and no network access. Generated models, saved state files, traces and timing results go in scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Twelve generated model files between 20 and 400 lines covering every type and operator, plus 30 small files each holding one planted mistake (unknown name, type clash, assignment out of range, missing guard).",
+      "expected": "Each of the twelve models parses, prints back, and the printed form parses again to an identical tree; each of the 30 broken files gives one message naming the line, the column and the kind of mistake, and the tests assert the exact text for all 30."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated mutual exclusion model for 2 to 4 processes with a planted flaw that lets two processes into the critical section, a correct version of it, and a sliding-puzzle model whose reachable state count, 181,440, is known from counting arrangements.",
+      "expected": "The correct model for 3 processes reports no broken invariant; the flawed one prints a trace whose length equals the shortest found by a separate brute-force depth-limited search in the tests; the puzzle reports exactly 181,440 distinct states and a longest distance of 31."
+    },
+    {
+      "n": 3,
+      "fixtures": "Generated models of an alternating-bit sender and receiver over a lossy channel, a two-phase commit with 3 participants, a token ring of 5 nodes and a leader election on a ring of 4, each in a correct and a flawed version.",
+      "expected": "The correct alternating-bit model keeps its invariant that delivered data is a prefix of sent data; the flawed version, which ignores the bit on acknowledgements, prints a trace of labelled steps that includes one message loss; two-phase commit reports that no two participants decide differently."
+    },
+    {
+      "n": 4,
+      "fixtures": "2,000 generated random models of 3 to 8 variables and 2 to 10 actions from fixed seeds, 500 model files damaged by random deletion, duplication and byte flips, and 40 hand-written edge models (empty sets, ranges of one value, arrays of length one, zero processes).",
+      "expected": "For all 2,000 random models the two explorers report the same distinct-state count and the same set of broken invariants with traces of equal length; no damaged file causes a panic, and each gives a message with a line number; every fault found is listed with the test that now covers it."
+    },
+    {
+      "n": 5,
+      "fixtures": "Generated models: a mutual exclusion that is safe but starves one process, a fair version of it, the token ring where every node eventually holds the token only under weak fairness, and a retransmission protocol that needs strong fairness on the lossy channel.",
+      "expected": "The starving model prints a stem and a loop in which one process is waiting at every state of the loop and never enters; the token ring fails without fairness and passes with weak fairness; the retransmission model fails under weak and passes under strong fairness; each printed loop replays in step mode back to its first state."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated ring protocol sized to 5.2 million distinct states and a commit protocol of 1.1 million states with wide records; nothing is written to scratch/ during timing runs apart from a small results file.",
+      "expected": "The results file gives states per second and peak memory before and after for both models, the distinct-state counts and longest distances are unchanged, and the traces for the flawed variants are identical byte for byte."
+    },
+    {
+      "n": 7,
+      "fixtures": "The mutual exclusion model for 2 to 6 processes, the commit protocol for 3 to 6 participants, a model of 4 independent counters whose full state count is 10^4, and 500 random process models for comparing verdicts.",
+      "expected": "With symmetry on, 5-process mutual exclusion reports a distinct-state count close to the full count divided by 120 and the same verdict; with ordering reduction on, the 4-counter model explores fewer than 100 states; on all 500 random models the verdicts with reductions on and off agree."
+    },
+    {
+      "n": 8,
+      "fixtures": "A saved set of 60 runs across all sample models covering every search choice, reduction, fairness setting and worker count, with their summary and trace files recorded before the work starts.",
+      "expected": "The whole test suite passes, all 60 saved runs produce byte-identical summary and trace files before and after apart from timing fields, and states per second on the 5.2 million state model is within 5 percent of the earlier figure."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 1.1 million state commit model for stop-and-resume, with saved progress files each kept under 8 MB by splitting and removed after the test; a deliberately enormous counter model for walks, with a flaw 40 steps deep.",
+      "expected": "A run stopped at three random points and resumed each time ends with a summary identical to the uninterrupted run; 10,000 walks of 100 steps with seed 7 find the deep flaw and print the same trace on every repeat with that seed."
+    },
+    {
+      "n": 10,
+      "fixtures": "An abstract atomic commit specification of about 30 lines and the detailed two-phase commit model with a mapping; a flawed detailed version that lets a participant commit before all votes arrive; an abstract register and a detailed replicated register with 3 replicas.",
+      "expected": "The correct detailed commit refines the abstract one with a printed count of detailed steps matched and steps that changed nothing; the flawed version prints a trace whose last step has no matching abstract step, with the two abstract states shown."
+    }
+  ]
+}

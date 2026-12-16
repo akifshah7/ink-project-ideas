@@ -58,7 +58,7 @@ def ink_roadmap(card, runtime):
         if followups:
             goals += "\nPossible follow-ups, only when their conditions are met:"
             goals += "".join(
-                f"\n- {turn['when']} — {turn['intent']}" for turn in followups[:6]
+                f"\n- {turn['when']} — {turn['intent']}" for turn in followups
             )
         roadmap["trajectories"].append({
             "theme": milestone["theme"],

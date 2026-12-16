@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "id": "cheminformatics-toolkit",
+  "title": "Cheminformatics toolkit",
+  "name": "molkit",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a toolkit that reads molecules written in SMILES line notation, understands them as graphs of atoms and bonds, and keeps a large collection of them clean and searchable. The hard part is that the same molecule can be written in thousands of ways, so everything hinges on valence rules, ring and aromaticity perception and a canonical form that never gives two answers for one structure or one answer for two. It needs a parser and writer, valence and aromaticity checks with assignment of alternating bonds, stereochemistry, canonical strings, a query language with substructure matching, fingerprints with similarity scores, descriptors such as exact mass and polar surface area, structure clean-up rules, a second connection-table file format, and an on-disk molecule library that deduplicates and searches.",
+  "persona": "Chemistry database curator who tries each change on generated batches of molecules with known answers and reports what the commands printed.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest. Its command, molkit, prints its name and runs a first smoke check: it reads the string CCO, counts 3 heavy atoms and 2 bonds, and prints the formula C2H6O. Use only the Python standard library, no outside code and no network. Generated molecule files, library folders and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Reading and writing line notation",
+      "kind": "add",
+      "intent": "I'm starting a cheminformatics toolkit called molkit, written in Python, that reads molecules from SMILES line notation and works on them as graphs of atoms and bonds. The first thing I need is the reader: atoms inside and outside square brackets, charges, isotopes, hydrogen counts, single, double, triple and aromatic bonds, branches in parentheses, ring-closure digits and dot-separated parts, turned into a molecule object, plus a writer that turns the object back into a string and a command that prints the formula.",
+      "fixtures": "A generator, seeded, that builds 20,000 random valid molecules of 5 to 60 heavy atoms as graphs (chains, branches, rings, fused rings, charged and isotopic atoms) and writes each as a string along with its atom count, bond count, ring-bond count and formula known from construction; the file is about 1 MB.",
+      "check": "All 20,000 strings parse, the atom, bond and ring-bond counts and the formula match the generator's figures for every one, and writing each molecule out and reading it back gives a graph with the same counts and the same formula.",
+      "followups": [
+        {
+          "when": "After all 20,000 strings parse",
+          "intent": "Report mistakes in a string with the position and what was expected: an unclosed ring digit, an unclosed branch, an unknown element, a bond symbol with nothing after it, a ring closure with two different bond types.",
+          "check": "Thirty generated broken strings each give a one-line message with the right character position and a caret under the string, and none raises an unhandled error."
+        },
+        {
+          "when": "With errors pointing at the right character",
+          "intent": "Cover the awkward corners of the notation: two-digit ring closures with a percent sign, a ring digit reused after closing, ring closure straight after a bracket atom, two-letter elements next to aromatic letters, and an atom bonded to itself or twice to the same neighbour refused.",
+          "check": "A table of 40 hand-written corner cases, each with its expected atom and bond list, passes in a test, and the three illegal cases are refused with messages."
+        },
+        {
+          "when": "Once the corners are covered",
+          "intent": "Work out the hydrogens that are not written, from each element's normal valences, including the higher valences of nitrogen, phosphorus and sulfur, and the rule that bracket atoms get only the hydrogens stated.",
+          "check": "The formula for each of 50 hand-checked molecules, including a sulfone, a phosphate, a nitro group written both ways and an ammonium ion, matches the expected one."
+        },
+        {
+          "when": "Now that hydrogens are counted",
+          "intent": "Add average molecular weight and exact single-isotope mass from a table of elements and isotopes you put into the project, honouring isotope labels on atoms.",
+          "check": "Glucose written as a string prints an average weight of 180.156 and an exact mass of 180.0634, each to the last digit shown, and a molecule with one carbon-13 label is heavier by 1.00335."
+        },
+        {
+          "when": "Should the writer produce odd-looking strings",
+          "intent": "Make the writer tidy: no brackets where they are not needed, ring digits reused as soon as they are free, branches ordered so the longest chain is the main line, and an option to write every hydrogen and every bond.",
+          "check": "Written strings for the 20,000 generated molecules never use a ring digit above the largest number of rings open at once, as a test measures, and the explicit option round-trips to the same graph."
+        },
+        {
+          "when": "For files holding many molecules",
+          "intent": "Read files with one molecule per line and an optional name after the string, skipping and counting bad lines instead of stopping, and print a summary.",
+          "check": "A generated file of 20,000 lines with 150 broken ones planted prints 19,850 read and 150 skipped, and a side file lists each skipped line number with its reason."
+        },
+        {
+          "when": "Given a reader that survives bad lines",
+          "intent": "Split a molecule into its separate connected parts and report each part's formula and charge, since salts and mixtures arrive as dot-separated strings.",
+          "check": "A sodium acetate string reports two parts with charges plus 1 and minus 1, and the part counts for the generated file match the generator's record for all molecules."
+        }
+      ]
+    },
+    {
+      "theme": "Rings, aromaticity and alternating bonds",
+      "kind": "add",
+      "intent": "Aromatic rings are where most trouble starts. I want the toolkit to find the rings in a molecule, decide which ring systems are aromatic from their electron counts, and for strings written with lowercase aromatic atoms assign a valid pattern of alternating single and double bonds, refusing strings where no such pattern exists. Going the other way it should turn alternating bonds into aromatic ones, so both ways of writing benzene end up identical.",
+      "fixtures": "A hand-built table of 120 ring systems with the expected answer for each (aromatic or not, and the number of aromatic atoms), covering five- and six-membered rings with nitrogen, oxygen and sulfur, fused systems, charged rings and rings with outside double bonds; plus 10,000 generated fused-ring molecules written both with alternating bonds and with lowercase atoms.",
+      "check": "All 120 table entries get the expected answer, including benzene, pyridine, pyrrole, furan, the five-ring anion and the seven-ring cation as aromatic and the four- and eight-membered carbon rings as not; and for all 10,000 generated molecules the two spellings give the same aromatic atom set and the same formula.",
+      "followups": [
+        {
+          "when": "After the 120-entry table passes",
+          "intent": "Find a smallest set of smallest rings properly, not just any cycles, and report ring sizes and which atoms sit in how many rings; cage molecules and bridged rings are the test.",
+          "check": "A cube-shaped cage reports 5 rings of size 4 in the smallest set and 6 faces in the extended set, a bridged two-ring system reports its two smallest rings, and the ring count equals bonds minus atoms plus parts for all 10,000 generated molecules."
+        },
+        {
+          "when": "With ring sets right",
+          "intent": "Assign the alternating bonds by a proper matching search that can back out of early choices, so large fused systems never fail just because of the order the atoms were visited in.",
+          "check": "Fused systems of up to 40 rings written in lowercase are assigned in under a second each, every atom that needs a double bond has exactly one, and 500 random atom orderings of the same system all succeed."
+        },
+        {
+          "when": "Once matching is order-proof",
+          "intent": "Refuse lowercase strings that cannot be given alternating bonds and say which atoms are left over, for example a five-membered ring nitrogen written without its hydrogen.",
+          "check": "A five-ring written with a bare lowercase nitrogen and no hydrogen is refused naming that atom, the same ring with the hydrogen stated is accepted, and 25 other impossible strings each name the leftover atoms."
+        },
+        {
+          "when": "Should electron counting disagree for odd rings",
+          "intent": "Spell out the electron-counting rules in the notes and handle the borderline cases on purpose: ring atoms with a double bond to an outside oxygen, charged atoms, two-electron donors next to each other, and fused systems that are aromatic only as a whole.",
+          "check": "A ten-atom fused system with a five- and a seven-membered ring is reported aromatic over its outer loop, a ring ketone with an outside oxygen gets the answer stated in the notes, and each rule in the notes has a named test."
+        },
+        {
+          "when": "For valences that do not add up",
+          "intent": "Add a valence check that lists every atom whose bonds, charge and hydrogens are impossible for its element, with a strict mode that refuses and a lenient mode that flags.",
+          "check": "A carbon with five bonds, a neutral nitrogen with four and a fluorine with two are each listed with the atom's position, strict mode exits non-zero, and the 10,000 generated molecules produce no flags."
+        },
+        {
+          "when": "Given aromaticity both ways",
+          "intent": "Let the writer choose between aromatic lowercase output and alternating-bond output, and prove the two are interchangeable.",
+          "check": "Each of the 10,000 molecules written in one style and read back, then written in the other and read back, ends with the same aromatic atoms, the same hydrogens on every atom and the same formula."
+        }
+      ]
+    },
+    {
+      "theme": "Canonical strings and stereochemistry",
+      "kind": "add",
+      "intent": "I need one string per structure. Give every atom a rank that depends only on the structure, never on the order atoms were written in, break ties between equivalent atoms in a way that still gives one answer, and write a canonical string from those ranks. Stereochemistry has to be read, kept and written correctly too: the handedness of four-neighbour centres and the two sides of double bonds.",
+      "fixtures": "The generator extended to write each of 5,000 molecules 20 times with random atom order, random branch order and random ring digits, with and without stereo marks, and to emit 2,000 pairs of different molecules that are close relatives (same formula, different connections or opposite handedness).",
+      "check": "For each of the 5,000 molecules all 20 spellings give one identical canonical string; all 2,000 pairs of close relatives give two different strings; and reading a canonical string back and writing it again reproduces it exactly.",
+      "followups": [
+        {
+          "when": "After 20 spellings collapse to one string",
+          "intent": "Stress the tie-breaking on highly symmetric structures where simple neighbour-sum ranking cannot tell atoms apart or, worse, splits them wrongly: cages, large rings, and pairs of regular graphs with the same degree everywhere.",
+          "check": "A cube cage, a 12-ring and a soccer-ball-shaped 60-carbon cage each give one string over 200 random spellings, and two different 3-regular 12-atom graphs built by the generator give different strings."
+        },
+        {
+          "when": "With symmetric cases settled",
+          "intent": "Report the symmetry classes of atoms as a by-product, so I can ask which atoms are equivalent.",
+          "check": "Benzene reports 1 class, toluene's carbons report 5 classes, and the class counts match the generator's planted symmetry for 1,000 molecules built by joining identical halves."
+        },
+        {
+          "when": "Once classes are reported",
+          "intent": "Make handedness marks survive reordering: the meaning of the mark depends on the order neighbours are written, including an implied hydrogen and ring-closure digits, so rewriting must flip the mark exactly when the neighbour order changes parity.",
+          "check": "For 1,000 molecules with 1 to 4 centres, all 20 spellings of each give the same canonical string, the mirror image always gives a different one, and a centre with two identical neighbours has its mark dropped with a note."
+        },
+        {
+          "when": "For double bonds with marked sides",
+          "intent": "Handle the slash marks on either side of double bonds the same way, including a mark shared by two double bonds in a chain and marks that cross a ring closure.",
+          "check": "The two forms of a 1,2-disubstituted double bond give different canonical strings, eight ways of writing each form agree, and a chain of two marked double bonds keeps all four possible forms distinct."
+        },
+        {
+          "when": "Should a centre depend on other centres",
+          "intent": "Deal with centres whose neighbours differ only by their own handedness, and forms that look chiral but are their own mirror image, so they are neither merged wrongly nor split wrongly.",
+          "check": "The three forms of a two-centre symmetric acid come out as exactly three distinct canonical strings (two mirror forms and one self-mirror form) across 50 spellings each."
+        },
+        {
+          "when": "Next, for curators who ignore stereo",
+          "intent": "Offer a canonical string without stereo marks and without isotope labels as separate options, and a short fixed-length key made by hashing each of the forms.",
+          "check": "Mirror forms share the no-stereo key and differ in the full key, labelled and unlabelled forms share the no-isotope key, and no two of the 5,000 different molecules share a full key."
+        }
+      ]
+    },
+    {
+      "theme": "One molecule model behind every pass",
+      "kind": "refactor",
+      "intent": "The molecule object has grown by accretion: the reader, the ring finder, the aromaticity pass and the canonical writer each keep their own side tables about atoms and bonds, and they go stale when another pass changes something. Reorganise so there is one molecule model with clear rules about what each pass may change and what gets recomputed afterwards, so that adding a new pass does not mean touching four others. Output must not change anywhere, and the notes on how the toolkit is organised should be brought up to date.",
+      "fixtures": "The 20,000-molecule file, the 120-entry ring table and the 5,000 by 20 spellings set, with their formulas, aromatic sets and canonical strings saved before the reorganisation.",
+      "check": "The whole test suite passes, every saved formula, aromatic set and canonical string is byte-identical before and after, canonicalising the 20,000-molecule file takes no more than 5 percent longer than before, and the notes describe the model, the passes and what each one invalidates.",
+      "followups": [
+        {
+          "when": "After every saved string matches",
+          "intent": "Editing a molecule is clumsy and unsafe at the moment. Give the model proper edit operations (add and remove atoms and bonds, change charge, set hydrogens) that keep everything consistent and mark derived results as stale.",
+          "check": "A test edits 1,000 molecules by removing a random atom and compares rings, aromaticity and canonical string with those of the same molecule built fresh from its string: all agree."
+        },
+        {
+          "when": "With safe edits",
+          "intent": "The element data, valence rules and electron-counting rules are scattered through the code as literals. Gather them into one table that the reader, the valence check and the aromaticity pass all use.",
+          "check": "Adding selenium to the aromatic set is a one-row change shown in the notes, a test for a selenium five-ring passes after it, and a search test finds no element symbol literals outside the table and the tests."
+        },
+        {
+          "when": "Once the rules live in one table",
+          "intent": "Separate the command line from the toolkit so every command is a thin wrapper over a function that tests can call directly, with the same options and exit statuses throughout.",
+          "check": "Each command's test calls the function and the command and gets identical text, and the help output lists every command with consistent option names."
+        },
+        {
+          "when": "Before building search on top",
+          "intent": "Give the model cheap copies and a compact saved form, since search and the library will hold many molecules in memory at once.",
+          "check": "The 20,000 molecules held in memory together take under half the memory they did before, as measured by the standard tracing module, and the compact form reloads to identical canonical strings."
+        }
+      ]
+    },
+    {
+      "theme": "Query patterns and substructure matching",
+      "kind": "add",
+      "intent": "I want to ask which molecules contain a given piece. Add a query pattern language in the usual style, with atom tests for element, charge, ring membership, neighbour count, hydrogen count and aromatic or not, logical combinations of tests, bond tests, and nested environment tests, and a matcher that finds where a pattern sits inside a molecule.",
+      "fixtures": "The generator extended to plant one of 60 known fragments (acid, amide, ester, nitro, halogen on an aromatic ring, fused ring pairs and so on) a known number of times into 20,000 molecules, recording per molecule which fragments it holds and how many times; about 1.5 MB.",
+      "check": "For all 60 patterns the set of matching molecules among the 20,000 equals the generator's record exactly, the count of distinct matches per molecule equals the planted count, and each query over the whole file finishes in under 20 seconds.",
+      "followups": [
+        {
+          "when": "After matches equal the planted record",
+          "intent": "Report the difference between all atom mappings and distinct matches, since a symmetric pattern matches the same atoms several ways, and let me ask for either.",
+          "check": "A six-ring aromatic pattern on benzene reports 12 mappings and 1 distinct match, and a carboxylic acid pattern on a diacid reports 2 distinct matches."
+        },
+        {
+          "when": "With mapping counts right",
+          "intent": "Write the matcher as a backtracking search that orders pattern atoms sensibly and prunes early by degree and by what neighbours remain, and show it does not blow up on the nasty cases.",
+          "check": "A 20-atom chain pattern against a 60-carbon cage and a ring-of-rings pattern against a large fused system each finish in under 5 seconds, with the number of search steps printed and bounded in a test."
+        },
+        {
+          "when": "Once pruning holds on hard cases",
+          "intent": "Finish the pattern language: negation, the two strengths of and, or, ring-size tests, ring-bond tests, any-bond, and nested environments that may themselves contain nested environments.",
+          "check": "A table of 80 pattern and molecule pairs with expected yes or no and match counts, including a pattern for an amide nitrogen that is not part of a urea, passes in a test."
+        },
+        {
+          "when": "Should a pattern be malformed",
+          "intent": "Give pattern mistakes the same quality of message as molecule mistakes, and warn about patterns that can never match anything, such as an atom required to be both aromatic and non-ring.",
+          "check": "Twenty broken patterns give positioned messages, and three contradictory patterns give a warning naming the contradictory tests."
+        },
+        {
+          "when": "For stereo-aware searches",
+          "intent": "Let a pattern carry handedness and double-bond side marks and match only molecules with the same arrangement, while unmarked patterns match either.",
+          "check": "A marked pattern matches one mirror form of an amino acid and not the other, the unmarked pattern matches both, and 500 generated mirror pairs behave the same way."
+        },
+        {
+          "when": "Given patterns that find things",
+          "intent": "Add transformations written as a pattern and a replacement with numbered atoms, applied to every match, for example turning each nitro group written with charges into the uncharged spelling.",
+          "check": "Applying the nitro transformation to 2,000 generated nitro compounds in either spelling gives one canonical string per structure, and applying it twice changes nothing more."
+        },
+        {
+          "when": "Having transformations",
+          "intent": "Find the largest piece two molecules have in common, with a time limit, and report its size and the atom pairing.",
+          "check": "For 300 generated pairs built from a shared core of known size with different decorations, the reported common piece has at least the planted size in every case, within 2 seconds each."
+        }
+      ]
+    },
+    {
+      "theme": "Hunting for disagreements between spellings",
+      "kind": "reliability",
+      "intent": "Go looking for faults across everything built so far, and do not wait for me to find them. Throw random and damaged strings at the reader, generate molecules far outside the usual shapes, and above all cross-check: any two spellings of one structure must agree on formula, aromatic atoms, canonical string and every pattern match, and a second independent way of deciding whether two graphs are the same should agree with the canonical strings. Fix what you find, add a test that would have caught each fault, and tell me what you found.",
+      "fixtures": "A fuzzer that produces 200,000 strings by mutating valid ones (run in batches in memory, keeping only failures); 3,000 generated extreme molecules (500-atom chains, 30-ring fused sheets, cages, polycations, every element in the table); and a slow brute-force graph comparison used as the independent referee on molecules up to 12 atoms.",
+      "check": "No fuzzed string causes an unhandled error, a hang beyond 2 seconds or runaway memory; for 50,000 pairs of small molecules the canonical strings are equal exactly when the brute-force referee says the graphs are the same; and the reply lists each fault found with the test added for it.",
+      "followups": [
+        {
+          "when": "After the referee agrees on 50,000 pairs",
+          "intent": "Extend the cross-check to stereo: enumerate every way of marking the centres of small molecules and compare the number of distinct canonical strings with the number of truly distinct forms counted by brute force over symmetries.",
+          "check": "For 400 small molecules with up to 4 centres the two counts are equal in every case, and any case that differed during the work is listed with its fix."
+        },
+        {
+          "when": "With stereo counts agreeing",
+          "intent": "Look for inputs that make things slow instead of wrong: deep nesting, thousands of ring closures open at once, enormous symmetric molecules in the canonical ranker, patterns with many nested environments.",
+          "check": "A string with 5,000 nested branches is handled without hitting the recursion limit, a 2,000-atom symmetric lattice is canonicalised in under 30 seconds, and each case has a time-bounded test."
+        },
+        {
+          "when": "Once slow inputs are bounded",
+          "intent": "Check the round trip of reading, assigning alternating bonds, re-perceiving aromaticity and writing on every aromatic molecule you can generate, looking for ones where aromatic atoms are gained or lost.",
+          "check": "Across 30,000 generated aromatic molecules the aromatic atom set is identical after the round trip, and the handful of rule conflicts found are documented with the decision taken."
+        },
+        {
+          "when": "Should odd characters reach the reader",
+          "intent": "Go through non-text hazards: empty lines, tabs, carriage returns, non-ASCII characters, a byte-order mark, very long lines, names containing separators, and files that end mid-line.",
+          "check": "A file exercising all nine hazards is read with the right molecule count, names keep their characters, and the truncated last line is reported, not silently dropped or half-read."
+        },
+        {
+          "when": "Next, check the numbers",
+          "intent": "Verify weights and exact masses against a second calculation that sums over the explicit-hydrogen graph, and check that charges and isotope labels are never lost by any transformation.",
+          "check": "For the 20,000 molecules both calculations agree to 1e-9, and total charge and the multiset of isotope labels are unchanged by canonicalising and by each transformation in a property test."
+        }
+      ]
+    },
+    {
+      "theme": "Fingerprints, similarity and descriptors",
+      "kind": "add",
+      "intent": "I want to compare molecules by likeness and describe them with numbers. Add two kinds of fingerprint, one from the paths through a molecule and one from the circular neighbourhood around each atom, folded to a fixed number of bits, with similarity scores between them. Add the descriptors a curator uses: counts of hydrogen-bond donors and acceptors, rotatable bonds, rings, polar surface area and an oil-water preference estimate from atom contributions.",
+      "fixtures": "The 20,000-molecule file; 2,000 generated families of 6 close analogues each made by small edits to one parent; a hand-worked table of 40 molecules with expected descriptor values; and an atom-contribution table written into the project.",
+      "check": "A molecule scores 1.0 against any other spelling of itself, every analogue's nearest neighbour outside its own spelling lies in its own family for at least 95 percent of the 12,000 analogues, fingerprints are identical across runs and machines' hash settings, and all 40 hand-worked descriptor rows match.",
+      "followups": [
+        {
+          "when": "After analogues find their own families",
+          "intent": "Make the fingerprint bits independent of the language's per-run string hashing and of atom order, by hashing canonical descriptions of each path or neighbourhood with a fixed hash you write.",
+          "check": "Fingerprints of the 5,000 by 20 spellings are identical within each molecule, and identical between two runs started with different hash seed settings in the environment."
+        },
+        {
+          "when": "With stable bits",
+          "intent": "Let me choose path length, neighbourhood radius and bit count, report how full the fingerprints are and how many features collide, and offer counted fingerprints as well as bit ones.",
+          "check": "A printed table for 512, 1,024 and 2,048 bits shows the average fraction of bits set and the collision rate falling as bits rise, and the counted form distinguishes a chain of 8 from a chain of 12 where the bit form does not."
+        },
+        {
+          "when": "Once the fingerprints are adjustable",
+          "intent": "Add the other similarity measures in common use besides the ratio of shared to total bits, including the asymmetric one that asks how much of a query is contained in a target.",
+          "check": "For a fragment and a molecule that contains it the containment score is 1.0 while the symmetric score is below 0.6, and five measures match hand-worked values on three small bit sets."
+        },
+        {
+          "when": "For descriptors that need definitions",
+          "intent": "Define donors, acceptors and rotatable bonds with query patterns kept in one readable table, and handle the usual traps: amide bonds not rotatable, terminal groups not counted, nitrogen in an amide not an acceptor.",
+          "check": "The 40-row table includes 12 trap molecules and all pass, and changing a definition means editing one pattern, as shown in the notes."
+        },
+        {
+          "when": "Given the counts",
+          "intent": "Compute polar surface area and the oil-water estimate by summing contributions of atom types picked by patterns, and report any atom that no type covers.",
+          "check": "Each of the 20,000 molecules has every atom assigned exactly one type, hand-worked values for 10 molecules match to 2 decimal places, and a molecule with an uncovered element is reported with the atom named."
+        },
+        {
+          "when": "Should I want a quick profile of a file",
+          "intent": "Add a profile command that prints the distribution of each descriptor over a file, the number breaking each of the four usual drug-likeness limits, and the most common ring systems.",
+          "check": "For the 20,000-molecule file the profile prints minimum, quartiles and maximum per descriptor, the limit-breaking counts equal a direct recount in a test, and the top 10 ring systems are listed with counts."
+        }
+      ]
+    },
+    {
+      "theme": "On-disk molecule library with clean-up rules",
+      "kind": "add",
+      "intent": "Now the library itself: a folder on disk that I can add molecules to over months, which cleans each incoming structure by stated rules, stores it once however it was spelled, and answers exact, substructure and similarity searches. It has to survive being closed and reopened, and an interrupted add must not leave it damaged.",
+      "fixtures": "A generated incoming stream of 60,000 records with names, of which 12,000 are respellings of earlier ones, 3,000 are salts of earlier ones and 500 are invalid, delivered in 6 batch files of about 0.5 MB each; the library folder stays under 20 MB.",
+      "check": "After loading the 6 batches the library reports 45,000 distinct parent structures, 12,000 respellings and 3,000 salt forms linked to existing parents, and 500 rejects with reasons; closing and reopening gives the same counts; and an exact search for any respelling returns the stored entry with all its names.",
+      "followups": [
+        {
+          "when": "After the counts match the stream's design",
+          "intent": "Write down the clean-up rules and apply them in a fixed order: drop counter-ions and solvent to keep the main part, neutralise charges where a hydrogen can be added or removed, and normalise the functional groups that are commonly drawn two ways.",
+          "check": "Each rule has a before and after test, running clean-up twice changes nothing on all 60,000 records, and each stored entry keeps a record of which rules fired."
+        },
+        {
+          "when": "With clean-up written down",
+          "intent": "Treat movable-hydrogen forms of the same compound as one entry by choosing a preferred form with scoring rules, for the common cases such as keto and enol forms and ring nitrogens that swap a hydrogen.",
+          "check": "For 1,000 generated pairs of such forms both members map to the same stored entry, and 1,000 pairs that only look similar but cannot interconvert stay separate."
+        },
+        {
+          "when": "Once duplicates are folded",
+          "intent": "Make adding safe: write new records and index entries so that a stop at any moment leaves the library at either the old state or the new one, and add a verify command that checks every record against its stored check value.",
+          "check": "A test that halts an add at 25 different points reopens each time to a library that passes verify and holds either the count before or the count after, never something in between."
+        },
+        {
+          "when": "For substructure search over the library",
+          "intent": "Answer substructure queries over the whole library with results streamed in a stable order, a limit and a count-only mode.",
+          "check": "For 20 of the planted fragments the count equals the stream generator's record, and two runs of the same query list entries in the same order."
+        },
+        {
+          "when": "Should similarity search be wanted next",
+          "intent": "Answer nearest-neighbour queries: the k most similar entries to a query molecule, and everything above a similarity threshold, with scores.",
+          "check": "The top 10 for 200 query molecules equal those from a straightforward compare-with-everything pass in a test, ties are broken by entry id, and each query prints its scores to 3 decimals."
+        },
+        {
+          "when": "Given searches that work",
+          "intent": "Support removal and correction: withdraw an entry, merge two entries found to be the same, and attach or change names and data fields, all recorded in a history I can list.",
+          "check": "After withdrawing 100 entries and merging 50 pairs, searches no longer return the withdrawn ones, merged names are all on the surviving entry, and the history lists 150 actions with times and reasons."
+        },
+        {
+          "when": "Before the library grows large",
+          "intent": "Add filters on stored descriptors to any search, such as weight between two values and at most 5 donors, and an export of results as a table.",
+          "check": "A substructure search with two descriptor filters returns the same entries as filtering the unfiltered result afterwards, and the exported table has one row per entry with the chosen columns."
+        }
+      ]
+    },
+    {
+      "theme": "Quicker loading and searching at library scale",
+      "kind": "optimise",
+      "intent": "The library is going to hold far more than the test batches. Measure loading, exact lookup, substructure search and similarity search on a generated library of 150,000 molecules, tell me where the time and memory go in each, then make them faster. I want before and after figures for each operation and proof that every search returns the same results as before.",
+      "fixtures": "A generated library of 150,000 distinct molecules built in memory and written in segments of under 6 MB each, about 20 MB in the folder and removed after the measurements; 40 saved queries (20 substructure, 20 similarity) with their result lists recorded before the work.",
+      "check": "A printed table gives time and peak memory before and after for loading, 1,000 exact lookups, the 20 substructure queries and the 20 similarity queries; substructure search is at least 10 times faster on average; and all 40 result lists are identical before and after.",
+      "followups": [
+        {
+          "when": "After the first table of timings",
+          "intent": "Screen before matching: keep a fingerprint per entry designed so that a pattern's required features must all be present in any molecule that contains it, and run the full matcher only on survivors. It must never screen out a true match.",
+          "check": "For the 20 queries the screen passes on average under 5 percent of entries to the matcher, and a test over 200 random fragment queries confirms zero true matches are lost against the unscreened search."
+        },
+        {
+          "when": "With screening in front of the matcher",
+          "intent": "Store fingerprints as large integers and count shared bits with integer operations, and for threshold searches skip entries whose bit counts alone rule them out.",
+          "check": "The 20 similarity queries run at least 8 times faster than before, the bit-count bound skips more than half the entries at a threshold of 0.7, and results are unchanged."
+        },
+        {
+          "when": "Once searches are quick",
+          "intent": "Profile loading: say how the time divides between parsing, aromaticity, canonical ranking and writing, then attack the largest share.",
+          "check": "The profile table is printed before and after, molecules loaded per second rises by at least 50 percent, and the canonical strings for the 150,000 molecules are identical to the earlier ones."
+        },
+        {
+          "when": "Should memory be the limit instead",
+          "intent": "Stop holding the whole library in memory: open segments on demand, keep only the key index and fingerprints loaded, and bound the number of parsed molecules cached.",
+          "check": "Peak memory during the 20 substructure queries drops by at least 60 percent as measured by the tracing module, with query times within 20 percent of the in-memory figures."
+        },
+        {
+          "when": "Next, use more than one processor",
+          "intent": "Spread loading and searching over worker processes from the standard library, keeping output order and results the same as the single-process run.",
+          "check": "With 4 workers loading is at least 2.5 times faster on a 4-processor machine, the library files are byte-identical to the single-process ones, and query results arrive in the same order."
+        }
+      ]
+    },
+    {
+      "theme": "Connection-table files and older libraries",
+      "kind": "support",
+      "intent": "Half of what I am sent does not come as line notation at all but as connection-table files: a block of atom lines with coordinates, a block of bond lines, property lines for charges and isotopes, and data fields after each molecule, many molecules to a file. Take that format on for reading and writing everywhere a string is accepted today, without disturbing anything that already works, and make sure libraries saved by earlier builds still open.",
+      "fixtures": "A writer in the generator that emits 10,000 of the known molecules as connection-table records with 2 to 6 data fields each, in both the older fixed-column layout and the newer extended layout, about 6 MB per file and removed after each run; plus three small library folders saved by the builds of the previous two sessions.",
+      "check": "All 10,000 records read from either layout give the same canonical strings as the original line notation, data fields arrive as stored fields in the library, writing them out and reading them back changes nothing, the three older library folders open and pass verify, and the earlier test suite passes untouched.",
+      "followups": [
+        {
+          "when": "After both layouts read back identically",
+          "intent": "Work out handedness from the coordinates and wedge marks in a record, and double-bond sides from the coordinates, since these files carry stereo as geometry, not as marks.",
+          "check": "For 2,000 generated records with centres and marked double bonds, the canonical string from the record equals the one from the line notation, and a record with a wedge on a centre that cannot be chiral gives a warning."
+        },
+        {
+          "when": "With stereo read from geometry",
+          "intent": "Write records with generated two-dimensional coordinates good enough for other tools to read: sensible bond lengths, rings as regular polygons, no two atoms on the same spot.",
+          "check": "For the 10,000 molecules every written bond length is within 20 percent of the standard length, no two atoms are closer than a third of a bond, and reading the records back reproduces the canonical strings including stereo."
+        },
+        {
+          "when": "Once writing works",
+          "intent": "Report format mistakes with the record number and line: counts that disagree with the blocks, atom numbers out of range, a missing end marker, columns that have drifted, and unknown property lines kept and passed through.",
+          "check": "Fifteen generated broken files each name the record and line, a bad record is skipped without losing the next one, and unknown property lines appear unchanged in the output."
+        },
+        {
+          "when": "For libraries made by earlier builds",
+          "intent": "Upgrade an older library folder in place and safely, with a dry-run that says what would change and a way back if the upgrade is interrupted.",
+          "check": "Each of the three older folders upgrades to the current layout with identical search results before and after, the dry-run changes no file, and an upgrade halted halfway reopens as the old version and can be run again."
+        },
+        {
+          "when": "Given two input formats",
+          "intent": "Detect the format of an input file from its content and let every command take either, including conversion between the two with data fields and names carried across.",
+          "check": "Converting the 10,000 records to line notation with names and back again gives records with the same canonical strings and the same data fields, and a file with the wrong extension is still detected correctly."
+        }
+      ]
+    }
+  ]
+}

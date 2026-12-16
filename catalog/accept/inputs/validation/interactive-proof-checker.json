@@ -1,0 +1,62 @@
+{
+  "idea": "interactive-proof-checker",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder is a package.json and src/main.ts run directly by Node, with tests for node --test. Its command, prover, prints its name and runs a first smoke check: it checks the proof term fun (A : Prop) (a : A) => a against the statement that A implies A and prints id : forall (A : Prop), A -> A followed by checked. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated proof files, exported proof terms and timing results go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated file of 400 definitions that should check (function composition, the standard combinators, encodings of booleans, pairs and numbers as functions, with proofs of simple implications) and 200 that should not, each with one planted mistake of a known kind; plus generated terms of up to 50,000 nodes for depth and size.",
+      "expected": "All 400 good definitions check with their printed types equal to the expected text; all 200 bad ones are rejected with the planted kind of mistake named; and adding two encoded numbers 20 and 22 and comparing with encoded 42 is accepted as equal by computation."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated file of 40 valid inductive declarations (with parameters, with indices such as length-indexed vectors, nested through function arguments, mutually unrelated) and 30 invalid ones with a planted fault; and a file of 300 small theorems proved by writing the recursion principle out by hand, such as n + 0 = n and the length of two lists appended.",
+      "expected": "All 40 valid declarations are accepted and the printed type of each recursion principle matches the expected text; the 30 invalid ones are rejected for the planted reason; all 300 theorems check, and computing 12 times 12 on natural numbers gives 144."
+    },
+    {
+      "n": 3,
+      "fixtures": "The whole test suite and every proof file written so far, about 1,100 accepted and 430 rejected items, with their printed types and messages saved under scratch/ before the change as one result file per input, under 3 MB in all.",
+      "expected": "Every test passes and every saved result file is reproduced byte for byte; the core is under 1,500 lines in files of its own that import nothing from the rest of the program, as shown by a test that reads their import lines; and the notes on how the program is organised say what is trusted and what is not."
+    },
+    {
+      "n": 4,
+      "fixtures": "The earlier proof files rewritten with implicit arguments by a generator, 800 items; a file of 150 unification puzzles with their expected solutions or expected failure; and 100 terms that leave something genuinely undetermined.",
+      "expected": "All 800 rewritten items elaborate to terms the core accepts, equal to the hand-explicit originals; the 150 puzzles give the expected outcome; each of the 100 underdetermined terms is reported with the position of the unknown and its expected type."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated set of 500 theorems with scripts (propositional logic, quantifiers, equalities on numbers and lists by induction), 120 scripts with a planted wrong step, and 40 scripts whose expected goal display after every step is written out in full.",
+      "expected": "All 500 scripts finish and their terms are accepted by the core; each of the 120 faulty scripts fails at the planted step and no other; the 40 goal transcripts match exactly, hypotheses and goals line for line."
+    },
+    {
+      "n": 6,
+      "fixtures": "A written list of at least 25 attack files, each a known trick (a universe inside itself, a non-positive type hidden behind a definition, recursion that is not smaller, an unknown escaping its scope, taking a proof apart into data); 20,000 random well-formed terms and 20,000 mutations of accepted proofs, generated in memory; 500 damaged proof files.",
+      "expected": "None of the attack files yields an accepted proof of falsehood; the core and the re-checker agree on accept or reject for all 40,000 terms; every damaged file gives a message with a position and no uncaught error; and the reply lists each fault found, its fix and its test."
+    },
+    {
+      "n": 7,
+      "fixtures": "The library itself, written during the session and aimed at 600 or more theorems in at least 12 module files; a generated set of 200 search queries with the theorem each should find; and 150 exercise statements that should be provable in at most five steps from the library.",
+      "expected": "The whole library checks with zero admitted steps and only the stated axioms, if any, in every theorem's axiom listing; the independent re-checker accepts its export; the 200 searches each return the expected theorem among the first five results; all 150 exercises are proved by their scripts."
+    },
+    {
+      "n": 8,
+      "fixtures": "The 46 remaining files in the old format, about 900 items, with the type the core assigned to each recorded beforehand; the full library; the complete test suite.",
+      "expected": "No source file or test mentions the old format's parser; all 900 items now live in surface-language files and the core assigns each the same type as recorded, compared after export; the library and the suite pass; a file in the old format is refused with a message that says how to convert it."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated collection of 300 broken proofs in 20 kinds (wrong lemma, arguments in the wrong order, missing case, induction on the wrong variable, rewrite in the wrong direction, a forgotten hypothesis, a goal that is simply false), each tagged with the line at fault and the kind; 60 of them with a full expected explanation text.",
+      "expected": "For all 300 the reported line is the tagged one and the reported kind matches; the 60 expected explanations match exactly; no explanation exceeds 25 lines; and each one shows the goal and hypotheses at the point of failure."
+    },
+    {
+      "n": 10,
+      "fixtures": "The library of 600 or more theorems, the generated file of 20,000 small theorems, a set of 30 computation-heavy proofs by reflexivity such as sorting a 200-element list inside the checker, all checked in memory with timings; exports written once before and once after for comparison, each under 8 MB.",
+      "expected": "A table gives time and peak memory per phase before and after, with the full library at least three times faster; the exports before and after are byte-identical; the independent re-checker still accepts everything; and the attack files of the reliability session are all still rejected."
+    }
+  ]
+}

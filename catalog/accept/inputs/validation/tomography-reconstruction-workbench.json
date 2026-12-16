@@ -1,0 +1,62 @@
+{
+  "idea": "tomography-reconstruction-workbench",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, ctrecon, prints its name and runs a first smoke check: it computes the line integral through the centre of a disc of radius 40 mm and density 0.02 per mm and prints 1.6000. Use only the C++ standard library, no outside code and no network. Generated test objects, measurement files, rebuilt slices as plain grey image files and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A built-in head-like test object of ten ellipses with densities differing by 1 to 2 percent in the interior, a generated object of 30 random ellipses, and a single centred disc; scans of 720 angles over half a turn by 729 detector positions, saved as a numeric file of about 4 MB and as a 16-bit grey picture.",
+      "expected": "For the centred disc every angle's measurements equal the closed-form chord lengths times density to 1e-12; for the head-like object the sum of each angle's measurements times the detector spacing equals the object's total mass, the same at all 720 angles to 1e-9; and the saved picture's checksum is identical across two runs."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 720 by 729 scans of the disc, the head-like object and the 30-ellipse object from the first session, with truth images at 512 by 512; rebuilt slices are saved as 16-bit grey files of about 0.5 MB each.",
+      "expected": "The centred disc's interior is rebuilt flat with mean within 0.3 percent of the true density and no offset outside the disc beyond 0.2 percent of the density; the head-like object's root-mean-square error inside the skull is below 1 percent of the density range; and the three low-contrast interior ellipses are each distinguishable, with mean differences within 15 percent of the true differences."
+    },
+    {
+      "n": 3,
+      "fixtures": "Fan-beam scans of the head-like object and the disc with the source 500 mm from the centre and the detector 1,000 mm from the source, 720 angles over a full turn and 800 detector elements, in arc and flat variants; and short scans over half a turn plus the fan angle.",
+      "expected": "Full-turn fan-beam slices for both detector shapes have root-mean-square error within 10 percent of the parallel-beam figure for the same object; the short-scan slice with smooth weights is within 15 percent of the full-turn error; and the short scan rebuilt with a hard cutoff instead of smooth weights shows a streak that the compare command measures as at least 5 times larger."
+    },
+    {
+      "n": 4,
+      "fixtures": "The parallel and fan-beam scans of the head-like object at 720 angles and a 512 by 512 grid, generated in memory; and the 24 slices saved in earlier sessions as the reference for unchanged results.",
+      "expected": "A printed report gives seconds for filtering, back-projection and forward projection before and after; back-projection is at least 4 times faster; and all 24 reference slices are reproduced with a largest difference below 1e-6 of the density range, the reasons for any non-identical bits being stated."
+    },
+    {
+      "n": 5,
+      "fixtures": "Scans of a 200 mm water-like disc with five low-contrast inserts of 0.3 to 2 percent and a thin wire, at 1e4, 1e5 and 1e6 photons per ray; a five-energy beam with water-like and bone-like absorption tables set in the project; all noise from a seeded generator written in the project.",
+      "expected": "The count in an unobstructed detector element has mean and variance equal to the photon number within 1 percent over 100,000 draws; noise variance in the rebuilt disc falls tenfold within 10 percent for each tenfold rise in photons; and with the five-energy beam the water disc shows the expected dip in the middle, at least 2 percent lower than at the rim."
+    },
+    {
+      "n": 6,
+      "fixtures": "Scans of the head-like object and a piecewise-flat object of 12 regions at 256 by 256: 30 and 60 angles without noise, 360 angles at 1e4 photons, and a 120-degree limited arc; filtered back-projection slices of the same data as the baseline.",
+      "expected": "From 60 noise-free angles the algebraic method reaches a root-mean-square error under half the baseline's; from the noisy scan the statistical method has no negative pixel and lower error than the baseline at matched sharpness; and with the flatness penalty the 12-region object is rebuilt from 30 angles with error under 1 percent of the density range, against over 8 percent for the baseline."
+    },
+    {
+      "n": 7,
+      "fixtures": "Random images and random measurement sets of 128 by 128 and 180 by 185 for the mirror test in each geometry; 40 measurement and geometry files broken in different ways (cut off, wrong sizes, non-numbers, angles repeated or unsorted); and iterative runs of 200 iterations with state saved every 20.",
+      "expected": "For random pairs the two inner products that must be equal for a matched projector pair agree to a relative 1e-10 in parallel, arc and flat geometries; every broken file gives a clear message and non-zero exit; an iterative run stopped at iteration 87 and resumed ends bit-identical to an uninterrupted one; and each fault found is listed with its new test."
+    },
+    {
+      "n": 8,
+      "fixtures": "Scans of the water disc with inserts at 720 angles with planted faults: 12 elements with gain errors of 1 to 3 percent, 4 dead elements, two metal pins, an axis offset of 3.4 elements, and a detector cut to 70 percent of the object's width; each fault's size and place known from the simulator.",
+      "expected": "Ring amplitude measured on circles around the centre falls by at least 80 percent after correction with inserts' means changed by under 0.2 percent; the axis offset is estimated as 3.4 within 0.1 elements and the corrected slice's edge doubling disappears; metal streak amplitude between the pins falls by at least 60 percent; and truncation's bright rim falls by at least 70 percent."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 50 slices, measurement files, correction outputs and quality tables saved from earlier sessions across all three geometries, recorded before the reorganisation, plus the in-memory timing benchmark.",
+      "expected": "The whole test suite passes, all 50 saved outputs are reproduced byte for byte, the benchmark's back-projection and forward-projection times are within 5 percent of the earlier figures, and the notes describe the geometry description, the projector pair and how a method uses them."
+    },
+    {
+      "n": 10,
+      "fixtures": "A three-dimensional head-like object of 10 ellipsoids and a stack of flat discs; cone-beam scans of 180 angles on a 192 by 160 detector held in memory; volumes of 128 by 128 by 96 saved as 16-bit data of about 3 MB; and a study description of 4 doses by 3 angle counts by 2 methods with 5 noise realisations each, saving only tables.",
+      "expected": "The central slice of the rebuilt ellipsoid object has root-mean-square error within 15 percent of the fan-beam figure; error grows away from the central plane and the stack of discs shows the expected blur between discs far from it, measured as a drop in disc-to-gap contrast of at least 20 percent; and a study stopped after 50 of 120 runs resumes at run 51 and yields a final table identical to an uninterrupted study."
+    }
+  ]
+}

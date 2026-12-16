@@ -1,0 +1,62 @@
+{
+  "idea": "age-of-sail-fleet-battle-simulator",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, broadside, prints its name and runs a first smoke check: with the wind from the north it asks a 74-gun ship to steer north, north-east and east and prints wind=N followed by in-irons, close-hauled and beam-reach with a speed in knots for each. Use only the C standard library, no outside code and no network. Generated scenarios, battle logs and reports go under scratch/, which is not kept in the repository and is kept under 30 MB, with every single file under 8 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated table of four ship classes, 100-gun first rate, 74-gun third rate, frigate and sloop, each with a speed curve by wind angle for three sail settings; a script of 300 turns of helm and sail orders for six ships; hand-worked tracks for three short cases of five turns each.",
+      "expected": "The three hand-worked cases match the printed positions and headings exactly; over the 300-turn script no ship ever makes headway while pointing closer to the wind than her class allows; the frigate is fastest on every point of sailing and the first rate slowest; and the same script gives a byte-identical track file on a second run."
+    },
+    {
+      "n": 2,
+      "fixtures": "The four ship classes with gun decks by weight of shot, 32, 24, 18 and 9 pounders and short-range heavy guns; hit and damage tables as data files; 5,000 seeded one-on-one duels at set ranges and angles; three hand-worked broadsides with fixed dice.",
+      "expected": "The three hand-worked broadsides print the expected hits and damage exactly; over the seeded duels a raking broadside does between two and three times the crew loss of the same broadside from abeam, hit rate falls with each range band, and a 74 beats a frigate at close range in at least 95 per cent of duels."
+    },
+    {
+      "n": 3,
+      "fixtures": "Crew tables per ship class with seamen, gunners, marines and officers and quality grades from raw to crack; a morale event table as a data file; 4,000 seeded close actions between pairs of ships; a scripted boarding with fixed dice worked by hand.",
+      "expected": "The hand-worked boarding matches turn by turn; over the 4,000 actions at least 70 per cent end in one ship striking her colours and fewer than 10 per cent in a sinking, crack crews outlast raw crews at equal strength in at least 75 per cent of cases, and no crew total ever goes negative or exceeds its complement."
+    },
+    {
+      "n": 4,
+      "fixtures": "Six generated scenario files from a 2 against 2 frigate action up to 27 ships against 33 in two columns against a line; an order script for each side of the largest scenario covering 120 turns; a log of that battle of about 3 MB.",
+      "expected": "The largest scenario plays 120 turns from its two order scripts and writes a log; replaying the log reproduces every ship's position, damage and crew on every turn with no random numbers drawn; a state checksum printed every 10 turns is identical between the original run and the replay; and the result line names the winner by the scenario's victory conditions."
+    },
+    {
+      "n": 5,
+      "fixtures": "Sixty damaged or truncated logs and saves, 40 malformed scenario and order files, extreme scenarios (one ship, 200 ships, dead calm for the whole battle, a storm, every ship starting entangled, a fleet with no crew quality given), and 500 seeded battles each run twice.",
+      "expected": "Every damaged file is refused or recovered up to the last whole turn with a clear message, never a crash; every extreme scenario plays to an end without a memory fault under the compiler's address and undefined-behaviour checks; all 500 battles give identical logs on both runs; and the reply lists each fault found with its test."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated signal book of 60 numbered signals as a data file; the largest scenario with frigates posted to repeat signals; a scripted battle in which the flagship is wrapped in smoke from turn 20; 1,000 seeded runs of a line of 12 ordered to tack in succession.",
+      "expected": "In the 1,000 runs the printed delay from hoisting to the last ship acting averages between 3 and 6 turns and grows with the length of the line; with repeating frigates removed the share of ships that never receive the signal rises by a printed margin; in the smoke script ships beyond visibility act on their standing orders; and station-keeping holds a line of 12 within half a cable of their stations on a steady course."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 500 seeded battle logs saved before the session, the six scenarios' saved turn reports, and the complete test suite.",
+      "expected": "All 500 logs and the six sets of turn reports are byte-identical afterwards, the whole test suite passes unchanged including under the address and undefined-behaviour checks, and the notes on how the program is organised describe the phases, the ship record and who may change what."
+    },
+    {
+      "n": 8,
+      "fixtures": "The six scenarios plus four new ones built to favour different plans; three admiral temperaments as data files, cautious, orthodox and aggressive; 2,000 seeded computer-against-computer battles; a fixed-rule opponent from the duel session as the baseline.",
+      "expected": "Over 2,000 battles each temperament beats the fixed-rule baseline with an equal fleet in at least 80 per cent of battles, no temperament beats another in more than 65 per cent of even battles, the plan chosen varies with the scenario in a printed table, and a computer captain never sails into irons or collides with a friend more often than in 2 per cent of ship-turns."
+    },
+    {
+      "n": 9,
+      "fixtures": "200 seeded computer-against-computer runs of the 60-ship scenario for the first measurement and 3,000 for the last, with logs kept in memory and discarded and only a summary of under 1 MB written; the 500 saved battle logs for comparison.",
+      "expected": "A printed table gives battles per minute and peak memory before and after with at least a fourfold gain, the 500 saved logs reproduce byte for byte, and the state checksums of the 200 measured battles are unchanged."
+    },
+    {
+      "n": 10,
+      "fixtures": "The four ship classes extended to eight with crew quality grades; 3,000 seeded computer battles per candidate scenario run through the fast batch runner; a set of 12 generated scenarios at 500, 1,000 and 2,000 points a side.",
+      "expected": "Points values are printed for every class and quality grade; fleets of equal points drawn at random from different mixes win between 42 and 58 per cent against each other over 3,000 battles; generated scenarios load, play to an end and come out within that band in at least 10 of the 12 cases; and the balance report for a deliberately lopsided scenario names the favoured side with a win rate and a confidence range."
+    }
+  ]
+}

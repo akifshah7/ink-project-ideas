@@ -1,0 +1,62 @@
+{
+  "idea": "health-message-integration-engine",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder holds a package.json and src/main.ts run directly by Node, with a tests folder for node --test. The command, msgbridge, prints its name and runs a first smoke check: it parses one built-in admission message of four segments, prints the message type, the control id and the patient's family name taken from the right field and component, and ends with the line smoke: 4 segments ok. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated traffic, queue folders, journals and reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator that writes 20,000 messages of six kinds (admission, transfer, discharge, order, result, appointment) into files under 6 MB in total, with 5 percent using unusual delimiter sets, 10 percent containing escaped delimiters inside text, and a side file giving, for 2,000 of them, the expected value at five stated paths.",
+      "expected": "All 20,000 messages parse and write back byte-identical; the 10,000 path lookups from the side file all return the expected values; and a printed count by message kind matches the generator's own totals."
+    },
+    {
+      "n": 2,
+      "fixtures": "Definition files for six message kinds covering 25 segment types and 12 code tables; the 20,000 generated messages, and a second seeded set of 5,000 messages in which the generator plants one to three faults each from 15 fault kinds and writes the expected fault list per message.",
+      "expected": "The 20,000 clean messages validate with zero problems; for the 5,000 faulty ones the reported problem list (kind, segment, field path) equals the generator's planted list for every message; and a summary table prints counts per fault kind equal to the generator's."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated configuration with 5 sources, 8 destinations and 30 routing rules; 40,000 messages spread over the 5 inbound folders in files of 1 to 200 messages (about 12 MB, removed as they are consumed so scratch/ stays under 30 MB); and the generator's answer file listing, for every control id, the destinations it must reach.",
+      "expected": "After one run every inbound folder is empty, each destination folder holds exactly the messages the answer file lists with none repeated, per-patient order in every destination matches arrival order, and a status command prints received, routed, filtered and failed counts that add up to 40,000."
+    },
+    {
+      "n": 4,
+      "fixtures": "A seeded mangler that takes 3,000 valid messages and produces 30,000 damaged variants in memory (cut short, bytes flipped, delimiters swapped, segments duplicated, fields 200,000 characters long, empty files, files with no header); a stop-point harness covering every journal step; and a slow reference router of about 100 lines written separately that works out expected destinations from first principles.",
+      "expected": "All 30,000 damaged variants end as either routed or parked with a reason, with zero uncaught exceptions and no run longer than a stated limit; the stop-point harness passes at every step; the reference router and the engine agree on all 40,000 earlier messages; and the reply lists each fault found with its new test."
+    },
+    {
+      "n": 5,
+      "fixtures": "Twelve generated mapping files of 20 to 150 lines each, six translation tables of up to 5,000 rows, and 10,000 input messages with the expected output of every mapping worked out by the generator's own independent builder.",
+      "expected": "Applying the twelve mappings to their inputs gives output byte-identical to the generator's expected messages for all 10,000; outputs validate against the destination's definition; and a mapping with a mistake on line 37 is refused on loading with that line number."
+    },
+    {
+      "n": 6,
+      "fixtures": "6,000 generated messages in the older dialect with the generator's own equivalent in the current dialect; 40 batch files holding 15,000 messages with correct trailer counts and 10 more with wrong counts, a missing trailer or a batch cut short; and the saved outputs of every earlier sample run.",
+      "expected": "The 6,000 older messages come out equal to the generator's current-dialect equivalents; the 40 good batch files deliver 15,000 messages and one batch-level acknowledgement each; the 10 bad files are refused whole with the reason; and all earlier sample runs give byte-identical output."
+    },
+    {
+      "n": 7,
+      "fixtures": "Scripted stand-in receivers that read a destination folder and reply according to a generated script (accept, error, reject, delay by N ticks, stay silent, reply twice, reply for an unknown id); 20,000 messages across 8 destinations; and the expected final state per message computed by the script generator.",
+      "expected": "With the test clock driven to the end, each of the 20,000 messages ends in the state the script generator expects (delivered, failed after retries, refused), attempt counts per message match, and per-patient order of delivered messages holds at every destination."
+    },
+    {
+      "n": 8,
+      "fixtures": "Forty saved sample runs from earlier sessions (inputs, configuration, every output folder, acknowledgements and journal summaries), covering both dialects, batches, splits, retries and stops, with checksums of every output file taken before the tidy-up.",
+      "expected": "The whole test suite passes; the same 40 saved sample runs give byte-identical destination files, acknowledgements and reports before and after; the stop-point harness passes at every step; and the notes on how the program is organised describe the stages and who owns the journal."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded stream of 200,000 messages produced in chunks of 5,000 (each chunk under 2 MB and removed after use), with a running checksum over everything delivered per destination; the 40 saved sample runs for the unchanged-results proof.",
+      "expected": "A printed table gives messages per second and peak memory per stage before and after, with the overall rate improved by a stated factor; the per-destination checksums over the 200,000 messages are identical before and after; and the 40 saved runs still give byte-identical output."
+    },
+    {
+      "n": 10,
+      "fixtures": "The trail of a generated three-day run of 60,000 messages kept in rotated files of under 4 MB each (about 20 MB in all), with the generator's own record of every message's life; and a changed mapping for one destination with expected replay output for 2,000 messages.",
+      "expected": "Searching the trail for 500 chosen control ids returns the life histories in the generator's record; verifying the trail reports it intact and reports the exact record after one byte is changed; and replaying 2,000 messages to one destination delivers those 2,000 there, in original order, and nothing anywhere else."
+    }
+  ]
+}

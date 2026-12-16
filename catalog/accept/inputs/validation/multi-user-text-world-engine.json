@@ -1,0 +1,62 @@
+{
+  "idea": "multi-user-text-world-engine",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, mudcore, prints its name and runs a first smoke check: it builds two rooms joined north to south in memory, walks a test player north and prints rooms=2 and the line You are in the Lamp Room. Use only the C standard library and the system's own socket calls, no outside code and no network beyond loopback connections opened inside tests. Generated worlds, saves, transcripts and logs go under scratch/, which is not kept in the repository and is kept under 30 MB, with every single file under 8 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated world file of 400 rooms in six areas with about 1,500 exits and 2,000 objects including nested containers; a transcript script of 3,000 player commands with the expected reply to each, built by the generator from its own simple model of the world.",
+      "expected": "Running the 3,000-command transcript gives the expected reply to every command; a walk command list visiting all 400 rooms shows each room reachable; every object ends in the location the generator's model predicts; and an unknown command gets a helpful reply and changes nothing."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated set of 300 test scripts with expected output covering every language feature, 60 scripts with deliberate syntax and runtime mistakes with the expected message and line, and a world of 400 rooms where 150 things carry handlers.",
+      "expected": "All 300 scripts print their expected output, each of the 60 faulty scripts gives its expected message with the right line number and leaves the engine running, a script with an endless loop is stopped at its step budget with a message naming the thing it belongs to, and the handler world plays a 2,000-command transcript with expected replies."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generated world of 400 rooms with 600 creatures of 20 kinds and weapon and armour tables; three hand-worked fights with fixed dice; 5,000 seeded fights between set pairs of fighters; a 10,000-tick run of the world with no players.",
+      "expected": "The three hand-worked fights match round by round; over 5,000 fights the better-armed fighter wins at the rate a separate plain calculation of the same rules predicts within 2 points; and after 10,000 ticks every creature is in a room its behaviour allows, the creature count is within its respawn bounds and the event queue's size is stable."
+    },
+    {
+      "n": 4,
+      "fixtures": "200,000 generated random and mutated player command lines, 50,000 generated random and mutated scripts built from valid ones, a set of 80 hand-built hostile scripts, a world file of 400 rooms with 100 planted structural faults, all run with the compiler's address and undefined-behaviour checks on.",
+      "expected": "The whole random and hostile set runs with no crash, no memory fault and no leak reported; every script either compiles and stays inside its limits or is rejected with a message; the stack machine and the tree-walking reference agree on every script that runs to an end; and the reply lists each fault found with its test."
+    },
+    {
+      "n": 5,
+      "fixtures": "Scripted transcripts for 8 players whose paths cross, with the lines each should see; a load script of 200 scripted players issuing 100,000 commands in total through the in-process driver; a loopback test with 20 connections, some of which stall, flood or drop mid-line.",
+      "expected": "Each of the 8 players sees exactly the expected lines, including others' arrivals and speech and not what happens in rooms they are not in; the 200-player run finishes with the world audit passing and every player's inventory matching the generator's model; and in the loopback test the well-behaved connections keep receiving replies within the stated time while the stalled, flooding and dropped ones are handled and logged."
+    },
+    {
+      "n": 6,
+      "fixtures": "A world of 20,000 rooms, 50,000 creatures and 150,000 objects generated in memory and never written to disk, driven for 2,000 ticks by 200 in-process scripted players; the saved transcripts and world checksums from earlier sessions.",
+      "expected": "A printed table gives mean and worst tick time, commands handled per second and peak memory before and after, with mean tick time at least four times lower and the worst tick under 50 milliseconds, the world checksum after 2,000 ticks unchanged, and every saved transcript still matching."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 400-room world driven by 50 scripted players for 5,000 ticks; a kill test that stops the engine at 300 random points including during saves; a save of about 4 MB for a mid-sized generated world.",
+      "expected": "After an orderly stop and restart the world checksum is identical and the next 1,000 ticks play out exactly as in an uninterrupted run; after each of the 300 kills the engine restarts to a consistent world that passes the audit, no player has lost anything confirmed before the last completed save point, and no object exists twice."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated world with 30 shops, 80 item kinds, 40 crafting recipes and loot tables; 100 scripted players trading and crafting for 20,000 ticks; a builder transcript of 400 commands that creates a new 25-room area with objects, creatures and scripts.",
+      "expected": "Over the 20,000 ticks total money plus the value of goods changes only through the listed sources and sinks and the printed totals reconcile to the coin; shop prices rise when stock runs low and fall when it piles up; no trade ever creates or destroys an item except as recorded; and the builder transcript's new area appears in the written world file, which reloads to the same 25 rooms and passes the world check."
+    },
+    {
+      "n": 9,
+      "fixtures": "Generated world files and saves in each earlier layout, three for worlds and two for saves, 10 of each with a known expected converted result; 20 files with a damaged or unknown version marker; today's saved transcripts and world checksums.",
+      "expected": "Every older world and save loads to the world checksum the generator predicts, the conversion report lists each change made by kind and count, files with a damaged or unknown version are refused with the version found, and all of today's transcripts and checksums are unchanged."
+    },
+    {
+      "n": 10,
+      "fixtures": "Every saved transcript from earlier sessions, about 60 files, the 300 feature scripts with their expected output, the world checksums after the standard runs, and the complete test suite.",
+      "expected": "All transcripts, script outputs and world checksums are byte-identical afterwards, the whole test suite passes unchanged under the address and undefined-behaviour checks, and the notes on how the engine is organised describe the command table, the operation layer and the script bindings."
+    }
+  ]
+}

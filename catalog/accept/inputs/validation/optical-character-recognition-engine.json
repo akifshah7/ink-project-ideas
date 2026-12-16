@@ -1,0 +1,62 @@
+{
+  "idea": "optical-character-recognition-engine",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, glyphread, written in C++, with a CTest smoke test. The smoke check prints the name and the width, height and count of black pixels of a built-in 5 by 7 dot pattern of the letter A. Use only the C++ standard library, with no outside code and no network access. Rendered pages, truth files, trained models and reports go under scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Twelve rendered pages of 800 by 1000 grey pixels, about 0.8 MB each in scratch/, each with 30 to 40 lines of text drawn from a built-in list of 2,000 common words plus seeded numbers and dates.",
+      "expected": "Each page's truth file lists as many characters as the text has non-space characters, every truth box contains black pixels and no box overlaps another on its line, and the same seed renders a page with the same checksum."
+    },
+    {
+      "n": 2,
+      "fixtures": "Forty pages rendered in memory with tilts from minus 5 to 5 degrees, grain, specks and fading light, with their clean versions and truth files.",
+      "expected": "The tilt estimate is within 0.1 degree of the recorded tilt on all 40 pages, and after cleaning the share of pixels that differ from the clean black-and-white page is printed per page and is under 2 percent on average."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 40 cleaned pages from the previous step plus 20 two-column pages, all with truth files.",
+      "expected": "At least 99 percent of truth lines are found, the word count is right on at least 97 percent of lines, and the reading order of lines equals the truth on all 20 two-column pages."
+    },
+    {
+      "n": 4,
+      "fixtures": "200 pages of 1000 by 1000 rendered in memory one at a time and discarded after use, with the cleaned-page checksums and box lists of the first 40 saved as the reference.",
+      "expected": "A table prints pages per second before and after with time split by stage, the after figure is higher, and the 40 reference checksums and box lists are identical."
+    },
+    {
+      "n": 5,
+      "fixtures": "60,000 character samples rendered in memory over 80 characters, 9 typeface variants, 4 sizes and seeded damage, split by seed into 50,000 for training and 10,000 held back.",
+      "expected": "On the held-back samples the trained classifier is right at least 98 percent of the time on lightly damaged characters and 93 percent on heavily damaged ones, both above the nearest-example yardstick, and a table of the most frequent mix-ups is printed."
+    },
+    {
+      "n": 6,
+      "fixtures": "10,000 seeded pairs of short strings for the scorer, 60 awkward pages rendered in memory, and 200 damaged picture and model files generated in memory.",
+      "expected": "The scorer agrees with an independent second method on all 10,000 pairs, every awkward page gives a sensible result or a clear message with no crash, and the reply lists each fault found beside its new test."
+    },
+    {
+      "n": 7,
+      "fixtures": "Reference outputs saved in scratch/ before the work: recognised text, box lists and error rates for 60 pages across all typefaces and damage levels, about 3 MB.",
+      "expected": "The whole test suite passes, the text, boxes and error rates for the 60 pages are byte-identical before and after, and the notes describe the page model and which stage fills in which part."
+    },
+    {
+      "n": 8,
+      "fixtures": "40 heavy-ink pages and 40 thin-ink pages rendered in memory in all three typefaces, plus the 60 reference pages to make sure clean text is not harmed.",
+      "expected": "Character error on the heavy-ink and thin-ink pages falls by at least half against one blob per character, both figures printed, and on the 60 reference pages it rises by no more than 0.1 points."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 80 damaged pages and 60 reference pages, the built-in 2,000-word list, 200,000 words of generated text for letter statistics, and 20 pages where a fifth of the words are numbers, invented names and codes.",
+      "expected": "Character error on the damaged pages falls by at least 30 percent relative to the best cutting alone, and on the 20 mixed pages under 0.2 percent of words that were right before correction are wrong after it."
+    },
+    {
+      "n": 10,
+      "fixtures": "A set of 300 pages rendered on demand from seeds across 3 typefaces, 5 damage levels and 4 tilts, at most 10 kept on disk at once, with outputs of about 6 MB in scratch/.",
+      "expected": "The run writes 300 text files and 300 positions files, the ledger prints character and word error for every typeface, damage level and tilt, and its overall figure equals the error worked out from all 300 pages taken together."
+    }
+  ]
+}

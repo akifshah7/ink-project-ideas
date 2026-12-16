@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "id": "still-image-codec-suite",
+  "title": "Still image codec suite",
+  "name": "imgcodec",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want a still image codec suite with two picture formats of its own: a lossless one that restores every pixel exactly and a lossy one that trades size for quality in a controlled way. The hard parts are entropy coding that is exact to the last bit on both sides, integer transforms that every build computes identically, hitting a requested file size, and a file layout that still gives a usable picture when it is cut short or damaged. It needs readers and writers for plain uncompressed pictures, seeded test pictures, pixel prediction with context modelling, a block transform with quantisation and half-resolution colour, adaptive arithmetic coding, progressive decoding by passes and by resolution, quality measures in decibels and by structural similarity, resynchronisation, concealment and repair data, and reports of size, quality and speed.",
+  "persona": "An imaging software developer who tries each change on generated test pictures and reports the sizes, decibel figures, checksums and error messages the commands printed.",
+  "stack": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, imgcodec, written in C, with a CTest smoke test. The smoke check prints the name and the size and pixel checksum of a built-in 64 by 64 grey ramp picture. Use only the C standard library, with no outside code and no network access. Generated pictures, compressed files, damaged copies and reports go under scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "milestones": [
+    {
+      "theme": "Plain pictures, test set and quality measures",
+      "kind": "add",
+      "intent": "I am putting together a still image codec suite in C, named imgcodec, that will have a lossless and a lossy picture format of its own and the tools to measure them. To begin I need to get pictures in and out and have something to measure with: read and write plain uncompressed grey and colour picture files in their text and binary layouts at 8 and 16 bits, generate a seeded set of test pictures of different character, and compare two pictures by numbers.",
+      "fixtures": "A generated set of 20 pictures at 512 by 512, 12 colour and 8 grey, about 12 MB in scratch/: smooth ramps, cloud-like texture, sharp shapes, line art, blocks of small lettering, pure noise and rings of rising fineness.",
+      "check": "Each of the 20 pictures written and read back in text and binary layouts gives the same pixel checksum, the printed sizes are 512 by 512, and comparing a picture with itself prints zero differing pixels.",
+      "followups": [
+        {
+          "when": "After all 20 pictures read back with matching checksums",
+          "intent": "Print for each picture how compressible it looks: the number of distinct values and the average bits per pixel needed if every value were coded by how often it occurs, for the raw pixels and for the differences between neighbours.",
+          "check": "The noise picture prints at least 7.99 bits per pixel, a flat picture prints 0, and the smooth ramps print lower figures for neighbour differences than for raw pixels."
+        },
+        {
+          "when": "With compressibility figures printed",
+          "intent": "Add the error measures: mean squared error, peak signal-to-noise ratio in decibels, and the largest single difference, per channel and overall.",
+          "check": "A copy with 2 added to every pixel prints a mean squared error of exactly 4, 42.11 decibels and a largest difference of 2, and identical pictures print the ratio as infinite with no division fault."
+        },
+        {
+          "when": "Because decibels do not match what the eye minds",
+          "intent": "Add a structural similarity measure worked out over small windows from local means, spreads and how the two pictures vary together, averaged over the picture.",
+          "check": "Identical pictures score exactly 1, and of two damaged copies with the same mean squared error the one with a plain brightness shift scores higher than the one with added noise."
+        },
+        {
+          "when": "For colour pictures",
+          "intent": "Convert between red, green, blue and a brightness channel with two colour-difference channels, in two forms: a reversible whole-number form for lossless use and the usual rounded form.",
+          "check": "The reversible form restores all 16,777,216 colours exactly in a test run in memory, and the rounded form's largest round-trip error is printed and is at most 2 levels."
+        },
+        {
+          "when": "Where headers are written loosely",
+          "intent": "Accept what these plain layouts allow: comment lines in the header, any mix of spaces and line ends, a top value other than 255, two-byte samples with the high byte first, pictures one pixel wide. Reject what they do not with a message that says where.",
+          "check": "Twelve awkward but legal files load with the right sizes and checksums, and 12 illegal ones each give a message naming the byte offset and the field."
+        },
+        {
+          "when": "Once the readers cope with loose headers",
+          "intent": "Add the helpers later work will need: halve a picture by averaging, double it by interpolation, crop, pad by repeating the edge, and write a difference picture with errors made brighter.",
+          "check": "Halving a 512 by 512 picture gives 256 by 256 with every pixel the rounded mean of its four parents, crop after pad returns the original checksum, and the difference picture of identical inputs is all zero."
+        }
+      ]
+    },
+    {
+      "theme": "Lossless format with prediction and prefix codes",
+      "kind": "add",
+      "intent": "Now the first format. Guess each pixel from the ones already seen to its left and above, code only how wrong the guess was, and pack those errors with prefix codes built from how often each occurs, so common errors take few bits. Wrap it in a file layout of your own with a header and checked chunks, and show every test picture comes back exact.",
+      "fixtures": "The 20 generated pictures, plus 16-bit versions of 4 of them.",
+      "check": "All 20 pictures decode to byte-identical pixels, bits per pixel are printed for each, the smooth ramps come out under 3 bits per pixel and the noise picture at no more than 8.1.",
+      "followups": [
+        {
+          "when": "After every picture restores exactly",
+          "intent": "Offer several guesses: the left pixel, the one above, their average, and one that follows an edge by taking the lower or higher neighbour when the corner pixel says there is an edge and a flat-slope guess otherwise. Pick the best per row and record the choice.",
+          "check": "A table prints bits per pixel for each fixed guess and for the per-row choice on all 20 pictures, and the per-row choice is no worse than the best fixed one on at least 18."
+        },
+        {
+          "when": "With a guess chosen per row",
+          "intent": "Limit code lengths to 15 bits even when the counts are very lopsided, give codes in a fixed order derived from their lengths alone so only lengths are stored, and store those lengths compactly.",
+          "check": "A test with 40 symbols whose counts grow like a doubling series, which would need codes longer than 15 bits, gets lengths of at most 15 that exactly fill the code space, and decodes correctly."
+        },
+        {
+          "when": "In flat areas where the error is zero for long stretches",
+          "intent": "Code runs of zero errors as a count, so line art and flat backgrounds cost almost nothing.",
+          "check": "The line art picture's file shrinks by more than half against the previous step, the noise picture changes by under 0.5 percent, and all pictures still restore exactly."
+        },
+        {
+          "when": "For colour and for 16-bit samples",
+          "intent": "Apply the reversible colour change before guessing when it helps, chosen per picture, and carry 16-bit samples through the whole path.",
+          "check": "For the colour pictures the size with and without the colour change is printed and the smaller is the one stored, and the four 16-bit pictures restore exactly."
+        },
+        {
+          "when": "Next, the file layout itself",
+          "intent": "Split the picture into tiles, each its own chunk with a check value, alongside a header chunk, an optional text note and an end mark, so that one region can be decoded without the rest.",
+          "check": "Decoding a 100 by 100 region gives the same pixels as cropping the full decode, and a file with one byte changed reports the tile whose check value failed while the other tiles still decode."
+        },
+        {
+          "when": "To see how close the codes come to the ideal",
+          "intent": "Print, per picture, the bits per pixel the errors would need in theory from their frequencies and what the file actually uses.",
+          "check": "The actual figure is within 0.1 bit per pixel of the theoretical one except where the theoretical figure is under 1 bit, and those pictures are listed as the cases prefix codes cannot serve well."
+        }
+      ]
+    },
+    {
+      "theme": "Exact round trips and hostile files",
+      "kind": "reliability",
+      "intent": "A codec that is wrong by one bit is wrong. Go looking for faults yourself: round-trip thousands of seeded small pictures of every awkward size and content, one pixel wide, one pixel high, all one value, all at the extremes, 16-bit, sizes that do not divide into tiles, and feed the decoder files that are cut short, bit-flipped or made up. Fix what you find, each with a test that would have caught it, and tell me what turned up.",
+      "fixtures": "5,000 seeded pictures from 1 by 1 up to 67 by 53 generated in memory, and 600 damaged files generated from them in memory, none written to disk.",
+      "check": "All 5,000 pictures restore exactly, all 600 damaged files end in a clear message or a flagged partial picture with no crash and no hang, and the reply lists each fault found beside its new test.",
+      "followups": [
+        {
+          "when": "With the round-trip run clean",
+          "intent": "Harden the decoder against headers that lie: sizes whose product overflows, sizes far larger than the data could hold, code length tables that claim more codes than can exist or leave gaps, data that runs out mid-tile. Nothing may be allocated on the word of an unchecked header.",
+          "check": "Twelve kinds of lying header each give a named message, the largest allocation requested during the 600 damaged decodes is printed and bounded by the file size times a fixed factor, and a build with the compiler's memory checking switched on reports nothing."
+        },
+        {
+          "when": "Around the edges of bytes and words",
+          "intent": "Test the bit writer and reader on their own: codes of every length from 1 to 32 bits starting at every bit offset, a final partial byte, an empty stream, and reading past the end.",
+          "check": "A test writes and reads back all 256 combinations of length and offset with random values, reading past the end returns an error and never stale bits, and an empty stream decodes to an empty result."
+        },
+        {
+          "when": "To have a second opinion on every file",
+          "intent": "Write a second decoder from the format notes alone, deliberately simple and slow, reading one bit at a time with no tables, and compare it with the fast one.",
+          "check": "The two decoders give identical pixels for all 5,000 pictures and the 20 test pictures, and any disagreement found on the way is listed with its cause and its fix."
+        },
+        {
+          "when": "For builds on other machines and settings",
+          "intent": "Look for anything that depends on the machine: byte order in the file, the size of int, shifts of negative numbers, overflow in signed sums. Build with the compiler's undefined-behaviour checking and at two optimisation levels.",
+          "check": "Files written by both builds have identical checksums for the 20 pictures, the checking build reports nothing over the whole test suite, and each risky line found is listed with its replacement."
+        },
+        {
+          "when": "Finally the plain readers and the command line",
+          "intent": "Throw 20,000 randomly altered headers at the plain picture readers, and misuse the command: output path the same as the input, an unwritable folder, a missing argument, an unknown option.",
+          "check": "No altered header causes a crash or a read outside its buffer, each misuse prints a message and a non-zero exit code, and no half-written output file is left behind."
+        }
+      ]
+    },
+    {
+      "theme": "Lossy format: block transform and quantisation",
+      "kind": "add",
+      "intent": "Now the lossy format. Cut the picture into 8 by 8 blocks, turn each into frequencies with a cosine transform done in whole numbers so every build agrees, divide by a table of step sizes scaled by a quality setting from 1 to 100, and code what is left compactly, with colour carried at half resolution. Show how size and quality move with the setting.",
+      "fixtures": "The 20 generated pictures, with the cloud texture and lettering pictures as the main cases, encoded at 10 quality settings from 5 to 95.",
+      "check": "For every picture both file size and decibels rise with each step of quality, the cloud texture at quality 75 prints above 32 decibels at under 2 bits per pixel, and decoding the same file twice gives identical pixels.",
+      "followups": [
+        {
+          "when": "After size and quality rise together",
+          "intent": "Pin down the arithmetic. Compare the whole-number transform with a slow floating-point reference, and make the inverse so exactly defined that any build must produce the same pixels.",
+          "check": "Over 100,000 random blocks the whole-number forward and inverse differ from the reference by at most 1 level, and decoded checksums for the 20 pictures are identical between two builds at different optimisation levels."
+        },
+        {
+          "when": "For pictures whose sides are not multiples of 8 or 16",
+          "intent": "Pad by repeating the edge before the transform and crop after decoding, for every size down to a single pixel.",
+          "check": "Pictures of every size from 1 by 1 to 33 by 17 decode to their original dimensions, and the decibels over the outermost 8 pixels are within 1 of those over the rest of the picture."
+        },
+        {
+          "when": "Where colour detail matters",
+          "intent": "Offer colour at full resolution, halved across, or halved both ways, with a proper averaging filter going down and interpolation coming up.",
+          "check": "A table prints size and per-channel decibels for the three modes, and on a picture with sharp red-against-blue edges full resolution gives the highest colour-channel figure and the largest file."
+        },
+        {
+          "when": "With the three colour modes measured",
+          "intent": "Order each block's numbers from low to high frequency, code runs of zeros together with the size of the next non-zero value using prefix codes, and code each block's average as a difference from its neighbour.",
+          "check": "The file for the smooth ramp at quality 75 is under 0.3 bits per pixel, a block of all zeros after its average costs one end-of-block code, and every file still decodes to the same pixels as before the packing changed."
+        },
+        {
+          "when": "Given two candidate tables of step sizes",
+          "intent": "Compare a flat table with one that uses bigger steps for fine detail the eye misses, storing the table in the file so the decoder needs no built-in copy.",
+          "check": "At file sizes matched within 2 percent, decibels and structural similarity are printed for both tables on all 20 pictures, and the decoder reproduces identical pixels using only the stored table."
+        },
+        {
+          "when": "When what I want is a file of a given size",
+          "intent": "Take a target in bytes or bits per pixel and find the quality setting that comes closest without going over.",
+          "check": "For 3 targets on each of the 20 pictures the file is never over the target and is within 2 percent of it wherever any setting can reach that size, with the chosen setting printed."
+        },
+        {
+          "when": "At low quality, where block edges show",
+          "intent": "Smooth across block edges in the decoder, by an amount that depends on the step size, as a defined part of decoding, and measure blockiness as the mean jump across block edges less the mean jump inside blocks.",
+          "check": "At quality 20 the blockiness figure falls on every picture with smoothing on, decibels drop by no more than 0.1, and at quality 95 the smoothing changes nothing."
+        }
+      ]
+    },
+    {
+      "theme": "Adaptive arithmetic coding with context models",
+      "kind": "add",
+      "intent": "Prefix codes cannot spend less than one bit on a symbol and cannot adapt as the picture changes. Add an arithmetic coder working on yes-or-no decisions with whole-number arithmetic, each decision's odds learned as it goes and chosen by what the neighbouring pixels or frequencies look like, and offer it in both formats beside the prefix codes.",
+      "fixtures": "The 20 generated pictures in both formats, and a generated stream of 1,000,000 decisions with known odds held in memory.",
+      "check": "Lossless files still restore exactly, lossy files decode to the same pixels as their prefix-coded twins, total size falls by at least 8 percent for lossless and 5 percent for lossy over the set, and the pictures that needed under 1 bit per pixel in theory now take under 1 bit.",
+      "followups": [
+        {
+          "when": "After both formats shrink",
+          "intent": "Test the coder alone. Code a million decisions that are yes one time in ten and compare the size with the theoretical 0.469 bits each; then drive it through the worst cases for carries, such as very long stretches of the same byte in the output.",
+          "check": "The measured size is within 1 percent of theory, a test built to force a carry through 10,000 bytes decodes exactly, and both ends agree bit for bit on a random run of 10 million decisions."
+        },
+        {
+          "when": "With the coder proven on its own",
+          "intent": "Try two ways of learning the odds, counts that are halved now and then and a quick shift toward each outcome, and a blend of a fast and a slow learner.",
+          "check": "On a stream whose odds flip between 0.1 and 0.9 every 10,000 decisions the size is printed for all three, and the blend is the smallest or within 0.5 percent of the smallest."
+        },
+        {
+          "when": "For the lossless errors",
+          "intent": "Break each error into decisions, is it zero, its sign, which size bucket, then its remaining bits, and choose the odds by how busy the neighbourhood is, measured from differences among the pixels already decoded.",
+          "check": "A table prints bits per pixel with 1, 8, 64 and 512 neighbourhood classes on the 20 pictures and on 64 by 64 crops, the gain flattens as classes grow on the full pictures, and the largest count is worse than a smaller one on the crops."
+        },
+        {
+          "when": "For the lossy frequencies",
+          "intent": "Model whether each value is non-zero from its place in the block and how many non-zero values lie around it, in this block and the finished blocks beside it, with a separate decision for the end of the block.",
+          "check": "Each of the 20 pictures at qualities 30, 60 and 90 is smaller than its prefix-coded file with identical decoded pixels, and the gain per picture is printed."
+        },
+        {
+          "when": "At the end of each tile",
+          "intent": "Finish the stream cleanly so a tile can still be decoded alone: flush without wasting bytes, begin each tile on a byte edge with fresh odds, and keep the cost of doing so small.",
+          "check": "Region decoding still equals a crop of the full decode, and the printed cost of closing a tile is at most 4 bytes."
+        },
+        {
+          "when": "Where a decision is as good as a coin toss",
+          "intent": "Send near-random decisions such as signs and the lowest bits of large values straight through as raw bits, to save time for no real cost in size.",
+          "check": "Total size over the set changes by less than 0.2 percent, megabytes per second for decoding are printed before and after with the after figure higher, and every round trip is still exact."
+        }
+      ]
+    },
+    {
+      "theme": "Retiring the prefix-coded files",
+      "kind": "remove",
+      "intent": "Arithmetic coding now wins on every picture, and I do not want two ways of packing bits in both formats for ever. Take the prefix-code path out for good: writer, reader, options, code tables in the file layout and the tests that exist only for it. Everything that leaned on it has to be moved over first, and a file written the old way must be turned away with a clear message that names its version, not decoded as rubbish.",
+      "fixtures": "The 20 pictures encoded both ways before the removal, with the decoded checksums and sizes of the arithmetic-coded files saved as the reference.",
+      "check": "After the removal every arithmetic-coded file decodes to its saved checksum, an old prefix-coded file is refused with a message naming its version, the help text no longer offers the option, and the printed count of source lines is lower than before.",
+      "followups": [
+        {
+          "when": "Before the old reader goes",
+          "intent": "The slow second decoder only understands prefix codes. Write its replacement for the arithmetic-coded layout, again separately from the fast decoder and from the notes alone.",
+          "check": "The new simple decoder and the fast one give identical pixels for the 5,000 small seeded pictures and the 20 test pictures in both formats."
+        },
+        {
+          "when": "Where the size target leaned on code tables",
+          "intent": "Hitting a target size used a quick size estimate from symbol counts. Replace it with an estimate that fits the adaptive coder, so the search does not need a full encode at every try.",
+          "check": "The estimate is within 1 percent of the real file size on all 20 pictures at 5 qualities, and the three size targets are still met within 2 percent without going over."
+        },
+        {
+          "when": "With nothing left that calls the old path",
+          "intent": "Remove it everywhere: the chunk kind for code tables, the option, the length-limiting code, their tests, and every mention in the format notes. Raise the file version.",
+          "check": "A search of the source prints zero remaining mentions of the removed option and chunk kind, the whole test suite passes, and source line counts before and after are printed."
+        },
+        {
+          "when": "Since the hostile-file tests were written for code tables",
+          "intent": "Rebuild the 600 damaged files in the new layout and add what the arithmetic decoder needs: a damaged stream must still end in bounded time, never read past its tile, and say so.",
+          "check": "All 600 regenerated damaged files end in a message or a flagged partial picture, the longest decode time is printed and bounded, and the memory-checking build reports nothing."
+        }
+      ]
+    },
+    {
+      "theme": "One container layer and a staged block pipeline",
+      "kind": "refactor",
+      "intent": "The two formats were built one after the other and it shows. Each has its own chunk walking, its own tile loop and its own copy of edge padding, and the lossy coder does transform, quantising and bit packing in one long function. Progressive decoding comes next and needs the block values held apart from the order they are written in. Tidy this into one container layer, one way of calling the entropy coder, and a lossy path in clear stages. No file and no decoded pixel may change, and the notes on how the program is organised need bringing up to date.",
+      "fixtures": "Reference outputs saved in scratch/ before the work: 120 compressed files (20 pictures, both formats, 3 settings) and the checksums of their decoded pixels, about 9 MB.",
+      "check": "The whole test suite passes, all 120 compressed files are byte-identical before and after, decoded checksums match, and the notes describe the container layer and the stages.",
+      "followups": [
+        {
+          "when": "After the files come out identical",
+          "intent": "Readers, measures and the two codecs carry pictures in three slightly different structures. Settle on one picture type with planes of any bit depth and colour resolution.",
+          "check": "Conversion functions between the old structures are gone, the 120 files and checksums are unchanged, and the memory-checking build passes the suite."
+        },
+        {
+          "when": "With one picture type",
+          "intent": "Errors are reported by a mix of return values, printed lines inside library functions and sudden exits. Give the library one way to report an error with a code and its place (file offset, chunk, tile), and let only the command print.",
+          "check": "The messages for the 600 damaged files are the same text as a saved list from before, and a test confirms no library function prints or exits."
+        },
+        {
+          "when": "Now the command line",
+          "intent": "Encode, decode, measure, generate and compare each read their options their own way. Give them one shared option reader and consistent help.",
+          "check": "Sixty saved invocations, right and wrong, give the same outputs and exit codes as before, and each command prints its help in the same layout."
+        },
+        {
+          "when": "To make the codec usable from other programs",
+          "intent": "Split the code into a library with one small public header and a command that uses only that header, and keep everything else internal.",
+          "check": "A test program that includes only the public header encodes and decodes a picture in both formats, and the list of functions the library exposes is printed and matches the header."
+        }
+      ]
+    },
+    {
+      "theme": "Progressive decoding by passes and by size",
+      "kind": "add",
+      "intent": "I want a picture to appear coarse first and sharpen as more of the file arrives. Give the lossy format a progressive order: block averages first, then low frequencies, then the rest, and within those the big bits before the small ones, so a decoder can stop after any pass and still give a whole picture. The finished decode must equal the ordinary one.",
+      "fixtures": "The 20 pictures at quality 75 written in progressive order with 6 passes, and cut copies made in memory at each pass edge and at 100 evenly spaced byte positions.",
+      "check": "Decoding after each of the 6 passes gives a full-size picture whose decibels rise with every pass, the complete decode is pixel-identical to the non-progressive file, and bytes and decibels per pass are printed.",
+      "followups": [
+        {
+          "when": "After the six passes decode in turn",
+          "intent": "Cope with a file that stops anywhere, not just at a pass edge: decode whatever is there.",
+          "check": "For cuts at 100 evenly spaced positions in each file, every cut decodes without error, and decibels never fall by more than 0.1 as more bytes are kept."
+        },
+        {
+          "when": "When only the coarse bits of a value have arrived",
+          "intent": "Rebuild a partly known value at the middle of the range it could still lie in, not at the low end.",
+          "check": "At every pass before the last, decibels with middle-of-range rebuilding are printed beside those with low-end rebuilding and are higher on all 20 pictures."
+        },
+        {
+          "when": "For the lossless format",
+          "intent": "Make it progressive by size: store a small version of the picture and then, level by level, exactly what is needed to double it, using whole-number averages and differences so the last level is still exact.",
+          "check": "Decoding stops cleanly at one eighth, one quarter, half and full size, the full decode is byte-identical to the original, and total size is within 5 percent of the plain lossless file."
+        },
+        {
+          "when": "Given that some passes buy more quality per byte",
+          "intent": "Order the passes of the brightness and colour channels by how much error each removes per byte, and record the order in the file.",
+          "check": "The area under the curve of decibels against bytes received is printed for the simple order and the chosen order, and is larger for the chosen order on at least 18 of 20 pictures."
+        },
+        {
+          "when": "Should one part of the picture matter most",
+          "intent": "Let me name a rectangle whose blocks are sent ahead of the rest in every pass.",
+          "check": "With a quarter of the file received, decibels inside the rectangle exceed those outside by at least 3, and the complete decode is still pixel-identical."
+        },
+        {
+          "when": "Now that both formats decode in stages",
+          "intent": "Add a preview command that decodes up to a byte budget or down to a largest side, and a listing of passes and levels with their byte ranges.",
+          "check": "A preview with a 10 percent byte budget reads no more than that many bytes, the listing's byte ranges cover the file with no gaps, and asking for a largest side of 128 returns the one-quarter level of a 512 picture."
+        }
+      ]
+    },
+    {
+      "theme": "Megapixels per second in both directions",
+      "kind": "optimise",
+      "intent": "Before the last feature I want to know how fast this is. Measure encoding and decoding of a 1000 by 1000 colour picture, generated in memory and repeated 20 times, in both formats, and tell me where the time goes between colour conversion, prediction or transform, modelling and the arithmetic coder. Speed up the worst parts and report megapixels per second before and after, with every file byte-identical.",
+      "fixtures": "A 1000 by 1000 colour cloud-texture picture generated in memory, and the 120 saved reference files with their decoded checksums.",
+      "check": "A table prints megapixels per second for encode and decode in both formats before and after with time split by stage, the after figures are higher, and the 120 reference files and checksums are unchanged.",
+      "followups": [
+        {
+          "when": "After the first table of timings",
+          "intent": "Speed up the cosine transform: a version that shares work between terms and needs far fewer multiplications, and an inverse that skips rows and columns that are all zero, with results that match the defined arithmetic exactly.",
+          "check": "Over 100,000 random blocks the new transform gives bit-identical output to the old, and blocks per second are printed before and after."
+        },
+        {
+          "when": "If the arithmetic coder leads the table",
+          "intent": "Tighten its inner loop: bring in whole bytes at a time, look odds updates up in a small table, and cut the branches taken per decision.",
+          "check": "Megabits per second through the coder alone are printed before and after and are higher, and the 10-million-decision test still agrees bit for bit."
+        },
+        {
+          "when": "Next, the lossless pixel loop",
+          "intent": "The guess and its neighbourhood class are worked out with edge tests on every pixel. Pad the row buffers so the inner loop has no special cases, and keep only the rows it needs.",
+          "check": "Lossless megapixels per second are printed before and after and are higher, and the 5,000 small pictures still restore exactly."
+        },
+        {
+          "when": "With time under control, memory",
+          "intent": "Count peak memory with the program's own allocation counter and stop holding several whole-picture copies at once: work in strips of rows.",
+          "check": "Peak memory for the 1000 by 1000 picture is printed before and after for encode and decode in both formats and is lower in all four, with files unchanged."
+        },
+        {
+          "when": "Where a size target costs many encodes",
+          "intent": "Hitting a byte target transforms the picture again for every quality tried. Transform once and reuse the block values for each try.",
+          "check": "Time to hit a target on the 1000 by 1000 picture is printed before and after and is lower, and the file produced is byte-identical."
+        }
+      ]
+    },
+    {
+      "theme": "Surviving damage: resync, concealment and repair",
+      "kind": "add",
+      "intent": "Files get damaged in storage and in transit. Make both formats fail gently: points where a decoder can pick the stream up again so damage spoils only a stretch, check values that say which part is bad, a decoder that carries on past damage and fills what was lost from its surroundings, and a report of what happened. Then measure it by damaging files in seeded ways and counting how much picture survives.",
+      "fixtures": "The 20 pictures in both formats, and 2,000 damaged copies made in memory from seeds: scattered bit flips at three rates, 64-byte stretches zeroed, tails cut off, single bytes inserted or dropped.",
+      "check": "None of the 2,000 damaged copies causes a crash or a hang, a single 64-byte hit in a lossy file changes under 5 percent of pixels against the clean decode on average, and the extra size the pick-up points cost is printed and under 3 percent.",
+      "followups": [
+        {
+          "when": "After the damaged copies all decode to something",
+          "intent": "Place pick-up marks on byte edges at a chosen spacing of block rows, numbered so the decoder knows how many it missed, and make sure ordinary data can never look like a mark.",
+          "check": "A scan of 5,000 encoded files finds the mark pattern only at real marks, and an inserted or dropped byte spoils at most one stretch between marks."
+        },
+        {
+          "when": "Where blocks are lost",
+          "intent": "Fill lost lossy blocks by blending from the good blocks around them, grey out lost lossless tiles, and write a mask picture that shows exactly which pixels were not truly decoded.",
+          "check": "Decibels against the clean decode are higher with blended filling than with grey filling on the damaged set, and the count of marked pixels in the mask equals 64 times the lost blocks."
+        },
+        {
+          "when": "In case the header itself is hit",
+          "intent": "Keep a second copy of the header near the end of the file with its own check value, and fall back to it.",
+          "check": "With damage placed in the first 32 bytes of 200 files, all 200 decode from the spare header, and damage to both copies gives a message that says so."
+        },
+        {
+          "when": "For damage that can be undone, not just hidden",
+          "intent": "Add optional repair data: extra chunks worked out from groups of data chunks so that a chunk whose check value fails can be rebuilt exactly from the others in its group.",
+          "check": "With 10 percent repair data a single damaged stretch of up to 4,000 bytes is rebuilt to a byte-identical file in 500 of 500 seeded trials, and damage beyond what the repair data can cover is reported and handed on to filling."
+        },
+        {
+          "when": "With repair data available",
+          "intent": "Add verify and repair commands: list every chunk with its state, good, repaired or lost, and write out the best file that can be made.",
+          "check": "For a damaged file the listing names the bad chunks at the offsets the damage generator recorded, and the repaired file passes verify with all chunks good or marked lost."
+        },
+        {
+          "when": "For progressive files",
+          "intent": "Make damage in a late pass cost only that detail for the stretch it hits, not the picture underneath it.",
+          "check": "A 64-byte hit in the last pass lowers decibels by under 1 on average, and the same hit in the first pass is confined to one stretch between marks."
+        },
+        {
+          "when": "To close, the numbers for the whole suite",
+          "intent": "Produce one report: for each format and setting the size, decibels, structural similarity, encode and decode speed, and for each kind of damage the share of pixels that survive, as readable text and comma-separated files.",
+          "check": "The report has one row per format and setting over the 20 pictures and one per damage kind, its sizes equal the file sizes on disk, and the same seed reproduces the damage figures exactly."
+        }
+      ]
+    }
+  ]
+}

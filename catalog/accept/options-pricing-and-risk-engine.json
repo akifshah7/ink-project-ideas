@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "id": "options-pricing-and-risk-engine",
+  "title": "Options pricing and risk engine",
+  "name": "riskdesk",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need an engine that prices options several independent ways and reports the risk of a whole portfolio, driven from the command line by trade and market files. The hard part is numerical trust: closed formulas, trees, finite-difference grids and Monte Carlo simulation must agree with each other to stated tolerances, sensitivities must be smooth enough to hedge with, and a volatility surface fitted to quotes must be free of arbitrage before anything is priced off it. It should end up with pricing of European, American, barrier, averaging and basket options, implied volatility, cash dividends, surface calibration with local volatility, sensitivities by several methods, a trade file with several record kinds, portfolio aggregation, scenario grids, value at risk and expected shortfall, profit-and-loss explanation between days, limits, and end-of-day runs that resume after an interruption.",
+  "persona": "Risk analyst at a trading firm who tries each change on generated trade and market files and reports what the commands printed, checking prices between methods and totals against the trade-level lines.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable, riskdesk, with a CTest smoke test. The first smoke check prices a one-year at-the-money European call and put at spot 100, rate 5 percent and volatility 20 percent, and prints smoke: call 10.4506 put 5.5735. Use only the C++ standard library, no outside code and no network. Generated trade files, market snapshots, quote sets, surfaces, risk reports and run state all go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Closed-formula prices and sensitivities",
+      "kind": "add",
+      "intent": "Let's write an options pricing and risk engine in C++, to be called riskdesk, that prices options by several methods and reports portfolio risk from trade and market files. Begin with European calls and puts by the closed formula with a continuous dividend yield, together with their sensitivities to spot, volatility, time and rate, and the reverse calculation of implied volatility from a price. Read a small file of option terms and print a line per option.",
+      "fixtures": "A generated file of 10,000 European options (spots 20 to 500, strikes from 50 to 200 percent of spot, expiries from 1 day to 10 years, volatilities 5 to 150 percent, rates -1 to 10 percent, yields 0 to 6 percent) and four hand-worked cases kept in the tests.",
+      "check": "The at-the-money one-year case prints call 10.4506 and put 5.5735 with call delta 0.6368 and vega 37.52; call minus put equals discounted forward minus discounted strike within 1e-10 for all 10,000 options; each analytic sensitivity agrees with a two-sided bump of the price within 1e-6 relative; and implied volatility recovers the input volatility within 1e-8 wherever the option has measurable time value.",
+      "followups": [
+        {
+          "when": "After parity and the bumps agree",
+          "intent": "The normal distribution function underlies everything. Give it and its inverse full double accuracy across the whole range, including far tails where deep out-of-the-money prices live.",
+          "check": "Values at 0, 1, -8 and -37 match reference values written in the tests to 15 significant digits, and the inverse applied to the function returns the argument within 1e-12 over 100,000 points."
+        },
+        {
+          "when": "With the distribution exact",
+          "intent": "Make implied volatility dependable everywhere: a good starting guess, a fast step with a safe bracketed fallback, and clear answers when the price is below intrinsic value, above the upper bound, or too close to intrinsic to say.",
+          "check": "Of 100,000 generated prices every valid one converges within 8 iterations, the three kinds of invalid price each return their own named status, and deep out-of-the-money cases with prices near 1e-12 still recover volatility within 1e-6."
+        },
+        {
+          "when": "Next, the second-order sensitivities",
+          "intent": "Add gamma and the cross sensitivities of delta to volatility and of vega to volatility, plus the sensitivity to the dividend yield, all in closed form.",
+          "check": "Each matches a two-sided bump of the first-order figure within 1e-5 relative on the 10,000 options, and gamma is equal for the call and the put at the same strike."
+        },
+        {
+          "when": "Once sensitivities are complete",
+          "intent": "Price on the forward as well: options on futures and on currencies, where the carry is a second interest rate, using one formula written in terms of forward and discount factor.",
+          "check": "A currency option priced with the two-rate form equals the forward form within 1e-12, and the mirrored option quoted the other way round satisfies the known symmetry within 1e-10."
+        },
+        {
+          "when": "For payoffs that jump",
+          "intent": "Add cash-or-nothing and asset-or-nothing digital options, and show a vanilla option rebuilt from them.",
+          "check": "Asset-or-nothing minus strike times cash-or-nothing equals the vanilla call within 1e-12, and a digital's price matches the slope of a tight call spread within 1e-4."
+        },
+        {
+          "when": "Should an input be degenerate",
+          "intent": "Handle zero volatility, zero time to expiry and a zero strike without dividing by zero, returning the limits that make sense.",
+          "check": "At expiry the price is the payoff exactly, at zero volatility it is the discounted forward payoff, delta is 0 or 1 away from the strike, and no result is a not-a-number over a grid of 5,000 edge cases."
+        },
+        {
+          "when": "Given a term-structure of rates",
+          "intent": "Replace the single rate by a discount curve given at dates, with interpolation on the logarithm of discount factors, and a matching curve for dividend yield or carry.",
+          "check": "With a flat curve prices are unchanged to 1e-12, and with a sloped curve the one-year price uses the one-year factor read from the curve as shown in the printed line."
+        }
+      ]
+    },
+    {
+      "theme": "Trees for early exercise",
+      "kind": "add",
+      "intent": "Most listed options can be exercised early, and the closed formula does not cover that. Add tree pricing for American options, with cash dividends paid on known dates, and show how the price settles as the number of steps grows. I want the early-exercise boundary as well as the price.",
+      "fixtures": "2,000 generated American puts and calls with and without cash dividends (up to four dividends each), and the 10,000 European options for comparing the tree against the closed formula.",
+      "check": "With 2,000 steps European prices from the tree agree with the closed formula within 0.002 for all 10,000 options; American puts are worth more than their European twins whenever the rate is positive; an American call without dividends equals the European call within the tree's error; and the printed table shows the error falling as steps double.",
+      "followups": [
+        {
+          "when": "After the tree matches the formula",
+          "intent": "The raw tree's error zigzags with the step count. Smooth it, by placing the strike on a node or by using the closed formula on the last step, and then extrapolate between two step counts.",
+          "check": "For 200 options the error against a 20,000-step reference at 500 steps with smoothing and extrapolation is below the raw 4,000-step error, and the error against steps no longer alternates in the printed sequence."
+        },
+        {
+          "when": "With convergence smooth",
+          "intent": "Cash dividends break a recombining tree. Handle them without the node count exploding, and compare against treating the stock as a dividend-free part plus the present value of dividends.",
+          "check": "A put with four cash dividends prices within 0.01 of a fine non-recombining reference built in the tests for a small case, and the node count stays proportional to steps squared."
+        },
+        {
+          "when": "Next, the exercise boundary",
+          "intent": "Report the critical stock price below which an American put should be exercised, at each time, and the option's sensitivities from the tree without bumping and rebuilding.",
+          "check": "The printed boundary rises toward the strike as expiry approaches, and tree delta and gamma agree with bump-and-rebuild values within 1 percent on 200 options."
+        },
+        {
+          "when": "Once boundaries print",
+          "intent": "Add a three-branch tree and options exercisable only on listed dates, and show that the more exercise dates the closer the price sits to the American one.",
+          "check": "Prices with 1, 4, 12 and 52 exercise dates rise in that order between the European and American values, and the two- and three-branch trees agree within 0.003 at 1,000 steps."
+        },
+        {
+          "when": "Should a dividend fall just before expiry",
+          "intent": "Find the cases where early exercise of a call just before a dividend is right, and make sure the tree catches them on the correct day.",
+          "check": "A call with a large dividend one day before expiry is worth more than its European twin by a printed premium, and the boundary shows exercise on the eve of the dividend."
+        },
+        {
+          "when": "For a quick answer",
+          "intent": "Add a fast closed approximation for American options and report its error against the tree, so I know when it is good enough for screening.",
+          "check": "Over the 2,000 options the approximation's error against the 4,000-step tree is printed by bucket, below 0.5 percent of price for expiries under a year and larger where the reply says."
+        }
+      ]
+    },
+    {
+      "theme": "Finite-difference grid pricer",
+      "kind": "add",
+      "intent": "Trees get clumsy for barriers and for fine control of accuracy. Add a pricer that solves the pricing equation on a grid of stock price and time by finite differences, for European and American exercise, with barriers and cash dividends. It should be second-order accurate and stable for any step sizes.",
+      "fixtures": "The 10,000 European and 2,000 American options from before; 1,000 generated barrier options (up-and-out, down-and-out and their knock-in twins, monitored continuously) with closed values for the European ones built into the tests; grids up to 800 price points by 800 time steps.",
+      "check": "On a 400 by 400 grid European prices agree with the closed formula within 0.001 and American prices with the 4,000-step tree within 0.003; knock-in plus knock-out equals the vanilla price within 0.002; halving both steps cuts the error by about four in the printed convergence table; and no price is negative.",
+      "followups": [
+        {
+          "when": "After second-order convergence shows",
+          "intent": "Solve each time step with a three-diagonal system using a scheme that weights the old and new time levels equally, and tame the wiggles it produces near the strike and the barrier with a few fully implicit steps at the start.",
+          "check": "Gamma across the grid at the first time steps shows no sign-alternating wiggle in the printed profile once the start-up steps are on, and the three-diagonal solver matches full elimination on 1,000 random systems within 1e-12."
+        },
+        {
+          "when": "With the scheme stable",
+          "intent": "Concentrate grid points near the strike and near barriers with a smooth uneven grid, and put the barrier exactly on a grid line.",
+          "check": "For barrier options the error at 200 price points on the uneven grid is below the error at 800 on an even one in the printed comparison."
+        },
+        {
+          "when": "Next, early exercise on the grid",
+          "intent": "Enforce the exercise condition inside the solve rather than after it, so the American price stays accurate with large time steps, and extract the exercise boundary.",
+          "check": "With only 50 time steps the American put error stays below 0.005 where applying the condition afterwards gives a printed larger error, and the boundary agrees with the tree's within one grid spacing."
+        },
+        {
+          "when": "Once American prices hold with few steps",
+          "intent": "Add cash dividends as jumps in the grid at their dates and barriers monitored only on given dates, with rebates.",
+          "check": "A daily-monitored barrier is worth more than the continuous one by an amount close to the known shift-of-barrier correction within 5 percent, and prices across a dividend date are continuous in the option holder's terms."
+        },
+        {
+          "when": "For sensitivities",
+          "intent": "Read delta and gamma off the grid, theta from neighbouring time levels, and get vega and rho from a second solve, all without bumping spot.",
+          "check": "Grid delta and gamma agree with the closed forms within 1e-4 relative for European options, and vega from the second solve agrees with a bumped full re-price within 1e-5."
+        },
+        {
+          "when": "Should volatility depend on price and time",
+          "intent": "Let the grid take a volatility that is a function of stock price and time, ready for a calibrated local volatility surface later.",
+          "check": "With a constant function the prices are unchanged to 1e-12, and with a sloped function the price of a low-strike put rises against the flat case by a printed amount."
+        }
+      ]
+    },
+    {
+      "theme": "Pricing run time for a large book",
+      "kind": "optimise",
+      "intent": "A real book has tens of thousands of options and has to be priced many times over for risk. Measure pricing 100,000 options by each method first, tell me where the time goes, and make each substantially faster with prices unchanged to the tolerances already agreed. Give before and after figures per method.",
+      "fixtures": "A generated book of 100,000 options held in memory (70 percent European, 20 percent American, 10 percent barrier) across 40 underlyings; the saved prices of 5,000 of them as the reference; timings taken in memory with only a 2 MB price file written.",
+      "check": "The reply gives a profile per method, options per second before and after for the closed formula, the tree and the grid, and at least a fourfold gain on each; the 5,000 reference prices are identical for the closed formula and within 1e-10 for tree and grid unless the reply justifies a looser figure.",
+      "followups": [
+        {
+          "when": "After the first profile",
+          "intent": "The closed formula spends its time in the distribution function, logarithms and repeated set-up. Price in batches laid out by column so the compiler can use wide arithmetic, and compute shared terms once per option for price and all sensitivities.",
+          "check": "Closed-formula throughput prints above the before figure by the stated factor with all 100,000 prices bit-identical."
+        },
+        {
+          "when": "With batches in place",
+          "intent": "Trees allocate a full triangle of nodes. Roll back in a single array, skip the region where exercise is certain, and reuse step constants.",
+          "check": "Peak memory for a 4,000-step tree falls from megabytes to tens of kilobytes as printed, time per option falls by the stated factor, and prices are unchanged within 1e-12."
+        },
+        {
+          "when": "Should many options share an underlying and expiry",
+          "intent": "One grid solve yields prices for every spot level at once, and the same grid serves all strikes of a kind with a change of variable. Group the book so that one solve serves many options where that is exact.",
+          "check": "Grid solves for the book fall from 30,000 to a printed smaller number, and grouped prices equal individually solved ones within 1e-9."
+        },
+        {
+          "when": "Next, all processors",
+          "intent": "Spread pricing across worker threads with results in book order and no shared mutable state in the pricers.",
+          "check": "Output is byte-identical with 1, 2, 4 and 8 threads, and the printed scaling table shows time falling as threads are added."
+        }
+      ]
+    },
+    {
+      "theme": "Monte Carlo for path-dependent payoffs",
+      "kind": "add",
+      "intent": "Some payoffs depend on the whole path or on several stocks at once, and those need simulation. Add Monte Carlo pricing with honest error bars for averaging options, lookbacks, barriers and baskets of correlated stocks, and bring the error down with the standard variance-reduction methods. Results must be repeatable from a seed.",
+      "fixtures": "500 generated path-dependent trades (arithmetic and geometric averaging, fixed and floating lookbacks, discretely monitored barriers, baskets of 2 to 10 stocks with a correlation matrix), with closed values for the geometric average and for European options as checks; up to 1,000,000 paths per trade generated in memory.",
+      "check": "European prices fall within two printed standard errors of the closed formula in about 95 percent of 1,000 trials; the geometric average matches its closed value within the error bar; the error bar shrinks as one over the square root of the path count in the printed table; and the same seed gives identical prices on every run.",
+      "followups": [
+        {
+          "when": "After error bars behave",
+          "intent": "Build the random numbers carefully: a generator with a long period and separate streams per trade and per thread, and normal draws by inverting the distribution function.",
+          "check": "Two trades priced together or separately give identical values, 10 million draws pass printed tests for mean, variance, tail frequency and serial correlation, and thread count does not change any price."
+        },
+        {
+          "when": "With the random streams sound",
+          "intent": "Reduce variance: mirrored paths, the geometric average as a control for the arithmetic one, and matching the simulated mean of the stock to its forward.",
+          "check": "For the arithmetic average the printed standard error with the control is at least 20 times smaller than without for the same paths, and prices with and without agree within their error bars."
+        },
+        {
+          "when": "Next, better than random",
+          "intent": "Add a low-discrepancy sequence in many dimensions with random shifts for error estimation, and order the path construction so the most important dimensions come first.",
+          "check": "At 65,536 paths the low-discrepancy error for the averaging option is below the pseudo-random error at 1,000,000 paths in the printed comparison, with the error estimated from 16 independent shifts."
+        },
+        {
+          "when": "Once the sequence works",
+          "intent": "Baskets need correlated draws. Factor the correlation matrix, repair matrices that are not quite valid, and check the simulated correlations.",
+          "check": "A deliberately invalid 10 by 10 matrix is repaired to the nearest valid one with the change reported, and correlations measured over 1,000,000 paths match the inputs within 0.003."
+        },
+        {
+          "when": "For barriers watched between steps",
+          "intent": "A simulated path can cross a barrier between time steps unseen. Correct for it with the crossing probability between points, and compare with the grid pricer.",
+          "check": "With 12 steps per year the corrected price is within 0.5 percent of the grid price where the uncorrected price is off by a printed several percent."
+        },
+        {
+          "when": "Should early exercise be needed in simulation",
+          "intent": "Price American and multi-stock options with early exercise by regressing continuation value on the simulated paths, working backwards, with a second independent set of paths to remove the optimism.",
+          "check": "The single-stock American put lands within 0.5 percent of the grid price, the in-sample estimate sits above the independent one as printed, and an American basket of five stocks prices with an error bar."
+        },
+        {
+          "when": "Given the need for sensitivities",
+          "intent": "Compute delta and vega inside the simulation along each path rather than by bumping with fresh noise, and compare noise levels.",
+          "check": "Path-by-path delta for the averaging option has a standard error at least 10 times below bumping with independent seeds, and matches bumping with common seeds within the error bar."
+        }
+      ]
+    },
+    {
+      "theme": "Volatility surface calibration",
+      "kind": "add",
+      "intent": "Volatility is not one number: it varies with strike and expiry, and I only observe it as option quotes. Turn a set of quotes into a volatility surface that is smooth, free of arbitrage and reprices its inputs, then derive from it the local volatility function the grid pricer can use.",
+      "fixtures": "Generated quote sets for 40 underlyings, each 12 expiries by 21 strikes with bid and ask, produced from a known smooth surface plus noise inside the spread, with 2 percent of quotes deliberately crossed or stale; a quote file of about 10,000 rows with several record kinds (spot, forward, rate, dividend, option quote).",
+      "check": "For each underlying the fitted surface reprices at least 95 percent of clean quotes inside their bid and ask; the deliberately bad quotes are listed as rejected with reasons; fitted volatilities differ from the generating surface by less than 0.5 volatility points root-mean-square; and the surface file reloads to identical values.",
+      "followups": [
+        {
+          "when": "After the first surfaces fit",
+          "intent": "Clean the quotes first: convert to implied volatility using forwards implied from call and put pairs, throw out quotes that violate price bounds or are crossed, and weight the rest by spread and vega.",
+          "check": "The implied forward for each expiry matches the generating forward within 0.02 percent, and every one of the planted bad quotes appears in the rejection list with its reason."
+        },
+        {
+          "when": "With clean inputs",
+          "intent": "Fit each expiry with a five-parameter smile curve in total variance against log-moneyness by weighted least squares, with a dependable start and bounds that keep the wings sane.",
+          "check": "All 480 smiles converge with printed fit errors, wings are at most linear in log-moneyness, and refitting from 20 random starts reaches the same parameters within 1e-4."
+        },
+        {
+          "when": "Next, no arbitrage",
+          "intent": "Check and enforce the two conditions: total variance must not fall with expiry at fixed moneyness, and the price curve against strike must be convex so the implied density is never negative.",
+          "check": "A scan of 200 strikes by 50 expiries per surface finds no negative density and no falling total variance after the fit, and a surface fitted with the constraints off is shown failing the scan at printed points."
+        },
+        {
+          "when": "Once surfaces are arbitrage-free",
+          "intent": "Interpolate between expiries in total variance along forward moneyness, extrapolate sensibly before the first and after the last expiry, and answer volatility for any strike and date.",
+          "check": "Volatility at 10,000 random points is continuous with no jump above 0.01 volatility points between neighbours, and a query beyond the last expiry returns a flat forward variance continuation as the reply describes."
+        },
+        {
+          "when": "For the grid pricer",
+          "intent": "Derive local volatility from the surface by the standard formula in terms of the derivatives of total variance, computed analytically from the smile curves rather than by differencing prices.",
+          "check": "Repricing all quoted options on the grid with local volatility returns their surface-implied prices within 0.1 volatility points, and local variance is positive at every grid node."
+        },
+        {
+          "when": "Should a market move",
+          "intent": "Define how the surface moves with spot, fixed by strike or fixed by moneyness, and expose bumps: parallel, by expiry bucket, and a tilt of the smile.",
+          "check": "After a 1 percent spot move the two conventions give at-the-money volatilities differing by the smile slope times the move within 1e-6, and a bucket bump changes only volatilities in its expiry range."
+        },
+        {
+          "when": "Given a model with random volatility",
+          "intent": "Calibrate a stochastic-volatility model with five parameters to the same quotes, pricing European options by numerical integration of its characteristic function, and compare its fit and its barrier prices with local volatility.",
+          "check": "Model prices by integration agree with a 1,000,000-path simulation of the same model within the error bar, the calibration prints its fit error per expiry, and barrier prices under the two models differ by printed amounts."
+        }
+      ]
+    },
+    {
+      "theme": "Cross-method agreement and edge hunt",
+      "kind": "reliability",
+      "intent": "Four pricing methods and a surface give plenty of room for quiet disagreement. Go looking for it: price everything every way it can be priced and chase down each difference beyond tolerance, push every input to its extremes, and feed the file readers rubbish. Fix what you find, each with a test that would have caught it, and tell me the list.",
+      "fixtures": "50,000 generated options priced by every applicable method; 20,000 extreme cases (volatility from 0.1 to 500 percent, expiries from one hour to 50 years, strikes at a thousandth to a thousand times spot, rates from -5 to 50 percent, barriers a hair from spot); 150 malformed trade, quote and surface files.",
+      "check": "A printed agreement table shows, per product and method pair, the largest difference against its tolerance with none exceeding it after the fixes; no extreme case returns a negative price, a price outside the no-arbitrage bounds or a not-a-number; every malformed file gives a message with file and line; and the reply lists each fault with its test.",
+      "followups": [
+        {
+          "when": "After the agreement table is clean",
+          "intent": "Hunt for arbitrage in the prices themselves: across strikes, across expiries, between American and European, between barrier and vanilla, on every method.",
+          "check": "A scan of 5,000 strike ladders and expiry ladders per method finds no call price rising with strike, no negative butterfly beyond method tolerance and no American price under its European twin."
+        },
+        {
+          "when": "With prices consistent",
+          "intent": "Sensitivities next: compare every analytic, tree, grid and simulated sensitivity with careful bumping, paying attention to barriers and expiry day where they spike.",
+          "check": "The printed table of sensitivity differences is within tolerance except in regions the reply names, such as within 0.1 percent of a barrier, where the report now flags the figure as unstable."
+        },
+        {
+          "when": "Should calibration meet bad markets",
+          "intent": "Give the surface fitter awkward quote sets: one strike per expiry, all quotes on one side of the forward, an expiry tomorrow, spreads of zero, an inverted term structure. It should fit, fall back or refuse with a reason.",
+          "check": "Each of 25 awkward sets ends in one of three printed outcomes, fitted, fallen back to a simpler curve, or refused with the reason, and none leaves a surface with arbitrage."
+        },
+        {
+          "when": "Where dates matter",
+          "intent": "Check the date handling: day counts, expiries on weekends and holidays from a generated calendar, leap years, a dividend on the expiry date, an option expiring today.",
+          "check": "Year fractions for 1,000 date pairs match an independent day-by-day count in the tests, and a trade expiring today prices at its payoff with zero vega."
+        },
+        {
+          "when": "Finally, saved files",
+          "intent": "Make every file the engine writes complete or absent after an interruption, and detect damage on reading.",
+          "check": "A test stopping the writer at 50 random points never leaves a part-written surface or report in place, and a surface file with one flipped byte is refused by its check value."
+        }
+      ]
+    },
+    {
+      "theme": "Portfolio risk under scenarios",
+      "kind": "add",
+      "intent": "Now the portfolio. Read a trade file of positions in the products so far, a market snapshot of spots, curves and surfaces, and report value and sensitivities by trade, underlying and book. Then revalue the whole portfolio under scenarios: a grid of spot and volatility moves, and a set of joint market moves from which to read value at risk and expected shortfall.",
+      "fixtures": "A generated trade file of 50,000 positions over 40 underlyings in six books (about 4 MB) with several record kinds (book header, European, American, barrier, averaging and basket trades, cancellations and amendments); a market snapshot; 500 generated joint scenarios of daily moves in spots, volatility levels and rates with built-in correlations.",
+      "check": "Portfolio value equals the sum of trade values within 0.01; delta, gamma, vega, theta and rho totals by underlying equal the sums of the trade lines; the scenario grid of 11 spot moves by 7 volatility moves prints 77 values per book; and value at risk at 99 percent is the fifth worst of the 500 scenario losses, with expected shortfall the mean of the worst five.",
+      "followups": [
+        {
+          "when": "After totals tie to trades",
+          "intent": "Apply amendments and cancellations in sequence so the positions are those in force at the valuation time, and report trades that refer to unknown underlyings or are otherwise unusable without stopping the run.",
+          "check": "A file with 300 amendments and 100 cancellations yields the position count the generator states, and 20 planted unusable trades are listed with line numbers while the rest are valued."
+        },
+        {
+          "when": "With positions correct",
+          "intent": "Bucket vega by expiry and strike region and rho by curve point, so the risk shows where on the surface and curve it sits, and make bucket totals add back to the parallel figure.",
+          "check": "The sum of 12 expiry-bucket vegas equals the parallel vega within 0.5 percent for every underlying, and a single one-year option shows its vega in the one-year bucket and its neighbours only."
+        },
+        {
+          "when": "Next, scenario speed and accuracy",
+          "intent": "Full revaluation under each scenario is the honest answer but slow. Add an approximation from delta, gamma and vega, and report its error against full revaluation so I know where it breaks.",
+          "check": "For the 500 scenarios the approximation's loss differs from full revaluation by a printed average under 3 percent, and the worst cases are listed with barrier trades prominent."
+        },
+        {
+          "when": "Once both valuation modes exist",
+          "intent": "Break value at risk down: by book and underlying as stand-alone, incremental and component figures, with components adding up to the total.",
+          "check": "Component figures across the six books sum to the portfolio figure within 0.01, and diversification shows as the gap between the sum of stand-alone figures and the total."
+        },
+        {
+          "when": "For confidence in the tail figure",
+          "intent": "Put an error band on value at risk and expected shortfall from the limited number of scenarios, and add back-testing against a generated history of 250 days of profit and loss.",
+          "check": "The report prints a band for each figure, and the back-test counts exceptions against the expected 2.5 with a pass or fail by the usual traffic-light bands."
+        },
+        {
+          "when": "Should a book be hedged",
+          "intent": "Suggest hedges: the stock and at-the-money option positions per underlying that bring delta and vega to zero, and show the scenario grid before and after.",
+          "check": "After applying the suggested hedges in a test, each underlying's delta and vega print as zero within rounding and the worst grid loss shrinks by a printed share."
+        },
+        {
+          "when": "Given large files",
+          "intent": "Stream the trade file rather than holding it whole, and report progress and throughput for the 50,000-position valuation.",
+          "check": "Peak memory printed for the valuation stays under a stated bound independent of file length, and the totals equal those of the in-memory route exactly."
+        }
+      ]
+    },
+    {
+      "theme": "Products, models and methods separated",
+      "kind": "refactor",
+      "intent": "Each product currently carries its own copies of pricing code for each method, with the market data passed around in loose arguments, so adding a product means touching four pricers and the risk code. I want products that only describe their payoff and exercise, models that only describe how the market moves, and methods that price any suitable pairing, so a new product is one small piece. Not a single printed number may change.",
+      "fixtures": "80 saved runs covering every product by every method, calibration of five surfaces, and the portfolio reports, with their output files saved before the work begins, each under 1 MB.",
+      "check": "The whole test suite passes, all 80 saved outputs are byte-identical before and after, the throughput figures from the speed work are within 5 percent, and the notes on how the engine is organised describe products, models, methods, market data and how they meet.",
+      "followups": [
+        {
+          "when": "After the 80 runs match",
+          "intent": "Describe every product by its cash flows, observation dates, barriers and exercise rights in one form, and have each method ask for what it needs from that form.",
+          "check": "The four product-specific pricer copies are gone from the source, a table in the reply shows which method supports which product feature, and outputs remain identical."
+        },
+        {
+          "when": "With products uniform",
+          "intent": "Gather spots, curves, dividends and surfaces into one market object with named bumps, so every sensitivity and scenario is a bump on that object.",
+          "check": "Bumped revaluation sensitivities for the portfolio are byte-identical to before, and the scenario code no longer mentions any individual product."
+        },
+        {
+          "when": "Next, method choice",
+          "intent": "Let the engine choose a method per trade from a stated policy, closed formula where exact, grid for early exercise and barriers, simulation for paths and baskets, with an override in the run file.",
+          "check": "The chosen method per trade type is printed and matches the previous hard-wired choices, and overriding one trade to simulation changes only that trade's line."
+        },
+        {
+          "when": "Where results are assembled",
+          "intent": "Value, sensitivities, error bars and diagnostics come back in different shapes per method. Return one result record everywhere, with what was computed and how.",
+          "check": "Every report is byte-identical through the single record, and a test reads value, sensitivities, error bar and method name from the same record for one trade of each product."
+        },
+        {
+          "when": "Finally, a proof",
+          "intent": "Show the new shape works by adding a product that was not there before, a cliquet-style option that locks in gains on reset dates, as a payoff description alone.",
+          "check": "The new product is added in under 70 lines with no edit to any method, prices by simulation with an error bar, and for a single reset equals a forward-starting option's closed value within the error bar."
+        }
+      ]
+    },
+    {
+      "theme": "End-of-day runs, explanation and limits",
+      "kind": "add",
+      "intent": "Last, make it something that could be run every evening. An end-of-day run should take the day's trades and market, produce the risk reports, explain how the portfolio's value changed since yesterday, check limits, and pick up where it left off if it is interrupted partway through.",
+      "fixtures": "Ten generated business days of market snapshots and trade files for the 50,000-position portfolio (daily changes of about 500 trades, each day's files about 4 MB, older days removed as the run moves on so scratch stays small); a limits file per book; a stress file of 12 named historical-style shocks.",
+      "check": "For each day the run writes value, risk and scenario reports; the change in value from the previous day is split into spot, volatility, time, rates, new trades and an unexplained remainder that stays under 2 percent of the total move on average; limit breaches are listed with book, measure, value and limit; and a run stopped at a random point and restarted produces byte-identical reports.",
+      "followups": [
+        {
+          "when": "After a full day runs",
+          "intent": "Do the explanation by revaluing in steps, moving one market factor at a time from yesterday to today in a fixed order, rather than from sensitivities alone, and report both.",
+          "check": "Step revaluation leaves an unexplained remainder of exactly zero by construction, the sensitivity-based version prints its remainder beside it, and the two agree within the printed tolerance on quiet days."
+        },
+        {
+          "when": "With changes explained",
+          "intent": "Record progress durably: which trades and scenarios are done, with results stored so that a restart reuses them and never double counts.",
+          "check": "Stopping the run at 20 random moments over the ten days and restarting each time yields the same final reports as an uninterrupted run, and the restart prints how much work it reused."
+        },
+        {
+          "when": "Next, limits",
+          "intent": "Limits by book and underlying on delta, vega, value at risk and worst stress loss, with warning and breach levels and a history of utilisation across days.",
+          "check": "A planted oversized position triggers a vega breach on the right day and book, the utilisation history file has one row per limit per day, and tightening a limit in the file changes only that row's status."
+        },
+        {
+          "when": "Once limits are watched",
+          "intent": "Apply the 12 stress shocks, large joint moves in spot, volatility and rates, by full revaluation, and report the loss per book with the five trades contributing most.",
+          "check": "Each stress prints a loss per book that equals the sum of trade losses, and the top five contributors per stress match a sort of the trade-level file."
+        },
+        {
+          "when": "For expiring trades",
+          "intent": "Handle the life cycle at the day boundary: options expiring or knocked out today, exercise decisions for those in the money, cash settled, dividends going ex, and positions rolling off.",
+          "check": "On a day with 200 expiries the position count falls by 200, settlement cash equals the sum of payoffs, and the explanation attributes it to its own line."
+        },
+        {
+          "when": "Given two runs of the same day",
+          "intent": "Add a compare command for two sets of reports that lists every difference above a threshold by book, underlying and trade, for checking a rerun after a market correction.",
+          "check": "Rerunning a day with one spot corrected lists differences only for trades on that underlying, and identical inputs report no differences."
+        }
+      ]
+    }
+  ]
+}

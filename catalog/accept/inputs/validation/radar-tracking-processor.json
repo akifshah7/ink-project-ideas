@@ -1,0 +1,62 @@
+{
+  "idea": "radar-tracking-processor",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, radartrk, prints its name and runs a first smoke check: it places one point echo at range 1,852 m and bearing 045.0 degrees in an empty one-scan grid, finds the strongest cell and prints its range and bearing back with the cell size, which must match to within half a cell. Use only the Rust standard library, no outside crates and no network. Generated scenes, recordings, plot files and score tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated scene from seed 1 with 12 vessels of radar size 10 to 10,000 square metres on straight and turning paths inside a 12 km radius, an antenna turning once every 2.5 s, 720 bearings by 800 range cells of 15 m, and 40 scans; each rendered scan is 576,000 one-byte cells and only three scans are kept on disk at a time.",
+      "expected": "The scan summary prints mean noise level, the number of cells more than 12 dB above it and the strongest cell; in a noise-free render each of the 12 vessels appears as a blob centred within one cell of its truth-table position at the moment the beam crossed it, not at the scan's start time, and the same seed gives byte-identical scans on two runs."
+    },
+    {
+      "n": 2,
+      "fixtures": "Scans rendered in memory from the 12-vessel scene with no land and uniform noise, 40 scans; a noise-only set of 100 scans for the false alarm count; a set where the noise level rises by 10 dB across the range span.",
+      "expected": "On the noise-only scans the measured false alarm rate per cell is within a factor of 1.5 of the configured 1e-5 both for uniform noise and for the 10 dB ramp; on the vessel scans at least 90 percent of visible vessel passes produce exactly one plot within 30 m and 0.5 degrees of truth, and the plot file lists range, bearing, time, extent and peak for each."
+    },
+    {
+      "n": 3,
+      "fixtures": "The harbour scene with coastline and buoys rendered in memory for 120 scans in three sea states, with spiky sea clutter out to 5 km whose strength follows wind direction, two rain cells drifting at 8 m/s, and 12 vessels including three small boats; the truth table marks each plot candidate as vessel, buoy, land, sea or rain.",
+      "expected": "In the roughest sea state the false plots per scan fall from more than 400 with the plain detector to fewer than 25 with clutter handling on, while the detection rate of the three small boats inside the clutter region stays above 60 percent and of larger vessels above 95 percent; a printed table gives plots per scan by true cause before and after."
+    },
+    {
+      "n": 4,
+      "fixtures": "A dense scan grid of 2,048 bearings by 4,096 range cells (about 8.4 million cells) rendered in memory from seed 4 with clutter, rain and 200 vessels, 20 scans, nothing written to disk; the plot files of the earlier 120-scan harbour run saved as the reference.",
+      "expected": "A printed breakdown gives milliseconds per scan for background estimate, thresholding, grouping, clutter map and plot output; after the work a scan takes under 250 ms and at least 5 times less than the first measurement, both printed, and the plots for the 120 reference scans are identical in count and in every field."
+    },
+    {
+      "n": 5,
+      "fixtures": "Generated plot sequences for single vessels from seed 5, 300 scans each at 2.5 s: a straight run at 6 m/s, a 90-degree turn at 1 degree per second, a ferry that stops and reverses, and a fast boat weaving at 15 m/s, each with plot noise of 10 m in range and 0.3 degrees in bearing at ranges from 1 km to 11 km, and 10 percent of plots missing.",
+      "expected": "On the straight run the filtered position error is under 40 percent of the raw plot error and speed is within 0.2 m/s after 20 scans; in the 90-degree turn the peak lag stays under 60 m and course settles within 3 degrees 15 scans after the turn ends; a table prints position, speed and course error for each scenario."
+    },
+    {
+      "n": 6,
+      "fixtures": "The harbour scene's plots for 240 scans with 12 vessels entering and leaving, about 20 false plots per scan after clutter handling, and detection rates from 60 to 98 percent by vessel; a dense generated scene of 150 vessels in an anchorage and fairway for 200 scans; all truth paths recorded.",
+      "expected": "On the harbour scene every vessel that is visible for at least 10 scans gets a confirmed track within 6 scans of first detection, no more than 3 false confirmed tracks arise in 240 scans, and each vessel keeps one track number for at least 95 percent of its visible life; the track table prints number, state, position, speed, course, age and scans since last plot."
+    },
+    {
+      "n": 7,
+      "fixtures": "The saved track tables, event lists and checkpoints of 30 sample runs from fixed seeds: the harbour scene in three sea states, the 150-vessel scene, the single-vessel filter scenarios and the interrupted-and-resumed runs.",
+      "expected": "The whole test suite passes and all 30 sample runs produce byte-identical track tables and event lists before and after; pairing, filtering and track life-cycle rules each sit behind their own interface with their own tests, and the notes on how the program is organised show the stages and the data handed between them."
+    },
+    {
+      "n": 8,
+      "fixtures": "Generated crossing scenes from seed 8, 300 each of: two vessels crossing at angles from 10 to 170 degrees, an overtaking at 1 m/s speed difference, a tug alongside a ship then parting, and two boats meeting head-on and both turning; each with the truth of which vessel is which, plot noise as before and merged echoes when closer than the resolution cell.",
+      "expected": "Across the 300 crossings identity swaps fall from more than 15 percent with single best pairing to under 4 percent; no track is lost in more than 2 percent of cases; during merged-echo stretches both tracks continue with positions inside their uncertainty regions; a table gives swap rate, loss rate and position error by scenario and by crossing angle."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated set of 80 damaged inputs from a seeded mangler (cut-off recordings, wrong check values, plot files with missing fields or impossible ranges and bearings of 400 degrees, checkpoints from another scene); scan streams with 5 percent of scans dropped, duplicated or swapped; an empty scene, a scene of 2,000 vessels, and a 20,000-scan in-memory run of one track.",
+      "expected": "Every damaged input gives a message naming the file and what is wrong, with no panic anywhere; dropped, duplicated and reordered scans leave track numbers intact with each anomaly counted; after 20,000 scans the filter covariance is still symmetric and positive; a brute-force reference pairing agrees with the clustered solver on 1,000 seeded scans; the reply lists each fault found with its test."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated batch of 40 scenes from seed 10 of 200 scans each, from 5 to 150 vessels in sea states 1 to 3 with and without rain, with truth paths; track tables produced by the processor for each under two named settings; and three hand-built tiny scenes with scores worked by hand.",
+      "expected": "For the three hand-built scenes the score command prints exactly the hand-worked figures for detection delay, completeness, position error, swaps, breaks and false tracks; across the 40 scenes the report gives each figure per scene and overall, plus a single combined distance per scan that penalises misses, false tracks and position error together, and the comparison lists which setting wins on each figure."
+    }
+  ]
+}

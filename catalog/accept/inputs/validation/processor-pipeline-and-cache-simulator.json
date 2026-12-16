@@ -1,0 +1,62 @@
+{
+  "idea": "processor-pipeline-and-cache-simulator",
+  "starter": {
+    "language": "C",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. The command, uarchsim, prints its name and runs a first smoke check: it executes a built-in three-instruction program that adds 2 and 3 into a register and stops, and prints r1=5 after 3 instructions. Use only the C standard library, no outside code and no network. Assembled programs, execution traces, checkpoint files and reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "25 hand-written assembly programs with known answers, such as counting the 1,229 primes below 10,000, the 20th term of the sequence in which each term is the sum of the two before it being 6765, and the checksum of 1,000 sorted numbers; and 500 seeded random valid programs of about 2,000 instructions each from a generator in the project.",
+      "expected": "All 25 programs print their known answers; the instruction count of each run is printed and repeats exactly; and assembling, disassembling and assembling again gives byte-identical images for all 525 programs."
+    },
+    {
+      "n": 2,
+      "fixtures": "30 hand-worked short sequences with their cycle counts written out, for example five independent instructions taking 9 cycles, a load followed by a use taking one more, and a taken branch resolved in execute costing 2; plus the 25 programs, the ten kernels and the 500 random programs.",
+      "expected": "The 30 sequences give exactly the written cycle counts; for every program the final registers, memory checksum and instruction count equal the plain simulator's; and cycles per instruction is printed for each, never below 1."
+    },
+    {
+      "n": 3,
+      "fixtures": "Pattern programs with known results: a 1,000-iteration loop run 100 times, where two-bit counters must mispredict about once per loop exit; a strictly alternating branch, where counters are wrong about half the time and a history predictor almost never after warming up; a branch with a repeating pattern of length 7; calls nested 20 deep; plus the ten kernels.",
+      "expected": "The loop program shows between 100 and 102 mispredictions with two-bit counters; on the alternating branch the history predictor mispredicts under 1 percent against 40 to 60 percent for counters; final states equal the plain simulator's; and a table prints accuracy and cycles per instruction per predictor per kernel."
+    },
+    {
+      "n": 4,
+      "fixtures": "Access-pattern programs with known miss counts: a cold sequential walk over 1 MB with 64-byte lines missing exactly 16,384 times, and two addresses mapping to one set that miss on every access when direct-mapped and never after the first two with two ways; and a deliberately simple second cache model in the tests, driven by the recorded address trace.",
+      "expected": "The known miss counts are exact; per-level hits and misses equal the simple second model on traces of 1,000,000 accesses from each of the ten kernels; and every program's final state still equals the plain simulator's with data flowing through the caches."
+    },
+    {
+      "n": 5,
+      "fixtures": "The ten kernels with loop counts raised to 20,000,000 instructions each, run in memory with no trace written; and the stored full statistics output of each kernel under 4 machine settings taken before any change.",
+      "expected": "A table gives simulated instructions per second before and after for both simulators; the reply says where the time went; both are measurably faster; and the statistics output for all 40 kernel-and-setting pairs is byte-identical to the stored output."
+    },
+    {
+      "n": 6,
+      "fixtures": "20 hand-worked sequences with the cycle each instruction issues and commits written out, for example two independent chains of 10 additions finishing in about half the cycles on a 2-wide machine; plus all 535 programs.",
+      "expected": "The 20 sequences match their written issue and commit cycles; for every program each committed instruction's address and result equal the plain simulator's step by step; committed instructions per cycle never exceed the width; and cycles per instruction is below the five-stage figure on the kernels with independent work."
+    },
+    {
+      "n": 7,
+      "fixtures": "50 saved runs covering both cores, every predictor and several cache arrangements, each with its stored statistics output and, for 10 of them, stored pipeline diagrams.",
+      "expected": "The whole test suite passes; all 50 runs reproduce their stored statistics and diagrams byte for byte; a machine not tried before is run from a settings file alone; and the notes on how the program is organised describe the shared parts and the settings file."
+    },
+    {
+      "n": 8,
+      "fixtures": "3 kernels with loop counts raised to 50,000,000 instructions each, and their true cycles per instruction from one full detailed run stored beforehand; checkpoint files are kept under 8 MB each and removed after use.",
+      "expected": "Resuming from a checkpoint gives statistics byte-identical to an uninterrupted run; the sampled estimate is within 3 percent of the stored true figure on all 3 kernels with the stated interval containing it; and the sampled run is at least 10 times faster than the full detailed run."
+    },
+    {
+      "n": 9,
+      "fixtures": "10,000 seeded random programs, each run under a random machine setting, generated in memory; 200 malformed program images, settings files and checkpoint files; and the pattern programs with known counts.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the 10,000 runs print zero step-by-step differences; and each of the 200 malformed files is refused with a message naming the field or offset."
+    },
+    {
+      "n": 10,
+      "fixtures": "The ten kernels at 2,000,000 instructions each and a sweep grid of 48 machine settings, 480 runs in all, with results written as small text files.",
+      "expected": "For every run the breakdown components sum exactly to total cycles per instruction; the pointer-chasing kernel's largest component is data-cache misses and the sort kernel's is mispredictions; the sweep table has 480 rows; and running the sweep twice gives byte-identical tables."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# satellite-positioning-solver fixture plan
+
+Generate or stage these samples before the corresponding session. Store the generator and
+license details in the pipeline's asset manifest. Keep expected results with the checker.
+
+| Session | Proposed samples |
+| --- | --- |
+| 1 | A generated orbit file from seed 1 with 30 satellites in 6 orbit planes at about 26,560 km radius and 55 degrees inclination, each with small non-zero correction terms; a second generated file with every correction term set to zero and eccentricities from 0 to 0.02. |
+| 2 | A generated measurement file for a static receiver at latitude 47.1, longitude 8.5, height 500 m with a clock error of 0.3 ms, 2,880 epochs at 30 s spacing over one day, with no noise; a second file with 0.5 m random noise on each range from seed 2. |
+| 3 | A generated one-day static file at 30 s spacing with code ranges on two frequencies, where the simulator applies a slab ionosphere with a daily bump peaking at 14:00 local time (zenith delay 2 m to 12 m on the first frequency), a troposphere from a standard atmosphere at the receiver height, satellite clock errors from the orbit file, and noise of 0.3 m at zenith rising towards the horizon; the truth for each delay is written to a side table. |
+| 4 | A generated set of 60 damaged files made from the day files by a seeded mangler: cut-off rows, missing fields, letters in number fields, epochs out of order, duplicate satellites in one epoch, ranges of zero or 1e12, element sets with eccentricity of 1 or more or a negative orbit size, and files ending mid-line; plus 500 random single epochs of four to twelve satellites. |
+| 5 | A generated one-hour file at 1 s spacing (3,600 epochs) with 0.5 m noise, plus fault scripts from seed 5: 200 epochs with one range stepped by 20 m to 200 m, 50 epochs with two faulty ranges, a slow ramp of 0.1 m/s on one satellite for 10 minutes, and a clean copy for the false-alarm count. |
+| 6 | A day of 86,400 epochs generated in memory from seed 6 and not written to disk, and a 6 MB text measurement file of 7,200 epochs for the reader, deleted after the run; the saved results of the 2,880-epoch day files as the reference for unchanged output. |
+| 7 | A generated 30-minute vehicle run at 1 s spacing along a path with straights, turns at up to 3 m/s2 and two stops, with code noise 0.5 m and Doppler noise 0.05 m/s; a copy with a 20-second stretch where only three satellites are visible, and a copy with a 40 m range fault during a turn. |
+| 8 | The saved outputs of 40 sample runs covering every command and option so far: day files, fault files, vehicle runs, filter and smoother runs, all generated from fixed seeds. |
+| 9 | Binary logs generated from the same seeds as the text day file and the 30-minute vehicle run, each under 3 MB, with measurement messages every epoch and orbit messages repeated every 30 seconds; a damaged set of 30 logs with flipped bytes, cut-off frames, a false sync pattern inside a payload and unknown message types. |
+| 10 | Generated pairs of measurement files from seed 10 for a base and a second receiver 2 km apart, 20 minutes at 1 s spacing, with phase noise of 3 mm, code noise 0.4 m, independent random whole-cycle offsets per satellite and receiver, and shared atmosphere; further pairs at 10 km and 30 km separation, a pair with 12 scripted cycle slips, and a pair where the second receiver drives a known path. |

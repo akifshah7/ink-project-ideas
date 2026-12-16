@@ -1,0 +1,62 @@
+{
+  "idea": "exchange-order-matching-engine",
+  "starter": {
+    "language": "Rust",
+    "marker": "Cargo.toml",
+    "build": "cargo build --offline",
+    "test": "cargo test --offline",
+    "starter": "The starting folder is a Cargo binary with src/main.rs whose command, bookmatch, prints its name and runs a first smoke check: it rests a sell of 100 at 10.05, sends a buy of 100 at 10.05 and prints smoke: 1 trade 100 @ 10.05, book empty. Use only the Rust standard library, no outside crates and no network. Generated order flows, journals, snapshots, feed files and measurement results all go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A hand-written flow of 30 commands with the expected trades worked out by hand in the tests, and a generated flow of 200,000 commands (about 6 MB: 70 percent new limit orders around a wandering mid price, 30 percent cancels of live orders) from a seed, together with a summary the generator prints of orders sent and cancelled.",
+      "expected": "The 30-command flow produces exactly the hand-worked trades in order, each at the resting order's price; after the generated flow the best bid is below the best offer, total bought equals total sold, every order's filled plus remaining plus cancelled quantity equals what was entered, and the run prints counts of orders, trades and cancels that agree with the generator's summary."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated flow of 200,000 commands mixing all order types and amendments in stated proportions, and 40 small hand-worked scenarios in the tests, several per order type, each with expected events.",
+      "expected": "All 40 scenarios produce their expected events exactly; in the generated flow no fill-or-kill order is ever partly filled, no post-only order ever trades on entry, no immediate order ever rests, and the printed counts per order type and outcome agree with tallies the test makes from the event file."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 200,000-command mixed flow fed in halves and in 20 random pieces with a stop between pieces, snapshots taken every 50,000 commands (each under 3 MB), and journals of about 7 MB that are removed after each test.",
+      "expected": "After each restart the book digest equals the digest of the uninterrupted run at the same point, and the concatenated event files from the pieces are byte-identical to the single run's; recovery from the latest snapshot plus the journal tail gives the same digest as replay from the start, and the times for both are printed."
+    },
+    {
+      "n": 4,
+      "fixtures": "60 hand-worked auction books in the tests with their expected uncrossing price and volume, including ties; a generated full-day flow of 200,000 commands with a schedule file (pre-open, open, continuous, two halts, close) and bands of 5 percent static and 2 percent dynamic.",
+      "expected": "Every one of the 60 books uncrosses at the expected price and volume; in the day flow no trade occurs during pre-open or a halt, all opening auction trades print at one price per instrument, each band breach starts an interruption auction instead of trading through, and the phase changes appear as events at the scheduled times."
+    },
+    {
+      "n": 5,
+      "fixtures": "120 saved flows, the 100 hand-worked scenarios so far plus 20 generated flows of 50,000 commands covering every order type and phase, with their event files and final digests saved before the work begins, each under 2 MB.",
+      "expected": "The whole test suite passes, all 120 flows give byte-identical event files and digests before and after, recovery tests still pass, and the notes on how the engine is organised describe the pipeline stages, the instrument state machine and where each rule lives."
+    },
+    {
+      "n": 6,
+      "fixtures": "A generated participants file of 200 firms with 1,500 trader ids, rights, limits and self-trade settings; a generated flow of 200,000 commands in which 3 percent of orders would self-trade and 2 percent break some limit; 30 hand-worked scenarios.",
+      "expected": "No trade event in the output has the same firm on both sides unless that firm's setting allows it; every limit-breaking order is rejected with the limit named and the value that broke it; positions per firm and instrument computed from trade events equal the engine's own position report; and the 30 scenarios give their expected events."
+    },
+    {
+      "n": 7,
+      "fixtures": "20 saved text journals from earlier flows (each under 7 MB) with their final digests; the 120 saved flows; a generated flow of 200,000 commands for size and timing comparison.",
+      "expected": "Each of the 20 text journals converts to a binary journal that replays to the same digest; the binary journal for the 200,000-command flow is under half the size of the text one and its write time is printed beside the old figure; after removal no code path reads or writes the text form, the option for it is gone, and the whole test suite and all 120 flows still pass."
+    },
+    {
+      "n": 8,
+      "fixtures": "2,000 generated random flows of 5,000 commands each with all order types, phases, limits and self-trade settings, biased toward crowded price levels and rapid amendments, run in memory; 20 flows of 200,000 commands; 300 malformed command, participant and schedule files.",
+      "expected": "The engine and the simple matcher produce identical event lists on all 2,000 flows after the fixes; invariant checks after every command, book never crossed in continuous trading, quantities conserved, priority order consistent, exposure equal to recomputation, pass throughout; every malformed file gives a message with line number; and the reply lists each fault found with its test."
+    },
+    {
+      "n": 9,
+      "fixtures": "The full-day 200,000-command flow over 50 instruments; the binary feed files it produces (each under 8 MB, split by channel); a version of the feed with 1 percent of messages dropped and 0.5 percent duplicated or reordered at generated positions.",
+      "expected": "After every 1,000 feed messages the reader's rebuilt book equals the engine's own dump for each instrument, by order and by level; the feed never reveals hidden iceberg quantity or participant identity; total traded volume and last price per instrument from the feed equal the engine's figures; and message counts by kind are printed."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated flow of 2,000,000 commands over 50 instruments held in memory, with journal and feed written to in-memory sinks or to files deleted straight after each run; a burst profile with 50,000 commands arriving at once; the 120 saved flows as the reference.",
+      "expected": "The reply gives a profile of where time goes, commands per second, and latency at the median, 99th and 99.99th percentile before and after, with at least a threefold gain in throughput and a lower tail; the 120 saved flows and the digest of the 2,000,000-command run are byte-identical before and after."
+    }
+  ]
+}

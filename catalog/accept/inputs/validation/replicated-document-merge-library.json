@@ -1,0 +1,62 @@
+{
+  "idea": "replicated-document-merge-library",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder has a package.json and src/main.ts run directly by Node, with a tests folder for node --test. The command, mergedoc, prints its name and runs a first smoke check: two copies of a document each add 1 to a shared counter, merge both ways, and it prints counter=2 converged. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated editing traces, saved history files and replay output go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generated script of 20,000 changes spread over 5 copies touching 300 map keys that hold counters and registers, including 2,000 pairs of changes made to the same key without either having seen the other, plus the expected final document, which the generator works out from the merge rules written in the script header.",
+      "expected": "After the script is merged under 5 different delivery orders, all 5 copies print the same state checksum, every counter equals the sum of its increments in the script, and the printed state equals the generator's expected document."
+    },
+    {
+      "n": 2,
+      "fixtures": "A seeded generated script of 60,000 list operations across 4 copies, including 500 places where two copies each insert a run of 20 items at the same index without seeing each other; the generator records for each such place the two runs, so that staying unbroken can be checked directly.",
+      "expected": "Under 6 delivery orders the 4 copies print the same list checksum and length, at all 500 clash places each run of 20 is unbroken, and no deleted element appears."
+    },
+    {
+      "n": 3,
+      "fixtures": "A seeded generated editing trace of 150,000 keystroke-level edits by 3 copies on a document that reaches 40,000 characters, with typing bursts, backspaces, pastes of up to 2,000 characters and 800 bursts typed at the same spot by two copies; and a deliberately slow second text type in the tests folder with one identity per character, used as the known answer.",
+      "expected": "Under 6 delivery orders the 3 copies print the same text checksum, equal to the slow per-character version's; the printed piece count is far below the character count; and each of the 800 same-spot bursts is unbroken in the final text."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 30 scripts and traces saved from the first three sessions with the stored printed state and state checksum of every copy for each, and the seeds of the 2,000 randomised convergence runs with their stored checksums.",
+      "expected": "The whole test suite passes; all 30 saved inputs print byte-identical states before and after; the 2,000 seeded runs give the same checksum per seed; and the notes on how the program is organised describe the single operation path and what a type has to provide."
+    },
+    {
+      "n": 5,
+      "fixtures": "A seeded generated trace of 80,000 edits by 3 copies on a 30,000-character document with 6,000 formatting operations of 5 mark kinds and 400 overlapping concurrent add-and-remove pairs; and 60 hand-worked small cases, each a short text with a few marks and the expected runs of text with their marks written out.",
+      "expected": "The 60 hand-worked cases print exactly the expected runs; under 6 delivery orders the 3 copies print the same list of runs with marks; and the text itself still equals the slow per-character version's."
+    },
+    {
+      "n": 6,
+      "fixtures": "A seeded generated trace of 200,000 keystroke edits by 3 copies with formatting; 20 pairs of copies that share a long history and then diverge by 5,000 changes each, where the generator records exactly which changes each side lacks.",
+      "expected": "Saving and reloading gives the same state checksum and the same list of changes; the printed file size is under 4 bytes per keystroke operation and under 2 MB; and for each of the 20 pairs the exchange transfers exactly the recorded missing changes, after which both copies print one checksum."
+    },
+    {
+      "n": 7,
+      "fixtures": "12 saved documents in the line form and 12 in the first binary version, produced by frozen copies of the old writers kept in the tests folder, each with its stored state checksum; and 20 current-format files with their stored bytes.",
+      "expected": "All 24 old files load to their stored checksums and merge with a current copy; the upgrade command writes current-format files that reload to the same checksums; and the 20 current files are rewritten byte-identical to their stored bytes."
+    },
+    {
+      "n": 8,
+      "fixtures": "A seeded generated history of 120,000 changes by 4 authors with branches and merges and 50 labelled points; at each labelled point the generator saved the full text and marks as produced by the slow per-character version.",
+      "expected": "At each of the 50 labelled points the tool shows exactly the saved text and marks; the listing prints 120,000 changes with authors; and the comparison between any two labelled points lists inserted and deleted stretches that turn the first saved text into the second exactly."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded trace of 300,000 edits by 4 copies generated in memory on a document that reaches 120,000 characters, its history file of about 1 MB, and the state checksums and file bytes stored before any change; timing files are deleted straight after each run.",
+      "expected": "A table gives the five measures before and after; the reply says where the time went in the worst three; those three are measurably better; and the state checksums and the saved file bytes equal the stored ones."
+    },
+    {
+      "n": 10,
+      "fixtures": "The checker with 5,000 seeded runs of 2 to 6 copies and 50 to 400 operations each over every type; and 300 damaged history files made from sound ones by flipped bits, cut-off tails, repeated chunks, swapped chunks and absurd length fields.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the final 5,000 runs print zero disagreements with their seeds; and each of the 300 damaged files either loads to the right checksum or is refused with a message naming the offset, none taking over 2 seconds."
+    }
+  ]
+}

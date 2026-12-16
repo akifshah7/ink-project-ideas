@@ -1,0 +1,62 @@
+{
+  "idea": "medication-interaction-and-dispensing-checker",
+  "starter": {
+    "language": "TypeScript / Node.js",
+    "marker": "package.json",
+    "build": "node --check src/main.ts",
+    "test": "node --test",
+    "starter": "The starting folder holds a package.json and src/main.ts run directly by Node, with a tests folder for node --test. The command, rxcheck, prints its name and runs a first smoke check: it reads one built-in prescription line for an invented product, 250 mg three times a day for 7 days, and prints the single dose, the daily dose of 750 mg, the 21 doses needed and the line smoke: 1 prescription, daily 750 mg, 0 alerts. Use only the Node.js standard library with no packages installed, no outside code and no network. Generated formularies, patient files, stock, journals and reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generator that writes an invented formulary of 3,000 products over 900 ingredients and 120 classes (about 1 MB) with made-up names, and 50,000 prescription lines (about 4 MB) in the shorthand with the expected single dose, daily dose per ingredient and total quantity computed by the generator in exact fractions.",
+      "expected": "All 50,000 lines are read and the single dose, daily dose per ingredient and total quantity equal the generator's exact values; a combination product reports a daily dose for each of its ingredients; and 500 planted unreadable lines are each refused with the position of the problem."
+    },
+    {
+      "n": 2,
+      "fixtures": "A generated interaction table of 20,000 entries (ingredient pairs, ingredient to class, class to class) with four severities; 4,000 patient files with 3 to 25 active prescriptions each (about 5 MB); and 20,000 new prescriptions with the expected interaction and duplication findings computed by the generator by brute force over ingredient pairs.",
+      "expected": "For all 20,000 new prescriptions the interactions and duplications reported equal the generator's lists exactly, with severity and the pair of ingredients named; a clash through a combination product names the ingredient inside it; and the worst severity sets the exit status."
+    },
+    {
+      "n": 3,
+      "fixtures": "Dose rules for 900 ingredients (about 6,000 rule rows); 10,000 generated patients from newborn to 98 years with weight, height, sex and a kidney blood result with its date; 40,000 prescriptions with the expected verdict and limit computed by the generator in exact fractions; and 60 hand-worked cases.",
+      "expected": "The verdict, the applicable limit and the percentage of the limit equal the generator's for all 40,000 prescriptions and the 60 hand-worked cases; the working printed for a child's dose shows weight, the per-kilogram rule, the cap and the result; and a patient with no recorded weight on a weight-based rule gives a specific warning, not a pass."
+    },
+    {
+      "n": 4,
+      "fixtures": "20,000 patients with 200,000 active prescriptions generated in memory from a seed; the 3,000-product formulary, 20,000-entry interaction table and 6,000 dose rule rows; and the saved findings of the earlier sessions with checksums.",
+      "expected": "A printed table shows prescriptions per second and peak memory before and after for each stage, with the full screen faster by a stated factor; a checksum of all findings for the 200,000 prescriptions is identical before and after; and the saved findings of earlier sessions are unchanged."
+    },
+    {
+      "n": 5,
+      "fixtures": "Allergy and condition records for the 10,000 patients, with 2,500 planted allergy conflicts (direct, cross-sensitivity, inactive ingredient) and 2,000 planted condition conflicts; cross-sensitivity groups and condition rules in table files; and 30,000 prescriptions with the generator's expected findings and expected top-ranked finding.",
+      "expected": "All 4,500 planted conflicts are found with their kind and none is reported for the patients without them; the top-ranked finding for each of the 30,000 prescriptions equals the generator's; and the count of alerts shown at the default level is printed beside the count held back."
+    },
+    {
+      "n": 6,
+      "fixtures": "A boundary generator producing 60,000 prescriptions in memory that sit on, just under and just over every band edge in the dose rules; a mangler producing 20,000 damaged formulary, table, patient and prescription inputs in memory; and an independent plain checker of about 250 lines sharing no code with the main one.",
+      "expected": "Main and independent checkers agree on all 60,000 boundary cases and on the 200,000-prescription set; all 20,000 damaged inputs end in a clear message with no uncaught exception; no case is found where a check that cannot be completed reports a pass; and the reply lists each fault found with its test."
+    },
+    {
+      "n": 7,
+      "fixtures": "Generated stock of 3,000 products in 9,000 lots across 4 locations kept in a stock file; a scripted fortnight of 30,000 dispensing events (supplies, part supplies, repeats, returns, expired-stock removals, deliveries) with the expected stock by lot and the expected controlled register after every day, from the generator.",
+      "expected": "After the scripted fortnight the stock of every lot equals the generator's, no lot was supplied past its expiry, the controlled register's running balance equals the stock of those products at every entry, and an attempt to supply more than is on the shelf is refused with what is available."
+    },
+    {
+      "n": 8,
+      "fixtures": "Equivalence data for the 3,000 products (same ingredient, strength, form and release type, plus a not-interchangeable flag on 150 of them); a scripted week of 8,000 supply requests of which 1,500 hit an empty shelf; and 3,000 scripted override decisions by 20 named staff with roles, with the expected journal contents.",
+      "expected": "For the 1,500 empty-shelf requests the substitute offered equals the generator's choice or none where none is allowed; the journal after the scripted week holds exactly the 3,000 override entries expected and verifies intact; changing one byte of the journal is reported at the right entry; and an override by a role not allowed for that severity is refused."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 4,000 patient files, the stock file and the saved reasons from forced supplies of the earlier sessions; the scripted dispensing fortnight and override week to replay on the new footing; and the expected patient lists, stock by lot and register from before the change.",
+      "expected": "After conversion the rebuilt medication list of every patient and the stock of every lot equal the old files exactly; replaying the fortnight and the week gives the same stock, register and findings as before; the force option no longer exists and is refused with a pointer to the override command; and no code path reads or writes the old files apart from the one-time conversion."
+    },
+    {
+      "n": 10,
+      "fixtures": "Forty saved sample runs covering shorthand reading, interactions, dose limits, allergies, ranking, dispensing, substitution, overrides and the journal conversion, with checksums of every output and of the journals, taken before the tidy-up.",
+      "expected": "The whole test suite passes; the same 40 saved samples give byte-identical findings, labels, registers and journals before and after; the independent checker still agrees on the 60,000 boundary cases; evening-screen speed is within a stated small margin; and the notes on how the program is organised describe the check shape, the patient picture and the table loader."
+    }
+  ]
+}

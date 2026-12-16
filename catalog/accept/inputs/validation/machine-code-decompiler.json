@@ -1,0 +1,62 @@
+{
+  "idea": "machine-code-decompiler",
+  "starter": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. The command, decomp, prints its name and runs a first smoke check: it decodes a built-in six-byte sequence for the register machine and prints the two instructions it found, load r1 with 7 and return, with the word decoded. Use only the C++ standard library, no outside code and no network. Generated machine images, listings, decompiled output and project files go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "400 generated assembly programs totalling 300,000 instructions, assembled by the project's own assembler into images of under 2 MB altogether, each with the assembler's listing of the true address of every instruction; and 20 hand-written programs with known answers, such as the sum of 1 to 100 printing 5050.",
+      "expected": "The disassembly of every image lists exactly the instruction addresses in the assembler's listing; assembling the disassembly again gives byte-identical images; and the interpreter prints the known answer for each of the 20 hand-written programs."
+    },
+    {
+      "n": 2,
+      "fixtures": "300 programs generated in a tiny structured language (conditions, loops, switches, functions) and compiled by the project's own small compiler at two settings, about 8,000 functions and 600 switch tables in all, images under 4 MB together; the compiler records every function's true blocks and edges.",
+      "expected": "The recovered set of functions equals the compiler's record for all 300 programs; block and edge sets equal the record for every function; and all 600 jump tables are found with the recorded number of cases."
+    },
+    {
+      "n": 3,
+      "fixtures": "The 8,000 compiled functions; 200 small functions for which the compiler records the source expression and condition trees; and 5 seeded input sets per program.",
+      "expected": "A new interpreter for the intermediate form prints the same output as the machine interpreter for all 300 programs on all 5 inputs; the printed statement count after folding is under 40 percent of the instruction count; and the 200 recorded conditions are recovered with the right comparison, signed or unsigned."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 8,000 functions with the compiler's count of each source construct per function; 60 hand-made graphs with the expected structured text; and the 150 functions with a second entrance into a loop.",
+      "expected": "The 60 hand-made graphs print exactly the expected text; all output parses under the project's own grammar; evaluating it prints the same output as the machine interpreter for all 300 programs on 5 inputs each; and the goto count is zero across the 7,850 functions without a two-entrance region."
+    },
+    {
+      "n": 5,
+      "fixtures": "The stored decompiled text of all 300 programs, the 60 hand-made graph outputs, and the stored disassembly listings and graph files of the 400 assembly images.",
+      "expected": "The whole test suite passes; every stored output, listing and graph file is reproduced byte for byte; an option prints a named function after any chosen pass; and the notes on how the program is organised list the passes in order with what each expects and leaves."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 8,000 functions with the compiler's record of each function's parameter count, whether it returns a value, and its number of locals.",
+      "expected": "Parameter counts equal the record for at least 99 percent of functions with every exception listed with its reason; return-value presence is right for all; no register name remains in the output of the 300 programs; and the evaluated output still equals the machine interpreter's on all 5 inputs."
+    },
+    {
+      "n": 7,
+      "fixtures": "20,000 seeded random small programs generated and compiled in memory, each run on 8 inputs; 500 images made from sound ones by flipped bytes, cut tails and corrupted tables; and 40 hand-written awkward assembly files, among them a block that jumps to itself, a function with no return, an empty function, a 3,000-case switch and conditions nested 200 deep.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the final 20,000 random programs print zero differences between evaluated output and the machine interpreter; none of the 500 damaged images crashes or runs past 5 seconds; and each of the 40 awkward files has a stated, tested outcome."
+    },
+    {
+      "n": 8,
+      "fixtures": "300 generated programs whose source uses structures, arrays, pointers and signed and unsigned values of 8, 16 and 32 bits, with the compiler's record of the true type of every parameter, local and global.",
+      "expected": "Pointer against integer is right for at least 95 percent of recorded variables, shown in a printed table by kind; field offsets and widths are fully recovered for at least 90 percent of recorded structures; and the output with types still evaluates equal to the machine interpreter."
+    },
+    {
+      "n": 9,
+      "fixtures": "A seeded generated image of 20,000 functions and about 4 MB of code, a second image holding one function of 50,000 blocks, and the stored decompiled text of both and of the 300 programs taken before any change; large output is written, checksummed and deleted straight after each run.",
+      "expected": "A table gives time per stage and peak memory before and after; the reply says where the time went in the three slowest stages; those three are measurably faster; and the checksums of all decompiled text equal the stored ones."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 4 MB image; a generated script of 2,000 annotation commands with the expected final set of names, comments and hints; and a second version of the image in which the generator changed 5 percent of the functions and shifted every address.",
+      "expected": "After the 2,000 commands, closing and reopening, every expected name, comment and hint is present in the output; reopening takes under a tenth of the time of a fresh analysis; and the annotated output differs from the plain output only on lines containing an annotation, by printed count."
+    }
+  ]
+}

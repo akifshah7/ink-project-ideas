@@ -1,0 +1,404 @@
+{
+  "version": 1,
+  "id": "chemical-process-flowsheet-simulator",
+  "title": "Chemical process flowsheet simulator",
+  "name": "flowsheet",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a steady-state simulator for chemical plants that I describe in a text file as unit operations joined by streams, and that works out every flow, composition, temperature and pressure with mass, atoms and energy all balancing. The hard part is that real plants feed material back on themselves, so the calculation has to find the loops, guess the torn streams and iterate to convergence dependably, while the phase-equilibrium calculations inside must not fail near bubble points, in single-phase regions or with trace compounds. It should end up with compound data and property models, flash calculations, mixers, splitters, exchangers, pumps, compressors, reactors and a staged distillation column, recycle solving with acceleration, design specifications that adjust a variable to meet a target, sensitivity studies, equipment sizing with rough costs, and saved cases that reopen exactly.",
+  "persona": "Process engineer who tries each change on generated plant files with recycle loops and reports what the commands printed, above all the stream tables, balance closures and convergence histories.",
+  "stack": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest. The command, flowsheet, prints its name and runs a first smoke check: it mixes two built-in streams of 60 and 40 kmol/h and prints smoke: 100.000 kmol/h out, mass balance closed. Use only the Python standard library, no outside packages and no network. Generated compound data, plant files, stream tables, reports and saved cases all go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Streams, compounds and a first plant",
+      "kind": "add",
+      "intent": "I'd like a steady-state chemical process simulator written in Python, named flowsheet, that reads a plant described as unit operations joined by streams and works out every stream. To begin, give me the compound list, streams carrying a molar flow per compound with temperature and pressure, mixers and splitters, and a plant file that wires them together. Calculate the units in the right order and print a stream table with a mass balance for each unit and for the whole plant.",
+      "fixtures": "A generated compound file of 12 compounds (name, formula, molar mass) and three generated plant files: two feeds into a mixer followed by a 30/70 splitter; a 40-unit chain of mixers and splitters; and a randomly wired 300-unit plant without loops made from a seed.",
+      "check": "The small plant's stream table shows 60 and 40 kmol/h mixing to 100 and splitting to 30.000 and 70.000; every unit's mass in minus mass out is below 1e-9 kg/h and so is the whole plant's; and the 300-unit plant is calculated in an order where every unit comes after the units feeding it, with that order printed.",
+      "followups": [
+        {
+          "when": "After the three plants balance",
+          "intent": "Work out molar masses and atom counts from the formulas themselves, including brackets and repeated groups, so later reaction checks can count atoms. Refuse formulas with unknown elements.",
+          "check": "Formulas such as C2H5OH and Ca(OH)2 give 46.068 and 74.093 g/mol within 0.001, an atom table per compound is printed, and a formula with an unknown symbol is refused with its position."
+        },
+        {
+          "when": "With formulas understood",
+          "intent": "Let feeds be given on a mole, mass or standard gas volume basis, as component flows or as a total with fractions, with unit suffixes for flow, pressure and temperature, and convert everything internally to one set.",
+          "check": "A feed given three ways (kmol/h, kg/h and t/d with mass fractions) produces identical stream rows, fractions that do not sum to one within 1e-6 are refused, and a missing unit suffix is reported with the line number."
+        },
+        {
+          "when": "Should a plant file be wired wrongly",
+          "intent": "Check the wiring before calculating: unknown unit types, a stream with two sources or no destination, a unit with a missing port, duplicate names. Report every problem at once with line numbers.",
+          "check": "A generated plant with nine wiring mistakes prints nine numbered messages in file order and calculates nothing; the corrected file calculates."
+        },
+        {
+          "when": "Next, more ways to split",
+          "intent": "Let a splitter be given by fractions, by a fixed flow on one outlet, or as a separator with a split fraction per compound, and refuse any setting that would need a negative flow.",
+          "check": "A separator sending 95 percent of one compound and 2 percent of the others to its top outlet gives the hand-worked flows, and a fixed outlet flow larger than the feed is refused with both numbers shown."
+        },
+        {
+          "when": "Once the splitters are in",
+          "intent": "Write the stream table to a file in a fixed-width and a comma-separated form with chosen columns and bases, and add a command that compares two stream tables and lists the differences above a tolerance.",
+          "check": "The two forms of the 300-unit table hold the same numbers to 10 digits, and comparing a table against a copy with three altered values lists exactly those three with their relative differences."
+        },
+        {
+          "when": "Where the wiring contains a loop",
+          "intent": "Recycle is for later, but do not go wrong silently now: detect when the units cannot be put in order and name the units and streams forming each loop.",
+          "check": "A plant with two separate loops prints both loops as lists of units and streams and stops with a message that loops are not yet solved."
+        }
+      ]
+    },
+    {
+      "theme": "Property models and flash calculations",
+      "kind": "add",
+      "intent": "Streams need real physical properties. Add heat capacity, enthalpy and vapour pressure correlations per compound, and the phase-equilibrium calculation that splits a stream into vapour and liquid at a given temperature and pressure. Add bubble and dew points too, and make the flash dependable at the edges: all vapour, all liquid, and compounds that barely condense or barely evaporate.",
+      "fixtures": "Generated property constants for the 12 compounds (heat capacity polynomial, three-constant vapour pressure equation, heat of vaporisation, critical temperature and pressure, acentric factor, heat of formation) and 5,000 generated flash cases over mixtures of 2 to 12 compounds, including 500 single-phase cases and 300 with trace compounds below a fraction of 1e-10.",
+      "check": "In every two-phase case vapour plus liquid equals the feed for each compound within 1e-10 relative and each vapour fraction equals its equilibrium ratio times the liquid fraction within 1e-8; single-phase cases report a vapour fraction of exactly 0 or 1; a two-compound case worked by hand in the tests matches to 6 digits; and the bubble temperature is below the dew temperature for every mixture.",
+      "followups": [
+        {
+          "when": "After the 5,000 cases pass",
+          "intent": "Add flashes for the other pairs of knowns I meet in practice: pressure with enthalpy for adiabatic units, pressure with vapour fraction, and later pressure with entropy. Each should find the temperature dependably even across a phase boundary.",
+          "check": "Taking each of 2,000 states to its enthalpy and flashing back at that pressure and enthalpy returns the starting temperature within 1e-6 K, including pure compounds where temperature stays fixed while vapour fraction moves."
+        },
+        {
+          "when": "With the other flash kinds in",
+          "intent": "Put enthalpy on one consistent basis, the elements at 25 C through heats of formation, with the liquid reached through the heat of vaporisation, so that reactors will balance later without special handling.",
+          "check": "For a pure compound at its boiling point the vapour and liquid enthalpies differ by exactly the heat of vaporisation at that temperature, and a closed cycle of heating, boiling, cooling and condensing returns to the starting enthalpy within 1e-8 relative."
+        },
+        {
+          "when": "Next, high pressure",
+          "intent": "Add a cubic equation of state for vapour and liquid: solve the cubic for the compressibility, pick the right root per phase, compute fugacity coefficients with binary interaction parameters, and iterate the equilibrium ratios.",
+          "check": "At 1 bar the results agree with the ideal model within 1 percent, at 50 bar they differ by a printed amount, and the cubic solver passes a test on 10,000 random cubics by substituting each root back."
+        },
+        {
+          "when": "Once the equation of state gives ratios",
+          "intent": "Derive enthalpy and entropy corrections from the same equation of state so compressors and valves at pressure are right, and prove they are consistent with each other.",
+          "check": "A test compares the analytic enthalpy correction with a numerical derivative of the fugacity terms at 500 random states and finds agreement within 1e-6 relative."
+        },
+        {
+          "when": "Should a flash settle on a false single phase",
+          "intent": "Add a stability test that checks whether a supposedly single-phase mixture would lower its free energy by splitting, and use it to start the flash properly near the critical region.",
+          "check": "Of 1,000 generated cases near the phase boundary at high pressure none returns identical vapour and liquid compositions, and each single-phase verdict is confirmed by the stability test's printed value."
+        },
+        {
+          "when": "For liquids that do not mix ideally",
+          "intent": "Add an activity-coefficient model with binary parameters for liquid mixtures such as an alcohol with water, used with the vapour pressure correlations.",
+          "check": "A generated pair whose parameters are built to give an azeotrope at a mole fraction of 0.894 at 1 bar shows equal vapour and liquid compositions there within 0.001, and a bubble temperature minimum at the same point."
+        },
+        {
+          "when": "Given several property methods",
+          "intent": "Let the plant file choose the method per plant or per unit, and add a command that tabulates properties of a mixture over a temperature or pressure range: phase fractions, enthalpy, density, molar volume.",
+          "check": "A table over 200 temperatures for a five-compound mixture shows vapour fraction rising from 0 to 1 between the printed bubble and dew points, with enthalpy continuous and rising throughout."
+        }
+      ]
+    },
+    {
+      "theme": "Heat, pressure and reaction units",
+      "kind": "add",
+      "intent": "Now the units that change temperature, pressure and composition: heaters and coolers, a two-stream heat exchanger, pumps, compressors and turbines with an efficiency, valves, a flash drum, and reactors given by conversion or by chemical equilibrium. Every unit must close its energy balance as well as its mass balance, and reactors must conserve atoms.",
+      "fixtures": "A generated 25-unit once-through plant making methanol from carbon monoxide and hydrogen (feed compression, heating, a reactor, cooling, a flash drum, a let-down valve) and 200 single-unit cases with random conditions for each unit type.",
+      "check": "For each unit, enthalpy in plus heat duty plus shaft work minus enthalpy out is below 1e-6 relative; carbon, hydrogen and oxygen atoms balance across each reactor to 1e-9; a compressor case with constant heat capacity ratio matches the hand-worked outlet temperature within 0.1 K; and each exchanger gives up on one side exactly the duty it takes up on the other.",
+      "followups": [
+        {
+          "when": "After the once-through plant balances",
+          "intent": "Let a heat exchanger be specified by an outlet temperature, a duty, a closest approach, or an area times coefficient, in counter-current or co-current flow, and catch temperature crossings that hide inside when one side condenses or boils.",
+          "check": "With a condensing hot stream cut into 20 segments the smallest approach is reported at an interior segment, a specification that would cross temperatures is refused with the segment named, and all four ways of specifying one exchanger give the same streams."
+        },
+        {
+          "when": "With exchangers specified flexibly",
+          "intent": "Do compression properly: follow constant entropy to the outlet pressure using the property model, apply the efficiency, and support several stages with cooling between them.",
+          "check": "For an ideal gas three stages with equal pressure ratios print equal work per stage and a total below the single-stage figure, and the entropy at the ideal outlet equals the inlet entropy within 1e-8 relative."
+        },
+        {
+          "when": "Next, pumps and valves",
+          "intent": "Pumps should compute work from liquid volume and pressure rise with an efficiency and warn when vapour reaches the inlet; valves should flash at constant enthalpy and show cooling on expansion.",
+          "check": "A pump case matches volume times pressure rise over efficiency within 0.1 percent, a two-phase pump feed prints a warning naming the stream, and enthalpy across each of 200 valve cases is equal within 1e-8 relative."
+        },
+        {
+          "when": "Once pressure changers work",
+          "intent": "Reactors with several reactions: conversions in series or in parallel on a named key compound, a check that no compound goes negative, heat of reaction from the formation enthalpies, and an adiabatic outlet temperature.",
+          "check": "A two-reaction case gives the hand-worked outlet flows, a conversion that would consume more than is present is refused with the limiting compound named, and the adiabatic temperature rise matches a hand calculation within 0.2 K."
+        },
+        {
+          "when": "When conversion is not known",
+          "intent": "Add an equilibrium reactor that finds the extents of the given reactions from equilibrium constants that depend on temperature, at fixed temperature or adiabatically, never letting a flow go negative on the way.",
+          "check": "The equilibrium constant recomputed from the outlet partial pressures equals the model's value within 1e-7 relative for each reaction, and raising pressure raises methanol conversion in the printed table."
+        },
+        {
+          "when": "Should a duty be awkward to supply",
+          "intent": "Give every heater, cooler and reactor a report line with duty and the temperature range over which it is needed, and total them per plant by heating and cooling.",
+          "check": "The plant summary lists each duty with inlet and outlet temperatures and totals that equal the sum of unit duties, and the whole-plant energy balance closes within 1e-6 relative."
+        }
+      ]
+    },
+    {
+      "theme": "Recycle loops solved to convergence",
+      "kind": "add",
+      "intent": "Real plants send unreacted material back to the front, so the units cannot simply be calculated once in order. Find the loops, choose which streams to guess, iterate until the guesses stop changing, and report how it went. I want it to converge dependably on nested loops and to tell me clearly when it cannot.",
+      "fixtures": "The methanol plant closed into a loop with a recycle compressor and a purge (30 units, one loop); a generated 60-unit plant with three nested loops; and 50 seeded random plants of 50 to 300 units with one to six loops each.",
+      "check": "The loop plant converges with every torn stream's compound flows, temperature and pressure changing by less than 1e-8 relative, and feed equals products plus purge within 1e-7 for mass and for each atom; an iteration history is printed; a 2 percent purge takes more iterations than a 10 percent purge; and all 50 random plants converge and print their loops and torn streams.",
+      "followups": [
+        {
+          "when": "After the loop plant converges",
+          "intent": "Find the loops properly: group the units that depend on each other, order the groups, and choose a small set of streams to tear that breaks every cycle, exactly for small groups and by a sensible rule for large ones.",
+          "check": "On 30 generated plants whose smallest tear set is known from how they were built the chosen set has that size whenever the group has at most 12 streams, and removing the torn streams leaves an orderable plant in every case."
+        },
+        {
+          "when": "With tear streams chosen well",
+          "intent": "Plain repeated substitution is slow when little is purged. Add a bounded secant acceleration per variable and a quasi-derivative update that treats all torn variables together, and compare the three.",
+          "check": "For the 2 percent purge case a printed table shows iteration counts for the three methods with both accelerated methods at under a quarter of plain substitution, all reaching the same stream table within 1e-7."
+        },
+        {
+          "when": "Should a loop not settle",
+          "intent": "Detect oscillation and divergence, fall back to damping, and when the limit is reached report the worst variable and its stream and keep the last iterate for inspection. Recognise the case where a compound has no way out of the plant.",
+          "check": "A loop with an inert compound and no purge stops with a message naming that compound as building up without an exit, and a deliberately oscillating case converges after damping is applied, as the history shows."
+        },
+        {
+          "when": "Next, the convergence test itself",
+          "intent": "Scale the tolerances so that large flows, trace compounds, temperature, pressure and enthalpy are all judged fairly, and a compound at 1e-12 of the stream cannot hold up convergence or hide an error.",
+          "check": "A case with a trace compound converges in the same iteration count as without it, and tightening the tolerance tenfold changes product flows by less than the looser tolerance."
+        },
+        {
+          "when": "Once tolerances are fair",
+          "intent": "Let me give estimates for torn streams in the plant file, and save converged results so the next run of a slightly changed plant starts from them.",
+          "check": "Restarting from saved results after a 1 percent feed change converges in no more than 4 iterations against the printed cold-start count, and a saved file from a differently wired plant is refused with the reason."
+        },
+        {
+          "when": "Where loops sit inside loops",
+          "intent": "Offer converging inner loops fully within each outer iteration or converging all torn streams together, and report cost for both.",
+          "check": "On the three-loop plant both ways reach the same stream table within 1e-7 and the reply's table gives unit calculations used by each."
+        },
+        {
+          "when": "Given a converged plant",
+          "intent": "Print a convergence report: per loop the torn streams, method, iterations and largest remaining change, then whole-plant mass, atom and energy closure.",
+          "check": "The report for a six-loop random plant lists six loops with their counts, and the closure lines agree with sums a test makes from the stream table."
+        }
+      ]
+    },
+    {
+      "theme": "Balance closure and flash failure hunt",
+      "kind": "reliability",
+      "intent": "I want you to try to break it. Go through every unit and property routine looking for conditions where balances do not close, a flash returns nonsense or never finishes, or a bad plant file gets past the checks, and compare results with independent calculations wherever you can. Fix what you find, each with a test that would have caught it, and give me the list.",
+      "fixtures": "20,000 generated flash cases concentrated on hard spots (within 0.01 K of bubble and dew points, near the critical point, one compound at a fraction of 1e-15, pressures from 0.01 to 300 bar); 500 random plants; 120 malformed files of every kind the program reads; and six hand-worked cases built into the tests.",
+      "check": "Every flash returns either a state that balances to 1e-9 and satisfies equilibrium to 1e-7 or a clear single-phase result, none taking more than 200 iterations; all 500 plants close mass, atoms and energy within the stated tolerances or report non-convergence with a reason; each malformed file gives a line-numbered message and none ends in a traceback; and the reply lists each fault with its new test.",
+      "followups": [
+        {
+          "when": "After the first list of faults is fixed",
+          "intent": "Check the flash against a wholly different method: for two- and three-compound mixtures, find the split with the lowest total free energy by direct search and compare.",
+          "check": "For 300 generated mixtures the direct search and the flash agree on phase count and on compositions within 1e-5, with any disagreement found on the way described in the reply."
+        },
+        {
+          "when": "With flashes cross-checked",
+          "intent": "Look at nothing: streams with zero flow, a splitter fed nothing, mixing two empty streams, a reactor with no key compound present, a column feed of zero. Each should pass through cleanly with defined temperature and pressure.",
+          "check": "A plant with one feed set to zero calculates without any division error, empty streams print zero flows with the temperature and pressure of their source, and a test covers each unit type."
+        },
+        {
+          "when": "Should conditions leave the range of the correlations",
+          "intent": "Find out what each property correlation does outside its fitted range, far below freezing or above the critical temperature, and make it extrapolate tamely and warn once per stream rather than return something absurd.",
+          "check": "A sweep from 50 K to 2,000 K finds heat capacities positive and vapour pressures rising throughout, with one warning per out-of-range stream in the report."
+        },
+        {
+          "when": "Where a save is interrupted",
+          "intent": "Go through every file the program writes, results, stream tables, reports, and make each either complete or absent after an interruption at any point, and make reading a damaged results file a clear refusal.",
+          "check": "A test that stops the writer at 50 random byte positions always leaves either the previous whole file or the new whole file, and a results file with a flipped byte is refused by its check value."
+        },
+        {
+          "when": "Finally, the loop solver",
+          "intent": "Start each of 40 loop plants from 100 random guesses for the torn streams and see whether they all arrive at the same answer; report any plant with more than one steady state or any guess that fails.",
+          "check": "The table prints, for each plant, how many of 100 starts converged and the largest spread between answers, below 1e-6 for all but those the reply identifies and explains."
+        }
+      ]
+    },
+    {
+      "theme": "Design specifications and sensitivity studies",
+      "kind": "add",
+      "intent": "I rarely know every input; more often I know a target. Let me state a specification, such as a product purity, an inert level in the recycle or an outlet temperature, name the variable the simulator may adjust to meet it, and have it solved along with the recycle loops. Add sensitivity studies that sweep an input and tabulate chosen results.",
+      "fixtures": "The methanol loop plant with three specifications (purge fraction adjusted to hold 5 percent inerts in the recycle, cooler duty adjusted for a 40 C drum, feed ratio adjusted for a hydrogen to carbon monoxide ratio of 2.05 at the reactor inlet) and a two-input sweep of 15 by 15 points.",
+      "check": "At convergence all three targets are met within 1e-6 relative with the adjusted values printed and inside their bounds; the sweep writes a 225-row table; and the row at one chosen grid point equals a standalone run at those inputs to 8 digits.",
+      "followups": [
+        {
+          "when": "After the three targets are met",
+          "intent": "Make the single-variable solve safe: bracket the answer inside the bounds, use a fast method with bisection as the fallback, and when the target cannot be reached report the closest achievable value and the bound that stopped it.",
+          "check": "Asking for 0.1 percent inerts with the purge limited to 20 percent stops with a message giving the lowest reachable inert level and the bound hit, and no evaluation falls outside the bounds in the printed history."
+        },
+        {
+          "when": "With bounded solves dependable",
+          "intent": "Several specifications pull on each other. Solve them together using measured sensitivities of each target to each adjusted variable, and compare with solving them one inside another.",
+          "check": "Both ways reach the same adjusted values within 1e-6 and the printed table shows the together method using fewer plant evaluations on the three-specification case."
+        },
+        {
+          "when": "Next, where specifications sit",
+          "intent": "Place each specification automatically at the right level relative to the loops it affects, and explain the placement in the report.",
+          "check": "For a specification that touches only units after the loop the report shows it solved outside the loop, and the plant evaluation count falls against forcing it inside."
+        },
+        {
+          "when": "Once placement is automatic",
+          "intent": "Add calculator lines to the plant file: small formulas that set one unit's parameter from other streams' values, such as an air flow of 1.1 times what the fuel needs, with names, arithmetic, brackets and unit checks.",
+          "check": "A furnace air flow follows a doubled fuel feed exactly at 1.1 times the requirement, a formula adding a temperature to a flow is refused with its line, and a formula that depends on its own result is reported as a loop."
+        },
+        {
+          "when": "For questions about trade-offs",
+          "intent": "Add a sensitivity table of chosen results to chosen inputs at the converged point, by small two-sided changes, with a warning when the convergence tolerance is too loose for the step used.",
+          "check": "For five inputs and six results the two-sided values agree with one-sided ones within 1 percent where the plant is smooth, and loosening the loop tolerance triggers the warning."
+        },
+        {
+          "when": "Given an objective",
+          "intent": "Let me maximise or minimise a formula of plant results over two or three bounded inputs with a search that needs no derivatives, reporting every evaluation.",
+          "check": "On the loop plant the search's best point for a profit formula lies inside the best cell of a 40 by 40 grid sweep of the same two inputs, using under 150 evaluations."
+        }
+      ]
+    },
+    {
+      "theme": "Units, properties and solver pulled apart",
+      "kind": "refactor",
+      "intent": "The unit operations have grown tangled with the property routines and with the loop solver: units call the flash code in half a dozen different ways, each declares its inputs its own way, and the solver reaches inside particular units. I want one clear contract for a unit, one doorway to properties, and a solver that knows nothing about any particular unit, so that adding a unit is a single file. Results must not change at all.",
+      "fixtures": "60 saved plants covering every unit, property method, loop method and specification so far, with their stream tables, convergence histories and reports saved before the work begins, each file under 500 KB.",
+      "check": "The whole test suite passes; all 60 plants give byte-identical stream tables, histories and reports before and after, with identical iteration counts; and the notes on how the program is organised describe the unit contract, the property doorway and the solver.",
+      "followups": [
+        {
+          "when": "After the 60 plants match",
+          "intent": "Give every unit one declaration of its ports and parameters, with units of measure, bounds and defaults, and have the plant reader, the checks and a help command all work from that declaration.",
+          "check": "The help command lists every unit with its ports and parameters straight from the declarations, the nine wiring-mistake messages are unchanged, and no unit has reading code of its own."
+        },
+        {
+          "when": "With declarations in one place",
+          "intent": "Put one object between units and properties: given temperature and pressure, pressure and enthalpy, pressure and vapour fraction or pressure and entropy, it returns the phases and their properties. Units stop calling flash routines directly.",
+          "check": "A search printed in the reply finds no unit file importing the flash routines, and the 60 saved outputs stay byte-identical."
+        },
+        {
+          "when": "Next, the solver",
+          "intent": "Express torn streams and specifications to the solver as plain lists of unknowns and mismatches, so the acceleration methods and the convergence report are written once and shared.",
+          "check": "The acceleration code exists once and is used for both tears and specifications, the solver imports no unit, and iteration counts on the 60 plants are identical."
+        },
+        {
+          "when": "Where messages are inconsistent",
+          "intent": "Errors and warnings are raised in many styles. Give each a code, a location (file and line, unit, stream) and one printing routine, and list all codes in the notes.",
+          "check": "Every one of the 120 malformed files still fails on the same line as before, each message now starts with a code, and the notes list every code with a one-line meaning."
+        },
+        {
+          "when": "Finally, a proof",
+          "intent": "Show the reorganisation worked by adding a simple new unit, a membrane that passes each compound in a given fraction at a pressure drop, as one file with its tests.",
+          "check": "The membrane unit is added in under 80 lines with no edit to the solver or reader, appears in the help output, and balances mass and energy in a test plant with a loop."
+        }
+      ]
+    },
+    {
+      "theme": "Staged distillation column",
+      "kind": "add",
+      "intent": "The big missing unit is a distillation column. Add a rigorous stage-by-stage column with a condenser and a reboiler, feeds and side draws on any stage, where each stage is at equilibrium and balances mass and energy. Solve it for a given reflux ratio and distillate rate first, then let me specify purities instead, and give me a shortcut estimate for stage counts and starting profiles.",
+      "fixtures": "Three generated cases: a nearly ideal two-compound split on 20 stages; a five-compound feed on 40 stages with a side draw; and the alcohol and water pair with its built-in azeotrope on 30 stages.",
+      "check": "On every stage each compound's balance is within 1e-8 relative and the energy balance within 1e-6, with fractions summing to one within 1e-10; the column's overall balance closes; a constant relative volatility case at total reflux matches the closed formula for minimum stages within 0.2 of a stage; and temperatures rise steadily from top to bottom in the printed profile.",
+      "followups": [
+        {
+          "when": "After the three columns balance",
+          "intent": "Add the shortcut design: minimum stages at total reflux, minimum reflux for the feed condition, a stage count at a multiple of minimum reflux and a feed stage, and use it to start the rigorous solve.",
+          "check": "For a hand-worked two-compound case the shortcut gives the expected minimum stages and minimum reflux within 1 percent, and starting from the shortcut profile cuts rigorous iterations against a flat start, as printed."
+        },
+        {
+          "when": "With a good starting profile",
+          "intent": "Solve the stage equations in the classic way: for each compound a three-diagonal set of balances across the stages, new stage temperatures from bubble points, then flows from the energy balances, repeated with damping.",
+          "check": "The three-diagonal solver agrees with full elimination on 1,000 random systems within 1e-10, and the column history shows the temperature changes shrinking each pass to below 1e-6 K."
+        },
+        {
+          "when": "Should that method stall",
+          "intent": "Wide-boiling and strongly non-ideal columns defeat the bubble-point method. Add a second method that corrects all stage temperatures, flows and compositions at once, using the banded block structure of the equations so the cost grows in step with the stage count.",
+          "check": "The five-compound case with a very light and a very heavy compound converges with the second method in under 15 passes where the first is reported as stalled, and doubling the stages roughly doubles the time per pass."
+        },
+        {
+          "when": "Next, what I actually specify",
+          "intent": "Let me ask for a distillate purity, a recovery, a stage temperature or a side-draw rate, and have reflux and product rates adjusted to meet them, with a clear message when two specifications conflict.",
+          "check": "Asking for 99.5 percent distillate purity and 99 percent recovery prints the reflux ratio and distillate rate found and meets both within 1e-6, and asking for purities that break the mass balance is refused before iterating."
+        },
+        {
+          "when": "Once specifications drive the column",
+          "intent": "Add the practical details: partial or total condenser with subcooling, a pressure drop per stage, stage efficiencies below one, and a liquid loop that is drawn off, cooled and returned higher up.",
+          "check": "With 70 percent efficiency the same purity needs a higher printed reflux, the cooled loop's duty appears in the energy balance, and the column still closes within the same tolerances."
+        },
+        {
+          "when": "For the azeotrope",
+          "intent": "The alcohol and water column cannot pass its azeotrope however hard it works. Show that and report the pinch rather than failing to converge.",
+          "check": "As reflux rises from 2 to 50 the distillate composition approaches 0.894 from below without passing it, and asking for 0.95 stops with a message naming the azeotrope as the limit."
+        },
+        {
+          "when": "Given a column inside a recycle loop",
+          "intent": "When the plant iterates, start each column solve from its last profile, and report column passes per plant iteration.",
+          "check": "In a loop plant with one column, total column passes over the whole solve fall by more than half against cold-starting every time, with the same stream table within 1e-7."
+        }
+      ]
+    },
+    {
+      "theme": "Property and flash call cost",
+      "kind": "optimise",
+      "intent": "Big plants with recycle call the property code an enormous number of times, and in Python that hurts. Measure a 400-unit plant with four loops and two columns from a cold start, tell me where the time goes, and bring it down substantially with every stream table unchanged to the printed digits.",
+      "fixtures": "A generated 400-unit plant (four loops, two 40-stage columns, 12 compounds) that makes about two million flash calls from a cold start, timed in memory with nothing but its 300 KB stream table saved; and the 60 saved plants as the reference for unchanged results.",
+      "check": "The reply gives a profile naming the top costs, wall time and flash call counts before and after, and at least a fivefold speed-up on the 400-unit plant; the 60 reference stream tables agree with the saved ones to 8 significant digits and the iteration counts are unchanged.",
+      "followups": [
+        {
+          "when": "After the first profile",
+          "intent": "Take repeated work out of the inner routines: constants gathered once per set of compounds, interaction parameter tables built once, no objects created per call, plain lists of numbers where dictionaries were used.",
+          "check": "The profile shows time per flash call down by a printed factor with call counts unchanged, and the 60 reference tables still agree to 8 digits."
+        },
+        {
+          "when": "With each call cheaper",
+          "intent": "Most flashes in a loop repeat nearly the same problem. Start each from the previous answer for that stream, with a safe fallback when the phase situation has changed.",
+          "check": "Average inner iterations per flash print as falling from about a dozen to three or fewer on the 400-unit plant, and 5,000 flashes started from deliberately wrong previous answers still reach the right result."
+        },
+        {
+          "when": "Should whole units be recalculated needlessly",
+          "intent": "Within a loop iteration skip any unit whose inlet streams and parameters have not changed since it was last calculated, proving the result is the same as recalculating.",
+          "check": "Unit calculations on the 400-unit plant fall by a printed share, and a checking mode that recalculates every skipped unit finds zero differences."
+        },
+        {
+          "when": "Next, studies with many runs",
+          "intent": "Spread sensitivity sweeps and multi-start checks over several processes with rows written in their fixed order, so a sweep's file is the same whatever the worker count.",
+          "check": "The 225-point sweep with 1, 2 and 4 workers writes byte-identical tables, and the printed wall times fall with workers."
+        }
+      ]
+    },
+    {
+      "theme": "Equipment sizing, costs and saved cases",
+      "kind": "add",
+      "intent": "Finally I want to get from a converged plant to equipment: exchanger areas, vessel sizes, column diameters, pump and compressor powers, with a rough cost for each and the utilities they use, in a report I can compare between cases. And I want a case to save completely and reopen later without recalculating.",
+      "fixtures": "The methanol loop plant with a product column (45 units); a generated sizing file (heat-transfer coefficients by service, hold-up times, a flooding factor, cost curves with size exponents, utility prices); and four case variants differing in pressure and purge.",
+      "check": "The report lists every unit with its size and cost; one exchanger's area equals duty over coefficient times mean temperature difference in a hand check within 0.1 percent; total utilities equal the sum of heater and cooler duties from the energy balance within 1e-6 relative; and a saved case reopens to a byte-identical stream table with zero iterations.",
+      "followups": [
+        {
+          "when": "After the first sizing report",
+          "intent": "Size exchangers properly: the logarithmic mean temperature difference by zones when a side changes phase, the correction for multi-pass shells, and more shells in series when that correction falls too low.",
+          "check": "A condensing case split into three zones gives a larger area than the single-zone figure by a printed amount, and a case with a correction factor under 0.75 is given two shells and says so."
+        },
+        {
+          "when": "With exchanger areas settled",
+          "intent": "Size vessels: a flash drum's diameter from the allowable vapour speed for droplets to settle, its length from liquid hold-up time, wall thickness from pressure, then steel mass and cost.",
+          "check": "For the plant's drum the printed diameter matches a hand calculation from the vapour flow and densities within 1 percent, and doubling design pressure raises wall thickness and cost in the report."
+        },
+        {
+          "when": "Next, the column",
+          "intent": "Work out column diameter from vapour and liquid loads on each stage against a flooding limit, real tray count from efficiency, height from tray spacing, and size the condenser and reboiler.",
+          "check": "The printed diameter is set by the most heavily loaded stage, which the report names, and the tray count equals theoretical stages over efficiency, rounded up."
+        },
+        {
+          "when": "Once equipment is sized",
+          "intent": "Assign a utility to every duty by its temperature, steam at several pressures, cooling water, refrigeration, and work out how much heat could be recovered between streams by the temperature-interval method, giving the least possible hot and cold utility and the pinch temperature.",
+          "check": "A four-stream case worked by hand in the tests gives the known pinch temperature and minimum utilities exactly, and for the plant the report shows current utilities above the minimum by a printed margin."
+        },
+        {
+          "when": "For comparing cases",
+          "intent": "Add a compare command that puts several saved cases side by side: key stream results, sizes, capital cost, yearly utility cost and a simple payback against a base case.",
+          "check": "The four variants produce a four-column table in which the higher-pressure cases show lower recycle compressor power and thicker reactor walls, and every figure matches the individual reports."
+        },
+        {
+          "when": "Given saved cases from earlier work",
+          "intent": "Give saved cases a version and a check value, keep reopening the results files written back when restarts were first added, and refuse damaged ones clearly.",
+          "check": "A results file saved in the earlier layout reopens and converges in zero iterations, a newer case with a flipped byte is refused by its check value, and both paths have tests."
+        }
+      ]
+    }
+  ]
+}

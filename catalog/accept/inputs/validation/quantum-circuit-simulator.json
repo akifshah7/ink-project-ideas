@@ -1,0 +1,62 @@
+{
+  "idea": "quantum-circuit-simulator",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest; the program is run as qsim. Its first smoke check prepares two qubits in an entangled pair with one half-turn gate and one controlled flip, and prints the four probabilities 0.5, 0, 0, 0.5. Use only the Python standard library, with no outside packages and no network access. Generated circuits, count tables and timing results go in scratch/, which is not kept in the repository and is kept under 30 MB in total."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "Twenty generated circuit files of 1 to 12 qubits with hand-worked or closed-form answers: entangled pairs, a three-qubit all-or-nothing state, uniform superposition, a 4-qubit transform to the frequency basis applied to a basis state, and rotations by known angles.",
+      "expected": "All twenty circuits print amplitudes within 1e-12 of the worked answers; the total probability prints as 1 within 1e-12; the 4-qubit frequency transform of basis state 5 gives 16 amplitudes of size 0.25 with phases stepping by 5 sixteenths of a turn; the bit order in the output matches the documented rule on an asymmetric test circuit."
+    },
+    {
+      "n": 2,
+      "fixtures": "Generated circuits for teleporting a qubit state with two mid-circuit measurements and conditional corrections, a 3-qubit bit-flip repetition code with syndrome measurement, and biased single-qubit rotations with known outcome probabilities of 0.1, 0.25 and 0.5.",
+      "expected": "Teleporting 50 random one-qubit states gives an output state matching the input within 1e-10 on every one of the four measurement branches; 100,000 shots of the 0.25 circuit land within 3 standard errors of 25,000; the same seed gives the identical count table twice."
+    },
+    {
+      "n": 3,
+      "fixtures": "The twenty circuits from the first session, limited to 8 qubits for the density matrix, and three noise files: uniform depolarising at 1 percent, amplitude damping at 5 percent on one qubit, and readout error flipping 2 percent of zeros and 3 percent of ones.",
+      "expected": "With no noise the density matrix equals the outer product of the state vector within 1e-12 on all circuits; the trace stays 1 within 1e-12 after every channel; a qubit put in state one and damped with strength 0.05 forty times shows population 0.95 to the 40th power, about 0.1285, to 6 places."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated 20-qubit circuit of 400 mixed gates (about a million amplitudes in memory, nothing written out), a 10-qubit noisy circuit of 200 gates, and the reference outputs for the small circuits.",
+      "expected": "The results file gives seconds per gate before and after for both runs; the 20-qubit final probabilities agree with the earlier implementation within 1e-12 on a 16-qubit version small enough to run both ways; all earlier tests pass unchanged."
+    },
+    {
+      "n": 5,
+      "fixtures": "Generated circuits from the restricted family: a 500-qubit chain of entangled qubits, random circuits of 5 to 10 qubits with 200 gates for cross-checking, and a repetition code on 101 qubits with planted bit flips.",
+      "expected": "On 300 random small circuits the measurement distribution from the table method equals the state-vector distribution exactly, including which outcomes are certain; measuring all 500 chained qubits gives all zeros or all ones in every shot; a circuit with a rotation by pi/8 is refused naming the gate and line."
+    },
+    {
+      "n": 6,
+      "fixtures": "3,000 random circuits from fixed seeds (1,000 general on 1 to 8 qubits, 1,000 restricted-family on up to 10, 1,000 with mid-circuit measurement and conditionals), 300 damaged circuit and noise files, and a slow reference that builds every gate as a full 2^n by 2^n matrix from tensor products.",
+      "expected": "Every general circuit matches the full-matrix reference within 1e-10; state vector, density matrix and table methods agree on all circuits where two or more apply; no damaged file produces a traceback, each gives a message with a line; each fault found is listed with its new test."
+    },
+    {
+      "n": 7,
+      "fixtures": "Layout files for a line of 8 qubits, a ring of 8, a 3 by 3 grid and a heavy-branch layout of 12, plus 200 random circuits of 4 to 8 qubits and the 6-qubit frequency transform, which needs every pair to interact.",
+      "expected": "Every rewritten circuit uses only native gates on joined pairs, verified by a separate checker; for all 200 circuits the rewritten form equals the original on every input up to overall phase and the final relabelling of qubits, within 1e-9; the frequency transform on the line prints the count of swaps added."
+    },
+    {
+      "n": 8,
+      "fixtures": "Forty circuits written in both styles by the generator (the pairs are known to be equal by construction), ten second-style files using gate definitions nested three deep, and 25 second-style files with one planted mistake each.",
+      "expected": "All forty pairs produce identical amplitudes within 1e-12 and identical count tables for the same seed; converting native to the second style and back yields a circuit equal on every input; each of the 25 broken files gives a message with line and column in that file's own terms."
+    },
+    {
+      "n": 9,
+      "fixtures": "A saved set of 150 runs covering both formats, all three methods, noise files, sampling seeds and the rewrite pass on four layouts, with outputs recorded before the work.",
+      "expected": "The whole test suite passes; all 150 saved runs give byte-identical output afterwards; the 20-qubit timing is within 5 percent of the recorded figure; the notes on how the program is organised describe the new arrangement."
+    },
+    {
+      "n": 10,
+      "fixtures": "A generated 4-qubit chain model with nearest-neighbour coupling and a transverse field whose lowest energy is found independently by power iteration on the full 16 by 16 matrix in the tests, a 2-qubit model with a closed-form answer, and a layered trial circuit of 12 angles.",
+      "expected": "Exact expectation values match the full-matrix reference within 1e-10 for 100 random observables and states; the parameter-shift gradient matches a finite-difference gradient within 1e-6; the minimiser reaches the 4-qubit lowest energy within 1e-3 of the independent value, printing energy per iteration."
+    }
+  ]
+}

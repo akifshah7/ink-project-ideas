@@ -1,0 +1,62 @@
+{
+  "idea": "symbolic-execution-engine",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder is a pyproject.toml, src/main.py and a tests folder for unittest. Its command, symex, prints its name and runs a first smoke check: it explores a four-instruction program that branches on whether its single input byte equals 42 and prints paths=2 followed by taken: input=42. Use only the Python standard library, no outside code and no network. Generated programs, clause files, test suites and coverage reports go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A written reference of the 40 or so instructions; 60 assembly programs written for the session with expected outputs (greatest common divisor, checksum, sorting 32 input bytes, a decimal number parser, a small state machine); and a table of 600 single-instruction cases with operands at the edges of 32 bits, expected results computed by separate plain integer code in the tests.",
+      "expected": "All 600 instruction cases pass; the 60 programs print their expected outputs for 5 input files each; the checksum program run on a 100,000-byte generated input matches the same checksum computed directly in the test, and the run reports its executed instruction count."
+    },
+    {
+      "n": 2,
+      "fixtures": "40 programs with one to three input bytes and a known number of feasible paths worked out by running every possible input through the interpreter (up to 16,777,216 inputs for three bytes, done once in memory and saved as a small table of path counts); among them a triangle classifier, a small arithmetic puzzle with one solution, and a state machine with unreachable states.",
+      "expected": "For all 40 programs the number of feasible paths equals the table; every reported path comes with one concrete input, and replaying that input in the interpreter follows exactly that path's branch directions; the arithmetic puzzle's input is found and unreachable states are reported as such."
+    },
+    {
+      "n": 3,
+      "fixtures": "A seeded generator of 3,000 random straight-line and branching programs of 20 to 200 instructions using every instruction, each run on 20 random inputs; 500 damaged program files; and the 600-case edge table reused with symbolic operands.",
+      "expected": "Across the 60,000 runs every register and every written memory byte agrees between the interpreter and the evaluated symbolic state after every instruction; each of the 600 edge cases agrees when both operands are symbolic, when one is and when neither is; the reply lists each difference found with a shrunk program, the fix and the test."
+    },
+    {
+      "n": 4,
+      "fixtures": "600 generated condition sets over 8-, 16- and 32-bit unknowns with planted solutions or planted contradictions (factor a 24-bit product of two primes, invert a checksum of four bytes, a system of mixed xor and add equations, x times x equal to a non-square); and 300 clause files in a plain text format, satisfiable and not, from 50 to 20,000 variables, each under 1 MB.",
+      "expected": "Every satisfiable condition set yields a model that the independent evaluator accepts, every planted contradiction is reported unsatisfiable, and for all 8-bit sets the answer equals exhaustive evaluation; the 24-bit factoring instance is solved in under a minute, with decisions, conflicts and learned clauses printed."
+    },
+    {
+      "n": 5,
+      "fixtures": "50 programs with planted faults reachable only through particular inputs (an off-by-one in a copy loop of input-chosen length, an index checked as signed but used as unsigned, a length field that wraps when 4 is added, a lookup table read after a guarded write), each tagged with the fault's line and kind, plus 30 similar programs where a correct guard makes the fault impossible.",
+      "expected": "All 50 planted faults are reported with the tagged line and kind and an input that reproduces the fault in the interpreter; none of the 30 guarded programs reports a fault; the wrap-around length case is found with a length within 4 of the top of the 32-bit range."
+    },
+    {
+      "n": 6,
+      "fixtures": "The 60 programs drawn from earlier sessions plus five larger generated ones of 2,000 to 5,000 instructions (a text-protocol parser, a checksum-guarded record reader, an interpreter for a tiny stack language), each with a path budget giving one to three minutes at the start; saved summaries of paths, faults and covered branches per program.",
+      "expected": "A table per program shows time and query counts before and after with the total at least three times lower; the sets of reported faults and covered branches are identical to the saved summaries, and every generated input still replays to its path."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 60-program measurement set with its saved summaries and timings; the 40 path-count programs; every test that names the old solver or the unconfirmed marking, 35 tests by a count taken at the start.",
+      "expected": "No source file refers to the old solver; the full suite passes with the 35 tests either moved to the remaining solver or replaced by an equivalent check; the 60 summaries are unchanged and total time is no worse than 5 percent above the last session's figure."
+    },
+    {
+      "n": 8,
+      "fixtures": "25 larger generated programs with known branch counts and planted deep faults: parsers with loops over an input of up to 64 bytes, a routine with 30 independent conditions in sequence, a maze walker where one input sequence of 24 moves reaches the exit, and the three large programs of the speed session.",
+      "expected": "Under the same budget of paths, the coverage-seeking order covers at least 20 percent more branches than depth-first on most of the 25 programs, per the printed table; the 30-condition routine finishes with state merging in under 100 states where plain forking would need over a thousand million; the maze exit input is found and replays."
+    },
+    {
+      "n": 9,
+      "fixtures": "The complete unittest suite; saved exploration records for 100 programs under fixed seeds and budgets, listing paths, inputs, faults, coverage and statistics, about 9 MB under scratch/ written before the change; the 60-program timing table.",
+      "expected": "All tests pass; the 100 saved records are reproduced byte for byte; total time on the 60 programs is within 5 percent of the table; and the notes on how the program is organised describe each layer and what it may import, enforced by a test that reads import lines."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 25 programs of the search session and the 50 planted-fault programs, with their known branch counts and fault tags; for five small programs the true smallest covering suite size, found by exhaustive search over subsets in the tests.",
+      "expected": "For each program the written suite replays to exactly the coverage and faults the report states; every planted fault has an input in the suite; on the five small programs the suite size is within one of the true smallest; suites and reports for all 75 programs total under 5 MB."
+    }
+  ]
+}

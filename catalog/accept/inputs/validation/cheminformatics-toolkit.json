@@ -1,0 +1,62 @@
+{
+  "idea": "cheminformatics-toolkit",
+  "starter": {
+    "language": "Python",
+    "marker": "pyproject.toml",
+    "build": "python3 -m compileall -q src",
+    "test": "python3 -m unittest discover -s tests",
+    "starter": "The starting folder holds a pyproject.toml, src/main.py and a tests folder for unittest. Its command, molkit, prints its name and runs a first smoke check: it reads the string CCO, counts 3 heavy atoms and 2 bonds, and prints the formula C2H6O. Use only the Python standard library, no outside code and no network. Generated molecule files, library folders and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generator, seeded, that builds 20,000 random valid molecules of 5 to 60 heavy atoms as graphs (chains, branches, rings, fused rings, charged and isotopic atoms) and writes each as a string along with its atom count, bond count, ring-bond count and formula known from construction; the file is about 1 MB.",
+      "expected": "All 20,000 strings parse, the atom, bond and ring-bond counts and the formula match the generator's figures for every one, and writing each molecule out and reading it back gives a graph with the same counts and the same formula."
+    },
+    {
+      "n": 2,
+      "fixtures": "A hand-built table of 120 ring systems with the expected answer for each (aromatic or not, and the number of aromatic atoms), covering five- and six-membered rings with nitrogen, oxygen and sulfur, fused systems, charged rings and rings with outside double bonds; plus 10,000 generated fused-ring molecules written both with alternating bonds and with lowercase atoms.",
+      "expected": "All 120 table entries get the expected answer, including benzene, pyridine, pyrrole, furan, the five-ring anion and the seven-ring cation as aromatic and the four- and eight-membered carbon rings as not; and for all 10,000 generated molecules the two spellings give the same aromatic atom set and the same formula."
+    },
+    {
+      "n": 3,
+      "fixtures": "The generator extended to write each of 5,000 molecules 20 times with random atom order, random branch order and random ring digits, with and without stereo marks, and to emit 2,000 pairs of different molecules that are close relatives (same formula, different connections or opposite handedness).",
+      "expected": "For each of the 5,000 molecules all 20 spellings give one identical canonical string; all 2,000 pairs of close relatives give two different strings; and reading a canonical string back and writing it again reproduces it exactly."
+    },
+    {
+      "n": 4,
+      "fixtures": "The 20,000-molecule file, the 120-entry ring table and the 5,000 by 20 spellings set, with their formulas, aromatic sets and canonical strings saved before the reorganisation.",
+      "expected": "The whole test suite passes, every saved formula, aromatic set and canonical string is byte-identical before and after, canonicalising the 20,000-molecule file takes no more than 5 percent longer than before, and the notes describe the model, the passes and what each one invalidates."
+    },
+    {
+      "n": 5,
+      "fixtures": "The generator extended to plant one of 60 known fragments (acid, amide, ester, nitro, halogen on an aromatic ring, fused ring pairs and so on) a known number of times into 20,000 molecules, recording per molecule which fragments it holds and how many times; about 1.5 MB.",
+      "expected": "For all 60 patterns the set of matching molecules among the 20,000 equals the generator's record exactly, the count of distinct matches per molecule equals the planted count, and each query over the whole file finishes in under 20 seconds."
+    },
+    {
+      "n": 6,
+      "fixtures": "A fuzzer that produces 200,000 strings by mutating valid ones (run in batches in memory, keeping only failures); 3,000 generated extreme molecules (500-atom chains, 30-ring fused sheets, cages, polycations, every element in the table); and a slow brute-force graph comparison used as the independent referee on molecules up to 12 atoms.",
+      "expected": "No fuzzed string causes an unhandled error, a hang beyond 2 seconds or runaway memory; for 50,000 pairs of small molecules the canonical strings are equal exactly when the brute-force referee says the graphs are the same; and the reply lists each fault found with the test added for it."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 20,000-molecule file; 2,000 generated families of 6 close analogues each made by small edits to one parent; a hand-worked table of 40 molecules with expected descriptor values; and an atom-contribution table written into the project.",
+      "expected": "A molecule scores 1.0 against any other spelling of itself, every analogue's nearest neighbour outside its own spelling lies in its own family for at least 95 percent of the 12,000 analogues, fingerprints are identical across runs and machines' hash settings, and all 40 hand-worked descriptor rows match."
+    },
+    {
+      "n": 8,
+      "fixtures": "A generated incoming stream of 60,000 records with names, of which 12,000 are respellings of earlier ones, 3,000 are salts of earlier ones and 500 are invalid, delivered in 6 batch files of about 0.5 MB each; the library folder stays under 20 MB.",
+      "expected": "After loading the 6 batches the library reports 45,000 distinct parent structures, 12,000 respellings and 3,000 salt forms linked to existing parents, and 500 rejects with reasons; closing and reopening gives the same counts; and an exact search for any respelling returns the stored entry with all its names."
+    },
+    {
+      "n": 9,
+      "fixtures": "A generated library of 150,000 distinct molecules built in memory and written in segments of under 6 MB each, about 20 MB in the folder and removed after the measurements; 40 saved queries (20 substructure, 20 similarity) with their result lists recorded before the work.",
+      "expected": "A printed table gives time and peak memory before and after for loading, 1,000 exact lookups, the 20 substructure queries and the 20 similarity queries; substructure search is at least 10 times faster on average; and all 40 result lists are identical before and after."
+    },
+    {
+      "n": 10,
+      "fixtures": "A writer in the generator that emits 10,000 of the known molecules as connection-table records with 2 to 6 data fields each, in both the older fixed-column layout and the newer extended layout, about 6 MB per file and removed after each run; plus three small library folders saved by the builds of the previous two sessions.",
+      "expected": "All 10,000 records read from either layout give the same canonical strings as the original line notation, data fields arrive as stored fields in the library, writing them out and reading them back changes nothing, the three older library folders open and pass verify, and the earlier test suite passes untouched."
+    }
+  ]
+}

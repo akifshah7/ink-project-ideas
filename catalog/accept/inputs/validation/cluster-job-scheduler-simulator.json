@@ -1,0 +1,62 @@
+{
+  "idea": "cluster-job-scheduler-simulator",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package. The command, clustersched, prints its name and runs a first smoke check: it places three built-in tasks on one built-in machine with 4 processors, first come first served, and prints their start times 0, 0 and 5 with the word placed. Use only the Go standard library, no outside code and no network. Generated traces, outcome files, saved simulation state and experiment results go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A seeded generated trace of 500 machines in 3 sizes and 150,000 tasks in 30,000 jobs spread over a simulated week, about 6 MB; and 12 hand-worked traces of at most 10 tasks with the start and finish time of every task written out.",
+      "expected": "The 12 hand-worked traces give exactly the written start and finish times; on the week-long trace every task finishes, a checker finds no machine over its processor or memory capacity at any second, a summary prints mean, median and 95th percentile wait and mean utilisation; and two runs with the same seed print identical output."
+    },
+    {
+      "n": 2,
+      "fixtures": "The week-long trace with three resources per task; and 200 packing-only cases of 1,000 long tasks all arriving at time zero, each built by the generator by cutting N full machines into pieces, so the smallest possible number of machines is known to be N.",
+      "expected": "On the 200 cases no policy uses fewer than N machines or overfills one, the best policy's mean is within 10 percent of N, and a table prints machines used per policy; on the week-long trace a table prints peak machines in use and mean wait per policy."
+    },
+    {
+      "n": 3,
+      "fixtures": "40 saved runs covering each policy and option on the hand-worked, packing and week-long traces, each with its stored outcome file and summary.",
+      "expected": "The whole test suite passes; all 40 runs reproduce their stored outcome files and summaries byte for byte; a sample policy that always picks the last machine is added as one file in the tests; and the notes on how the program is organised describe the core, the policy interface and the listeners."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated trace with 8 tenants of very different shapes, some processor-heavy and some memory-heavy, one of them submitting 60 percent of all work; and 20 hand-worked small cases, including the classic one of 9 processors and 18 units of memory shared by a tenant whose tasks need 1 processor and 4 memory and one whose tasks need 3 processors and 1 memory, where the right answer is 3 tasks and 2 tasks.",
+      "expected": "The 20 hand-worked cases give exactly the written allocations; with the cluster saturated and equal weights each tenant's largest share is within 5 percent of the others', against over 50 percent held by the big tenant under first come first served; and a printed fairness index between 0 and 1 is at least 0.95."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated trace with 3 priority classes, 10 percent of it production, including 300 large jobs that need 50 machines at once, every task carrying a declared run time; and 15 hand-worked cases covering eviction choice and reservations.",
+      "expected": "The 15 hand-worked cases match exactly; the production 95th percentile wait is under 60 simulated seconds where plain first come first served gives hours; work lost to eviction is printed; with exact declared run times every large job starts no later than the reservation made for it; and utilisation with backfilling is not below that without."
+    },
+    {
+      "n": 6,
+      "fixtures": "A seeded trace of 500,000 tasks on 10,000 machines over a simulated month, generated in memory and never written to disk; the outcome checksums of that trace under 6 policies taken with the stepped loop before any change; and the 40 saved runs.",
+      "expected": "A table gives run time and peak memory per policy before and after; the reply says where the time went; the month-long run is at least 20 times faster; and outcome checksums for the 6 policies and the 40 saved runs equal the stored ones under both the stepped and the event-driven core."
+    },
+    {
+      "n": 7,
+      "fixtures": "A generated cluster of 2,000 machines in 40 racks, the 150,000-task trace, and a seeded failure plan of about 300 machine failures, 2 rack outages and one rolling maintenance of every machine.",
+      "expected": "Resuming from state saved at 5 different simulated times gives outcome files byte-identical to the uninterrupted run; the observed failure count and availability are within a stated tolerance of the configured rates; and every task either finishes exactly once or is reported failed after its retries, with lost and restarted counts printed."
+    },
+    {
+      "n": 8,
+      "fixtures": "60 saved runs with stored outcome files and utilisation series, 5 state files saved while the stepped loop was in use, and 10 settings files that still name the stepping option.",
+      "expected": "A search finds no stepping code and no stepping option; a settings file naming it gets a clear message that it has been removed and what to use; the 60 runs reproduce their outcome files byte for byte; and the test suite passes with no fewer tests than before."
+    },
+    {
+      "n": 9,
+      "fixtures": "A plan of 6 policies at 3 load levels with 10 seeds each, 180 runs of 50,000 tasks generated in memory; among the policies, two that are the same policy under different names and two known from earlier sessions to differ widely.",
+      "expected": "The table has 18 rows with mean and interval; the same-policy pair is reported as exactly no difference and the widely differing pair as a real difference; running the plan again gives a byte-identical report; and the capacity search names a machine count at which the target is met while one step fewer misses it."
+    },
+    {
+      "n": 10,
+      "fixtures": "3,000 seeded random small traces run under every policy with a rule checker; waiting-line cases at 5 load levels on 10 identical machines with 200,000 tasks each, generated in memory; and 250 malformed trace, settings and state files.",
+      "expected": "The reply lists each fault found with its cause; every fix has a named test that fails on the old code; the 3,000 traces print zero rule violations under every policy; simulated mean wait is within 3 percent of the formula at each of the 5 loads; and each of the 250 malformed files gets a clear message with a line number or field."
+    }
+  ]
+}

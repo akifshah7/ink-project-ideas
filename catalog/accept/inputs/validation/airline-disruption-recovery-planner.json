@@ -1,0 +1,62 @@
+{
+  "idea": "airline-disruption-recovery-planner",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package. Its command, reaccom, prints its name and runs a first smoke check: for a built-in line of three flights with turnaround gaps of 40 and 25 minutes it delays the first by 60 minutes and prints the knock-on delays 60, 20 and 0. Use only the Go standard library, no outside code and no network. Generated schedules, events, crew and booking files and all plans go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated one-day schedule from a fixed seed with 30 airports in 6 time zones, 120 aircraft of 3 fleet types and 800 flights, plus a hand-worked line of 6 flights for one aircraft with known gaps between them.",
+      "expected": "The schedule loads and prints 800 flights, 120 aircraft and 30 airports; delaying the first flight of the hand-worked line by 50 minutes prints knock-on delays of 50, 35, 35, 10, 0 and 0 minutes as the gaps absorb it; every aircraft's flights join up airport to airport."
+    },
+    {
+      "n": 2,
+      "fixtures": "The 800-flight day with 12 generated event files of rising severity, from one late aircraft to a 3-hour closure of the busiest airport, and a hand-worked small day of 12 flights with 2 events.",
+      "expected": "For the hand-worked day the output lists the delayed flights, the 2 that cannot operate and the total cost exactly as worked; for each of the 12 event files it prints flights delayed, flights that cannot operate, curfew breaches and a cost total."
+    },
+    {
+      "n": 3,
+      "fixtures": "40 generated small cases of up to 8 flights and 3 aircraft whose best cost a test finds by trying every possibility, and the 800-flight day with 10 planted disruptions for each of which the generator knows a swap that removes all knock-on delay.",
+      "expected": "On all 40 small cases the plan's cost equals the exhaustive best; on the 10 planted disruptions the plan costs no more than the generator's known answer; every plan passes the line check from the first session."
+    },
+    {
+      "n": 4,
+      "fixtures": "Saved in scratch/ before any change: 50 outputs covering do-nothing reports for the 12 event files, aircraft plans for the 40 small cases and the planted disruptions, and query output.",
+      "expected": "All 50 saved outputs are byte-identical before and after, the whole test suite passes, the schedule type has no method that alters it, and the notes describe schedule, events, changes and the resulting day."
+    },
+    {
+      "n": 5,
+      "fixtures": "600 generated crew members, captains, first officers and cabin crew, in 250 pairings over the 800-flight day with 40 reserves at 5 bases, and 30 small cases of up to 6 flights and 4 crews with the best answer found exhaustively in a test.",
+      "expected": "On the 30 small cases the crew plan's cost equals the exhaustive best; on the 10 planted disruptions every kept flight has a full legal crew or is listed as uncovered; every crew's day passes the duty rules."
+    },
+    {
+      "n": 6,
+      "fixtures": "A 3,000-flight day with 400 aircraft, 2,000 crew and 40 events generated in memory from a fixed seed and not written to disk, with the plan costs and a checksum of the change lists recorded before any change, plus the 70 small cases with exhaustive answers.",
+      "expected": "A printed table gives seconds and peak memory for each planner before and after, the total is at least 5 times faster, the plan cost on the big day is unchanged, and all 70 small cases still equal the exhaustive best."
+    },
+    {
+      "n": 7,
+      "fixtures": "The 60,000 passengers in about 22,000 booking groups, a file under 3 MB, over the 800-flight day with the plans from earlier sessions, and 30 small cases of up to 6 groups and 5 flights with the best cost found exhaustively in a test.",
+      "expected": "On the 30 small cases the rebooking cost equals the exhaustive best; on the big day every disrupted passenger is either rebooked on flights with seats, kept overnight or refunded, no flight carries more than its seats, and the totals print by outcome."
+    },
+    {
+      "n": 8,
+      "fixtures": "500 seeded random days of 200 flights with 1 to 15 random events each, generated in memory, and a folder in scratch/ of 150 broken schedule, event, crew and booking files, each damaged in one named way with the message expected.",
+      "expected": "The separate checker passes every plan from all 500 days after the fixes, the reply lists each fault found beside the test added for it, and all 150 broken files are refused with file, line and reason and no crash."
+    },
+    {
+      "n": 9,
+      "fixtures": "30 seeded days of 800 flights with 5 to 20 events carrying known-at times, the full crew and booking data, and 20 small joint cases whose best total cost a test finds exhaustively.",
+      "expected": "On the 20 small cases the joint plan equals the exhaustive best total; on the 30 days the joint plan's total cost is never above the one-after-another plan's and is lower on most, with both totals printed; every plan passes the separate checker."
+    },
+    {
+      "n": 10,
+      "fixtures": "The 30 seeded days with events, crews and bookings, and for one small day an expected set of instruction files written by hand.",
+      "expected": "For each day the planner prints 3 plans side by side with cancellations, delay minutes, passengers late, crew changes and total cost; choosing one writes instruction files; for the small day the files match the hand-written set exactly."
+    }
+  ]
+}

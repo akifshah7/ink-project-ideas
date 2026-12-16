@@ -1,0 +1,62 @@
+{
+  "idea": "call-record-rating-and-mediation",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package. Its command, cdrrate, prints its name and runs a first smoke check: it prices a built-in 61-second call at 0.120 a minute, charged as a whole first minute then per second, and prints the charge 0.122 with the word exact. Use only the Go standard library, no outside code and no network. Generated switch files, tariffs, state, rated records and invoices go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A generated file of 50,000 delimited rows from a fixed seed, under 5 MB, mixing voice calls, messages and data sessions, with 1,000 planted bad rows of 8 kinds whose counts the generator reports.",
+      "expected": "The read prints 50,000 rows in, 49,000 accepted and 1,000 rejected, the rejected counts by reason equal the generator's for all 8 kinds, and the accepted records are written in the common form."
+    },
+    {
+      "n": 2,
+      "fixtures": "20 generated files of 10,000 rows for one day in which 300 long calls are split into 2 to 9 partials, some out of order and some across files, with 500 exact duplicate rows, one file delivered twice and one sequence number missing.",
+      "expected": "Exactly 300 joined calls come out with total durations equal to the generator's, 500 duplicates are dropped and listed, the twice-delivered file is refused as already processed, and the missing sequence number is reported."
+    },
+    {
+      "n": 3,
+      "fixtures": "The same 50,000 calls expressed by the generator in all three formats, each file under 6 MB, so the common records from each must be identical apart from the switch name, plus the saved outputs from the first two sessions.",
+      "expected": "The common records read from the fixed-width and binary files equal those from the delimited file for all 49,000 good rows, the same 1,000 bad rows are rejected for the matching reasons, and the saved outputs for the first switch are byte-identical."
+    },
+    {
+      "n": 4,
+      "fixtures": "A generated tariff with 3 plans, 400 destination prefixes of 1 to 9 digits, peak, off-peak and weekend bands and 10 public holidays, 3,000 subscribers, 100,000 common records, and 40 calls priced by hand.",
+      "expected": "The 40 hand-priced calls come out exact to a thousandth of a currency unit, every chargeable record gets a charge or a stated reason for none, and the total by plan prints with the count of records."
+    },
+    {
+      "n": 5,
+      "fixtures": "A generated folder in scratch/ of 240 broken input files, 80 per format, each damaged in one named way with the outcome expected, under 4 MB in all, plus random byte-level damage applied in memory to 3,000 good files of 100 rows.",
+      "expected": "All 240 broken files are rejected with file, position and reason, none of the 3,000 randomly damaged files crashes the program or yields a record that fails validation, and the reply lists each fault found beside its new test."
+    },
+    {
+      "n": 6,
+      "fixtures": "3,000 subscribers on 5 plans with allowances, 400 of them with add-on bundles, a month of 150,000 records in files of under 2 MB each, and 6 subscribers whose whole month is worked by hand.",
+      "expected": "The 6 hand-worked subscribers show the expected allowance used, allowance left and overflow charged; over all subscribers no allowance goes below zero; allowance used plus overflow equals total usage for minutes, messages and megabytes."
+    },
+    {
+      "n": 7,
+      "fixtures": "500,000 seeded records for 3,000 subscribers generated in memory in the three formats and not written to disk, with a checksum of the rated output and of the reject and duplicate lists recorded before any change.",
+      "expected": "A printed table gives records per second and peak memory per stage before and after, the whole run is at least 5 times faster, and the three checksums are identical."
+    },
+    {
+      "n": 8,
+      "fixtures": "2,000 accounts holding the 3,000 subscribers over 3 cycle days, the month of 150,000 rated records, 150 mid-month joins, leavers and plan changes, and 5 accounts whose bills are worked by hand.",
+      "expected": "The 5 hand-worked bills match to the cent; for every account the invoice lines add to its total; the bill run's total equals the rated charges for the period plus fees less discounts plus tax, to the cent."
+    },
+    {
+      "n": 9,
+      "fixtures": "The month of 150,000 records with 2,500 planted to fail rating for 4 reasons, a tariff correction affecting about 9,000 rated calls of which a third are already billed, and daily control totals as each switch would report them.",
+      "expected": "The 2,500 records are parked by reason matching the generator, after the fixes are loaded they are released and rated, and the reconciliation shows for every switch and day that records received equal rejected plus duplicate plus joined plus parked plus rated."
+    },
+    {
+      "n": 10,
+      "fixtures": "Saved in scratch/ before any change: outputs of 45 runs covering the three formats, the 20-file day, rated months, invoices for 200 accounts, rerating and every reconciliation report, under 25 MB in all.",
+      "expected": "All 45 saved outputs are byte-identical before and after, the whole test suite passes, state files written before the change are still read, and the notes describe the stages, the state store and the balancing."
+    }
+  ]
+}

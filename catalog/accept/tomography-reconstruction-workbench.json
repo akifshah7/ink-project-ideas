@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "id": "tomography-reconstruction-workbench",
+  "title": "Tomography reconstruction workbench",
+  "name": "ctrecon",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I want a workbench where I can describe a test object, simulate what an X-ray scanner would measure as it turns around it, rebuild the cross-section from those measurements and put a number on how close the result is to the object I started with. The hard part is that small slips in geometry, filtering or interpolation show up as streaks, rings and shading that look like anatomy, so every stage has to be checked against exact line integrals and known answers. It needs test objects made of simple shapes, parallel-beam and fan-beam scanning, filtered back-projection with a choice of filters, photon noise and a many-energy beam, iterative rebuilding by algebraic and statistical methods with smoothing penalties, corrections for rings, metal, shading and an off-centre axis, cone-beam volumes, image-quality measurements, and study runs that resume.",
+  "persona": "Imaging engineer who tries each change on test objects whose exact values are known and reports the error figures and timings the commands printed.",
+  "stack": {
+    "language": "C++",
+    "marker": "CMakeLists.txt",
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build --output-on-failure",
+    "starter": "The starting folder is a CMake project for one executable with a CTest smoke test. Its command, ctrecon, prints its name and runs a first smoke check: it computes the line integral through the centre of a disc of radius 40 mm and density 0.02 per mm and prints 1.6000. Use only the C++ standard library, no outside code and no network. Generated test objects, measurement files, rebuilt slices as plain grey image files and result tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Test objects and exact parallel projections",
+      "kind": "add",
+      "intent": "I'm putting together a tomography reconstruction workbench, written in C++ and called ctrecon, that simulates scanner measurements of test objects and rebuilds cross-sections from them. To start I need the objects and the measurements: a text description of an object as overlapping ellipses and rectangles with densities, a way to draw it on a pixel grid, and a parallel-beam scan that computes the exact line integral through the object for every detector position at every angle and saves the result.",
+      "fixtures": "A built-in head-like test object of ten ellipses with densities differing by 1 to 2 percent in the interior, a generated object of 30 random ellipses, and a single centred disc; scans of 720 angles over half a turn by 729 detector positions, saved as a numeric file of about 4 MB and as a 16-bit grey picture.",
+      "check": "For the centred disc every angle's measurements equal the closed-form chord lengths times density to 1e-12; for the head-like object the sum of each angle's measurements times the detector spacing equals the object's total mass, the same at all 720 angles to 1e-9; and the saved picture's checksum is identical across two runs.",
+      "followups": [
+        {
+          "when": "After the mass is the same at every angle",
+          "intent": "Check the next consistency rule as well: the centre of mass seen at each angle must trace a pure sine curve over the turn, with the amplitude and phase given by the object's true centre of mass.",
+          "check": "For the 30-ellipse object the first moment of each angle's measurements fits a sine with residual below 1e-9, and the amplitude and phase recover the centre of mass computed directly from the shapes."
+        },
+        {
+          "when": "With both rules holding",
+          "intent": "Add rotated ellipses, rectangles, triangles and polygons to the object language, with shapes adding or replacing density where they overlap, and exact line integrals for each kind.",
+          "check": "For 200 random rays through an object using every shape kind, the exact integral agrees with a fine numerical integration along the ray to 1e-6, and a rotated rectangle scanned along its diagonal gives the hand-worked chord length."
+        },
+        {
+          "when": "Once every shape has an exact integral",
+          "intent": "Model the detector honestly: each element has a width and the source has a size, so a measurement is an average over a small bundle of rays, not a single line.",
+          "check": "With element width set to the spacing, the measurement at a sharp disc edge takes values strictly between inside and outside in proportion to the covered fraction within 1 percent, and with width zero the earlier exact values are reproduced."
+        },
+        {
+          "when": "Should an object file contain mistakes",
+          "intent": "Report object and scan description mistakes with the line and the reason: negative sizes, a shape wholly outside the field of view, a detector too narrow to see the object, zero angles, unknown keys.",
+          "check": "Ten generated broken descriptions each give a one-line message with the line number, and the too-narrow detector case states the object's extent against the detector's coverage in millimetres."
+        },
+        {
+          "when": "For drawing the object as pixels",
+          "intent": "Rasterise the object with proper area coverage at the edges so it can serve as the truth image later, and write it as a 16-bit grey file with the value scale recorded.",
+          "check": "The pixel sum times pixel area of the rasterised head-like object at 512 by 512 equals the analytic mass within 0.01 percent, and edge pixels of the disc hold fractional values matching the exact covered area within 0.5 percent."
+        },
+        {
+          "when": "Given exact scans and a truth image",
+          "intent": "Give the measurement file a proper header with the geometry, units and a checksum, and an inspect command that prints it with basic statistics.",
+          "check": "The inspect command prints angles, detector count, spacing, the minimum and maximum integral and the checksum, and a file with one changed byte is refused with a checksum message."
+        }
+      ]
+    },
+    {
+      "theme": "Filtered back-projection of parallel scans",
+      "kind": "add",
+      "intent": "Now rebuild the slice. Filter each angle's measurements with the ramp-shaped filter the theory calls for, smear the filtered values back across the image along the directions they were measured, and give me the rebuilt slice with its error against the truth image. I want a choice of smoothing windows on the filter and of interpolation between detector positions, because those choices decide sharpness against noise.",
+      "fixtures": "The 720 by 729 scans of the disc, the head-like object and the 30-ellipse object from the first session, with truth images at 512 by 512; rebuilt slices are saved as 16-bit grey files of about 0.5 MB each.",
+      "check": "The centred disc's interior is rebuilt flat with mean within 0.3 percent of the true density and no offset outside the disc beyond 0.2 percent of the density; the head-like object's root-mean-square error inside the skull is below 1 percent of the density range; and the three low-contrast interior ellipses are each distinguishable, with mean differences within 15 percent of the true differences.",
+      "followups": [
+        {
+          "when": "After the disc comes back flat",
+          "intent": "Write the Fourier transform yourself, for power-of-two lengths with zero padding, and build the ramp filter from its exact band-limited form in the detector domain so the average level of the image is right.",
+          "check": "The transform followed by its inverse returns 4,096 random values to 1e-12, its output matches a direct slow summation on 64 points, and switching to a ramp built naively in the frequency domain produces a measurable drop in the disc's mean that the test detects."
+        },
+        {
+          "when": "With the level correct",
+          "intent": "Offer the plain ramp and at least three windows that roll it off, a sinc-shaped one, a cosine and a raised cosine, with an adjustable cutoff, and print sharpness and noise for each.",
+          "check": "A table for the four filters shows edge width at the disc boundary rising and background ripple falling from the plain ramp to the raised cosine, with every filter's disc mean within 0.5 percent of truth."
+        },
+        {
+          "when": "Once filters can be chosen",
+          "intent": "Offer nearest, linear and cubic interpolation along the detector during back-projection and report what each does to error and to fine detail.",
+          "check": "On the head-like object linear beats nearest by at least 20 percent in root-mean-square error, cubic preserves a planted pattern of 1-pixel bars with higher contrast than linear, and all three give the same disc mean within 0.3 percent."
+        },
+        {
+          "when": "Should too few angles be used",
+          "intent": "Show what under-sampling does: rebuild with 45, 90, 180, 360 and 720 angles and report the streak level outside the object, and state the rule of thumb for how many angles a detector of this size needs.",
+          "check": "The printed table shows streak amplitude outside the object falling as angles rise and levelling off past roughly 1.5 times the detector count, and the 45-angle slice shows streaks at least 10 times stronger than the 720-angle one."
+        },
+        {
+          "when": "For rebuilding only part of the slice",
+          "intent": "Let me rebuild any region at any pixel size and rotation, not just the full square, so I can zoom on a detail without rebuilding everything.",
+          "check": "A 128 by 128 zoom on one small ellipse at a quarter of the pixel size agrees with the analytically rasterised truth of that region within 1.5 percent of the density range, and takes under a tenth of the full slice's time."
+        },
+        {
+          "when": "Given scans over a full turn",
+          "intent": "Accept scans over a full turn as well as half a turn and any starting angle, weighting them correctly, and check both give the same slice.",
+          "check": "A full-turn scan of 1,440 angles and the half-turn scan of 720 rebuild to slices that differ by less than 0.05 percent of the density range, and a scan starting at 37 degrees gives the same slice as one starting at 0."
+        },
+        {
+          "when": "Next, measure the slices properly",
+          "intent": "Add a compare command: root-mean-square and maximum error overall and inside regions I name, mean and standard deviation per region, and a difference picture.",
+          "check": "Comparing the truth image with itself prints zeros, the region means for the ten ellipses of the head-like object are listed against their true densities, and the difference picture's checksum is printed."
+        }
+      ]
+    },
+    {
+      "theme": "Fan-beam scanners and short scans",
+      "kind": "add",
+      "intent": "Real scanners do not send parallel rays; the rays fan out from a small source to a detector arc or a flat detector. Add fan-beam scanning with the source and detector distances as settings, for both detector shapes, and rebuild directly from fan-beam data with the right weights. I also want scans that cover only half a turn plus the fan angle, with the smooth weighting needed so the doubly measured rays do not leave a seam.",
+      "fixtures": "Fan-beam scans of the head-like object and the disc with the source 500 mm from the centre and the detector 1,000 mm from the source, 720 angles over a full turn and 800 detector elements, in arc and flat variants; and short scans over half a turn plus the fan angle.",
+      "check": "Full-turn fan-beam slices for both detector shapes have root-mean-square error within 10 percent of the parallel-beam figure for the same object; the short-scan slice with smooth weights is within 15 percent of the full-turn error; and the short scan rebuilt with a hard cutoff instead of smooth weights shows a streak that the compare command measures as at least 5 times larger.",
+      "followups": [
+        {
+          "when": "After both detector shapes rebuild cleanly",
+          "intent": "Add the other route as a cross-check: re-sort fan-beam measurements into parallel ones by interpolating in angle and position, then use the parallel rebuild.",
+          "check": "The re-sorted route and the direct route give slices within 0.5 percent of the density range of each other, and the report states the slight loss of sharpness from the extra interpolation as a measured edge width."
+        },
+        {
+          "when": "With two routes agreeing",
+          "intent": "Support a detector shifted sideways by a quarter of an element, which doubles the effective sampling over a full turn, and show the gain.",
+          "check": "With the quarter shift the contrast of a planted bar pattern near the sampling limit rises by at least 30 percent and aliasing streaks from the skull edge fall, as the printed figures show."
+        },
+        {
+          "when": "Once the offset detector works",
+          "intent": "Check the weights are right far from the centre: scan and rebuild a small dense disc placed near the edge of the field of view and report its mean and shape.",
+          "check": "A disc 180 mm off-centre is rebuilt with mean within 0.5 percent of truth and its fitted outline round within 0.3 pixel, for both detector shapes."
+        },
+        {
+          "when": "Should the geometry file be inconsistent",
+          "intent": "Validate fan-beam settings: a field of view larger than the fan covers, a source inside the object, a short scan that falls short of the required arc, and report each with the numbers involved.",
+          "check": "Six generated inconsistent geometries are refused with messages giving the required and the supplied arc or radius, and a scan one angle short of the minimum short-scan arc is named as such."
+        },
+        {
+          "when": "For magnification and element size",
+          "intent": "Report the effective resolution at the centre from the source size, element width and magnification, and confirm it by measuring the width of a rebuilt thin wire.",
+          "check": "The measured full width at half maximum of a rebuilt 0.1 mm wire matches the predicted blur within 10 percent for three combinations of source size and element width."
+        }
+      ]
+    },
+    {
+      "theme": "Faster projection and back-projection",
+      "kind": "optimise",
+      "intent": "Everything from here on runs projection and back-projection many times over, so they need to be quick. Measure a 512 by 512 slice with 720 angles and 729 detector positions, in parallel and fan-beam form, held in memory with nothing saved, and tell me where the time goes in filtering, back-projection and pixel-grid forward projection. Then make it faster and show before and after timings with the slices unchanged.",
+      "fixtures": "The parallel and fan-beam scans of the head-like object at 720 angles and a 512 by 512 grid, generated in memory; and the 24 slices saved in earlier sessions as the reference for unchanged results.",
+      "check": "A printed report gives seconds for filtering, back-projection and forward projection before and after; back-projection is at least 4 times faster; and all 24 reference slices are reproduced with a largest difference below 1e-6 of the density range, the reasons for any non-identical bits being stated.",
+      "followups": [
+        {
+          "when": "After the first timing report",
+          "intent": "Take the trigonometry and divisions out of the innermost loop: for each angle the detector coordinate changes by a fixed step from pixel to pixel along a row, so step it incrementally, and skip pixels outside the field of view.",
+          "check": "The inner back-projection loop contains no trigonometric calls and no division according to the notes, and its time falls by at least half again with slices unchanged within the stated bound."
+        },
+        {
+          "when": "With the inner loop lean",
+          "intent": "Use all processors through the standard threads, splitting by angle for projection and by image rows for back-projection, with results independent of the thread count.",
+          "check": "With 8 threads on an 8-processor machine back-projection speeds up at least 5 times over 1 thread, and slices from 1, 3 and 8 threads are bit-identical."
+        },
+        {
+          "when": "Should the grid projector be the slow part",
+          "intent": "Speed up forward projection through a pixel grid by walking each ray from pixel boundary to pixel boundary with exact intersection lengths, visiting only the pixels the ray touches.",
+          "check": "Forward projection of a 512 by 512 image at 720 angles is at least 3 times faster than the sampled version it replaces, and its values for the rasterised disc agree with the exact chords within 0.3 percent."
+        },
+        {
+          "when": "Once threads and rays are fast",
+          "intent": "Look at memory traffic: process in tiles that fit the processor's cache, keep data in single precision where the accuracy allows, and report what precision costs.",
+          "check": "The report shows a further gain of at least 20 percent from tiling, memory halved in single precision, and the head-like object's error figures unchanged to 4 significant digits."
+        }
+      ]
+    },
+    {
+      "theme": "Photon noise, beam spectrum and quality measures",
+      "kind": "add",
+      "intent": "Exact line integrals are too kind. I want measurements simulated the way a detector produces them: a number of photons leaves the source, the object removes some according to its density, the detector counts what arrives with counting noise, and the line integral is recovered by taking the logarithm. The beam should be able to hold several energies with materials that absorb each differently. Then give me the standard measurements of image quality so I can say what noise and dose do.",
+      "fixtures": "Scans of a 200 mm water-like disc with five low-contrast inserts of 0.3 to 2 percent and a thin wire, at 1e4, 1e5 and 1e6 photons per ray; a five-energy beam with water-like and bone-like absorption tables set in the project; all noise from a seeded generator written in the project.",
+      "check": "The count in an unobstructed detector element has mean and variance equal to the photon number within 1 percent over 100,000 draws; noise variance in the rebuilt disc falls tenfold within 10 percent for each tenfold rise in photons; and with the five-energy beam the water disc shows the expected dip in the middle, at least 2 percent lower than at the rim.",
+      "followups": [
+        {
+          "when": "After variance scales with photons",
+          "intent": "Write the counting-noise sampler carefully: exact for small means, a fast accurate method for large ones, reproducible from a seed whatever the thread count.",
+          "check": "For means of 0.5, 5, 50 and 5,000 a goodness-of-fit test on a million draws each passes at the 1 percent level, and scans made with 1 and 8 threads from the same seed are identical."
+        },
+        {
+          "when": "With a sound sampler",
+          "intent": "Deal with rays where almost no photons arrive: zero counts must not become infinite values, and the handling I choose should be reported with how many rays it touched.",
+          "check": "A scan through a dense metal insert at 1e3 photons produces no infinite or not-a-number values anywhere, the summary prints the count of starved rays, and the two offered policies give different, documented, results."
+        },
+        {
+          "when": "Once starved rays are handled",
+          "intent": "Measure sharpness: from the rebuilt wire or a disc edge, compute the curve of contrast transfer against spatial frequency and report the frequencies where it falls to 50 and 10 percent.",
+          "check": "For the plain ramp filter the 10 percent frequency lies within 10 percent of the value predicted from element width and interpolation, and it drops in the expected order for the three smoothing windows."
+        },
+        {
+          "when": "For describing noise by frequency",
+          "intent": "Measure the noise power spectrum from many noise-only regions, radially averaged, and report its peak frequency and its integral.",
+          "check": "The spectrum from 50 noise realisations rises from near zero at low frequency to a peak and falls off, its integral equals the measured pixel variance within 3 percent, and smoother filters shift the peak lower."
+        },
+        {
+          "when": "Should low-contrast detail matter most",
+          "intent": "Report contrast-to-noise ratio for each insert, and a structural similarity score and peak signal-to-noise ratio against the truth image, alongside the plain error figures.",
+          "check": "Contrast-to-noise for each insert scales with the square root of photon number within 10 percent across the three dose levels, and structural similarity of the truth with itself is exactly 1."
+        },
+        {
+          "when": "Given a many-energy beam",
+          "intent": "Add the usual water-based correction for the shading that a many-energy beam causes: fit the mapping from measured to ideal thickness on simulated water slabs and apply it before rebuilding.",
+          "check": "After correction the water disc's centre-to-rim difference falls below 0.3 percent, and a disc with two bone-like inserts still shows a dark band between them, which the report measures and names as not fixed by this step."
+        }
+      ]
+    },
+    {
+      "theme": "Iterative rebuilding from few or noisy views",
+      "kind": "add",
+      "intent": "Filtered back-projection falls apart with few angles or heavy noise. Add iterative rebuilding that repeatedly compares simulated measurements of the current image with the real ones and corrects the image: an algebraic method that corrects angle by angle, a statistical method that respects counting noise and keeps the image non-negative, faster versions that use subsets of the angles, and a penalty that favours piecewise-flat images.",
+      "fixtures": "Scans of the head-like object and a piecewise-flat object of 12 regions at 256 by 256: 30 and 60 angles without noise, 360 angles at 1e4 photons, and a 120-degree limited arc; filtered back-projection slices of the same data as the baseline.",
+      "check": "From 60 noise-free angles the algebraic method reaches a root-mean-square error under half the baseline's; from the noisy scan the statistical method has no negative pixel and lower error than the baseline at matched sharpness; and with the flatness penalty the 12-region object is rebuilt from 30 angles with error under 1 percent of the density range, against over 8 percent for the baseline.",
+      "followups": [
+        {
+          "when": "After the three headline results hold",
+          "intent": "Print convergence per iteration for every method: the mismatch with the measurements, the error against truth and the change in the image, and stop on a tolerance or a limit.",
+          "check": "The measurement mismatch falls at every iteration for the statistical method, error against truth for the noisy scan reaches a minimum and then rises, and the report names the iteration of the minimum."
+        },
+        {
+          "when": "With convergence visible",
+          "intent": "Add the subset versions: split the angles into interleaved groups and update after each group, with the order of groups chosen to be far apart in angle.",
+          "check": "With 12 subsets the statistical method reaches the error of 60 plain iterations in at most 7 passes through the data, and the printed curve shows both against the number of passes."
+        },
+        {
+          "when": "Once subsets speed things up",
+          "intent": "Implement the flatness penalty properly, as the total of gradient magnitudes with a small smoothing constant, with a step-size rule that keeps the objective falling, and a weight I can tune.",
+          "check": "The penalised objective printed per iteration never rises, a table over five weights shows error against truth with a clear minimum, and with weight zero the result equals the unpenalised method's."
+        },
+        {
+          "when": "Should the penalty blur fine texture",
+          "intent": "Offer a second penalty that smooths gently in flat areas but preserves edges, and compare the two on the head-like object with its soft interior contrasts.",
+          "check": "On the head-like object at 1e4 photons the edge-preserving penalty gives a higher contrast-to-noise ratio for the smallest interior ellipse than the flatness penalty at equal wire width, as the printed comparison shows."
+        },
+        {
+          "when": "For scans over a limited arc",
+          "intent": "Rebuild from the 120-degree arc with constraints, non-negativity, a known outline and the penalty, and report honestly which edges are recovered and which are not.",
+          "check": "Edges tangent to measured directions are recovered with widths within 2 pixels while those perpendicular remain blurred, quantified by edge-width measurements in four directions, and error is under 60 percent of the baseline's."
+        },
+        {
+          "when": "Given noise that differs ray by ray",
+          "intent": "Add a weighted least-squares method in which each ray is trusted according to its photon count, solved with a conjugate-gradient scheme, and compare it with the unweighted algebraic method on a scan with a dense insert.",
+          "check": "Around the dense insert the weighted method's streak amplitude is at least 40 percent lower than the unweighted one's, and the conjugate-gradient mismatch falls faster per iteration than the simple scheme's in the printed curves."
+        },
+        {
+          "when": "Having several methods to choose from",
+          "intent": "Let every iterative method start from any image, including the filtered back-projection slice, and work with fan-beam scans as well as parallel ones.",
+          "check": "Starting from the baseline slice halves the iterations needed to reach a fixed mismatch, and fan-beam and parallel scans of the same object rebuild to slices within 1 percent of the density range of each other."
+        }
+      ]
+    },
+    {
+      "theme": "Hunting for mismatched geometry and fragile runs",
+      "kind": "reliability",
+      "intent": "Go looking for faults across the simulator and the rebuilders, without waiting for me to trip over them. Test that forward projection and back-projection are true mirror operations of each other, compare the grid projector with the exact shape integrals in every geometry, try degenerate geometries and broken files, and make long iterative runs able to stop and carry on with the same result. Fix what you find, add a test for each fault, and tell me what you found.",
+      "fixtures": "Random images and random measurement sets of 128 by 128 and 180 by 185 for the mirror test in each geometry; 40 measurement and geometry files broken in different ways (cut off, wrong sizes, non-numbers, angles repeated or unsorted); and iterative runs of 200 iterations with state saved every 20.",
+      "check": "For random pairs the two inner products that must be equal for a matched projector pair agree to a relative 1e-10 in parallel, arc and flat geometries; every broken file gives a clear message and non-zero exit; an iterative run stopped at iteration 87 and resumed ends bit-identical to an uninterrupted one; and each fault found is listed with its new test.",
+      "followups": [
+        {
+          "when": "After the mirror test passes in all geometries",
+          "intent": "Compare grid forward projection of rasterised shapes with the exact shape integrals at angles where grids misbehave: exactly along rows, columns and diagonals, and rays that run exactly along pixel boundaries or through corners.",
+          "check": "At 0, 45 and 90 degrees and for 1,000 rays placed exactly on pixel boundaries the grid projector agrees with the exact integral within 0.5 percent, with no ray counted twice or dropped."
+        },
+        {
+          "when": "With awkward rays handled",
+          "intent": "Check symmetry and invariance properties that must hold: rotating the object by a number of angle steps shifts the scan by that many rows, mirroring the object mirrors the detector axis, and doubling density doubles the scan.",
+          "check": "All three properties hold to 1e-9 for the 30-ellipse object in each geometry, and the rebuilt slice of a rotated scan equals the rotated slice within interpolation error stated in the test."
+        },
+        {
+          "when": "Once invariances hold",
+          "intent": "Look for trouble at the extremes: a 1 by 1 image, a single angle, a detector with one element, a 4,096-wide detector, photon numbers of 1 and of 1e12, objects with zero density everywhere.",
+          "check": "Each extreme case either runs and returns finite values or is refused with a message, none crashes, and the empty object rebuilds to exact zeros by every method."
+        },
+        {
+          "when": "Should a save be interrupted",
+          "intent": "Make state and result files safe: written under a temporary name and renamed when complete, with a checksum, so a cut-off file is never mistaken for a whole one, and resuming picks the newest whole state.",
+          "check": "State files cut at 10 different points are refused with a message, the previous whole state is used automatically, and the final slice is still bit-identical to the uninterrupted run."
+        },
+        {
+          "when": "Next, cross-check the rebuilders",
+          "intent": "Compare the methods with one another on a case where they must agree: a noise-free, densely sampled scan, where filtered back-projection and every iterative method should converge to the same image.",
+          "check": "On a 128 by 128 object with 360 noise-free angles all methods end within 1 percent of the density range of one another and of truth away from edges, and the largest disagreement and its location are printed."
+        }
+      ]
+    },
+    {
+      "theme": "Artefacts and their corrections",
+      "kind": "add",
+      "intent": "I want to reproduce the classic scanner artefacts on purpose and then correct them, with numbers before and after: rings from detector elements with the wrong gain, streaks from metal, an axis of rotation that is not where the geometry says, an object that sticks out past the detector, and elements that are dead altogether.",
+      "fixtures": "Scans of the water disc with inserts at 720 angles with planted faults: 12 elements with gain errors of 1 to 3 percent, 4 dead elements, two metal pins, an axis offset of 3.4 elements, and a detector cut to 70 percent of the object's width; each fault's size and place known from the simulator.",
+      "check": "Ring amplitude measured on circles around the centre falls by at least 80 percent after correction with inserts' means changed by under 0.2 percent; the axis offset is estimated as 3.4 within 0.1 elements and the corrected slice's edge doubling disappears; metal streak amplitude between the pins falls by at least 60 percent; and truncation's bright rim falls by at least 70 percent.",
+      "followups": [
+        {
+          "when": "After each artefact has a before and after number",
+          "intent": "Correct rings in the measurements, where they are straight stripes: estimate each element's gain error from its average over angles against a smoothed neighbourhood, guarding against removing real structure at the centre.",
+          "check": "The 12 planted gain errors are estimated within 0.3 percentage points each, and a small real disc placed at the exact centre of rotation keeps its mean within 0.5 percent after correction."
+        },
+        {
+          "when": "With rings handled in the measurements",
+          "intent": "Add a second ring correction that works on the rebuilt slice in polar coordinates, for when measurements are not available, and compare the two.",
+          "check": "The slice-based method removes at least 60 percent of ring amplitude, the report shows it blurring fine tangential detail more than the measurement-based one, and transforming to polar and back alone changes the slice by under 0.5 percent."
+        },
+        {
+          "when": "Once rings are gone",
+          "intent": "Estimate the axis position from the data with two independent methods, matching opposite views and sharpness of trial rebuilds, and detect a detector that is tilted as well as shifted.",
+          "check": "Both methods return 3.4 within 0.1 elements on the noisy scan, they agree with each other within 0.05, and a planted tilt of 0.5 degrees in the cone-free flat-detector case is reported within 0.1 degrees."
+        },
+        {
+          "when": "For metal in the field of view",
+          "intent": "Reduce metal artefacts by finding the metal in a first rebuild, tracing its shadow in the measurements, replacing the shadowed values by interpolation from the neighbours, rebuilding and putting the metal back.",
+          "check": "Streak amplitude between the pins falls by at least 60 percent, the mean of an insert lying between the pins returns to within 1 percent of truth from more than 5 percent off, and the pins reappear at their original positions."
+        },
+        {
+          "when": "Should interpolation leave new streaks",
+          "intent": "Improve the metal correction with a prior image: classify the first corrected slice into air, soft material and bone-like, project that, and use it to shape the replaced values.",
+          "check": "The secondary streaks tangent to the pins fall by a further 30 percent against plain interpolation, and the bone-like insert next to a pin keeps its edge width within 1 pixel."
+        },
+        {
+          "when": "Given an object wider than the detector",
+          "intent": "Extend truncated measurements smoothly beyond the detector edge using the mass-consistency rule to set how far and how fast they fall, then rebuild.",
+          "check": "Inside the measured field of view the mean error falls from over 10 percent to under 2 percent of the water value, and the estimated total mass after extension is within 5 percent of the true mass."
+        },
+        {
+          "when": "Having dead elements too",
+          "intent": "Fill in dead and unreliable elements, found automatically from their statistics over angles, before any other correction runs, and report which elements were treated.",
+          "check": "The 4 planted dead elements are found with no false finds among the other 796, and after filling no ring remains above the noise at their radii."
+        }
+      ]
+    },
+    {
+      "theme": "One geometry model under every method",
+      "kind": "refactor",
+      "intent": "Parallel, arc and flat-detector geometries are handled by separate code in the simulator, in filtered back-projection, in the iterative methods and again in the corrections, with the angle and offset conventions restated in each place. Reorganise around a single geometry description that can answer where any ray goes, and one projector pair built on it, so a new geometry or a new method is written once and works with everything else. Results must not change, and the notes on how the workbench is organised should be brought up to date.",
+      "fixtures": "The 50 slices, measurement files, correction outputs and quality tables saved from earlier sessions across all three geometries, recorded before the reorganisation, plus the in-memory timing benchmark.",
+      "check": "The whole test suite passes, all 50 saved outputs are reproduced byte for byte, the benchmark's back-projection and forward-projection times are within 5 percent of the earlier figures, and the notes describe the geometry description, the projector pair and how a method uses them.",
+      "followups": [
+        {
+          "when": "After the 50 outputs match",
+          "intent": "The corrections each take their own list of positional options. Turn them into steps of a processing chain described in one file, applied in a stated order, each recording what it did in the output header.",
+          "check": "A chain file with dead-element filling, ring correction, shading correction and axis correction reproduces the saved corrected slice byte for byte, and the slice's header lists the four steps with their settings."
+        },
+        {
+          "when": "With corrections as chain steps",
+          "intent": "Pull the image-quality measurements into one module with a shared notion of regions, so every measurement accepts the same region file and reports in the same table layout.",
+          "check": "The quality tables from earlier sessions are reproduced exactly through the new module, and one region file drives the error, contrast-to-noise and sharpness reports in a single command."
+        },
+        {
+          "when": "Once measurements share regions",
+          "intent": "Measurement and state files from before the reorganisation must still open. Version the headers and keep readers for the earlier layouts.",
+          "check": "Eight files saved in earlier sessions open under the new build with a one-line notice and rebuild to the saved slices, and a header with an unknown newer version is refused clearly."
+        },
+        {
+          "when": "Before adding volumes",
+          "intent": "Show the new structure carries a geometry it was not written for: add a flat detector that is shifted by half its width to double the field of view over a full turn, with the overlap weighting it needs.",
+          "check": "The half-shifted geometry is added in one source file, its mirror test passes to 1e-10, and a disc filling 1.8 times the detector width rebuilds with mean within 1 percent of truth."
+        }
+      ]
+    },
+    {
+      "theme": "Cone-beam volumes and resumable studies",
+      "kind": "add",
+      "intent": "Last, three dimensions and proper studies. Simulate a flat two-dimensional detector with a cone of rays turning around an object made of ellipsoids and cylinders, and rebuild the volume with the cone-beam extension of filtered back-projection. Then let me describe a study, a grid of settings such as dose, angle count, filter and method, run it with several noise realisations each, survive interruptions, and get one table of quality figures at the end.",
+      "fixtures": "A three-dimensional head-like object of 10 ellipsoids and a stack of flat discs; cone-beam scans of 180 angles on a 192 by 160 detector held in memory; volumes of 128 by 128 by 96 saved as 16-bit data of about 3 MB; and a study description of 4 doses by 3 angle counts by 2 methods with 5 noise realisations each, saving only tables.",
+      "check": "The central slice of the rebuilt ellipsoid object has root-mean-square error within 15 percent of the fan-beam figure; error grows away from the central plane and the stack of discs shows the expected blur between discs far from it, measured as a drop in disc-to-gap contrast of at least 20 percent; and a study stopped after 50 of 120 runs resumes at run 51 and yields a final table identical to an uninterrupted study.",
+      "followups": [
+        {
+          "when": "After the central slice matches fan-beam quality",
+          "intent": "Check the three-dimensional line integrals and weights: exact integrals through ellipsoids and cylinders for every detector element, and a uniform sphere rebuilt to a flat value throughout.",
+          "check": "Integrals for 500 random rays agree with fine numerical integration to 1e-6, and a centred sphere is rebuilt with mean within 0.5 percent of truth in the central plane and within 2 percent at half its height."
+        },
+        {
+          "when": "With volumes rebuilt correctly",
+          "intent": "Add an iterative rebuild in three dimensions with a matched projector pair, and show it reduces the blur between the stacked discs that the direct method cannot avoid.",
+          "check": "The three-dimensional mirror test passes to 1e-9, and after 30 iterations the disc-to-gap contrast far from the central plane is at least 15 percent higher than the direct method's."
+        },
+        {
+          "when": "Once both volume methods exist",
+          "intent": "Keep memory and scratch use bounded for volumes: rebuild slab by slab, keep measurements in memory only, and write the volume in pieces under the size limit.",
+          "check": "Peak memory for the 128 by 128 by 96 volume stays under a stated bound printed by the run, no saved file exceeds 4 MB, and the slab-wise volume is bit-identical to one rebuilt in a single pass."
+        },
+        {
+          "when": "For studies with many runs",
+          "intent": "Make the study record safe and exact: each finished run is recorded with its settings and seed, a changed study description is detected on resume, and failed runs are recorded with a reason and skipped.",
+          "check": "Halting at 12 different points and resuming always gives the identical final table, editing a dose value before resuming is reported with the affected runs, and 2 deliberately invalid settings appear as failed rows while the other 118 complete."
+        },
+        {
+          "when": "Should I want the answer, not the table",
+          "intent": "Summarise a study: mean and spread of each quality figure over the noise realisations, the best setting per figure, and for each dose the fewest angles that keep contrast-to-noise of the smallest insert above a level I state.",
+          "check": "The summary lists 24 setting rows with mean and standard deviation over 5 realisations, the per-dose answer is consistent with the full table in a test, and spreads shrink when the realisations are raised to 20."
+        },
+        {
+          "when": "Given full studies",
+          "intent": "Add a detectability figure for a known small target against the measured noise spectrum and sharpness curve, and rank the study's settings by it.",
+          "check": "The detectability figure rises with the square root of dose within 10 percent for the direct method, and its ranking of the 24 settings agrees with the contrast-to-noise ranking for at least 20 of them, with the disagreements listed."
+        }
+      ]
+    }
+  ]
+}

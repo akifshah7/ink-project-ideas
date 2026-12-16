@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "id": "airline-disruption-recovery-planner",
+  "title": "Airline disruption recovery planner",
+  "name": "reaccom",
+  "collection": "long-horizon",
+  "source": "https://github.com/akifshah7/ink-project-ideas/blob/new-220/catalog/MORE_50.md",
+  "about": "I need a planner that repairs an airline's day after delays, closures and grounded aircraft: it decides which flights to delay or cancel, which aircraft flies what, which crews work which flights and how stranded passengers are rebooked, at the least total cost. The hard part is that the three sides bind each other, since an aircraft plan is worthless if no crew may legally fly it or the passengers cannot connect, and every rule on turnarounds, curfews, maintenance, duty hours and seats must hold. It ends up with a schedule and events model, a do-nothing cost, network-based aircraft recovery, crew repair within duty rules, passenger rebooking as a flow through seats, a separate plan checker, joint planning that re-plans through the day and survives a restart, and a choice of plans with reasons and instructions.",
+  "persona": "Airline operations controller who tries each change on generated days of flights and events and reports the plans, counts and costs the commands printed.",
+  "stack": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package. Its command, reaccom, prints its name and runs a first smoke check: for a built-in line of three flights with turnaround gaps of 40 and 25 minutes it delays the first by 60 minutes and prints the knock-on delays 60, 20 and 0. Use only the Go standard library, no outside code and no network. Generated schedules, events, crew and booking files and all plans go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "milestones": [
+    {
+      "theme": "Schedule model and delay propagation",
+      "kind": "add",
+      "intent": "This project is a recovery planner for an airline's day of operations, written in Go and named reaccom: after delays and closures it repairs the day by swapping aircraft, delaying or cancelling flights, reassigning crews and rebooking passengers at least cost. First I need the day itself: read a schedule of flights with the aircraft assigned to each, check it makes sense, and show how one late flight pushes delay down the line of flights its aircraft still has to fly.",
+      "fixtures": "A generated one-day schedule from a fixed seed with 30 airports in 6 time zones, 120 aircraft of 3 fleet types and 800 flights, plus a hand-worked line of 6 flights for one aircraft with known gaps between them.",
+      "check": "The schedule loads and prints 800 flights, 120 aircraft and 30 airports; delaying the first flight of the hand-worked line by 50 minutes prints knock-on delays of 50, 35, 35, 10, 0 and 0 minutes as the gaps absorb it; every aircraft's flights join up airport to airport.",
+      "followups": [
+        {
+          "when": "After the hand-worked line comes out right",
+          "intent": "Get times right once and for all. The schedule gives local times with each airport's offset; hold everything in one universal time inside, handle flights that land the next day or the day before by the local calendar, and print in local or universal time on request.",
+          "check": "A flight leaving at 23:40 local and landing at 00:25 local two zones east prints the right block time, 40 generated overnight and zone-crossing flights match the generator's durations, and no duration is negative."
+        },
+        {
+          "when": "With times held one way",
+          "intent": "Check an aircraft's line properly: each flight must leave from where the last one arrived, with at least the minimum turnaround for that fleet type at that airport, and no two flights may overlap. Report every breach, not the first.",
+          "check": "On a schedule with 14 planted breaches of 3 kinds the check lists all 14 with aircraft, flights and the shortfall in minutes, and the clean schedule passes."
+        },
+        {
+          "when": "When a delay runs into the night",
+          "intent": "Airports have opening hours and night curfews in local time. Flag any flight whose scheduled or pushed-back time would have it land or leave while the airport is shut.",
+          "check": "A delay of 95 minutes on a late evening line prints the one flight that would now land 20 minutes into the curfew, and the same delay on a morning line prints none."
+        },
+        {
+          "when": "Once curfews are known",
+          "intent": "Split the delay each flight ends up with into what was caused directly and what was knocked on from an earlier flight, and print totals by aircraft and for the day.",
+          "check": "For 20 seeded starting delays the direct and knock-on minutes add to each flight's total, and the day total equals a test's own walk along the lines."
+        },
+        {
+          "when": "Given a schedule that reads cleanly",
+          "intent": "Settle the schedule file layout with separate record kinds for airports, fleet types, aircraft, flights and booked maintenance visits. A broken file must be refused with the record and the reason, and a saved schedule must reload to the same thing.",
+          "check": "Save then reload gives a byte-identical file, and 20 broken files, such as a flight to an unknown airport or an aircraft of an unknown type, are each refused naming the line."
+        },
+        {
+          "when": "Next, to look at the day from any angle",
+          "intent": "Add queries: the departures and arrivals at an airport in time order, and where every aircraft is at a given moment, in the air between two airports or on the ground at one.",
+          "check": "At 14:30 universal time the counts in the air and on the ground add to 120, each airborne aircraft names its flight, and the board for one airport lists its flights in time order with local times."
+        }
+      ]
+    },
+    {
+      "theme": "Disruption events and the cost of doing nothing",
+      "kind": "add",
+      "intent": "Now bring in what goes wrong. I want an events file that can say a flight is late, an airport is shut or slowed for a period, or an aircraft is out of service, and a command that applies the events with no recovery at all and tells me what breaks and what it costs. That do-nothing figure is what every later plan is measured against.",
+      "fixtures": "The 800-flight day with 12 generated event files of rising severity, from one late aircraft to a 3-hour closure of the busiest airport, and a hand-worked small day of 12 flights with 2 events.",
+      "check": "For the hand-worked day the output lists the delayed flights, the 2 that cannot operate and the total cost exactly as worked; for each of the 12 event files it prints flights delayed, flights that cannot operate, curfew breaches and a cost total.",
+      "followups": [
+        {
+          "when": "After the do-nothing figures match",
+          "intent": "Put the prices in a file I can edit: cost per minute of delay by fleet type, cost of a cancellation per booked seat, cost of swapping an aircraft, of flying an aircraft empty, and things that are simply forbidden. Print the cost broken down by kind.",
+          "check": "The breakdown rows add to the total for all 12 event files, doubling the delay price doubles only the delay row, and a missing price is reported by name."
+        },
+        {
+          "when": "With prices in a file",
+          "intent": "An airport in bad weather is not shut, it is slowed: say 10 landings an hour for a while where it normally takes 30. Put the arriving flights into the reduced slots in schedule order and give each the delay that results.",
+          "check": "A hand-worked hour with 18 arrivals at 10 an hour gives the expected delay to each flight, no 60-minute window in the slowed period has more than 10 landings, and flights outside the period are untouched."
+        },
+        {
+          "when": "When an aircraft is taken out of service",
+          "intent": "For an aircraft unavailable from a given time for a given period, list the flights left without an aircraft and what would follow at each airport down the line.",
+          "check": "Grounding one aircraft for 5 hours lists exactly its 3 flights in that period as uncovered, and its later flights as operable only if the aircraft is where the schedule expects."
+        },
+        {
+          "when": "Once flights are known to be late or uncovered",
+          "intent": "Read the day's bookings, groups of passengers on one or more connecting flights, and count who is hurt by doing nothing: missed connections given each airport's minimum connecting time, and passengers on flights that cannot operate.",
+          "check": "With 60,000 passengers in about 22,000 booking groups, the hand-checkable small event file prints the number of groups and passengers missing a connection, matching a test's own count."
+        },
+        {
+          "when": "Given aircraft with booked maintenance",
+          "intent": "Some aircraft must be at a maintenance base by a set time tonight. Report any that would arrive late or not at all under the events.",
+          "check": "Of 9 aircraft with booked visits the output names the 2 the generator arranged to miss, with minutes late, and the other 7 as on time."
+        },
+        {
+          "when": "Next, for news that arrives through the day",
+          "intent": "Events have a time at which they become known. Let me ask for the picture as known at a chosen time, ignoring what has not been announced yet, since later on plans will be made hour by hour.",
+          "check": "The picture at 09:00 uses 4 of 11 events and at 15:00 all 11, with different costs printed, and an event known after the flight it affects has already landed is reported as too late to act on."
+        }
+      ]
+    },
+    {
+      "theme": "Aircraft recovery by swaps, delays and cancellations",
+      "kind": "add",
+      "intent": "Repair the aircraft side of the day. Given the events, choose which flights to delay, which to cancel and which aircraft flies what, so that every flight kept has an aircraft of a suitable type, each aircraft's day still joins up, and the total cost is as low as it can be. I want this found by a proper network method over flights in time and place, not by trying swaps one at a time.",
+      "fixtures": "40 generated small cases of up to 8 flights and 3 aircraft whose best cost a test finds by trying every possibility, and the 800-flight day with 10 planted disruptions for each of which the generator knows a swap that removes all knock-on delay.",
+      "check": "On all 40 small cases the plan's cost equals the exhaustive best; on the 10 planted disruptions the plan costs no more than the generator's known answer; every plan passes the line check from the first session.",
+      "followups": [
+        {
+          "when": "After the small cases match the exhaustive search",
+          "intent": "Let a flight be delayed by a choice of amounts, in steps I can set, up to 3 hours, each priced by the minute. Show how the plan's cost and the time taken change with the step size.",
+          "check": "A table for steps of 30, 15 and 5 minutes shows cost never rising as the step shrinks, and a hand-worked case that needs a 20-minute delay is solved exactly at the 5-minute step."
+        },
+        {
+          "when": "With a choice of delays",
+          "intent": "Allow a different fleet type to take a flight where the airport and the distance permit. If it has fewer seats than passengers booked, the ones left over are priced as if their flight were cancelled.",
+          "check": "A planted case is solved by putting a larger type on a full flight and a smaller on a half-empty one, the output shows 0 passengers left over, and a type not permitted at an airport is never used there."
+        },
+        {
+          "when": "When tonight's positions matter for tomorrow",
+          "intent": "Each airport must end the day with the right number of aircraft of each type for tomorrow's first flights. Price any shortfall, and allow an empty positioning flight as one way of fixing it.",
+          "check": "A case where cancelling an out-and-back pair keeps positions right is preferred to cancelling one flight alone, and a planted case uses exactly one empty flight when that is cheaper than the shortfall."
+        },
+        {
+          "when": "Next, for aircraft due at maintenance",
+          "intent": "An aircraft with a booked visit must reach its maintenance base by the set time in any plan, unless that is impossible, in which case say so and price it.",
+          "check": "Across the 9 booked visits every plan gets the aircraft to base in time, and one case built so that no plan can is reported with the aircraft and the earliest possible arrival."
+        },
+        {
+          "when": "Where an airport is slowed",
+          "intent": "During a slowed period the plan itself must respect the landing rate, so the planner cannot push ten flights into the same hour. Build that limit into the search.",
+          "check": "For the 3-hour slowdown file no hour in the plan exceeds the reduced rate, checked by a separate count, and the plan costs less than the do-nothing figure."
+        },
+        {
+          "when": "Once limits are respected",
+          "intent": "Write the plan as a list of changes against the schedule: per flight delayed, cancelled or moved to another aircraft, and per aircraft its day before and after. Equal-cost choices must always fall the same way.",
+          "check": "The change list applied to the schedule by a test reproduces the planned day, and running the planner 5 times on the same input writes byte-identical plans."
+        },
+        {
+          "when": "Should no good plan exist",
+          "intent": "For a day so badly hit that many flights must go, make sure the planner still answers within a stated time and says how much of the cost comes from cancellations it could not avoid.",
+          "check": "With half the fleet grounded for 6 hours the planner returns within 30 seconds, every kept flight has an aircraft, and the cancelled count is no more than a simple greedy plan's in the same test."
+        }
+      ]
+    },
+    {
+      "theme": "Pulling the day's state apart from the planners",
+      "kind": "refactor",
+      "intent": "The aircraft planner reaches straight into the schedule and edits it as it goes, and the do-nothing report, the checks and the planner each keep their own idea of the current day. Before crews and passengers are added this needs reorganising: the schedule should never be altered, a plan should be a list of changes laid over it, and anything that needs the resulting day should get it the same way. Behaviour must not change: the whole test suite passes and saved outputs are identical. Bring the notes on how the program is organised up to date.",
+      "fixtures": "Saved in scratch/ before any change: 50 outputs covering do-nothing reports for the 12 event files, aircraft plans for the 40 small cases and the planted disruptions, and query output.",
+      "check": "All 50 saved outputs are byte-identical before and after, the whole test suite passes, the schedule type has no method that alters it, and the notes describe schedule, events, changes and the resulting day.",
+      "followups": [
+        {
+          "when": "After the outputs match",
+          "intent": "Show that a plan really is just changes: applying a plan and then its reverse must give back the schedule, and two plans must be comparable change by change.",
+          "check": "For the 50 saved plans apply-then-reverse yields a byte-identical schedule file, and comparing a plan with itself prints no differences."
+        },
+        {
+          "when": "With changes as the only way to alter a day",
+          "intent": "The rules about what is allowed, turnaround times, curfews, type permitted at an airport, slowed landing rates, are written once in the checks and again inside the planner's network builder. Make both use one set.",
+          "check": "Changing a turnaround time in the data changes the checker's and the planner's behaviour together in a test, and the saved outputs are unchanged."
+        },
+        {
+          "when": "Next, the handling of clock times",
+          "intent": "Times are plain minute counts in some places and local clock strings in others, converted where needed. Give them one type with the conversions in one place.",
+          "check": "A search finds no time-zone arithmetic outside the time package, its tests cover day rollover in both directions, and the saved outputs are byte-identical."
+        },
+        {
+          "when": "When cost is worked out in several places",
+          "intent": "The planner prices arcs, the do-nothing report prices a day, and the plan printer adds up again. Have one evaluator that prices any day, and make the planner's claimed cost come out equal to it.",
+          "check": "For every saved plan the planner's claimed cost equals the evaluator's to the last unit, and the breakdown rows printed are identical to before."
+        },
+        {
+          "when": "Seeing each command load and print for itself",
+          "intent": "Every command opens the files, applies events and writes tables in its own way. Share the loading and the table writing so a new command is short.",
+          "check": "The help and output of each existing command are byte-identical to the saved copies, and the notes show a new command in under 30 lines as an example."
+        }
+      ]
+    },
+    {
+      "theme": "Crew reassignment within duty rules",
+      "kind": "add",
+      "intent": "An aircraft plan is no use if nobody may legally fly it. Crews are scheduled in pairings, strings of flights over a duty, and are bound by rules: a maximum duty length that shrinks with the number of landings and the hour of starting, a maximum flying time, a minimum rest, and ending the day at their base or at a planned overnight stop. After the aircraft plan, repair the crew side at least cost using the crews on the day, the reserves and travel as passengers, and report any flight left without a crew.",
+      "fixtures": "600 generated crew members, captains, first officers and cabin crew, in 250 pairings over the 800-flight day with 40 reserves at 5 bases, and 30 small cases of up to 6 flights and 4 crews with the best answer found exhaustively in a test.",
+      "check": "On the 30 small cases the crew plan's cost equals the exhaustive best; on the 10 planted disruptions every kept flight has a full legal crew or is listed as uncovered; every crew's day passes the duty rules.",
+      "followups": [
+        {
+          "when": "After the small cases match",
+          "intent": "Hold the duty rules in a file: the table of maximum duty by start hour and number of landings, flying limit, minimum rest, and briefing and debriefing times. Print any crew's day with each limit and the margin left.",
+          "check": "A hand-worked crew starting at 05:30 with 4 landings shows the reduced maximum duty from the table and a margin of 25 minutes, and changing the table changes the margin."
+        },
+        {
+          "when": "With rules read from a file",
+          "intent": "Write the legality check for one crew's day as a thing on its own, separate from the search, and run it on every plan produced. It should name the rule broken and by how much.",
+          "check": "On 60 planted illegal days of 6 kinds the check names each rule and the excess in minutes, and it passes every crew in every plan the planner writes."
+        },
+        {
+          "when": "When the regular crews are not enough",
+          "intent": "Use reserves: crew on standby at a base who can report 60 minutes after being called, at a price. Prefer regular crews where the cost is equal.",
+          "check": "A planted case that cannot be covered otherwise uses exactly 1 reserve captain reporting no earlier than 60 minutes after the event is known, and a case that can be covered uses none."
+        },
+        {
+          "when": "Next, getting a crew to where it is needed",
+          "intent": "Let crew travel as passengers on our own flights when seats are free, to reach a flight or get home. That time counts towards duty but not towards flying time.",
+          "check": "A planted case is solved by one crew travelling one leg as passengers, their duty length includes it and their flying time does not, and the seats used are taken off that flight's free seats."
+        },
+        {
+          "when": "Given crews trained on particular types",
+          "intent": "A crew member may only work the fleet types they are trained on, and each flight needs one captain, one first officer and a minimum number of cabin crew for the seat count. A flight is covered only with the whole complement.",
+          "check": "After a swap to a different type the plan replaces only the crew not trained on it, no plan puts an untrained member on a flight, and a flight short of one cabin crew is listed as uncovered."
+        },
+        {
+          "when": "Once today is legal",
+          "intent": "A late finish today can make tomorrow's first duty illegal for want of rest. Read tomorrow's first duty for each crew and price or prevent a finish that breaks it.",
+          "check": "A crew finishing 70 minutes late is shown with rest 20 minutes short of the minimum before tomorrow's start, and the plan with that priced chooses a different crew for the last flight."
+        },
+        {
+          "when": "Should a short wait be cheaper than a cancellation",
+          "intent": "Sometimes the right answer is to hold a flight for its inbound crew. Let the crew planner ask for a delay and have the aircraft plan checked again with it, choosing whichever is cheaper overall.",
+          "check": "In a planted case the output shows the two options priced, a 25-minute hold and a cancellation, picks the hold, and the aircraft's line still passes with the hold applied."
+        }
+      ]
+    },
+    {
+      "theme": "A quicker answer on a full-size day",
+      "kind": "optimise",
+      "intent": "A controller cannot wait minutes for an answer. Measure first on a big day, 3,000 flights, 400 aircraft and 2,000 crew generated in memory with 40 events, and tell me where the aircraft and crew planners spend their time and memory. Then make them much faster with the plans costing the same, and report before and after.",
+      "fixtures": "A 3,000-flight day with 400 aircraft, 2,000 crew and 40 events generated in memory from a fixed seed and not written to disk, with the plan costs and a checksum of the change lists recorded before any change, plus the 70 small cases with exhaustive answers.",
+      "check": "A printed table gives seconds and peak memory for each planner before and after, the total is at least 5 times faster, the plan cost on the big day is unchanged, and all 70 small cases still equal the exhaustive best.",
+      "followups": [
+        {
+          "when": "After the first gain is measured",
+          "intent": "Cut the network down before searching it. Many delayed copies of flights and many connections between them can never be part of any plan given the times; remove them up front and tell me how many went.",
+          "check": "The output shows the number of connections before and after pruning, falling by at least half, with the plan cost identical."
+        },
+        {
+          "when": "With a smaller network",
+          "intent": "Look at the core search for cheapest routes through the network, which runs many times. Reuse what earlier rounds learned so each later round can use the quick method that needs no negative prices.",
+          "check": "The table gains a row for this step, the number of slow full passes drops to 1 according to a counter, and costs are unchanged on the big day and the 70 small cases."
+        },
+        {
+          "when": "Where only part of the day is hit",
+          "intent": "Most events touch a few aircraft for a few hours. Plan over just the affected aircraft and time span first and widen only if that cannot give a plan as cheap as a bound says is possible.",
+          "check": "On 50 seeded days the restricted plan's cost equals the full plan's, the output states how many aircraft were included each time, and the median time falls by a further factor of 3."
+        },
+        {
+          "when": "Next, the crew search",
+          "intent": "The crew planner builds partial days for crews and keeps too many of them. Discard a partial day when another reaches the same place no later, with no more duty or flying used, at no higher cost.",
+          "check": "The count of partial days kept falls by at least 5 times in the printed figures, and the crew plan cost is identical on the big day and the 30 small crew cases."
+        },
+        {
+          "when": "Should there be cores to spare",
+          "intent": "Fleet types and crew bases that do not interact can be planned at the same time. Do that, with the result the same whatever the number of cores, and cut down the memory handed out and thrown away in the inner loops.",
+          "check": "Runs limited to 1, 2, 4 and 8 cores write byte-identical plans, and the benchmark output shows time and allocations per run before and after."
+        }
+      ]
+    },
+    {
+      "theme": "Passenger rebooking at least cost",
+      "kind": "add",
+      "intent": "Now the passengers. After flights are delayed, cancelled or moved to smaller aircraft, some booking groups have lost a flight or a connection. Rebook them onto the seats that remain so the total cost is least, counting lateness at destination, overnight stays and refunds for those who cannot be carried in reasonable time. This is a flow of people through seats and should be solved as one, not passenger by passenger.",
+      "fixtures": "The 60,000 passengers in about 22,000 booking groups, a file under 3 MB, over the 800-flight day with the plans from earlier sessions, and 30 small cases of up to 6 groups and 5 flights with the best cost found exhaustively in a test.",
+      "check": "On the 30 small cases the rebooking cost equals the exhaustive best; on the big day every disrupted passenger is either rebooked on flights with seats, kept overnight or refunded, no flight carries more than its seats, and the totals print by outcome.",
+      "followups": [
+        {
+          "when": "After seats are never oversold",
+          "intent": "Find the alternative routes properly: for each disrupted group, every way from where they are to their destination with up to 2 connections, honouring minimum connecting times, within 48 hours.",
+          "check": "For a hand-worked group the 5 expected alternatives are listed with arrival times, none has a connection below the airport's minimum, and the count of alternatives prints per group."
+        },
+        {
+          "when": "With alternatives found",
+          "intent": "Keep a booking group together. A family of four must not be put on three flights unless I allow splitting, and then each split is priced and reported.",
+          "check": "With splitting off no group is divided across flights in any of 200 seeded cases, with it on the number of split groups prints, and the cost with splitting is never higher than without."
+        },
+        {
+          "when": "When cabins and traveller status differ",
+          "intent": "Flights have two cabins, and passengers have a cabin and a status tier. A higher tier's lateness is priced more, moving someone to a lower cabin carries a price, and nobody is moved up for free unless it empties a seat that is needed.",
+          "check": "A planted case rebooks the top-tier group on the earlier flight, and the output counts 3 passengers moved down a cabin with the price charged for each."
+        },
+        {
+          "when": "Next, the cost of looking after people",
+          "intent": "Price the care owed during a wait: meals after 2 hours, a hotel for an overnight wait, and a refund in place of travel when arrival would be more than 24 hours late. Print the cost by kind.",
+          "check": "A hand-worked group waiting 9 hours overnight is charged one hotel and two meals, a group 26 hours late is refunded, and the kinds add to the passenger total."
+        },
+        {
+          "when": "Given aircraft swapped for smaller ones",
+          "intent": "When a flight goes to an aircraft with fewer seats, choose who stays and who is moved by the same costs, not by booking order.",
+          "check": "On a flight cut from 180 to 150 seats with 172 booked, exactly 22 passengers are moved, chosen from the groups with the cheapest alternatives according to the printed costs."
+        },
+        {
+          "when": "Once passengers are priced",
+          "intent": "Tell me where holding a flight would pay: for each departure with late inbound connections, the passengers who would make it if it waited 5, 10 or 15 minutes, set against the cost of that delay down the aircraft's line.",
+          "check": "The hold report lists the flights where waiting has a net saving, a planted case shows 40 connecting passengers saved by a 10-minute hold with the net figure, and no hold is suggested that breaks a curfew."
+        }
+      ]
+    },
+    {
+      "theme": "Independent checking of plans and inputs",
+      "kind": "reliability",
+      "intent": "Go looking for faults yourself in everything built so far and fix what you find, each with a test that would have caught it. The main thing I want is a plan checker written separately from the planners, sharing none of their search code, that takes a finished plan and confirms every rule on aircraft, crews and passengers. Run it over a great many random bad days and tell me what you found.",
+      "fixtures": "500 seeded random days of 200 flights with 1 to 15 random events each, generated in memory, and a folder in scratch/ of 150 broken schedule, event, crew and booking files, each damaged in one named way with the message expected.",
+      "check": "The separate checker passes every plan from all 500 days after the fixes, the reply lists each fault found beside the test added for it, and all 150 broken files are refused with file, line and reason and no crash.",
+      "followups": [
+        {
+          "when": "After the checker passes all 500 days",
+          "intent": "Compare all three planners once more with exhaustive search on fresh small cases drawn at random, including ties, flights with zero passengers and aircraft that never move.",
+          "check": "On 300 new seeded small cases each planner's cost equals the exhaustive best, and each case that differed before a fix is kept as a named test."
+        },
+        {
+          "when": "With costs confirmed on small cases",
+          "intent": "Try the days nobody plans for: no events at all, every airport shut all day, every aircraft grounded, a day with one flight, an event naming a flight that does not exist, a closure that spans midnight in a far time zone.",
+          "check": "No events gives an empty plan at zero cost, every-airport-shut cancels all flights with every passenger refunded or held, and each of 25 such days ends with a valid plan or a clear message within a stated time."
+        },
+        {
+          "when": "Whenever people or aircraft could go missing",
+          "intent": "Add counting checks to every plan: passengers booked equals those travelling as booked plus rebooked plus held overnight plus refunded; aircraft at each airport at day end add to the fleet; every crew member ends somewhere allowed.",
+          "check": "The three counts hold on all 500 days, and a plan with one passenger group dropped in a test is caught with the group named."
+        },
+        {
+          "when": "Next, the order of the input",
+          "intent": "Shuffle the order of flights, aircraft, crews, bookings and events in the files and plan again. The plan must not change, and nothing may depend on the order Go happens to walk a map.",
+          "check": "For 50 days under 10 shuffles each the written plans are byte-identical, and the places that depended on map order before the fix are listed."
+        },
+        {
+          "when": "In case a plan file is cut off",
+          "intent": "A half-written plan must never replace a good one, and a cut-off plan or event file must be reported as incomplete when read.",
+          "check": "A test stops the save at 5 points and the previous plan still loads each time, and 20 files cut at seeded points are all reported incomplete with the position."
+        },
+        {
+          "when": "Having covered plans, counts and files",
+          "intent": "Check the prices themselves: a plan's cost must never be above the do-nothing cost, must not rise when a price in the file is lowered, and must not fall when an event is made worse.",
+          "check": "The three properties hold on 200 seeded days, with any day that broke one before a fix kept as a test."
+        }
+      ]
+    },
+    {
+      "theme": "Joint recovery and re-planning through the day",
+      "kind": "add",
+      "intent": "Solving aircraft, then crews, then passengers gives a plan that looks cheap at the first step and strands people at the next two. Make the three work together: feed what the crew and passenger steps find back into the aircraft decisions and go round until it stops improving. Then run it as a controller would, re-planning as events become known through the day without tearing up what has already been told to people.",
+      "fixtures": "30 seeded days of 800 flights with 5 to 20 events carrying known-at times, the full crew and booking data, and 20 small joint cases whose best total cost a test finds exhaustively.",
+      "check": "On the 20 small cases the joint plan equals the exhaustive best total; on the 30 days the joint plan's total cost is never above the one-after-another plan's and is lower on most, with both totals printed; every plan passes the separate checker.",
+      "followups": [
+        {
+          "when": "After joint plans beat the step-by-step ones",
+          "intent": "Show me the feedback: for each flight, the passenger cost of delaying or cancelling it that was passed to the aircraft step, and how the aircraft plan changed because of it.",
+          "check": "For a planted day the output shows a nearly empty flight cancelled where the first plan had cancelled a full one, with the passenger prices that caused the change."
+        },
+        {
+          "when": "With prices flowing back",
+          "intent": "When the crew step cannot cover a flight the aircraft plan relied on, pass that back as something the aircraft step must avoid or pay for, and solve again. This must not go round for ever.",
+          "check": "On the 30 days the number of rounds prints and never exceeds the stated limit, and uncovered flights in the final plans total fewer than in the step-by-step plans."
+        },
+        {
+          "when": "When time is short",
+          "intent": "Give the planner a time budget, say 20 seconds, and have it always hand back the best valid plan found so far, with a trace of cost by round.",
+          "check": "With budgets of 2, 10 and 20 seconds each run ends within a second of its budget with a plan that passes the checker, and the cost trace never rises."
+        },
+        {
+          "when": "Next, for how far from best a plan is",
+          "intent": "Report a floor under the cost, a figure no plan can beat, from a relaxed version of the problem, so I know the gap.",
+          "check": "On the 20 small cases the floor is never above the exhaustive best, and on the 30 days the gap between plan and floor prints as a percentage."
+        },
+        {
+          "when": "Once the gap is known",
+          "intent": "Re-plan as news arrives. At each event's known-at time plan again using only what is known, with flights already departed fixed as they happened.",
+          "check": "For a day with 11 events the output shows 11 plans in time order, none changes a flight that had already departed, and the last matches a single plan made with all events known only where early decisions did not bind."
+        },
+        {
+          "when": "Given plans that people have already acted on",
+          "intent": "Do not change a flight within 45 minutes of its departure, and charge a price for reversing something an earlier plan published, so the plan does not flip back and forth.",
+          "check": "No change inside the 45-minute window appears across the 30 days, and the count of reversed decisions falls by more than half with the price on, both counts printed."
+        },
+        {
+          "when": "For decisions a controller insists on",
+          "intent": "Let me pin things by hand: this flight must not be cancelled, this aircraft stays on that flight, this crew is not to be extended. The planner must honour pins, and say plainly when pins make a plan impossible and which ones clash.",
+          "check": "With 6 pins every one is honoured in the plan, and two pins built to contradict each other are reported by name with the reason."
+        },
+        {
+          "when": "So that a restart loses nothing",
+          "intent": "Keep the day's state on disk as it goes, events seen, plans published, pins, so that stopping the program and starting it again mid-day carries on exactly.",
+          "check": "A test stops the run after the 5th of 11 events and restarts it, and the remaining 6 plans are byte-identical to those of an unbroken run."
+        }
+      ]
+    },
+    {
+      "theme": "Options, reasons and instructions for the day",
+      "kind": "add",
+      "intent": "Finish with what a controller actually acts on. I do not want one answer, I want a few clearly different plans to choose between, the reason behind any single decision, and then the instructions for each department once I have chosen. Everything is written as text files and tables.",
+      "fixtures": "The 30 seeded days with events, crews and bookings, and for one small day an expected set of instruction files written by hand.",
+      "check": "For each day the planner prints 3 plans side by side with cancellations, delay minutes, passengers late, crew changes and total cost; choosing one writes instruction files; for the small day the files match the hand-written set exactly.",
+      "followups": [
+        {
+          "when": "After three plans print side by side",
+          "intent": "Make the three genuinely different: fewest cancellations, least passenger lateness and least total cost, and drop any plan that is no better than another on every count.",
+          "check": "Across the 30 days no printed plan is worse than another on all measures, and where two aims give the same plan it is printed once and said so."
+        },
+        {
+          "when": "With real choices on the table",
+          "intent": "Explain a single decision on request: why this flight was cancelled or delayed, what the next-best alternatives were and how much more each would have cost.",
+          "check": "For a planted cancellation the explanation lists 3 alternatives with their extra cost, each confirmed by a test that forces the alternative with a pin and re-plans."
+        },
+        {
+          "when": "When a plan is chosen",
+          "intent": "Write the instructions: per airport the changed departures and arrivals, per crew member their new day, and per booking group the new flights or the offer of a hotel or refund.",
+          "check": "The counts in the airport sheets, crew notices and passenger notices equal the plan's counts of changed flights, changed crews and affected groups, and two runs write byte-identical files."
+        },
+        {
+          "when": "Next, the figures for the day",
+          "intent": "Print the measures an operations room reports: share of flights within 15 minutes of schedule, share of flights completed, passengers missing connections, crew extended, each for do-nothing and for the chosen plan.",
+          "check": "For every one of the 30 days the chosen plan is no worse than do-nothing on flights completed and passengers missing connections, and the figures equal a test's own tally."
+        },
+        {
+          "when": "To close, a whole day from one command",
+          "intent": "Replay a full generated day from one command: load, take events in time order, plan each time, choose the least-cost plan, write the instructions and the day's figures. Keep the output within the size limits.",
+          "check": "The replay of an 800-flight day with 11 events finishes with a summary of plans made and files written, a second run is byte-identical, and the day's folder in scratch/ is under 20 MB."
+        }
+      ]
+    }
+  ]
+}

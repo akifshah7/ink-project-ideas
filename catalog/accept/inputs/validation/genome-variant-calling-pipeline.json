@@ -1,0 +1,62 @@
+{
+  "idea": "genome-variant-calling-pipeline",
+  "starter": {
+    "language": "Go",
+    "marker": "go.mod",
+    "build": "GOPROXY=off go build ./...",
+    "test": "GOPROXY=off go test ./...",
+    "starter": "The starting folder is a Go module with a main package. Its command, varcall, prints its name and runs a first smoke check: it piles up five 8-base reads over a 20-base reference held in the program and prints that position 12 shows 4 reads with G against reference A. Use only the Go standard library, no outside code and no network. Simulated references, read files, intermediate likelihood files and variant tables go under scratch/, which is not kept in the repository and is kept under 30 MB."
+  },
+  "sessions": [
+    {
+      "n": 1,
+      "fixtures": "A read simulator, seeded, written as part of the project: a random reference of 3 sequences totalling 50,000 bases and 15,000 reads of 100 bases at about 30-fold depth with base errors drawn from the stated qualities, about 4 MB; the simulator also writes the true per-position letter counts it produced.",
+      "expected": "The pile-up's per-position counts of A, C, G, T, deletions and total depth equal the simulator's true counts at all 50,000 positions, forward and reverse strand counts add up to the totals, and mean depth prints as 30 within 0.5."
+    },
+    {
+      "n": 2,
+      "fixtures": "The simulator extended to plant 200 single-letter changes into a diploid sample, 120 on one copy and 80 on both, at a ratio of 2 transitions to 1 transversion, in the 50,000-base reference at 30-fold depth; it writes the truth table of what was planted.",
+      "expected": "With default thresholds at least 195 of the 200 planted changes are called with fewer than 5 false calls, called genotypes (one copy or both) match the truth for at least 190, and the table reads back through the project's own table reader with the same rows."
+    },
+    {
+      "n": 3,
+      "fixtures": "A generator of 5,000 awkward reads: edit strings that start or end with an insertion, deletions next to clipped ends, reads touching the first and last base of a sequence, zero-length operations, skipped-region operations and reads of 1 base; plus 30 read files truncated at different byte offsets.",
+      "expected": "The fast pile-up and the slow base-by-base method agree at every position for the 5,000 awkward reads and the 15,000 ordinary ones, every truncated file is reported as cut off with the last good line number, and each fault found is listed with the test added for it."
+    },
+    {
+      "n": 4,
+      "fixtures": "A simulated diploid sample with 400 planted single-letter changes in a 50,000-base reference at 30-fold depth, plus a second file at 8-fold depth; and three hand-worked sites (letter counts and qualities small enough to compute the likelihoods on paper) with their expected normalised likelihoods and qualities.",
+      "expected": "The three hand-worked sites reproduce the expected normalised likelihood triples and genotype qualities exactly; at 30-fold recall and precision are both at least 0.99; at 8-fold recall is at least 10 points higher than the threshold caller's at the same precision; and the table carries the three likelihoods per sample."
+    },
+    {
+      "n": 5,
+      "fixtures": "A simulated sample with 150 planted insertions and deletions of 1 to 30 bases in a 50,000-base reference that contains planted runs of one letter up to 15 long and two- to four-letter repeats; the simulated aligner places each gap at a random equivalent position and sometimes replaces a gap near a read end by mismatches.",
+      "expected": "At least 135 of the 150 planted insertions and deletions are called at exactly the truth table's leftmost position with the right letters, with fewer than 8 false calls, and no planted event appears as two rows; single-letter change accuracy from the earlier session is unchanged."
+    },
+    {
+      "n": 6,
+      "fixtures": "The saved call tables, comparison reports and depth-thinning tables from the sessions so far, made with the likelihood caller, plus a list of every command line used in earlier tests.",
+      "expected": "No threshold-caller code or option remains, as a search test over the source confirms; the old options exit with a message naming the replacement; all likelihood-caller tables and reports are byte-identical to those saved before the removal; the depth-thinning table is produced by the likelihood caller; and the whole test suite passes."
+    },
+    {
+      "n": 7,
+      "fixtures": "A 2,000,000-base reference and 600,000 reads at 30-fold depth with 4,000 planted variants, produced by the seeded simulator straight into the pipeline's input interface in memory; and the 12 saved call tables from the smaller files for the unchanged-results check.",
+      "expected": "A printed report gives reads per second, peak memory and the time share of each stage before and after; overall time falls by at least half; peak memory stays under a stated bound that does not grow with reference length; and the 12 saved tables plus the large run's table are byte-identical before and after."
+    },
+    {
+      "n": 8,
+      "fixtures": "A simulated group of 12 individuals sharing a 20,000-base reference: 300 variant sites with population frequencies from 4 to 90 percent, genotypes drawn accordingly, depths of 6- to 30-fold; one family of mother, father and child inside the group; each read file about 0.3 to 1.5 MB and each intermediate file under 2 MB.",
+      "expected": "The joint table has one row per variant site and 12 sample groups; genotype agreement with the truth over all sample-site pairs is at least 0.985; for the four samples at 6- to 8-fold depth, agreement is at least 5 points higher than when each is called alone; and estimated frequencies are within 0.08 of the planted ones for 95 percent of sites."
+    },
+    {
+      "n": 9,
+      "fixtures": "The 30 saved outputs so far: single-sample tables, intermediate files, joint tables, comparison reports and depth reports, recorded before the reorganisation, plus the large in-memory benchmark.",
+      "expected": "The whole test suite passes, all 30 saved outputs are byte-identical before and after, reads per second on the benchmark is within 5 percent of the earlier figure, and the notes show the stages, the shared model and where a new annotation goes."
+    },
+    {
+      "n": 10,
+      "fixtures": "A run description for the 12-sample group split into 40 regions; a truth table for a 50,000-base two-copy sample with 400 single-letter changes and 150 insertions and deletions; and a call table in which 60 true variants are written differently from the truth (shifted in repeats, joined or split).",
+      "expected": "A run halted after 17 regions resumes at region 18, reads no finished region's reads again according to its record, and ends with a joint table byte-identical to an uninterrupted run; the scoring tool counts all 60 differently written variants as found, and reports precision and recall separately for single-letter changes, insertions and deletions."
+    }
+  ]
+}
